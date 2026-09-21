@@ -215,6 +215,15 @@ no channel. The rules do not bend for that; these two answer it:
 - Pills only for real calls to action. Numbers in Forta with Small caps labels.
 - Speaker notes carry the argument; the slide carries the statement.
 - Deck tooling is isolated in `brand/deck/` and must never be imported by the site.
+- **Going to Google Slides?** Slides can only set type in the Google Fonts
+  catalogue and Forta is not in it (`css2?family=Forta` returns 400), so build
+  the deck twice: `node build.mjs` for the real thing, and
+  `ODD_DECK_FONTS=google node build.mjs` for the file you upload to Drive.
+  `brand/deck/src/google-fonts.mjs` swaps Forta for M PLUS Rounded 1c bold —
+  the one catalogue face with its width, weight and rounded terminals, which
+  breaks the same lines in the same places. Gabarito is in the catalogue, so
+  body copy is never substituted. Send clients the Forta build or a PDF of it;
+  the Slides file is the working copy.
 
 ## 9. When making a poster, a post or a sign
 
