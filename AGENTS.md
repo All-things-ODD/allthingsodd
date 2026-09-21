@@ -572,6 +572,11 @@ while implementing a website feature.
   found, fixed and measured, and every remaining blocker with its owner. Read
   this before deciding whether to launch; read the runbook when you have
   decided to
+- `docs/LEGAL_CONTENT_REVIEW.md` — **not published, and nothing in it is
+  approved**: the ticket, venue, accessibility, photography and retention
+  wording the site still lacks, with proposed drafts to react to and the
+  decision each one needs. Read it before writing any policy page — the whole
+  point of it is that none of this should be invented
 - `docs/IDENTITY_LAUNCH_MATRIX_2026-09-04.md` — the All Things ODD identity /
   domain / repository migration: what changed, what is verified, and the
   external blockers that remain
