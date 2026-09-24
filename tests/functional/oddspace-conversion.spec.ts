@@ -75,7 +75,7 @@ test('the venue page publishes the whole rate card', async ({ page }) => {
   );
 });
 
-test('the rate card prices a selection and carries it into the enquiry', async ({ page }) => {
+test('the rate card prices a selection and hands over to Get a quote', async ({ page }) => {
   await page.goto(VENUE);
   const card = page.locator('.vrc');
   await expect(card).toHaveCount(1);
@@ -98,27 +98,26 @@ test('the rate card prices a selection and carries it into the enquiry', async (
   await card.getByRole('radio', { name: /Revenue share/ }).check();
   await expect(card.locator('.vrc-estimate-figure')).toHaveText('€200 upfront');
 
-  // And the choice travels to the form, so the first reply is about the date.
-  const href = await card.locator('.vrc-cta a').getAttribute('href');
-  expect(href).toContain('lane=creative');
-  expect(href).toContain('offer=share');
-  expect(href).toContain('#enquiry-form');
+  // Every event enquiry goes to the booking form (2026-09-24), not to the
+  // generic Work with ODD form.
+  await expect(card.locator('.vrc-cta a')).toHaveAttribute('href', '#booking-form');
 });
 
-test('the enquiry form opens with the choice already written in', async ({ page }) => {
-  await page.goto('/work-with-odd/?interest=oddspace&intent=event&lane=creative&offer=share');
-  await expect(page.locator('#we-goal')).toHaveValue(
-    /as a creative organisation, the revenue share, nothing upfront/i,
-  );
-});
-
-test('a made-up lane in the link writes nothing into the form', async ({ page }) => {
-  // The message lands in front of a human at ODD as though we had asked for
-  // it, so it is composed from a fixed list here, never echoed from the URL.
-  await page.goto(
-    '/work-with-odd/?interest=oddspace&intent=event&lane=%3Cimg+src%3Dx%3E&offer=free+for+me',
-  );
-  await expect(page.locator('#we-goal')).toHaveValue('');
+test('every event link on ODDspace goes to the Get a quote form', async ({ page }) => {
+  await page.goto(SPACE);
+  // Just the two starting prices here (2026-09-24); the venue page carries
+  // the full card, member rates included.
+  const rates = page.locator('.odds-rates-list');
+  await expect(rates).toContainText('€300');
+  await expect(rates).toContainText('€750');
+  await expect(rates).not.toContainText(/member/i);
+  await expect(page.locator('a[href*="intent=event"]')).toHaveCount(0);
+  for (const label of [/Organise an event/, /Enquire about the gallery/, /Get a quote/]) {
+    await expect(page.getByRole('link', { name: label }).first()).toHaveAttribute(
+      'href',
+      '/oddspace/venue/#booking-form',
+    );
+  }
 });
 
 test.describe('without JavaScript', () => {
@@ -173,16 +172,6 @@ test('both pages keep the unverified-accessibility answer rather than reassuring
       /do not have verified accessibility information/i,
     );
   }
-});
-
-test('ODDspace shows only the two starting event prices', async ({ page }) => {
-  await page.goto(SPACE);
-  // Just the "from" rates here (2026-09-24); the venue page carries the
-  // full card, member rates included.
-  const rates = page.locator('.odds-rates-list');
-  await expect(rates).toContainText('€300');
-  await expect(rates).toContainText('€750');
-  await expect(rates).not.toContainText(/member/i);
 });
 
 test('ODDspace routes visitors into both journeys', async ({ page }) => {

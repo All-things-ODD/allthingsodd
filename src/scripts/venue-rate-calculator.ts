@@ -1,6 +1,6 @@
 // Makes the published ODDspace rate card operable (2026-09-24): hides the
-// lanes you are not in, adds your selection up, and carries it into the
-// enquiry form. See VenueRateCalculator.astro's own comment for why every
+// lanes you are not in and adds your selection up. Its button is a plain
+// link to the Get a quote form. See VenueRateCalculator.astro's own comment for why every
 // price is in the markup already and nothing here may be the only way to
 // see one — if this script never runs, the section is still the full rate
 // card, just longer.
@@ -14,8 +14,6 @@ if (root) {
   const estimate = root.querySelector<HTMLElement>('.vrc-estimate');
   const figure = root.querySelector<HTMLElement>('.vrc-estimate-figure');
   const vatLine = root.querySelector<HTMLElement>('.vrc-estimate-vat');
-  const ctaLink = root.querySelector<HTMLAnchorElement>('.vrc-cta a');
-  const ctaHref = root.dataset.ctaHref ?? ctaLink?.getAttribute('href') ?? '';
 
   const euro = (n: number) => `€${Math.round(n).toLocaleString('en-IE')}`;
   const currentLane = () => laneInputs.find((i) => i.checked)?.value ?? laneInputs[0]?.value ?? '';
@@ -50,17 +48,6 @@ if (root) {
     vatLine.textContent =
       total === 0 ? '' : `+ VAT ${vatRate}% · ${euro(total * (1 + vatRate / 100))} incl. VAT`;
     estimate.hidden = false;
-
-    // Land in the enquiry form with the choice already made, so the first
-    // reply can be about the date rather than about who they are. Both
-    // values are read back from a fixed list on the other side
-    // (work-enquiry-form.ts), never echoed as free text.
-    if (ctaLink && ctaHref) {
-      const url = new URL(ctaHref, window.location.origin);
-      url.searchParams.set('lane', lane);
-      if (rate?.value) url.searchParams.set('offer', rate.value);
-      ctaLink.setAttribute('href', `${url.pathname}${url.search}${url.hash}`);
-    }
   }
 
   root.addEventListener('change', render);
