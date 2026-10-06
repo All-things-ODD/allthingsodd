@@ -1,0 +1,209 @@
+---
+// MemberWall — /oddspace/members' wall of instant photos (2026-10-06): one
+// Polaroid-style frame per member, name and one line written on the strip
+// underneath. Not PersonGrid: that is ODDference's ten-up speaker roster on
+// a dark hairline grid, sized for exactly ten; this is any number of
+// members, loose, on the light ODDspace ground.
+//
+// A member without a photo gets a "still developing" frame — their initials
+// on a dark wash — instead of a stock image or a photo of the space standing
+// in for a person. Add `image` in the content and the photo replaces it.
+// No links and no contact details by design: the page shows who is here,
+// not how to reach them.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Member {
+  name: string;
+  role: string;
+  organisation?: string;
+  image?: ImageMetadata;
+}
+interface Props {
+  items: Member[];
+}
+const { items } = Astro.props;
+
+// First letter of the first two words that start with a letter:
+// "Asa & Co" → "AC", "TUNEMENT" → "T".
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter((word) => /^\p{L}/u.test(word))
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join('')
+    .toUpperCase();
+---
+
+<ul class="member-wall reveal">
+  {
+    items.map((m) => {
+      const line = [m.role, m.organisation].filter(Boolean).join(' — ');
+      return (
+        <li class="polaroid">
+          <div class={`polaroid-photo${m.image ? '' : ' is-developing'}`}>
+            {m.image ? (
+              <Image src={m.image} alt="" width={480} />
+            ) : (
+              <>
+                <span class="polaroid-initials" aria-hidden="true">
+                  {initials(m.name)}
+                </span>
+                <span class="polaroid-developing" aria-hidden="true">
+                  Developing
+                </span>
+              </>
+            )}
+          </div>
+          <p class="polaroid-name">{m.name}</p>
+          {line && <p class="polaroid-line">{line}</p>}
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  /* Loose wall, not a hairline grid: frames need air around them or the
+     tilt reads as a layout bug. Two up on phones, where one frame per row
+     would make sixteen members a very long scroll. */
+  .member-wall {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+    gap: var(--space-group) var(--space-content);
+  }
+  @media (max-width: 640px) {
+    .member-wall {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-content) var(--space-4);
+    }
+  }
+
+  /* The frame is always the instant-photo white, whatever the page theme,
+     so its text uses the fixed Ink tokens rather than the flipping Paper
+     ramp. Square corners: it holds content (AGENTS.md rule 6). Tilt is
+     `rotate`, kept apart from the reveal's `translate` and the hover's
+     `scale` so the three never fight over one `transform`. */
+  .polaroid {
+    --tilt: -1.6deg;
+    --wash: var(--color-amber);
+    padding: 0.7rem 0.7rem var(--space-5);
+    background: var(--swatch-instant);
+    box-shadow:
+      0 1px 2px rgb(14 9 11 / 14%),
+      0 18px 30px -18px rgb(14 9 11 / 50%);
+    rotate: var(--tilt);
+  }
+  .polaroid:nth-child(4n + 2) {
+    --tilt: 1.2deg;
+    --wash: var(--color-signal);
+  }
+  .polaroid:nth-child(4n + 3) {
+    --tilt: -0.7deg;
+    --wash: var(--color-clay);
+  }
+  .polaroid:nth-child(4n) {
+    --tilt: 2deg;
+    --wash: var(--color-indigo);
+  }
+
+  .polaroid-photo {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: var(--swatch-ink);
+  }
+  .polaroid-photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* An undeveloped instant photo: a dark frame with a little colour
+     coming up in one corner. */
+  .polaroid-photo.is-developing {
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(
+        circle at 28% 24%,
+        color-mix(in srgb, var(--wash) 70%, transparent),
+        transparent 62%
+      ),
+      var(--swatch-backstage-dark);
+  }
+  .polaroid-initials {
+    font: var(--text-display);
+    letter-spacing: var(--tracking-display);
+    color: var(--swatch-paper);
+    opacity: 0.45;
+  }
+  .polaroid-developing {
+    position: absolute;
+    left: var(--space-3);
+    bottom: var(--space-2);
+    font: var(--text-small);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--swatch-paper);
+    opacity: 0.5;
+  }
+
+  .polaroid-name {
+    margin: var(--space-4) 0 0;
+    padding-inline: 0.2rem;
+    font-family: var(--font-display);
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-heading);
+    color: var(--swatch-ink);
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+  .polaroid-line {
+    margin: var(--space-1) 0 0;
+    padding-inline: 0.2rem;
+    font: var(--text-small);
+    color: var(--color-ink-60);
+    overflow-wrap: break-word;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .polaroid {
+      transition:
+        rotate var(--duration-base) ease,
+        scale var(--duration-base) ease,
+        box-shadow var(--duration-base) ease;
+    }
+    /* Pick one up: it straightens and comes towards you. */
+    @media (hover: hover) {
+      .polaroid:hover {
+        rotate: 0deg;
+        scale: 1.04;
+        z-index: 1;
+        box-shadow:
+          0 2px 4px rgb(14 9 11 / 14%),
+          0 26px 40px -18px rgb(14 9 11 / 55%);
+      }
+    }
+
+    :global(html.reveal-js) .member-wall .polaroid {
+      opacity: 0;
+      translate: 0 14px;
+      transition:
+        opacity 0.5s ease,
+        translate 0.5s ease,
+        rotate var(--duration-base) ease,
+        scale var(--duration-base) ease,
+        box-shadow var(--duration-base) ease;
+    }
+    :global(html.reveal-js) .member-wall.in .polaroid {
+      opacity: 1;
+      translate: none;
+    }
+  }
+</style>

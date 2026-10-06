@@ -1,0 +1,50 @@
+---
+// ODDspace members (2026-10-06) — who works out of the space, as a wall of
+// instant photos. /oddspace sells the rooms; this page shows the people in
+// them. Deliberately no contact details or links: it answers "who's here",
+// and the way to meet them is to come in.
+import { getEntry } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import PageIntro from '../../components/sections/PageIntro.astro';
+import MemberWall from '../../components/sections/MemberWall.astro';
+
+const entry = await getEntry('pages', 'oddspace-members');
+if (!entry || entry.data._template !== 'oddspace-members')
+  throw new Error('oddspace-members.json content entry missing or malformed');
+const page = entry.data;
+---
+
+<Layout
+  title={page.seo.title}
+  description={page.seo.description}
+  ogImage={page.seo.ogImage}
+  theme="light"
+>
+  <PageIntro
+    eyebrow={page.eyebrow}
+    title={page.title}
+    intro={page.intro}
+    primaryCta={page.primaryCta}
+    secondaryCta={page.secondaryCta}
+  />
+
+  <section class="odmm-wall">
+    <div class="wrap flow">
+      <MemberWall items={page.members} />
+      {page.note && <p class="odmm-note reveal">{page.note}</p>}
+    </div>
+  </section>
+</Layout>
+
+<style>
+  /* .odmm-wall takes layout.css's section rhythm; the note is spaced from
+     the wall by the wrap's .flow, not a margin of its own. */
+  .odmm-note {
+    max-width: var(--measure-prose);
+    margin-inline: auto;
+    margin-block-end: 0;
+    text-align: center;
+    font: var(--text-body);
+    color: var(--color-paper-60);
+  }
+</style>

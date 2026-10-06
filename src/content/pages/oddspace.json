@@ -214,6 +214,10 @@
     "eyebrow": "Life at ODDspace",
     "title": "Talks, sets, lunches, work.",
     "note": "From the ODDspace opening and ordinary working days.",
+    "cta": {
+      "label": "Meet the members",
+      "href": "/oddspace/members/"
+    },
     "photos": [
       {
         "image": "../../assets/oddspace/opening-audience-laughing.jpg",

@@ -15,6 +15,7 @@ const ROUTES = [
   '/oddspace/membership',
   '/oddspace/event-info-pack',
   '/oddspace/code-of-conduct',
+  '/oddspace/members',
   '/oddspace/venue',
   '/oddstudio',
   '/work-with-odd',

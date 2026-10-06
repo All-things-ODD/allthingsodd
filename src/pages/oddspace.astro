@@ -228,6 +228,13 @@ const page = entry.data;
             </div>
             {page.gallery.note && <p class="odds-gallery-note reveal">{page.gallery.note}</p>}
             <PhotoWall photos={page.gallery.photos} />
+            {page.gallery.cta && (
+              <div class="odds-events-cta reveal">
+                <Pill href={page.gallery.cta.href} variant="outline" magnetic>
+                  {page.gallery.cta.label}
+                </Pill>
+              </div>
+            )}
           </div>
         </section>
       )

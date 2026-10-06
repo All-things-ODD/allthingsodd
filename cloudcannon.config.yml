@@ -1043,6 +1043,23 @@ collections_config:
           disable_reorder: false
           required: false
         cascade: true
+      members:
+        type: array
+        label: Members (ODDspace members only)
+        comment: >-
+          The wall of instant photos at /oddspace/members/. Name, plus one
+          line under it in "role" (may be left empty). Photo is optional —
+          without one the frame shows the member's initials as "developing".
+          Only add someone who has said yes to being on a public page, and
+          never a phone number, email or link: the page has none on purpose.
+          Any number of members; the wall reflows.
+        options:
+          structures: _structures.person_item
+          disable_add: false
+          disable_remove: false
+          disable_reorder: false
+          required: false
+        cascade: true
       tickets:
         type: array
         label: Tickets (ODDference only)

@@ -30,6 +30,11 @@
         "css": "--swatch-backstage-light",
         "role": "Raised surface on Paper (ODDspace)."
       },
+      "instant": {
+        "value": "#F4F1EC",
+        "css": "--swatch-instant",
+        "role": "The instant-photo frame on the ODDspace members wall. The one surface lighter than Paper."
+      },
       "amber": {
         "value": "#9A432B",
         "css": "--color-amber",

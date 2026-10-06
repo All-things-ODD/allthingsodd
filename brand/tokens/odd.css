@@ -63,6 +63,11 @@
      same relationship --swatch-backstage-dark has to --swatch-ink, so a
      card still reads as "lifted" against the light page. */
   --swatch-backstage-light: #d3cdc9;
+  /* The instant-photo frame on /oddspace/members (MemberWall.astro) — the
+     one surface on the site lighter than Paper, because a Polaroid frame
+     the same colour as the page it sits on disappears into it. Warm, not
+     #fff: same family as the two light swatches above. */
+  --swatch-instant: #f4f1ec;
 
   /* ---------- color: ink (dark ground) ---------- */
   --color-ink: var(--swatch-ink);

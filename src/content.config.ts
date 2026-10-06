@@ -1163,6 +1163,9 @@ const pages = defineCollection({
             title: z.string(),
             note: z.string().optional(),
             photos: z.array(z.object({ image: image(), alt: z.string() })),
+            // The way from the photos of the space to the people in it
+            // (/oddspace/members). Optional: leave it out and no button.
+            cta: linkCta.optional(),
           })
           .optional(),
         // The live @oddspace.co Instagram wall, under the events list
@@ -1699,6 +1702,24 @@ const pages = defineCollection({
       // from src/scripts/consent-config.ts, the same array the consent
       // banner gates on, so the declaration can't drift from what the site
       // actually sets. `cookieSection` below is only the prose around it.
+      // /oddspace/members (2026-10-06) — who works out of ODDspace, as a
+      // wall of instant photos (MemberWall.astro). Same `personItem` shape
+      // as ODDference's speakers: `role` is the one line under the name
+      // (may be empty), `image` is optional — a member without a photo gets
+      // a "still developing" frame. `href` is ignored on purpose: the page
+      // carries no contact details or links to people, only who is here.
+      z.object({
+        _template: z.literal('oddspace-members'),
+        seo,
+        eyebrow: z.string(),
+        title: z.string(),
+        intro: z.string(),
+        primaryCta: linkCta.optional(),
+        secondaryCta: linkCta.optional(),
+        members: z.array(personItem),
+        note: z.string().optional(),
+      }),
+
       z.object({
         _template: z.literal('legal'),
         seo,

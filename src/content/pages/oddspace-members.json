@@ -1,0 +1,87 @@
+{
+  "_template": "oddspace-members",
+  "seo": {
+    "title": "ODDspace members — who's in the house",
+    "description": "The labels, agencies, studios and makers who work out of ODDspace in Vallila, Helsinki — on one wall of instant photos.",
+    "ogImage": "/og/oddspace.jpg"
+  },
+  "eyebrow": "ODDspace · Members",
+  "title": "Who's in the house.",
+  "intro": "ODDspace is the people in it. A record label, an audio-branding agency, AI builders, a photographer, a TV director and a rock musician, all sharing one kitchen in Vallila. This is who works here right now. No emails, no phone numbers — the way to meet them is to turn up.",
+  "primaryCta": {
+    "label": "Become a member",
+    "href": "/oddspace/membership/"
+  },
+  "secondaryCta": {
+    "label": "Back to ODDspace",
+    "href": "/oddspace/"
+  },
+  "members": [
+    {
+      "name": "Nordic Bridge Music",
+      "role": "Music publishing, management and sync, in partnership with BMG."
+    },
+    {
+      "name": "TOD Partners",
+      "role": "Events and fan-area production."
+    },
+    {
+      "name": "TUNEMENT",
+      "role": "Audio branding — sound identities for brands. Runs ODDstudio with us."
+    },
+    {
+      "name": "Rolf Ekroth",
+      "role": "Fashion designer."
+    },
+    {
+      "name": "Tunna Milonoff",
+      "role": "TV director and producer — Madventures, Docventures."
+    },
+    {
+      "name": "Miro Olsoni",
+      "role": "Co-founder and creative at Jäbät & Tunteet."
+    },
+    {
+      "name": "Jussi Venäläinen",
+      "role": "",
+      "organisation": "Mystery Experience"
+    },
+    {
+      "name": "Casvu AI",
+      "role": "AI content creation for marketing teams and creators."
+    },
+    {
+      "name": "Minna Kaita",
+      "role": "Photographer."
+    },
+    {
+      "name": "Ramy Essam",
+      "role": "Rock musician, known as the voice of the Egyptian revolution."
+    },
+    {
+      "name": "Olohuone Records",
+      "role": "Record label."
+    },
+    {
+      "name": "Artemi Vaarakallio",
+      "role": "Product designer, building Silt — an infinite canvas for AI workflows."
+    },
+    {
+      "name": "Asa & Co",
+      "role": ""
+    },
+    {
+      "name": "Vibing Out",
+      "role": ""
+    },
+    {
+      "name": "Lenny Agency",
+      "role": ""
+    },
+    {
+      "name": "Sibuntu Explorations",
+      "role": ""
+    }
+  ],
+  "note": "A blank frame means the photo is still developing — portraits go up as members send them in. On the wall and want a different photo, a different line, or off it altogether? Tell Ronny."
+}
