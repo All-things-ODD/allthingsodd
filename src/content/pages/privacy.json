@@ -23,6 +23,7 @@
       ],
       "items": [
         "Newsletter: your email address, and your name if you give it. Used to send you the ODD newsletter, and nothing else.",
+        "ODDference 2028 interest list: your email address, used only to tell you when the 2028 dates are set. It is separate from the newsletter, which you join only if you tick the box.",
         "Business enquiries: your name, work email, organisation, what you are interested in, and what you want to achieve. We also record which page you came from and any campaign tags in the link you followed, so we can understand which ODD campaigns lead to enquiries.",
         "Contact form: your name, email and message.",
         "ODDfest event ideas: your name, email, phone number, organisation and website or portfolio, and what you tell us about the idea. We also record which page you came from and any campaign tags in the link you followed.",
@@ -87,6 +88,7 @@
       "title": "How long we keep it",
       "body": [
         "Newsletter subscriptions: until you unsubscribe.",
+        "ODDference 2028 interest list: until the 2028 dates have been announced, then deleted.",
         "Enquiries and messages: while the matter is active and for up to two years after the last interaction.",
         "Ticket and payment records: six years, which is what Finnish accounting law requires.",
         "Analytics: for the retention period set on our Google Analytics property, currently 14 months.",

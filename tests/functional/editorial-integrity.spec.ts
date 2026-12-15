@@ -305,8 +305,42 @@ test('ODDference 2028 asks for one thing: sign up your interest', async ({ page 
   const form = page.locator('#interest form[data-source="oddference_2028_interest"]');
   await expect(form).toHaveCount(1);
   await expect(form.locator('input[type="email"]')).toHaveCount(1);
+  await expect(form).toHaveAttribute('data-endpoint', '/api/interest');
+  // The newsletter is an extra, never the default: unticked and not required.
+  const optIn = page.getByLabel('Also send me the ODD newsletter');
+  await expect(optIn).toHaveCount(1);
+  await expect(optIn).not.toBeChecked();
+  await expect(optIn).not.toHaveAttribute('required', /.*/);
   await expect(page.locator('#tickets')).toHaveCount(0);
   await expect(page.locator('.spk-card')).toHaveCount(0);
+});
+
+test('ODDference interest form posts to /api/interest, and to the newsletter only when ticked', async ({
+  page,
+}) => {
+  const posted: string[] = [];
+  await page.route('**/api/{interest,newsletter}', async (route) => {
+    posted.push(new URL(route.request().url()).pathname);
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify({ ok: true, message: 'ok' }),
+    });
+  });
+  const submit = async (tick: boolean) => {
+    await page.goto('/oddference');
+    const form = page.locator('#interest form');
+    await form.locator('input[type="email"]').fill('test@example.com');
+    if (tick) await page.getByLabel('Also send me the ODD newsletter').check();
+    await form.getByRole('button', { name: 'Sign up your interest' }).click();
+    await expect(page.locator('#interest .nl-status')).toContainText('ok');
+  };
+  await submit(false);
+  expect(posted).toEqual(['/api/interest']);
+  posted.length = 0;
+  await submit(true);
+  expect(posted).toEqual(['/api/interest', '/api/newsletter']);
 });
 
 test('Work with ODD uses a collaborative invitation in its contact section', async ({ page }) => {

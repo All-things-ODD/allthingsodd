@@ -1,7 +1,7 @@
 ---
 // 2026-12-15 (Ronny): ODDference 2027 is not held; it returns in 2028. The
-// page now has one ask, sign up your interest (newsletter form, own source
-// tag). The 2027 lineup cards, ticket ladder, partner band, programme slot
+// page now has one ask, sign up your interest (POST /api/interest, own source
+// tag; the newsletter is an optional, unticked box beside it). The 2027 lineup cards, ticket ladder, partner band, programme slot
 // and Event JSON-LD were removed; they are in git history.
 //
 // Restructured 2026-09-11 at Ronny's direct request, to the sections he
@@ -275,7 +275,8 @@ const newsletterHref = site?.data.newsletterHref ?? '/';
     }
 
     <!-- 5. The one ask: sign up your interest for 2028 (2026-12-15, Ronny).
-         Reuses the site's newsletter form; `source` tags these signups. -->
+         Reuses the newsletter form component, but posts to /api/interest;
+         the newsletter is only joined if the visitor ticks the box. -->
     <section class="oddc-sub" id="interest">
       <div class="wrap">
         <div class="oddc-interest flow">
@@ -288,6 +289,9 @@ const newsletterHref = site?.data.newsletterHref ?? '/';
             id="oddferenceInterestForm"
             source="oddference_2028_interest"
             newsletterHref={newsletterHref}
+            endpoint="/api/interest"
+            buttonLabel="Sign up your interest"
+            optInLabel="Also send me the ODD newsletter"
           />
         </div>
       </div>
