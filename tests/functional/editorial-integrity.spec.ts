@@ -309,6 +309,17 @@ test('ODDference 2028 asks for one thing: sign up your interest', async ({ page 
   await expect(page.locator('.spk-card')).toHaveCount(0);
 });
 
+test('/tickets and the 2027 speakers page end at ODDference, and the home page sells nothing for 2027', async ({
+  page,
+}) => {
+  await page.goto('/tickets/');
+  await page.waitForURL(/\/oddference\/#interest$/);
+  await page.goto('/oddference/speakers/');
+  await page.waitForURL(/\/oddference\/$/);
+  await page.goto('/');
+  await expect(page.locator('main')).not.toContainText(/Tanssin|22–23/);
+});
+
 test('Work with ODD uses a collaborative invitation in its contact section', async ({ page }) => {
   await page.goto('/work-with-odd');
   await expect(

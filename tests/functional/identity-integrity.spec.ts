@@ -41,8 +41,6 @@ const ROUTES = [
   '/media',
   '/contact',
   '/privacy',
-  '/tickets',
-  '/tickets/checkout',
   '/tickets/confirmation',
   '/404',
 ];

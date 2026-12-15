@@ -175,7 +175,7 @@ GitHub — ronny-sketch/allthingsodd (canonical repo, version history)
 
 - Never format a person's role, professional title, organisation, discipline or descriptive sentence as a string of words separated by centred dots (middle dot, bullet, bullet operator or similar glyph). **Not even in speaker cards.**
 - Use grammatical English instead: "Futurist, artist and AI ethicist", not "Futurist · Artist · AI ethicist"; "Founder and CEO at Lineage Foresight", not "Founder and CEO · Lineage Foresight".
-- Speaker-role `tag` fields in `src/content/pages/oddference-speakers.json` are checked by the Zod content schema, so CI must reject this formatting if someone reintroduces it.
+- Speaker-role `tag` fields (e.g. in `oddference.json`) are checked by the Zod content schema, so CI must reject this formatting if someone reintroduces it.
 - Treat this as a global editorial preference for new/edited public copy. Existing compact metadata (dates, locations, navigation) has a separate historic design convention; do not extend that convention into speaker roles or prose.
 
 ## CMS rules
@@ -419,6 +419,8 @@ belongs in `../odd-growth-os`, not here. Don't start implementing it in
 this repo; tell the user it belongs to Growth OS and stop.
 
 ## Ticketing architecture
+
+**ODDference 2027 sales are closed (D1 event `closed`, 15.12.2026), and the shop and checkout were removed from this site: `/tickets/` now redirects to `/oddference/#interest`. Only `/tickets/confirmation/` and `/tickets/terms/` remain, for existing buyers. The text below describes the removed shop.**
 
 Added 2026-08-31 (`ops/TICKETING_IMPLEMENTATION_PLAN.md` in
 `../odd-growth-os` is the authoritative build record; this section is the
