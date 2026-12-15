@@ -331,7 +331,13 @@ test('a sent enquiry fires one Lead with its own label, with marketing consent',
       }),
     );
   });
-  await page.route(SUBMIT, (r) => fulfil(r, 200, { ok: true, status: 'delivered' }));
+  await page.route(SUBMIT, (r) =>
+    fulfil(r, 200, {
+      ok: true,
+      status: 'delivered',
+      submission_id: r.request().postDataJSON().submission_id,
+    }),
+  );
   await page.clock.setFixedTime(NOW);
   await page.goto(PAGE);
   await expect(page.locator('#membershipForm')).toHaveAttribute('data-ready', 'true');
