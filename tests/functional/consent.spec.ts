@@ -172,6 +172,14 @@ test('scroll depth, film opens and ticket buttons are measured', async ({ page }
   await expect.poll(() => page.evaluate(() => typeof window.gtag)).toBe('function');
   // Keep the click on this page, so its dataLayer can still be read.
   await page.evaluate(() => document.addEventListener('click', (e) => e.preventDefault()));
+  // /oddference no longer carries ticket buttons (2028 page), so add one:
+  // the listener is delegated, and any link to /tickets must be measured.
+  await page.evaluate(() => {
+    const a = document.createElement('a');
+    a.href = '/tickets';
+    a.textContent = 'Tickets';
+    document.body.append(a);
+  });
   await page.locator('a[href^="/tickets"]').first().click();
   await expect
     .poll(async () => (await eventsNamed(page, 'cta_click')).map((p) => p.cta_id))

@@ -4,7 +4,6 @@ import {
   PUBLIC_HOSTS,
   STRIPE_PUBLISHABLE_KEY,
 } from '../../src/scripts/tickets/config';
-import { page as content } from '../content';
 
 // The sale gate — see salesEnabled()'s comment in
 // src/scripts/tickets/config.ts for the incident this exists to prevent.
@@ -82,7 +81,8 @@ const CATALOG = {
       taxRateBps: 2550,
       maxPerOrder: 10,
       admissionsPerUnit: 1,
-      benefits: [content('oddference').tickets[0].benefits[0]],
+      // copy-pin: mocked backend response; the benefit text as the real catalogue returns it, not page copy
+      benefits: ['Full ODDference 2027 access'],
       availableToPurchase: 10,
     },
   ],
@@ -167,49 +167,7 @@ test.describe('/tickets with the sale open', () => {
   });
 });
 
-test.describe('/oddference with the sale closed', () => {
-  test('never promises a purchase the checkout cannot complete', async ({ page }) => {
-    await page.route('**/api/tickets/catalog**', (route) =>
-      route.fulfill({ contentType: 'application/json', body: JSON.stringify(CATALOG) }),
-    );
-    await page.goto('/oddference/?sales=closed');
-    await page.locator('#tickets').scrollIntoViewIfNeeded();
-
-    const card = page.locator('[data-ticket-slug="blind-bird"]');
-    // copy-pin: status label written by src/scripts/oddference-tickets.ts, not by the content files
-    await expect(card.locator('.pricing-status')).toHaveText('Not yet on sale');
-    // copy-pin: closed-sale label written by the sync script (src/scripts/oddference-tickets.ts), not by the content files
-    await expect(card.locator('a.pill')).toHaveText('See ticket details');
-    await expect(card.locator('a.pill')).not.toHaveText(/buy/i);
-    // The badge states a sale deadline ("Available until 1 Nov 2026"). On a
-    // sale that has not opened, that reads as "you can buy until then".
-    await expect(card.locator('.pricing-badge')).toBeHidden();
-    // The price is still the whole point of the card.
-    expect((await card.locator('.pricing-price').textContent())?.replace(/[^0-9]/g, '')).toBe(
-      '299',
-    );
-  });
-
-  test('the no-JS fallback fails closed', async ({ browser }) => {
-    // What a crawler and a reader with no JavaScript see: the server-rendered
-    // content, with no catalogue sync to correct it. It must under-promise.
-    const ctx = await browser.newContext({ javaScriptEnabled: false });
-    const page = await ctx.newPage();
-    await page.goto('/oddference/');
-    // No status at all: the HTML can't know if the sale is open or sold out,
-    // and "Not yet on sale" was false once it opened (19.10.2026). The live
-    // tier is Early Bird since Blind Bird ended (1.12.2026); Blind Bird's
-    // "Sold out" is final, so the fallback may say it.
-    const card = page.locator('[data-ticket-slug="early-bird"]');
-    await expect(card.locator('.pricing-status')).toBeHidden();
-    // The build-time label, as the editor wrote it.
-    await expect(card.locator('a.pill')).toHaveText(
-      content('oddference').tickets.find((t: any) => t.syncSlug === 'early-bird').ctaLabel,
-    );
-    await expect(card.locator('a.pill')).not.toHaveText(/buy/i);
-    await ctx.close();
-  });
-
+test.describe('/tickets without JavaScript', () => {
   test('/tickets tells a no-JS reader where the prices are', async ({ browser }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false });
     const page = await ctx.newPage();
