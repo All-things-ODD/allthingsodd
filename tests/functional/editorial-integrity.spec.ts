@@ -3,6 +3,9 @@ import { page as content } from '../content';
 
 const home = content('index');
 const oddference = content('oddference');
+const speakers = content('oddference-speakers').lineup.speakers;
+// The text a speaker card shows on its back: the public bio, else the hub bio.
+const bio = (s: any) => s.publicBio ?? s.body;
 const questions = oddference.faq.map((item: any) => item.question);
 
 // Guards the specific editorial facts that drifted between merged branches
@@ -187,20 +190,22 @@ test('nothing user-facing still advertises the retired production domain', async
   }
 });
 
-test('ODDference shows its approved seven-question FAQ after the sign-up', async ({ page }) => {
+test('ODDference shows its approved eight-question FAQ after tickets and partnerships', async ({
+  page,
+}) => {
   await page.goto('/oddference');
 
   const faq = page.locator('#faq');
   await expect(faq.getByRole('heading', { name: 'Frequently asked questions' })).toBeVisible();
-  await expect(faq.locator('details')).toHaveCount(7);
+  await expect(faq.locator('details')).toHaveCount(8);
 
   await expect(faq.locator('summary')).toHaveText(questions);
 
   const positions = await page.evaluate(() => ({
-    interest: document.getElementById('interest')?.getBoundingClientRect().top,
+    tickets: document.getElementById('tickets')?.getBoundingClientRect().top,
     faq: document.getElementById('faq')?.getBoundingClientRect().top,
   }));
-  expect(positions.faq).toBeGreaterThan(positions.interest ?? Infinity);
+  expect(positions.faq).toBeGreaterThan(positions.tickets ?? Infinity);
 
   const firstItem = faq.locator('details').first();
   await expect(firstItem).not.toHaveAttribute('open', '');
@@ -209,7 +214,7 @@ test('ODDference shows its approved seven-question FAQ after the sign-up', async
   await expect(firstItem).toContainText(oddference.faq[0].answer);
 });
 
-test('ODDference shows the 2026 speaker banner after its three themes, before the sign-up, and omits the former session list', async ({
+test('ODDference shows the 2026 speaker banner after its three themes and omits the former session list', async ({
   page,
 }) => {
   await page.goto('/oddference');
@@ -219,16 +224,78 @@ test('ODDference shows the 2026 speaker banner after its three themes, before th
   const order = await page.evaluate(() => {
     const themes = document.querySelector('.oddc-reasons');
     const past = document.querySelector('.oddc-past-sub');
-    const interest = document.querySelector('#interest');
-    if (!themes || !past || !interest) return null;
+    const tickets = document.querySelector('#tickets');
+    if (!themes || !past || !tickets) return null;
     return {
       themesBeforePast: !!(themes.compareDocumentPosition(past) & Node.DOCUMENT_POSITION_FOLLOWING),
-      pastBeforeInterest: !!(
-        past.compareDocumentPosition(interest) & Node.DOCUMENT_POSITION_FOLLOWING
+      pastBeforeTickets: !!(
+        past.compareDocumentPosition(tickets) & Node.DOCUMENT_POSITION_FOLLOWING
       ),
     };
   });
-  expect(order).toEqual({ themesBeforePast: true, pastBeforeInterest: true });
+  expect(order).toEqual({ themesBeforePast: true, pastBeforeTickets: true });
+});
+
+test('ODDference speaker bios render without mirrored flips on narrow mobile screens', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/oddference');
+  const ada = speakers.find((s: any) => s.link.href.includes('adahparris.com'));
+  const card = page
+    .locator('.spk-card')
+    .filter({ has: page.locator('.spk-name', { hasText: ada.title }) });
+  await expect(card).toHaveCount(1);
+  await expect(card.locator('.spk-front .spk-name')).toBeVisible();
+  await expect(card.locator('.spk-front .spk-hook')).toHaveCount(0);
+  await expect(card.locator('.spk-back .spk-hook')).not.toBeVisible();
+  await card.locator('.spk-open').click();
+  await expect(card.locator('.spk-back .spk-hook')).toBeVisible();
+  await expect(card.locator('.spk-bio')).toBeVisible();
+  await expect(card.getByRole('link', { name: /adahparris\.com/ })).toBeVisible();
+  const geometry = await card.evaluate((element) => {
+    const front = element.querySelector<HTMLElement>('.spk-front')!;
+    const back = element.querySelector<HTMLElement>('.spk-back')!;
+    const flip = element.querySelector<HTMLElement>('.spk-flip')!;
+    return {
+      frontBottom: front.getBoundingClientRect().bottom,
+      bioTop: back.getBoundingClientRect().top,
+      flipTransform: getComputedStyle(flip).transform,
+      backTransform: getComputedStyle(back).transform,
+      fullHeight: element.getBoundingClientRect().height,
+      frontHeight: front.getBoundingClientRect().height,
+    };
+  });
+  expect(geometry.flipTransform).toBe('none');
+  expect(geometry.backTransform).toBe('none');
+  expect(geometry.fullHeight).toBeGreaterThan(0);
+  await card.locator('.spk-close').click();
+  await expect(card.locator('.spk-front .spk-name')).toBeVisible();
+  await expect(card.locator('.spk-back .spk-hook')).not.toBeVisible();
+});
+
+test('ODDference speakers have public relevance hooks and mobile-readable biographies', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/oddference');
+  const hooks = page.locator('.spk-card .spk-hook');
+  await expect(hooks).toHaveCount(speakers.length);
+  await expect(hooks.first()).toHaveText(speakers[0].publicHook);
+  await expect(hooks.nth(1)).toHaveText(speakers[1].publicHook);
+  await expect(page.locator('.spk-card .spk-bio')).toHaveCount(speakers.length);
+  await expect(page.locator('.spk-card .spk-bio').first()).toContainText(bio(speakers[0]));
+  await expect(page.locator('.spk-card .spk-bio').last()).toContainText(bio(speakers[speakers.length - 1]));
+
+  const first = page.locator('.spk-card').first();
+  await expect(first.locator('.spk-front .spk-hook')).toHaveCount(0);
+  await expect(first.locator('.spk-back .spk-hook')).not.toBeVisible();
+  await first.locator('.spk-open').click();
+  await expect(first.locator('.spk-back .spk-hook')).toBeVisible();
+  expect(
+    await first.locator('.spk-back').evaluate((element) => getComputedStyle(element).transform),
+  ).toBe('none');
 });
 
 test('ODDference rolls historical organisation logos directly under the past speakers in the opposite direction', async ({
@@ -254,9 +321,7 @@ test('ODDference rolls historical organisation logos directly under the past spe
   await expect(logos.locator('.oddc-past-logo-track')).toHaveCSS('animation-direction', 'normal');
   await expect(banner.locator('.oddc-past-track')).toHaveCSS('animation-direction', 'reverse');
   const equalLoop = await logos.locator('.oddc-past-logo-list').evaluateAll((lists) => {
-    return (
-      Math.abs(lists[0].getBoundingClientRect().width - lists[1].getBoundingClientRect().width) < 1
-    );
+    return Math.abs(lists[0].getBoundingClientRect().width - lists[1].getBoundingClientRect().width) < 1;
   });
   expect(equalLoop).toBe(true);
   await page.setViewportSize({ width: 390, height: 844 });
@@ -266,47 +331,253 @@ test('ODDference rolls historical organisation logos directly under the past spe
   await expect(logos).toHaveCSS('overflow-x', 'auto');
 });
 
-test('ODDference archive photos are monochrome', async ({ page }) => {
+test('ODDference archive photos are monochrome and outdated ticket copy is removed', async ({
+  page,
+}) => {
   await page.goto('/oddference');
   const past = page.locator('.oddc-past-card img').first();
   await expect(past).toBeVisible();
   expect(await past.evaluate((img) => getComputedStyle(img).filter)).toContain('grayscale(1)');
+  const current = page.locator('.spk-front.has-photo img').first();
+  expect(await current.evaluate((img) => getComputedStyle(img).filter)).not.toContain(
+    'grayscale(1)',
+  );
   await expect(page.getByRole('heading', { name: oddference.concept.headline })).toBeVisible();
-  await expect(
-    page.getByRole('heading', { name: oddference.interest.headline, level: 2 }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: oddference.ticketsHeading })).toBeVisible();
   await expect(page.locator('#faq summary')).toContainText(questions);
 });
 
-test('ODDference places the aftermovie after the sign-up and before the FAQ', async ({ page }) => {
+test('ODDference public speaker positioning follows the submitted speaker bios', async ({
+  page,
+}) => {
+  await page.goto('/oddference');
+  const cards = page.locator('.spk-card');
+  await expect(cards).toHaveCount(speakers.length);
+  expect(speakers).toHaveLength(8);
+  for (const i of speakers.map((_: any, index: number) => index)) {
+    await expect(cards.nth(i).locator('.spk-hook')).toHaveText(speakers[i].publicHook);
+    await expect(cards.nth(i).locator('.spk-bio')).toContainText(bio(speakers[i]));
+  }
+});
+
+test('ODDference speaker website links open their destinations on desktop and mobile', async ({ page, context }) => {
+  test.setTimeout(90000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/oddference');
+  // Exercise the real consent choice so the banner does not intercept the
+  // link on a small viewport. Do not remove the overlay or force the click.
+  await page.locator('#consentReject').click();
+  await expect(page.locator('#consentBanner')).not.toBeVisible();
+  const cards = page.locator('.spk-card');
+  for (let i = 0; i < speakers.length; i++) {
+    const card = cards.nth(i);
+    const destination = new URL(speakers[i].link.href).href;
+    // Intercept the external request, not the click. A real user click must
+    // open a new tab at the configured destination without relying on third-party uptime.
+    await context.route(destination, (route) => route.fulfill({ contentType: 'text/html', body: '<title>Speaker website</title>' }));
+    const link = card.locator('.spk-link');
+    await card.scrollIntoViewIfNeeded();
+    await card.hover();
+    // The full biography can exceed the viewport. Keep the reverse open
+    // while scrolling the native link into view, as keyboard focus does.
+    await card.focus();
+    await link.scrollIntoViewIfNeeded();
+    await link.hover();
+    await expect
+      .poll(async () => {
+        return link.evaluate((element) => {
+          const rect = element.getBoundingClientRect();
+          const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+          return hit === element || element.contains(hit);
+        });
+      }, { message: `${speakers[i].title}: visible speaker link receives pointer events` })
+      .toBe(true);
+    const [popup] = await Promise.all([
+      page.waitForEvent('popup'),
+      link.click(),
+    ]);
+    await popup.waitForURL(destination);
+    await popup.close();
+    await context.unroute(destination);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/oddference');
+  const first = cards.first();
+  const destination = new URL(speakers[0].link.href).href;
+  await context.route(destination, (route) => route.fulfill({ contentType: 'text/html', body: '<title>Speaker website</title>' }));
+  await first.locator('.spk-open').click();
+  const [popup] = await Promise.all([
+    page.waitForEvent('popup'),
+    first.locator('.spk-link').click(),
+  ]);
+  await popup.waitForURL(destination);
+  await popup.close();
+  await context.unroute(destination);
+});
+
+test('ODDference speaker names keep every word intact inside the portrait', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const width of [320, 390, 641, 834, 1199, 1200, 1366, 1440, 1920, 2560]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/oddference');
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
+    const names = page.locator('.spk-name');
+    await expect(names).toHaveCount(speakers.length);
+    for (let index = 0; index < speakers.length; index++) {
+      const name = names.nth(index);
+      await expect(name).toHaveText(speakers[index].title);
+      const issues = await name.evaluate((element) => {
+        const bounds = element.getBoundingClientRect();
+        return Array.from(element.querySelectorAll('span'))
+          .filter((word) => {
+            const rect = word.getBoundingClientRect();
+            const range = document.createRange();
+            range.selectNodeContents(word);
+            const lines = Array.from(range.getClientRects());
+            return (
+              lines.length !== 1 ||
+              rect.left < bounds.left - 1 ||
+              rect.right > bounds.right + 1 ||
+              lines.some((line) => line.right > bounds.right + 1 || line.left < bounds.left - 1)
+            );
+          })
+          .map((word) => word.textContent);
+      });
+      expect(issues, `${speakers[index].title} at ${width}px`).toEqual([]);
+    }
+  }
+});
+
+test('ODDference speaker biographies and links fit inside the actual card at every width', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const width of [320, 390, 834, 1200, 1366, 1440, 1920, 2560]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/oddference');
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
+    const cards = page.locator('.spk-card');
+    await expect(cards).toHaveCount(speakers.length);
+    // Compare the rendered face AND each text line to the outer clipping
+    // boundary. A scrollHeight check alone misses a wider inner grid track.
+    const problems = await cards.evaluateAll((elements) => {
+      const issues: string[] = [];
+      const tolerance = 2;
+      for (const card of elements) {
+        const element = card as HTMLElement;
+        const back = element.querySelector<HTMLElement>('.spk-back')!;
+        const open = element.querySelector<HTMLButtonElement>('.spk-open')!;
+        const close = element.querySelector<HTMLButtonElement>('.spk-close')!;
+        const name = element.querySelector('.spk-name')?.textContent?.trim() ?? 'Speaker';
+        const stacked = getComputedStyle(open).display !== 'none';
+        if (stacked) open.click();
+        else element.focus({ preventScroll: true });
+
+        const outer = element.getBoundingClientRect();
+        const face = back.getBoundingClientRect();
+        const style = getComputedStyle(back);
+        const left = face.left + parseFloat(style.paddingLeft) + parseFloat(style.borderLeftWidth);
+        const right = face.right - parseFloat(style.paddingRight) - parseFloat(style.borderRightWidth);
+        const top = face.top + parseFloat(style.paddingTop) + parseFloat(style.borderTopWidth);
+        const bottom = face.bottom - parseFloat(style.paddingBottom) - parseFloat(style.borderBottomWidth);
+        if (
+          Math.abs(face.left - outer.left) > tolerance ||
+          Math.abs(face.right - outer.right) > tolerance ||
+          face.bottom > outer.bottom + tolerance ||
+          face.top < outer.top - tolerance ||
+          back.scrollWidth - back.clientWidth > tolerance ||
+          back.scrollHeight - back.clientHeight > tolerance
+        ) {
+          issues.push(`${name}: face or content overflows card`);
+        }
+        for (const part of back.querySelectorAll('.spk-back-name, .spk-hook, .spk-bio, .spk-link')) {
+          const range = document.createRange();
+          range.selectNodeContents(part);
+          const lines = Array.from(range.getClientRects());
+          if (
+            lines.length === 0 ||
+            lines.some(
+              (line) =>
+                line.left < left - tolerance ||
+                line.right > right + tolerance ||
+                line.top < top - tolerance ||
+                line.bottom > bottom + tolerance,
+            )
+          ) {
+            issues.push(`${name}: ${part.className} crosses the padded card boundary`);
+          }
+        }
+        if (stacked) close.click();
+        else element.blur();
+      }
+      return issues;
+    });
+    expect(problems, `Speaker cards at ${width}px`).toEqual([]);
+  }
+});
+
+test('ODDference portrait framing is independent of the height of long biographies', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const width of [390, 834, 1200, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/oddference');
+    const photos = page.locator('.spk-photo');
+    await expect(photos).toHaveCount(speakers.length);
+    const issues = await photos.evaluateAll((elements) => {
+      const problems: string[] = [];
+      for (const photo of elements) {
+        const card = photo.closest('.spk-card')!;
+        const front = photo.closest('.spk-front')!;
+        const img = photo.querySelector('img')!;
+        const bounds = photo.getBoundingClientRect();
+        const face = front.getBoundingClientRect();
+        const name = card.querySelector('.spk-name')?.textContent?.trim() ?? 'Speaker';
+        if (
+          Math.abs(bounds.width - face.width) > 2 ||
+          Math.abs(bounds.top - face.top) > 2 ||
+          Math.abs(bounds.height - Math.min(face.height, face.width * 1.5)) > 2 ||
+          getComputedStyle(img).objectFit !== 'cover' ||
+          getComputedStyle(photo).overflow !== 'hidden'
+        ) {
+          problems.push(name);
+        }
+      }
+      return problems;
+    });
+    expect(issues, `Portrait framing at ${width}px`).toEqual([]);
+  }
+});
+
+test('ODDference keeps speaker questions on the reverse and places the aftermovie after tickets', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/oddference');
+  const cards = page.locator('.spk-card');
+  await expect(cards).toHaveCount(speakers.length);
+  await expect(cards.locator('.spk-front .spk-hook')).toHaveCount(0);
+  await expect(cards.locator('.spk-back .spk-hook')).toHaveCount(speakers.length);
+  await expect(cards.first().locator('.spk-front .spk-name')).toBeVisible();
   const order = await page.evaluate(() => {
-    const interest = document.querySelector('#interest');
+    const tickets = document.querySelector('#tickets');
     const film = document.querySelector('.aftermovie-feature');
     const faq = document.querySelector('#faq');
-    if (!interest || !film || !faq) return null;
+    if (!tickets || !film || !faq) return null;
     return {
-      aftermovieAfterInterest: !!(
-        interest.compareDocumentPosition(film) & Node.DOCUMENT_POSITION_FOLLOWING
+      aftermovieAfterTickets: !!(
+        tickets.compareDocumentPosition(film) & Node.DOCUMENT_POSITION_FOLLOWING
       ),
       aftermovieBeforeFaq: !!(film.compareDocumentPosition(faq) & Node.DOCUMENT_POSITION_FOLLOWING),
     };
   });
-  expect(order).toEqual({ aftermovieAfterInterest: true, aftermovieBeforeFaq: true });
-});
-
-test('ODDference 2028 asks for one thing: sign up your interest', async ({ page }) => {
-  await page.goto('/oddference');
-  const links = page.locator('header.oddfest-hero a');
-  await expect(links).toHaveCount(1);
-  await expect(links.first()).toHaveText(oddference.primaryCta.label);
-  await expect(links.first()).toHaveAttribute('href', '#interest');
-  const form = page.locator('#interest form[data-source="oddference_2028_interest"]');
-  await expect(form).toHaveCount(1);
-  await expect(form.locator('input[type="email"]')).toHaveCount(1);
-  await expect(page.locator('#tickets')).toHaveCount(0);
-  await expect(page.locator('.spk-card')).toHaveCount(0);
+  expect(order).toEqual({ aftermovieAfterTickets: true, aftermovieBeforeFaq: true });
 });
 
 test('Work with ODD uses a collaborative invitation in its contact section', async ({ page }) => {

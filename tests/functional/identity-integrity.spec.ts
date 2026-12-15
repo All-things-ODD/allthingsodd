@@ -305,7 +305,7 @@ test('ODDference is positioned as where creative expertise meets business and so
     );
   }
   await page.goto('/oddference');
-  await expect(page).toHaveTitle(/^ODDference 2028/);
+  await expect(page).toHaveTitle(/^ODDference 2027/);
   await expect(page.locator('h1')).toContainText(content('oddference').title);
   // copy-pin: the approved ODDference positioning line (decision of 2026-09-28, named in this test's title)
   const POSITIONING = 'Where creative expertise meets business and society.';
