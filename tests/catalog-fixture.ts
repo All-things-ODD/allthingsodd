@@ -1,5 +1,5 @@
 // A fixed GET /api/tickets/catalog response (moved here 2026-10-05 from
-// oddference-tickets.spec.ts so the visual suite can use it too). The
+// ticket-shop-copy.spec.ts so the visual suite can use it too). The
 // /oddference ticket cards hydrate from the live catalogue, so a test that
 // let the real request through would be asserting the state of production
 // on the day it ran.

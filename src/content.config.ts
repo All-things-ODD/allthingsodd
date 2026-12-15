@@ -1123,11 +1123,9 @@ const pages = defineCollection({
             items: z.array(z.object({ name: z.string(), logo: image() })),
           })
           .optional(),
-        ticketsHeading: z.string(),
-        // The 2027 speaker cloud's words (2026-12-02). The names are not here:
-        // they are `lineup.speakers` in oddference-speakers.json, the one list
-        // of speakers who have said yes, so the two pages cannot disagree.
-        lineupIntro: z.object({ eyebrow: z.string(), headline: z.string(), more: z.string() }),
+        // The page's one ask since 2026-12-15 (ODDference moved to 2028):
+        // the words above the sign-up form.
+        interest: z.object({ eyebrow: z.string(), headline: z.string(), body: z.string() }),
         // Kept for a real future 2027 programme (ProgrammeList is exactly
         // what it'll need) — ships empty, same "don't invent it" rule as
         // oddfest.examples. Not rendered while empty.
@@ -1158,12 +1156,6 @@ const pages = defineCollection({
             }),
           )
           .optional(),
-        // The active Blind Bird ticket only — ships with exactly one tier.
-        // No invented checkout URL (see oddference.json's own comment on
-        // each tier's href); the future Early Bird/Standard/Late ladder
-        // stays out of both the content and this array until it's live.
-        tickets: z.array(pricingTier).optional(),
-        partnershipCta: cta,
         // The page's FAQ (2026-09-11), same `faqItem` shape and same
         // FAQList component ODDfest and ODDspace use. Answers are held to
         // the same standard as the rest of this file: only what is actually
