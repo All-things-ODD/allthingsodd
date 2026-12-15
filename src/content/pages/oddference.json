@@ -2,16 +2,16 @@
   "_template": "oddference",
   "_slug": "oddference",
   "seo": {
-    "title": "ODDference 2027 — Unlocking the Creative & Cultural Advantage | All Things ODD",
-    "description": "What can business learn from art, culture and creative industries? A two-day conference at Tanssin talo, Helsinki, on 22–23 April 2027.",
+    "title": "ODDference returns in spring 2028 | All Things ODD",
+    "description": "ODDference returns in spring 2028. Join the list and you'll hear the date first.",
     "ogImage": "/og/oddference.jpg"
   },
-  "eyebrow": "ODDference · 2027",
-  "title": "Unlocking the Creative & Cultural Advantage",
-  "meta": "Tanssin talo · 22–23 April 2027",
+  "eyebrow": "ODDference · Returns in spring 2028",
+  "title": "ODDference returns in spring 2028.",
+  "meta": "Returns in spring 2028",
   "primaryCta": {
-    "label": "Get your ticket",
-    "href": "/tickets/"
+    "label": "Join the list",
+    "href": "#returns"
   },
   "secondaryCta": {
     "label": "Partner with ODDference",
@@ -21,10 +21,17 @@
     "video": "/video/oddference-2026-aftermovie-preview.mp4",
     "poster": "../../assets/video/oddference-2026-poster.jpg"
   },
+  "returns": {
+    "eyebrow": "The list",
+    "headline": "Hear the date first.",
+    "lede": "We're giving 2027 to ODDspace, ODDfest week and School of ODD, and bringing the conference back in spring 2028. Join the list and you'll hear the date first.",
+    "listLabel": "Join the list",
+    "ticketHolder": "Already have a ticket? It's valid for ODDference 2028 at the price you paid. Rather have your money back? Email hello@oddfest.co and it's done."
+  },
   "concept": {
     "eyebrow": "The premise",
     "headline": "What can business and society learn from creative and cultural expertise?",
-    "body": "Creativity shapes what people notice, desire, remember and care about. Culture shapes what people value, how they behave and where they feel they belong. Yet creative and cultural expertise is still too often treated as decoration, entertainment or inspiration — brought in after the important decisions have already been made.\n\nODDference starts from a different premise. For two days at Tanssin talo, artists, creative practitioners and cultural thinkers come together with leaders from business and society — exploring how different ways of thinking, creating and experiencing the world can open up new possibilities."
+    "body": "Creativity shapes what people notice, desire, remember and care about. Culture shapes what people value, how they behave and where they feel they belong. Yet creative and cultural expertise is still too often treated as decoration, entertainment or inspiration — brought in after the important decisions have already been made.\n\nODDference starts from a different premise. For two days, artists, creative practitioners and cultural thinkers come together with leaders from business and society — exploring how different ways of thinking, creating and experiencing the world can open up new possibilities."
   },
   "reasonsIntro": {
     "eyebrow": "The agenda",
@@ -221,11 +228,6 @@
       "image": "../../assets/speakers/elina-sievanen.jpg"
     }
   ],
-  "lineupIntro": {
-    "eyebrow": "THE LINEUP",
-    "headline": "MEET THE MINDS BEHIND THE IDEAS",
-    "more": ""
-  },
   "sessionHighlights": [
     {
       "format": "With",
@@ -318,60 +320,6 @@
     "film": "/video/oddference-2026-aftermovie.mp4"
   },
   "programme": [],
-  "tickets": [
-    {
-      "name": "Blind Bird",
-      "syncSlug": "blind-bird",
-      "audience": "The lowest price",
-      "description": "For those who believed in ODDference before the full picture emerged.",
-      "price": "€299",
-      "priceNote": "+ VAT 25.5%",
-      "benefits": [
-        "Full ODDference 2027 access",
-        "Our lowest ticket price — guaranteed",
-        "Programme updates as they’re announced"
-      ],
-      "status": "Sold out",
-      "ctaLabel": "See ticket details",
-      "href": "/tickets/",
-      "locked": true,
-      "badgeLabel": "Until 1 Dec 2026 or sold out",
-      "noteLink": {
-        "label": "Questions before booking? Email hello@oddfest.co",
-        "href": "mailto:hello@oddfest.co"
-      }
-    },
-    {
-      "name": "Early Bird",
-      "syncSlug": "early-bird",
-      "audience": "The second tier",
-      "description": "Secure your place early and save €100 compared to the regular ticket price.",
-      "price": "€399",
-      "priceNote": "+ VAT 25.5%",
-      "benefits": [
-        "Full ODDference 2027 access"
-      ],
-      "ctaLabel": "See ticket details",
-      "href": "/tickets/",
-      "recommended": true,
-      "badgeLabel": "Until 1 February"
-    },
-    {
-      "name": "ODD Bird",
-      "syncSlug": "regular",
-      "audience": "Regular price",
-      "description": "Your ticket to two days of unexpected perspectives and extraordinary encounters.",
-      "price": "€499",
-      "priceNote": "+ VAT 25.5%",
-      "status": "Available later",
-      "benefits": [
-        "Full ODDference 2027 access"
-      ],
-      "ctaLabel": "See tickets",
-      "href": "/tickets/",
-      "locked": true
-    }
-  ],
   "partnershipCta": {
     "eyebrow": "For partners",
     "title": "What could your organisation bring to ODDference?",
@@ -389,7 +337,7 @@
     },
     {
       "kind": "meta",
-      "text": "Tickets & prices"
+      "text": "Returns in spring 2028"
     },
     {
       "kind": "meta",
@@ -403,7 +351,7 @@
     },
     {
       "kind": "meta",
-      "text": "2027"
+      "text": "2028"
     },
     {
       "kind": "logo"
@@ -436,16 +384,11 @@
     },
     {
       "question": "What can I expect from the programme?",
-      "answer": "Relevance, Connection and Reinvention are the three questions guiding ODDference 2027 — not separate ticketed tracks.\n\nThe programme is taking shape around the people and expertise we’re bringing together. You can explore the confirmed 2027 speakers and watch the 2026 aftermovie to get a feel for the event while sessions are being developed."
-    },
-    {
-      "question": "Why book before the full programme is announced?",
-      "answer": "Booking before 1 February saves you €100 compared to the regular ticket price.\n\nWe're announcing speakers and sessions as they're confirmed. Explore the announced speakers and the questions they'll bring to ODDference to see whether the event is right for you."
+      "answer": "Relevance, Connection and Reinvention are the three questions guiding ODDference, not separate ticketed tracks.\n\nThe 2028 programme is not set yet. Watch the 2026 aftermovie to get a feel for the event."
     },
     {
       "question": "Where and when does ODDference take place?",
-      "answer": "ODDference takes place on 22–23 April 2027 at Tanssin talo (Dance House Helsinki).\n\nYour ticket gives you access to both conference days. You can find the current ticket options and purchasing details on our ticket page. For organisational bookings or invoicing, contact hello@oddfest.co."
+      "answer": "ODDference returns in spring 2028. The date and venue come first to people on the list."
     }
-  ],
-  "ticketsHeading": "Secure your seat"
+  ]
 }

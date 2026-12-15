@@ -11,12 +11,12 @@
 //   which the event info pack names). Three addresses for one building is real;
 //   giving the place its own entity keeps search engines and AI answers from
 //   merging them into the wrong one.
-// - ODDference 2027, an event whose dates and venue are confirmed across the
-//   site (22–23 April 2027, Tanssin talo) and on sale. Tanssin talo's address
-//   is Kaapeliaukio 3, Helsinki, as Tanssin talo's own site states (checked
-//   2026-12-02). No `offers`: prices come from the ticket API at runtime and are
-//   ex-VAT, and Google wants the lowest price including fees, so a static
-//   number here would be the drift oddference-tickets.ts exists to prevent.
+// - ODDference, postponed (2026-12-15): it skips 2027 and returns in spring 2028, with
+//   no new date yet. Google's rule for that case is `EventPostponed` with
+//   `previousStartDate`, and startDate/endDate left as they were. No `offers`:
+//   nothing is on sale. Tanssin talo's address is Kaapeliaukio 3, Helsinki, as
+//   Tanssin talo's own site states (checked 2026-12-02); it stays because Google
+//   requires a location, though the page names no venue.
 //
 // What this does not do: Google's event search experience is not offered in
 // Finland (Google Search Central, Event structured data, checked 2026-12-02),
@@ -49,18 +49,19 @@ export function oddspacePlace(siteUrl: string, ogImage?: string): JsonLd {
   };
 }
 
-export function oddference2027(siteUrl: string, description: string, ogImage?: string): JsonLd {
+export function oddferenceEvent(siteUrl: string, ogImage?: string): JsonLd {
   return {
     '@context': 'https://schema.org',
     '@type': 'BusinessEvent',
-    '@id': `${siteUrl}/oddference/#event-2027`,
-    name: 'ODDference 2027',
-    description,
+    '@id': `${siteUrl}/oddference/#event`,
+    name: 'ODDference',
+    description: 'ODDference returns in spring 2028.',
     url: `${siteUrl}/oddference/`,
     ...(ogImage && { image: new URL(ogImage, `${siteUrl}/`).toString() }),
+    previousStartDate: '2027-04-22',
     startDate: '2027-04-22',
     endDate: '2027-04-23',
-    eventStatus: 'https://schema.org/EventScheduled',
+    eventStatus: 'https://schema.org/EventPostponed',
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     location: {
       '@type': 'Place',

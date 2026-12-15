@@ -1123,11 +1123,16 @@ const pages = defineCollection({
             items: z.array(z.object({ name: z.string(), logo: image() })),
           })
           .optional(),
-        ticketsHeading: z.string(),
-        // The 2027 speaker cloud's words (2026-12-02). The names are not here:
-        // they are `lineup.speakers` in oddference-speakers.json, the one list
-        // of speakers who have said yes, so the two pages cannot disagree.
-        lineupIntro: z.object({ eyebrow: z.string(), headline: z.string(), more: z.string() }),
+        // 2028 return notice (2026-12-15): ODDference takes 2027 off. `lede` sits
+        // under the hero h1, `headline` and the list form below it, and
+        // `ticketHolder` is the line for people who already bought.
+        returns: z.object({
+          eyebrow: z.string(),
+          headline: z.string(),
+          lede: z.string(),
+          listLabel: z.string(),
+          ticketHolder: z.string(),
+        }),
         // Kept for a real future 2027 programme (ProgrammeList is exactly
         // what it'll need) — ships empty, same "don't invent it" rule as
         // oddfest.examples. Not rendered while empty.

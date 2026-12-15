@@ -152,7 +152,7 @@ function eventsNamed(page: Page, name: string) {
   );
 }
 
-test('scroll depth, film opens and ticket buttons are measured', async ({ page }) => {
+test('scroll depth and film opens are measured', async ({ page }) => {
   await page.goto('/');
   await page.locator('#consentAccept').click();
   await expect.poll(() => page.evaluate(() => typeof window.gtag)).toBe('function');
@@ -167,15 +167,6 @@ test('scroll depth, film opens and ticket buttons are measured', async ({ page }
   const [start] = await eventsNamed(page, 'video_start');
   expect(start.video_title).toBeTruthy();
   expect(start.video_url).toMatch(/\.mp4$/);
-
-  await page.goto('/oddference');
-  await expect.poll(() => page.evaluate(() => typeof window.gtag)).toBe('function');
-  // Keep the click on this page, so its dataLayer can still be read.
-  await page.evaluate(() => document.addEventListener('click', (e) => e.preventDefault()));
-  await page.locator('a[href^="/tickets"]').first().click();
-  await expect
-    .poll(async () => (await eventsNamed(page, 'cta_click')).map((p) => p.cta_id))
-    .toContain('tickets');
 });
 
 // Replaces the two Google Calendar tests this file carried until 2026-09-11,

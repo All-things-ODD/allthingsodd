@@ -413,29 +413,29 @@ const oddfest = num1([
   },
 ]);
 
-// ODDference 2027: a different kind of business conference. Three reasons, the mystery, the offer.
+// ODDference (returns in spring 2028; date, venue and ticket lines replaced 15 Dec 2026): a different kind of business conference. Three reasons, the mystery, the offer.
 const ferCover = `${A}/oddfest-2026/blomqvist-piano-beams.jpg`;
 const ferSeats = `${I}/oddference-audience-seats.jpg`; // the Bio Rex audience: LinkedIn and the three-part post
 const ferCard = `${A}/mosaic/13-55344942531.jpg`;
 const oddference = num1([
   {
-    alt: 'A pianist under beams of stage light. ODDference, 22–23 April 2027, Tanssin talo, Helsinki: a different kind of business conference. Photo: @flyingwhalefv.',
+    alt: 'A pianist under beams of stage light. ODDference returns in spring 2028: a different kind of business conference. Photo: @flyingwhalefv.',
     flag: 'Credit: the site has no credit for blomqvist-piano-beams; @flyingwhalefv shot the rest of that folder. Check before posting.',
     credit: by('@flyingwhalefv'),
     html: cover({
       img: ferCover,
-      dateline: 'ODDference · 22–23 April 2027 · Tanssin talo, Helsinki',
+      dateline: 'ODDference · Returns in spring 2028',
       title: 'A different kind of business conference',
       t: 1.9,
       credit: '@flyingwhalefv',
     }),
   },
   {
-    alt: 'Text on Ink. In 2027, we’re taking ODDference further. ODDference moves to Tanssin talo and sharpens the idea: a business conference shaped by creative expertise, both on stage and in how the whole experience is built. Fewer, stronger sessions. More deliberate encounters. And more of the conference you simply have to experience in the room.',
+    alt: 'Text on Ink. ODDference takes 2027 off and returns in spring 2028. We’re sharpening the idea: a business conference shaped by creative expertise, both on stage and in how the whole experience is built. Fewer, stronger sessions. More deliberate encounters. And more of the conference you simply have to experience in the room.',
     credit: null,
     html: tx({
-      lead: 'In 2027, we’re taking ODDference further.',
-      body: 'ODDference moves to Tanssin talo and sharpens the idea: a business conference shaped by creative expertise, both on stage and in how the whole experience is built.\n\nFewer, stronger sessions. More deliberate encounters. And more of the conference you simply have to experience in the room.',
+      lead: 'ODDference takes 2027 off and returns in spring 2028.',
+      body: 'We’re sharpening the idea: a business conference shaped by creative expertise, both on stage and in how the whole experience is built.\n\nFewer, stronger sessions. More deliberate encounters. And more of the conference you simply have to experience in the room.',
     }),
   },
   {
@@ -488,11 +488,10 @@ const oddference = num1([
     }),
   },
   {
-    alt: 'A Paper card: ODDference 2027, 22–23 April. Blind Bird tickets now available, €299 + VAT until 1 December or sold out. The ODD mark filled with a photo of people around wooden sculptures. Read more at: allthingsodd.co/oddference',
-    flag: BLIND,
+    alt: 'A Paper card: ODDference returns in spring 2028. The ODD mark filled with a photo of people around wooden sculptures. Read more at: allthingsodd.co/oddference',
     credit: by('Julius Töyrylä'),
     html: card({
-      top: 'ODDference 2027, 22–23 April\n\nBlind Bird tickets now available\n€299 + VAT until 1&nbsp;December or sold out',
+      top: 'ODDference\nreturns in spring 2028',
       fill: ferCard,
       url: 'allthingsodd.co/oddference',
     }),
@@ -808,11 +807,11 @@ const liFest = num1([
 
 const liFerence = num1([
   {
-    alt: 'An audience in dark cinema seats at Bio Rex. ODDference 2027, 22–23 April, Tanssin talo, Helsinki: what can business learn from creative expertise? Photo: Yoanna Rönnqvist.',
+    alt: 'An audience in dark cinema seats at Bio Rex. ODDference returns in spring 2028: what can business learn from creative expertise? Photo: Yoanna Rönnqvist.',
     credit: by('Yoanna Rönnqvist'),
     html: cover({
       img: ferSeats,
-      dateline: 'ODDference 2027 · 22–23 April · Tanssin talo, Helsinki',
+      dateline: 'ODDference · Returns in spring 2028',
       title: 'What can business learn from creative expertise?',
       t: 1.9,
       credit: 'Yoanna Rönnqvist',
@@ -845,23 +844,21 @@ const liFerence = num1([
     html: ph({ win: `${I}/oddference-speaker-laptop.jpg`, lobe: 1, point: 'Experience it.' }),
   },
   {
-    alt: 'Text on Ink. €299. Blind Bird, plus VAT 13.5 %, until 1 December 2026 or sold out. The lowest price ODDference 2027 will be sold at: Early Bird will be €399, the regular ticket €499. Paid by card on the ticket page; if your organisation needs an invoice instead, email hello@oddfest.co. allthingsodd.co/tickets',
-    flag: BLIND,
+    alt: 'Text on Ink. Already have a ticket? It’s valid for ODDference 2028 at the price you paid. Rather have your money back? Email hello@oddfest.co and it’s done. allthingsodd.co/oddference',
     credit: null,
-    html: num({
-      big: '€299',
-      lead: 'Blind Bird, + VAT 13.5 %, until 1 December 2026 or sold out.',
-      body: 'The lowest price ODDference 2027 will be sold at: Early Bird will be €399, the regular ticket €499. Paid by card on the ticket page; if your organisation needs an <b>invoice</b> instead, email hello@oddfest.co.',
-      url: 'allthingsodd.co/tickets',
+    html: tx({
+      lead: 'Already have a ticket? It’s valid for ODDference 2028 at the price you paid.',
+      body: 'Rather have your money back? Email hello@oddfest.co and it’s done.',
+      url: 'allthingsodd.co/oddference',
     }),
   },
   {
-    alt: 'A Paper card: the ODD mark filled with the Bio Rex audience photo. allthingsodd.co/oddference. ODDference 2027, 22–23 April, Tanssin talo, Helsinki.',
+    alt: 'A Paper card: the ODD mark filled with the Bio Rex audience photo. allthingsodd.co/oddference. ODDference returns in spring 2028.',
     credit: by('Yoanna Rönnqvist'),
     html: card({
       fill: ferSeats,
       url: 'allthingsodd.co/oddference',
-      line: 'ODDference 2027 · 22–23 April · Tanssin talo, Helsinki',
+      line: 'ODDference · Returns in spring 2028',
     }),
   },
 ]);
@@ -1185,6 +1182,8 @@ const liFestWhat = num1([
 // ── Week 43, 19–25 Oct 2026 (Ronny, 15 Oct): the two aftermovies as reels, ODDference's
 // venue, and a recap of ODDspace. Facts from allthingsodd.co on 16 Oct; Aki's model throughout.
 
+// WITHDRAWN 15 Dec 2026: ODDference returns in spring 2028, so the Tanssin talo set below is out of
+// the build list at the bottom. Frames kept for reference only; do not post them.
 // ODDference × Tanssin talo. The page has the dates, the place and the premise; nothing about
 // the building itself, so nothing here either.
 const venueFlag =
@@ -1534,11 +1533,19 @@ export const carousels = [
   ...set(
     [
       { name: 'oddfest-whats-next', title: 'ODDfest 2027', frames: oddfest },
-      { name: 'oddference-whats-next', title: 'ODDference 2027', frames: oddference },
+      {
+        name: 'oddference-whats-next',
+        title: 'ODDference returns in spring 2028',
+        frames: oddference,
+      },
       { name: 'oddspace-whats-next', title: 'ODDspace', frames: oddspace },
       { name: 'odd-vision-mission', title: 'Why ODD exists', frames: vision },
       { name: 'oddfest-story', title: 'ODDfest 2027 · stories', frames: festStory },
-      { name: 'oddference-story', title: 'ODDference 2027 · stories', frames: ferStory },
+      {
+        name: 'oddference-story',
+        title: 'ODDference returns in spring 2028 · stories',
+        frames: ferStory,
+      },
     ],
     'instagram',
     ['a'],
@@ -1571,8 +1578,8 @@ export const carousels = [
       },
       {
         name: 'li-oddference',
-        hook: 'What can business learn from creative expertise? Two days at Tanssin talo, 22–23 April 2027. Blind Bird €299 + VAT until 1 December or sold out; invoices on request.',
-        title: 'ODDference 2027',
+        hook: 'ODDference returns in spring 2028. What can business learn from creative expertise? The date comes first to people on the list.',
+        title: 'ODDference returns in spring 2028',
         frames: liFerence,
       },
       {
@@ -1606,12 +1613,6 @@ export const carousels = [
   // Week 43: node build.mjs --only=w43 (every name below starts with it)
   ...set(
     [
-      { name: 'w43-oddference-tanssin-talo', title: 'ODDference × Tanssin talo', frames: ferVenue },
-      {
-        name: 'w43-oddference-tanssin-talo-story',
-        title: 'ODDference × Tanssin talo · stories',
-        frames: ferVenueStory,
-      },
       { name: 'w43-oddspace-recap', title: 'Lately at ODDspace', frames: spaceRecap },
       {
         name: 'w43-oddspace-recap-story',
@@ -1629,12 +1630,6 @@ export const carousels = [
   ),
   ...set(
     [
-      {
-        name: 'w43-li-oddference-tanssin-talo',
-        hook: 'ODDference 2027 has its venue: Tanssin talo, Helsinki, 22–23 April. Two days where creative practitioners meet business and society as experts, in the middle of ODDfest week. Blind Bird €299 + VAT until 1 December or sold out.',
-        title: 'ODDference × Tanssin talo',
-        frames: liVenue,
-      },
       {
         name: 'w43-li-oddspace-recap',
         hook: 'Between the big weeks, ODDspace in Vallila keeps going: an opening that filled the house, the ODDfest afterparty in September, coffee every Monday and bachata every Friday. Next up: Birds Nest Ambient Festival, 21 November.',

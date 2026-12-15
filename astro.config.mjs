@@ -28,8 +28,11 @@ export default defineConfig({
       // telling crawlers not to index them is a contradiction Search Console
       // reports as "Indexed, though blocked" / "Excluded by noindex" noise,
       // and it would follow the site onto the new domain as day-one errors.
-      // Everything else — the ten real content pages plus /tickets itself —
-      // stays in. Keep in sync with the pages that pass `noindex` to Layout.
+      // 2026-12-15: ODDference returns in spring 2028, so /tickets (now a "sales are
+      // closed" note) and /tickets/terms (kept for existing buyers' refunds,
+      // not a landing page) are out as well.
+      // Everything else — the real content pages — stays in. Keep in sync with
+      // the pages that pass `noindex` to Layout.
       // /brand-book/ is `noindex` for the same reason: a working document
       // for designers, partners and agents, not a page for search (2026-09-18).
       // /impact-report-2026/ is hidden the same way (2026-10-29): `noindex`, no
@@ -42,8 +45,10 @@ export default defineConfig({
       // /oddspace/membership/.
       filter: (page) =>
         ![
+          '/tickets/',
           '/tickets/checkout/',
           '/tickets/confirmation/',
+          '/tickets/terms/',
           '/brand-book/',
           '/impact-report-2026/',
           '/membership/',
