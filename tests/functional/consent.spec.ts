@@ -214,14 +214,14 @@ test('cookie settings in the footer reopens the banner and clears the stored cho
   await page.goto('/');
   await page.locator('#consentAccept').click();
   await expect(page.locator('#consentBanner')).not.toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem('odd_consent_v2'))).not.toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem('odd_consent_v3'))).not.toBeNull();
 
   await page.locator('#consentSettingsLink').click();
   await expect(page.locator('#consentBanner')).toBeVisible();
   // GDPR Article 7(3): withdrawal has to be as easy as consent. Clearing on
   // open is what makes "open it and walk away" fail closed rather than
   // leaving the previous acceptance in place.
-  expect(await page.evaluate(() => localStorage.getItem('odd_consent_v2'))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem('odd_consent_v3'))).toBeNull();
 });
 
 test('per-category choices are stored independently', async ({ page }) => {
@@ -230,35 +230,40 @@ test('per-category choices are stored independently', async ({ page }) => {
   await page.locator('.consent-check[data-category="statistics"]').check();
   await page.locator('#consentSave').click();
 
-  const stored = await page.evaluate(() => localStorage.getItem('odd_consent_v2'));
+  const stored = await page.evaluate(() => localStorage.getItem('odd_consent_v3'));
   expect(stored).not.toBeNull();
   const parsed = JSON.parse(stored!);
   expect(parsed.statistics).toBe(true);
   expect(parsed.preferences).toBe(false);
 });
 
-test('a pre-2026-09-03 stored consent is migrated, not re-asked', async ({ page, context }) => {
-  // A visitor who accepted under the old single-flag format must keep their
-  // answer: re-prompting would be both annoying and a worse legal position
-  // than the consent already given.
+test('a pre-2026-09-03 acceptance is discarded and the banner asks again', async ({
+  page,
+  context,
+}) => {
+  // The old single flag never covered marketing, and the banner now explains
+  // the Meta Pixel, so an acceptance given before that is asked for again.
   await context.addInitScript(() => {
     localStorage.setItem('odd_analytics_consent_v1', 'granted');
   });
   const requests = trackRequests(page);
   await page.goto('/');
 
-  await expect(page.locator('#consentBanner')).not.toBeVisible();
-  await expect
-    .poll(() => requests.filter((url) => GOOGLE_ANALYTICS.test(url)).length)
-    .toBeGreaterThan(0);
+  await expect(page.locator('#consentBanner')).toBeVisible();
+  await page.waitForTimeout(1500);
+  expect(requests.filter((url) => GOOGLE_ANALYTICS.test(url))).toEqual([]);
+  expect(await page.evaluate(() => localStorage.getItem('odd_analytics_consent_v1'))).toBeNull();
+});
 
-  const migrated = await page.evaluate(() => ({
-    v2: localStorage.getItem('odd_consent_v2'),
-    v1: localStorage.getItem('odd_analytics_consent_v1'),
-  }));
-  expect(JSON.parse(migrated.v2!).statistics).toBe(true);
-  // The old key is removed so the migration can only ever run once.
-  expect(migrated.v1).toBeNull();
+test('a pre-2026-09-03 refusal is kept, not re-asked', async ({ page, context }) => {
+  await context.addInitScript(() => {
+    localStorage.setItem('odd_analytics_consent_v1', 'denied');
+  });
+  await page.goto('/');
+
+  await expect(page.locator('#consentBanner')).not.toBeVisible();
+  const stored = await page.evaluate(() => localStorage.getItem('odd_consent_v3'));
+  expect(JSON.parse(stored!)).toMatchObject({ statistics: false, marketing: false, v: 3 });
 });
 
 test('the privacy page lists every gated cookie and can reopen the banner', async ({ page }) => {

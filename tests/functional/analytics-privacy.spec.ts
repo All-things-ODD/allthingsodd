@@ -47,14 +47,14 @@ async function captureGtag(page: Page, statistics: boolean) {
     ({ logKey, allow }: { logKey: string; allow: boolean }) => {
       try {
         localStorage.setItem(
-          'odd_consent_v2',
+          'odd_consent_v3',
           JSON.stringify({
             necessary: true,
             preferences: false,
             statistics: allow,
             marketing: false,
             decidedAt: new Date().toISOString(),
-            v: 2,
+            v: 3,
           }),
         );
       } catch {
@@ -255,7 +255,7 @@ test('withdrawing consent stops events within the same page view', async ({ page
 
   // Withdraw the way the footer's "Cookie settings" button does: clear the
   // stored decision.
-  await page.evaluate(() => localStorage.removeItem('odd_consent_v2'));
+  await page.evaluate(() => localStorage.removeItem('odd_consent_v3'));
   await page.locator('[data-action="increase"]').first().click();
   await page.waitForTimeout(300);
 

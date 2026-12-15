@@ -55,14 +55,14 @@ async function grantConsentUpFront(page: Page) {
   await page.addInitScript((logKey) => {
     try {
       localStorage.setItem(
-        'odd_consent_v2',
+        'odd_consent_v3',
         JSON.stringify({
           necessary: true,
           preferences: true,
           statistics: true,
           marketing: true,
           decidedAt: new Date().toISOString(),
-          v: 2,
+          v: 3,
         }),
       );
     } catch {
@@ -85,9 +85,12 @@ async function grantConsentUpFront(page: Page) {
     window.dataLayer = queue;
   }, EVENT_LOG_KEY);
 
-  // Block the real tag. The queued commands are what these tests read, and
-  // letting gtag.js load would send test hits to the live GA4 property.
-  await page.route('**googletagmanager.com/**', (route) => route.abort());
+  // Block the real tags. The queued commands are what these tests read, and
+  // letting gtag.js or the Meta Pixel load would send test hits to the live
+  // GA4 property and Meta (the stored consent includes marketing).
+  await page.route(/googletagmanager\.com|connect\.facebook\.net|facebook\.com/, (route) =>
+    route.abort(),
+  );
 }
 
 /** Every `gtag('event', ...)` recorded so far, across navigations. */

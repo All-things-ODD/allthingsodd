@@ -27,7 +27,7 @@ import { test as base, expect } from '@playwright/test';
 export const test = base.extend({
   page: async ({ page }, use) => {
     await page.route(
-      /googletagmanager\.com|google-analytics\.com|analytics\.google\.com|stats\.g\.doubleclick\.net/,
+      /googletagmanager\.com|google-analytics\.com|analytics\.google\.com|stats\.g\.doubleclick\.net|connect\.facebook\.net|facebook\.com/,
       (route) => route.abort(),
     );
     // Cloudflare Turnstile (src/scripts/turnstile.ts): refused, so every form

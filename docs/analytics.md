@@ -316,3 +316,50 @@ Two smaller ones:
    `newsletter_signup`, `business_enquiry_submit`, `booking_enquiry_submit`,
    `creative_week_submit` and `contact_submit`, and register the parameters
    under "Custom definitions".
+
+## Meta Pixel
+
+Added 2026-12-15 so ODD can measure ads (ODDspace first). Pixel ID
+`4054801224792163`, in `src/scripts/analytics-config.ts` as `META_PIXEL_ID`
+(`null` switches it off: no load, no banner toggle, no mention on `/privacy/`).
+
+- **Gate:** the `marketing` consent category, default off. `src/scripts/meta-pixel.ts`
+  loads nothing, not even `fbevents.js`, until marketing consent exists.
+  Statistics consent never implies it.
+- **Returning visitors:** the stored choice moved from `odd_consent_v2` to
+  `odd_consent_v3` on 2026-12-15. v2's "Accept all" stored `marketing: true`
+  from 2026-09-03, when marketing was unused, so every v2 choice is ignored and
+  deleted: all returning visitors see the banner again, marketing off by
+  default. A v1 "granted" (pre-2026-09-03) is discarded the same way; a v1
+  "denied" is kept as a refusal. Any future change to what a category covers
+  does the same: bump the key and `v` in `consent.ts`.
+- **Never on a secret URL:** the pixel sends the full page URL, so it does not
+  load at all on a page whose query string has a parameter in
+  `SECRET_QUERY_PARAMS` (`analytics.ts`: `order_token`, `session_id`), i.e. the
+  ticket confirmation page. GA4 strips those instead; Meta has no such hook.
+- **Events, and only these:** `PageView` on load (the site has no client-side
+  navigation) and `Lead` on a successful ODDspace enquiry, with a fixed
+  `content_name`: `oddspace-booking-enquiry` (`booking-enquiry-form.ts`) or
+  `oddspace-membership-enquiry` (`membership-form.ts`). Nothing the visitor
+  types is ever a parameter. No Conversions API. `fbq.disablePushState` is set
+  before `fbevents.js` loads, so the hash the enquiry dialogs push sends no
+  extra `PageView`.
+- **Automatic events are off in code** (`autoConfig` false). Checked in Events
+  Manager on 15.12.2026 for dataset 4054801224792163: "Automatic website
+  matching: Off" (automatic advanced matching) and "Automatic events: Off".
+  Keep both off: turning either on makes the privacy page's "never what you
+  wrote in a form" untrue.
+- **Never on a page reached from a secret URL:** `meta-pixel.ts` also skips the
+  pixel when `document.referrer` carries `order_token` or `session_id`
+  (`fbevents.js` sends the referrer; the confirmation page leaves the token in
+  the address bar when session storage is blocked).
+- **CSP:** `scripts/security-headers.mjs` allows `connect.facebook.net`
+  (script, connect) and `www.facebook.com` (connect; the `/tr` image is covered
+  by `img-src https:`).
+- **Declared** in `consent-config.ts` (`_fbp`, `_fbc`) and on `/privacy/`.
+- **Tests:** `tests/functional/meta-pixel.spec.ts` (no Meta request without
+  marketing consent, after an old v2 "Accept all", after withdrawal, or on a
+  token URL), plus the Lead tests at the end of `booking-enquiry.spec.ts` and
+  `membership-form.spec.ts`. `tests/base.ts` aborts Meta's origins so tests
+  never reach Meta; a spec that imports `test` from `@playwright/test` instead
+  (`ticketing.spec.ts`) must block them itself.

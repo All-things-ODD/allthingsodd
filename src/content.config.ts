@@ -2166,7 +2166,10 @@ const pages = defineCollection({
               .array(
                 z.union([
                   z.string(),
-                  z.object({ text: z.string(), onlyWhen: z.enum(['oddspace-instagram']) }),
+                  z.object({
+                    text: z.string(),
+                    onlyWhen: z.enum(['oddspace-instagram', 'meta-pixel']),
+                  }),
                 ]),
               )
               .optional(),
@@ -2191,7 +2194,15 @@ const pages = defineCollection({
              *  images to optimise. `note` is the line under the link: what it
              *  is, how long, what language. */
             links: z
-              .array(z.object({ label: z.string(), href: z.string(), note: z.string().optional() }))
+              .array(
+                z.object({
+                  label: z.string(),
+                  href: z.string(),
+                  note: z.string().optional(),
+                  /** As on `items`: shown only while that integration is live. */
+                  onlyWhen: z.enum(['oddspace-instagram', 'meta-pixel']).optional(),
+                }),
+              )
               .optional(),
             /** Question-and-answer pairs, rendered as a definition list.
              *  The ODDspace event info pack's FAQ is built from questions
