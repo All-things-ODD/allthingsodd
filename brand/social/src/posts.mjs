@@ -295,7 +295,7 @@ export const posts = [
     why: 'Signal marks the business side; the photograph proves the line. Named because the file names her.',
     alt: 'Elisabet Lahti in a white karate gi, fists raised, in front of a pink-lit screen at ODDference.',
     caption:
-      'Don’t just hear the argument. Experience it. Elisabet Lahti at ODDference 2026. ODDference 2027: Helsinki, dates not announced. Photo: ODDfest / photographer.',
+      'Don’t just hear the argument. Experience it. Elisabet Lahti at ODDference 2026. ODDference returns in spring 2028. Photo: ODDfest / photographer.',
     html: photo({
       img: `${A}/oddfest-2026/oddference-elisabet-lahti.jpg`,
       pos: '62% 82%',
@@ -716,12 +716,12 @@ export const posts = [
     why: 'The one ODDference is built on, with the honest line about what is not announced.',
     alt: 'A question in large rounded capitals on a dark ground: what can business learn from creative expertise?',
     caption:
-      'ODDference is built on one question: what can business and the rest of society learn from creative expertise? Helsinki, 2027. Dates not announced.',
+      'ODDference is built on one question: what can business and the rest of society learn from creative expertise? ODDference returns in spring 2028.',
     html: `
       <div class="pad">
-        <p class="eyebrow signal">ODDference 2027 · Helsinki</p>
+        <p class="eyebrow signal">ODDference · Returns in spring 2028</p>
         <p class="t-display">${q('What can business and the rest of society learn', 'from creative expertise?')}</p>
-        <p class="t-body muted">Dates not announced.</p>
+        <p class="t-body muted">The date comes first to people on the list.</p>
       </div>`,
   },
 

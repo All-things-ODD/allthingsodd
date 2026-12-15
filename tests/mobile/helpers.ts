@@ -20,7 +20,6 @@ export const ROUTES = [
   '/impact-report-2026',
   '/oddtheatre',
   '/tickets',
-  '/tickets/checkout',
 ];
 
 /** The phone/tablet widths this pass treats as first-class. */

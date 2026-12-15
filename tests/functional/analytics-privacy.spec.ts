@@ -242,25 +242,27 @@ test('withdrawing consent stops events within the same page view', async ({ page
   // accepted and then withdrew via the footer kept sending events until they
   // navigated.
   await captureGtag(page, true);
-  await page.route(`${API_BASE}/api/tickets/catalog*`, (route) =>
-    route.fulfill({ contentType: 'application/json', body: JSON.stringify(CATALOG) }),
-  );
-  await page.goto('/tickets/');
+  await page.goto('/');
   await page.waitForLoadState('load');
 
-  await page.locator('[data-action="increase"]').first().click();
-  await expect
-    .poll(async () => (await gtagCommands(page)).filter((c) => c[1] === 'add_to_cart').length)
-    .toBe(1);
+  const scrollEvents = async () =>
+    (await gtagCommands(page)).filter((c) => c[1] === 'scroll').length;
+  // Scroll depth is the event that fires on this page with no backend: stop
+  // a little past the 25 % mark, so the 50 and 75 % marks are still to come.
+  await page.evaluate(() => {
+    const root = document.documentElement;
+    window.scrollTo(0, 0.3 * root.scrollHeight - window.innerHeight);
+  });
+  await expect.poll(scrollEvents).toBeGreaterThan(0);
+  const before = await scrollEvents();
 
   // Withdraw the way the footer's "Cookie settings" button does: clear the
   // stored decision.
   await page.evaluate(() => localStorage.removeItem('odd_consent_v3'));
-  await page.locator('[data-action="increase"]').first().click();
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await page.waitForTimeout(300);
 
-  expect(
-    (await gtagCommands(page)).filter((c) => c[1] === 'add_to_cart'),
-    'no further events after the stored decision was cleared',
-  ).toHaveLength(1);
+  expect(await scrollEvents(), 'no further events after the stored decision was cleared').toBe(
+    before,
+  );
 });
