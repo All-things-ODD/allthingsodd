@@ -5,7 +5,7 @@ import type { Page } from '@playwright/test';
 // category — no fbq, no fbevents.js, no request to facebook.com. Asserted on
 // the network (tests/base.ts aborts Meta's origins, and an aborted request
 // still fires page.on('request')), same as consent.spec.ts does for Google.
-// Statistics consent, including one stored before marketing existed, must not
+// Statistics consent, and any choice stored before the pixel existed, must not
 // count as marketing consent.
 
 const META = /connect\.facebook\.net|facebook\.com/;
@@ -41,16 +41,48 @@ test('no Meta request before the visitor answers, or after rejecting', async ({ 
   expect(await page.evaluate(() => typeof window.fbq)).toBe('undefined');
 });
 
-test('statistics consent alone, new or stored before marketing existed, loads no pixel', async ({
+test('an "Accept all" saved before the pixel existed is asked again, and loads nothing', async ({
   page,
   context,
 }) => {
-  const requests = trackRequests(page);
-  // A v2 choice saved before the marketing category had a toggle.
+  // The real v2 shape. From 2026-09-03 its "Accept all" stored marketing: true,
+  // when the banner said marketing was unused, so it cannot count as consent.
   await context.addInitScript(() => {
     localStorage.setItem(
       'odd_consent_v2',
-      JSON.stringify({ necessary: true, statistics: true, preferences: false, v: 2 }),
+      JSON.stringify({
+        necessary: true,
+        preferences: true,
+        statistics: true,
+        marketing: true,
+        decidedAt: '2026-10-01T09:30:00.000Z',
+        v: 2,
+      }),
+    );
+  });
+  const requests = trackRequests(page);
+  await page.goto('/');
+  await expect(page.locator('#consentBanner')).toBeVisible();
+  await settle(page);
+  expect(requests.filter((url) => META.test(url))).toEqual([]);
+  expect(requests.filter((url) => /googletagmanager\.com/.test(url))).toEqual([]);
+  expect(await page.evaluate(() => typeof window.fbq)).toBe('undefined');
+  expect(await page.evaluate(() => localStorage.getItem('odd_consent_v2'))).toBeNull();
+});
+
+test('statistics consent alone loads no pixel', async ({ page, context }) => {
+  const requests = trackRequests(page);
+  await context.addInitScript(() => {
+    localStorage.setItem(
+      'odd_consent_v3',
+      JSON.stringify({
+        necessary: true,
+        preferences: false,
+        statistics: true,
+        marketing: false,
+        decidedAt: '2026-12-15T09:30:00.000Z',
+        v: 3,
+      }),
     );
   });
   await page.goto('/');
@@ -59,13 +91,60 @@ test('statistics consent alone, new or stored before marketing existed, loads no
   expect(requests.filter((url) => META.test(url))).toEqual([]);
   expect(await page.evaluate(() => typeof window.fbq)).toBe('undefined');
 
-  // Opening the settings clears the old choice; ticking statistics only and
+  // Opening the settings clears the choice; ticking statistics only and
   // saving must still not start the pixel.
   await page.locator('#consentSettingsLink').click();
   await page.locator('.consent-check[data-category="statistics"]').check();
   await page.locator('#consentSave').click();
   await settle(page);
   expect(requests.filter((url) => META.test(url))).toEqual([]);
+});
+
+test('after "Cookie settings" and a reload nothing goes to Meta', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#consentAccept').click();
+  await expect.poll(() => page.evaluate(() => typeof window.fbq)).toBe('function');
+
+  await page.locator('#consentSettingsLink').click();
+  await expect(page.locator('#consentBanner')).toBeVisible();
+  // The listener is attached after the first load's requests are done, so
+  // only what the reloaded page asks for is counted.
+  const requests = trackRequests(page);
+  await page.reload();
+  await settle(page);
+  await expect(page.locator('#consentBanner')).toBeVisible();
+  expect(requests.filter((url) => META.test(url))).toEqual([]);
+  expect(await page.evaluate(() => typeof window.fbq)).toBe('undefined');
+});
+
+test('a page whose address carries an order token gets no pixel, even with consent', async ({
+  page,
+  context,
+}) => {
+  await context.addInitScript(() => {
+    localStorage.setItem(
+      'odd_consent_v3',
+      JSON.stringify({
+        necessary: true,
+        preferences: true,
+        statistics: true,
+        marketing: true,
+        decidedAt: '2026-12-15T09:30:00.000Z',
+        v: 3,
+      }),
+    );
+  });
+  // The confirmation page polls the Worker; nothing here needs a real order.
+  await page.route(/\/api\/tickets\//, (route) => route.abort());
+  const requests = trackRequests(page);
+  await page.goto('/tickets/confirmation/?session_id=cs_test_123&order_token=secret-token');
+  await settle(page);
+  expect(requests.filter((url) => META.test(url))).toEqual([]);
+  expect(await page.evaluate(() => typeof window.fbq)).toBe('undefined');
+
+  // The same consent still loads it on a page without those parameters.
+  await page.goto('/about');
+  await expect.poll(() => page.evaluate(() => typeof window.fbq)).toBe('function');
 });
 
 test('accepting marketing loads the pixel and queues init + PageView', async ({ page }) => {
@@ -86,4 +165,11 @@ test('accepting marketing loads the pixel and queues init + PageView', async ({ 
       ['track', 'PageView'],
     ]),
   );
+  // Read by Meta's script: without it every history.pushState (the enquiry
+  // dialogs push a hash) would send another PageView.
+  expect(
+    await page.evaluate(
+      () => (window.fbq as unknown as { disablePushState?: boolean }).disablePushState,
+    ),
+  ).toBe(true);
 });

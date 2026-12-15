@@ -14,7 +14,12 @@
 // which the privacy page renders from the same array.
 import type { ConsentCategory } from './consent-config';
 
-const STORAGE_KEY = 'odd_consent_v2';
+// Bumped from v2 on 2026-12-15 when the Meta Pixel arrived. Every v2 choice is
+// ignored and deleted, so the banner asks again. Needed because v2's "Accept
+// all" stored `marketing: true` from 2026-09-03, when the banner said marketing
+// was unused: that answer must not count as consent to the pixel.
+const STORAGE_KEY = 'odd_consent_v3';
+const DISCARDED_STORAGE_KEY = 'odd_consent_v2';
 
 /** The pre-2026-09-03 key. Read once, migrated, then deleted — a visitor who
  *  already accepted analytics must not be asked again just because we
@@ -37,7 +42,7 @@ export interface ConsentState {
    *  what tells us whether a stored choice predates a change to what we
    *  actually run. */
   decidedAt: string;
-  v: 2;
+  v: 3;
 }
 
 export type ConsentDecision = Pick<ConsentState, 'preferences' | 'statistics' | 'marketing'>;
@@ -65,37 +70,37 @@ function migrateLegacy(): ConsentState | null {
   }
   if (legacy !== 'granted' && legacy !== 'denied') return null;
 
-  // A v1 "granted" was consent to GA4 and nothing else, so it maps to
-  // statistics only — deliberately NOT to preferences/marketing, which the
-  // visitor was never asked about and could not have agreed to.
-  const migrated = persist(
-    legacy === 'granted' ? { ...DENY_ALL, statistics: true } : DENY_ALL,
-    // Keep the fact that this was a migration visible in the stored value's
-    // timestamp rather than pretending the visitor decided again just now.
-    'migrated',
-  );
   try {
     localStorage.removeItem(LEGACY_STORAGE_KEY);
   } catch {
     /* Non-fatal: a stale v1 key is ignored from here on anyway. */
   }
-  return migrated;
+  // A v1 "granted" is discarded like every older acceptance (see STORAGE_KEY):
+  // the banner asks again. A v1 "denied" is kept as a refusal of everything,
+  // which asking again could only make worse.
+  if (legacy === 'granted') return null;
+  return persist(DENY_ALL, 'migrated');
 }
 
 /** The visitor's stored choice, or `null` if they have not made one. */
 export function getConsent(): ConsentState | null {
+  try {
+    localStorage.removeItem(DISCARDED_STORAGE_KEY);
+  } catch {
+    /* Non-fatal: a stale v2 key is never read. */
+  }
   const raw = readRaw();
   if (!raw) return migrateLegacy();
   try {
     const parsed = JSON.parse(raw) as Partial<ConsentState>;
-    if (parsed?.v !== 2) return null;
+    if (parsed?.v !== 3) return null;
     return {
       necessary: true,
       preferences: parsed.preferences === true,
       statistics: parsed.statistics === true,
       marketing: parsed.marketing === true,
       decidedAt: typeof parsed.decidedAt === 'string' ? parsed.decidedAt : '',
-      v: 2,
+      v: 3,
     };
   } catch {
     // Corrupt or hand-edited value — treat as undecided and ask again rather
@@ -118,7 +123,7 @@ function persist(
     necessary: true,
     ...decision,
     decidedAt: new Date().toISOString(),
-    v: 2,
+    v: 3,
   };
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));

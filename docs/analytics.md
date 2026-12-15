@@ -324,15 +324,26 @@ Added 2026-12-15 so ODD can measure ads (ODDspace first). Pixel ID
 (`null` switches it off: no load, no banner toggle, no mention on `/privacy/`).
 
 - **Gate:** the `marketing` consent category, default off. `src/scripts/meta-pixel.ts`
-  loads nothing, not even `fbevents.js`, until marketing consent exists. A
-  visitor who accepted statistics only, or whose choice was saved before this
-  category had a toggle, has not consented to it: they see no banner and get no
-  pixel until they open "Cookie settings" in the footer and tick Marketing.
+  loads nothing, not even `fbevents.js`, until marketing consent exists.
+  Statistics consent never implies it.
+- **Returning visitors:** the stored choice moved from `odd_consent_v2` to
+  `odd_consent_v3` on 2026-12-15. v2's "Accept all" stored `marketing: true`
+  from 2026-09-03, when marketing was unused, so every v2 choice is ignored and
+  deleted: all returning visitors see the banner again, marketing off by
+  default. A v1 "granted" (pre-2026-09-03) is discarded the same way; a v1
+  "denied" is kept as a refusal. Any future change to what a category covers
+  does the same: bump the key and `v` in `consent.ts`.
+- **Never on a secret URL:** the pixel sends the full page URL, so it does not
+  load at all on a page whose query string has a parameter in
+  `SECRET_QUERY_PARAMS` (`analytics.ts`: `order_token`, `session_id`), i.e. the
+  ticket confirmation page. GA4 strips those instead; Meta has no such hook.
 - **Events, and only these:** `PageView` on load (the site has no client-side
   navigation) and `Lead` on a successful ODDspace enquiry, with a fixed
   `content_name`: `oddspace-booking-enquiry` (`booking-enquiry-form.ts`) or
   `oddspace-membership-enquiry` (`membership-form.ts`). Nothing the visitor
-  types is ever a parameter. No Conversions API.
+  types is ever a parameter. No Conversions API. `fbq.disablePushState` is set
+  before `fbevents.js` loads, so the hash the enquiry dialogs push sends no
+  extra `PageView`.
 - **Automatic events are off in code** (`autoConfig` false). Also check Events
   Manager for this pixel: Automatic advanced matching and automatic events
   should be off there too.
@@ -341,5 +352,8 @@ Added 2026-12-15 so ODD can measure ads (ODDspace first). Pixel ID
   by `img-src https:`).
 - **Declared** in `consent-config.ts` (`_fbp`, `_fbc`) and on `/privacy/`.
 - **Tests:** `tests/functional/meta-pixel.spec.ts` (no Meta request without
-  marketing consent) and the Lead tests at the end of `booking-enquiry.spec.ts`.
-  `tests/base.ts` aborts Meta's origins so tests never reach Meta.
+  marketing consent, after an old v2 "Accept all", after withdrawal, or on a
+  token URL), plus the Lead tests at the end of `booking-enquiry.spec.ts` and
+  `membership-form.spec.ts`. `tests/base.ts` aborts Meta's origins so tests
+  never reach Meta; a spec that imports `test` from `@playwright/test` instead
+  (`ticketing.spec.ts`) must block them itself.

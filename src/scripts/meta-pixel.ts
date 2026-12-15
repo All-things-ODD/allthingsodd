@@ -5,8 +5,10 @@
 //
 // Only two things are ever sent: PageView on load, and `Lead` when an ODDspace
 // enquiry is successfully submitted (trackLead). The site has no client-side
-// navigation, so there is no per-navigation PageView to mirror.
+// navigation, so there is no per-navigation PageView to mirror, and
+// disablePushState keeps the dialogs' hash changes from sending one.
 import { META_PIXEL_ID } from './analytics-config';
+import { SECRET_QUERY_PARAMS } from './analytics';
 import { hasConsent, onConsentChange } from './consent';
 
 declare global {
@@ -20,6 +22,11 @@ let loaded = false;
 
 function loadPixel(): void {
   if (loaded || !META_PIXEL_ID) return;
+  // The pixel sends the full page URL, query string included, and unlike GA4
+  // (analytics.ts) it is not rewritten here. A page whose URL carries a ticket
+  // order_token or Stripe session_id therefore gets no pixel at all.
+  const params = new URLSearchParams(window.location.search);
+  if (SECRET_QUERY_PARAMS.some((param) => params.has(param))) return;
   loaded = true;
   // Meta's own stub, unrolled. Calls queue as `arguments` objects until
   // fbevents.js arrives and replays them; same constraint as gtag (see
@@ -31,11 +38,14 @@ function loadPixel(): void {
     if (fbq.callMethod) fbq.callMethod.apply(fbq, arguments as unknown as unknown[]);
     // eslint-disable-next-line prefer-rest-params
     else fbq.queue!.push(arguments);
-  } as unknown as Stub & { push: unknown; version: string };
+  } as unknown as Stub & { push: unknown; version: string; disablePushState: boolean };
   fbq.push = fbq;
   fbq.version = '2.0';
   fbq.queue = [];
   fbq.loaded = true;
+  // Meta's script otherwise sends a PageView on every history.pushState,
+  // including the hash the enquiry dialogs push when they open.
+  fbq.disablePushState = true;
   window.fbq = window._fbq = fbq;
   // Off before init: Meta's automatic button-click and page-metadata events
   // are not part of what the visitor consented to or what /privacy declares.

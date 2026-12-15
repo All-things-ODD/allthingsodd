@@ -26,6 +26,7 @@ const sections = page.sections.map((section) => ({
   items: section.items
     ?.filter((item) => typeof item === 'string' || enabledIntegrations[item.onlyWhen])
     .map((item) => (typeof item === 'string' ? item : item.text)),
+  links: section.links?.filter((link) => !link.onlyWhen || enabledIntegrations[link.onlyWhen]),
 }));
 ---
 

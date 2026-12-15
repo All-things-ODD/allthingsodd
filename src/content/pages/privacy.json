@@ -66,6 +66,13 @@
         "Resend — delivering contact-form messages to our inbox, and emailing us a booking enquiry or event idea that could not be filed straight away.",
         "Google Workspace: our email, including the B2B outreach messages we send and receive.",
         "Cloudflare, Inc.: hosts the website, runs the services behind our forms and ticketing, and holds our B2B outreach ledger (stored in the EU)."
+      ],
+      "links": [
+        {
+          "label": "Meta's privacy policy",
+          "href": "https://www.facebook.com/privacy/policy/",
+          "onlyWhen": "meta-pixel"
+        }
       ]
     },
     {

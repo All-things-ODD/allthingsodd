@@ -1120,13 +1120,13 @@ test('a sent enquiry fires one Lead with a fixed label and no personal data, wit
 }) => {
   await context.addInitScript(() => {
     localStorage.setItem(
-      'odd_consent_v2',
+      'odd_consent_v3',
       JSON.stringify({
         necessary: true,
         preferences: false,
         statistics: false,
         marketing: true,
-        v: 2,
+        v: 3,
       }),
     );
   });

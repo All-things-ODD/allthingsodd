@@ -40,7 +40,8 @@ let loaded = false;
 // not. Stripped here, in the one place every page's URL passes through,
 // rather than per page — the next secret query parameter is then covered
 // before anyone adds it.
-const SECRET_QUERY_PARAMS = ['order_token', 'session_id'];
+// Exported: meta-pixel.ts refuses to load at all on a page carrying one.
+export const SECRET_QUERY_PARAMS = ['order_token', 'session_id'];
 
 function withoutSecrets(raw: string): string {
   if (!raw) return raw;
