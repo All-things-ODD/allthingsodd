@@ -71,7 +71,10 @@ function ga4CookieNames(measurementId: string | null): string {
   return `_ga, _ga_${measurementId.replace(/^G-/, '')}`;
 }
 
-export function buildDeclaration(measurementId: string | null): CategoryDeclaration[] {
+export function buildDeclaration(
+  measurementId: string | null,
+  metaPixelId: string | null = null,
+): CategoryDeclaration[] {
   return [
     {
       id: 'necessary',
@@ -182,9 +185,24 @@ export function buildDeclaration(measurementId: string | null): CategoryDeclarat
     {
       id: 'marketing',
       label: 'Marketing',
-      summary:
-        'Advertising and cross-site tracking. We do not currently use any — this category is listed so it cannot be added quietly.',
-      entries: [],
+      // Empty when no Meta Pixel is configured, which collapses the category
+      // out of the banner via togglableCategories() — same contract as
+      // `statistics` above.
+      summary: !metaPixelId
+        ? 'Advertising and cross-site tracking. We do not currently use any — this category is listed so it cannot be added quietly.'
+        : 'Lets the Meta Pixel measure whether our ads lead to enquiries and ticket interest. Nothing is requested from Meta until you accept this category.',
+      entries: !metaPixelId
+        ? []
+        : [
+            {
+              name: '_fbp, _fbc',
+              provider: 'Meta Platforms Ireland Ltd (Meta Pixel)',
+              purpose:
+                'Measures whether our ads on Facebook and Instagram lead to enquiries and ticket interest. Meta receives the page you view, your IP address and browser details, and a cookie identifier it can link to your Meta account if you have one; when you send an ODDspace enquiry it is told that one was sent, never what you wrote. _fbc is only set if you arrive from a Meta ad. Nothing is requested from Meta at all until you accept this category.',
+              retention: '3 months',
+              kind: 'cookie',
+            },
+          ],
     },
   ];
 }

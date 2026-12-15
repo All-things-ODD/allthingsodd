@@ -20,6 +20,7 @@
 import { API_BASE } from './api-base';
 import { turnstileHeaders } from './turnstile';
 import { trackEvent } from './analytics';
+import { trackLead } from './meta-pixel';
 import {
   MAX_CHOICES,
   dayLabel,
@@ -487,6 +488,7 @@ if (foundDialog && foundForm) {
         outcome: outcome.kind,
         times: payload.times.length,
       });
+      trackLead('oddspace-membership-enquiry');
       showDone(payload);
       return;
     }

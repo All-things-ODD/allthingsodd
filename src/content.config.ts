@@ -2166,7 +2166,7 @@ const pages = defineCollection({
               .array(
                 z.union([
                   z.string(),
-                  z.object({ text: z.string(), onlyWhen: z.enum(['oddspace-instagram']) }),
+                  z.object({ text: z.string(), onlyWhen: z.enum(['oddspace-instagram', 'meta-pixel']) }),
                 ]),
               )
               .optional(),

@@ -3,6 +3,7 @@ import { getEntry } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import PageIntro from '../components/sections/PageIntro.astro';
 import LegalDocument from '../components/sections/LegalDocument.astro';
+import { META_PIXEL_ID } from '../scripts/analytics-config';
 import { ODDSPACE_INSTAGRAM_FEED_ID } from '../scripts/oddspace-instagram-config';
 
 const entry = await getEntry('pages', 'privacy');
@@ -17,6 +18,7 @@ const page = entry.data;
 // comment; tests/functional/instagram-gallery.spec.ts asserts both halves.
 const enabledIntegrations = {
   'oddspace-instagram': ODDSPACE_INSTAGRAM_FEED_ID !== null,
+  'meta-pixel': META_PIXEL_ID !== null,
 } as const;
 
 const sections = page.sections.map((section) => ({

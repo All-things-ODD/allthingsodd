@@ -19,7 +19,8 @@ import { fileURLToPath } from 'node:url';
 // third party goes in here first, or browsers will refuse it.
 // Stripe: docs.stripe.com/security/guide#content-security-policy (Stripe.js,
 // embedded Checkout, Link). GA4: Google's tag platform CSP guide. Turnstile:
-// challenges.cloudflare.com. Forms API: *.ronny-507.workers.dev (production
+// challenges.cloudflare.com. Meta Pixel: fbevents.js from connect.facebook.net,
+// hits to www.facebook.com/tr (img-src already allows https:). Forms API: *.ronny-507.workers.dev (production
 // and staging Workers). Instagram wall: feeds.behold.so plus images (https:).
 const POLICY = {
   'default-src': ["'self'"],
@@ -30,6 +31,7 @@ const POLICY = {
     'https://*.js.stripe.com',
     'https://checkout.stripe.com',
     'https://challenges.cloudflare.com',
+    'https://connect.facebook.net',
   ],
   'style-src': ["'self'", "'unsafe-inline'"],
   'img-src': ["'self'", 'data:', 'blob:', 'https:'],
@@ -43,6 +45,8 @@ const POLICY = {
     'https://*.googletagmanager.com',
     'https://*.g.doubleclick.net',
     'https://*.google.com',
+    'https://www.facebook.com',
+    'https://connect.facebook.net',
     'https://api.stripe.com',
     'https://checkout.stripe.com',
     'https://link.com',

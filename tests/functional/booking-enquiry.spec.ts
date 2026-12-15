@@ -1104,3 +1104,47 @@ test('choices work from the keyboard', async ({ page }) => {
   await page.keyboard.press('Space');
   await expect(page.locator('#bk-tech-projector')).toBeChecked();
 });
+
+// --- Meta Pixel Lead (marketing consent) -----------------------------------------
+
+const leadCalls = (page: Page) =>
+  page.evaluate(() =>
+    ((window.fbq?.queue ?? []) as IArguments[])
+      .map((call) => Array.from(call))
+      .filter((call) => call[1] === 'Lead'),
+  );
+
+test('a sent enquiry fires one Lead with a fixed label and no personal data, with marketing consent', async ({
+  page,
+  context,
+}) => {
+  await context.addInitScript(() => {
+    localStorage.setItem(
+      'odd_consent_v2',
+      JSON.stringify({
+        necessary: true,
+        preferences: false,
+        statistics: false,
+        marketing: true,
+        v: 2,
+      }),
+    );
+  });
+  await openForm(page, { keepConsentBanner: true });
+  await fillValid(page);
+  await sendAndCapture(page);
+  await expect(page.locator('#bk-done')).toBeVisible();
+  expect(await leadCalls(page)).toEqual([
+    ['track', 'Lead', { content_name: 'oddspace-booking-enquiry' }],
+  ]);
+});
+
+test('a sent enquiry fires no Lead, and loads no pixel, without marketing consent', async ({
+  page,
+}) => {
+  await openForm(page); // rejects the banner
+  await fillValid(page);
+  await sendAndCapture(page);
+  await expect(page.locator('#bk-done')).toBeVisible();
+  expect(await page.evaluate(() => typeof window.fbq)).toBe('undefined');
+});

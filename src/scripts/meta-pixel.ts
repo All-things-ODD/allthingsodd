@@ -1,0 +1,67 @@
+// Meta Pixel loader + Lead helper. Same contract as analytics.ts (GA4): no
+// request to Meta at all, not even for fbevents.js, until the visitor has
+// accepted the `marketing` category. What it is called and why is declared in
+// consent-config.ts's `marketing` category.
+//
+// Only two things are ever sent: PageView on load, and `Lead` when an ODDspace
+// enquiry is successfully submitted (trackLead). The site has no client-side
+// navigation, so there is no per-navigation PageView to mirror.
+import { META_PIXEL_ID } from './analytics-config';
+import { hasConsent, onConsentChange } from './consent';
+
+declare global {
+  interface Window {
+    fbq?: ((...args: unknown[]) => void) & { queue?: unknown[]; loaded?: boolean };
+    _fbq?: Window['fbq'];
+  }
+}
+
+let loaded = false;
+
+function loadPixel(): void {
+  if (loaded || !META_PIXEL_ID) return;
+  loaded = true;
+  // Meta's own stub, unrolled. Calls queue as `arguments` objects until
+  // fbevents.js arrives and replays them; same constraint as gtag (see
+  // analytics.ts) — a rest-parameter array is not what the library reads.
+  type Stub = NonNullable<Window['fbq']> & { callMethod?: (...args: unknown[]) => void };
+  const fbq = function () {
+    // fbevents.js adds callMethod once it has loaded.
+    // eslint-disable-next-line prefer-rest-params
+    if (fbq.callMethod) fbq.callMethod.apply(fbq, arguments as unknown as unknown[]);
+    // eslint-disable-next-line prefer-rest-params
+    else fbq.queue!.push(arguments);
+  } as unknown as Stub & { push: unknown; version: string };
+  fbq.push = fbq;
+  fbq.version = '2.0';
+  fbq.queue = [];
+  fbq.loaded = true;
+  window.fbq = window._fbq = fbq;
+  // Off before init: Meta's automatic button-click and page-metadata events
+  // are not part of what the visitor consented to or what /privacy declares.
+  window.fbq('set', 'autoConfig', false, META_PIXEL_ID);
+  window.fbq('init', META_PIXEL_ID);
+  window.fbq('track', 'PageView');
+  const script = document.createElement('script');
+  script.async = true;
+  script.src = 'https://connect.facebook.net/en_US/fbevents.js';
+  document.head.appendChild(script);
+}
+
+/** Called once per page load from ConsentBanner.astro. Subscribing (not
+ *  reading storage once) makes an in-banner Accept start the pixel on the
+ *  same page view. fbevents.js cannot be unloaded, so withdrawal takes effect
+ *  on the next load (the stored value is cleared first) and trackLead
+ *  re-checks consent on every call. */
+export function initMetaPixel(): void {
+  onConsentChange((state) => {
+    if (state.marketing) loadPixel();
+  });
+}
+
+/** `Lead` on a successful enquiry. `contentName` must be a fixed label, never
+ *  anything the visitor typed. No-op without marketing consent. */
+export function trackLead(contentName: string): void {
+  if (typeof window.fbq !== 'function' || !hasConsent('marketing')) return;
+  window.fbq('track', 'Lead', { content_name: contentName });
+}

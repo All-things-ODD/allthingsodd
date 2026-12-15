@@ -316,3 +316,30 @@ Two smaller ones:
    `newsletter_signup`, `business_enquiry_submit`, `booking_enquiry_submit`,
    `creative_week_submit` and `contact_submit`, and register the parameters
    under "Custom definitions".
+
+## Meta Pixel
+
+Added 2026-12-15 so ODD can measure ads (ODDspace first). Pixel ID
+`4054801224792163`, in `src/scripts/analytics-config.ts` as `META_PIXEL_ID`
+(`null` switches it off: no load, no banner toggle, no mention on `/privacy/`).
+
+- **Gate:** the `marketing` consent category, default off. `src/scripts/meta-pixel.ts`
+  loads nothing, not even `fbevents.js`, until marketing consent exists. A
+  visitor who accepted statistics only, or whose choice was saved before this
+  category had a toggle, has not consented to it: they see no banner and get no
+  pixel until they open "Cookie settings" in the footer and tick Marketing.
+- **Events, and only these:** `PageView` on load (the site has no client-side
+  navigation) and `Lead` on a successful ODDspace enquiry, with a fixed
+  `content_name`: `oddspace-booking-enquiry` (`booking-enquiry-form.ts`) or
+  `oddspace-membership-enquiry` (`membership-form.ts`). Nothing the visitor
+  types is ever a parameter. No Conversions API.
+- **Automatic events are off in code** (`autoConfig` false). Also check Events
+  Manager for this pixel: Automatic advanced matching and automatic events
+  should be off there too.
+- **CSP:** `scripts/security-headers.mjs` allows `connect.facebook.net`
+  (script, connect) and `www.facebook.com` (connect; the `/tr` image is covered
+  by `img-src https:`).
+- **Declared** in `consent-config.ts` (`_fbp`, `_fbc`) and on `/privacy/`.
+- **Tests:** `tests/functional/meta-pixel.spec.ts` (no Meta request without
+  marketing consent) and the Lead tests at the end of `booking-enquiry.spec.ts`.
+  `tests/base.ts` aborts Meta's origins so tests never reach Meta.

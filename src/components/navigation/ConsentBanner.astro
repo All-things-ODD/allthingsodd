@@ -14,10 +14,10 @@
 // Renders nothing if there is nothing to ask about. The client script
 // re-checks the same condition, so there is no dead banner if the two ever
 // drift.
-import { GA_MEASUREMENT_ID } from '../../scripts/analytics-config';
+import { GA_MEASUREMENT_ID, META_PIXEL_ID } from '../../scripts/analytics-config';
 import { buildDeclaration, togglableCategories } from '../../scripts/consent-config';
 
-const categories = togglableCategories(buildDeclaration(GA_MEASUREMENT_ID));
+const categories = togglableCategories(buildDeclaration(GA_MEASUREMENT_ID, META_PIXEL_ID));
 ---
 
 {
@@ -33,7 +33,8 @@ const categories = togglableCategories(buildDeclaration(GA_MEASUREMENT_ID));
       <div class="consent-intro">
         <p>
           We use a small number of cookies: some to make the site work, and — only if you agree —
-          one anonymous analytics tag. Nothing optional loads before you choose.
+          anonymous analytics and the Meta Pixel, which tells us whether our ads lead to enquiries
+          and ticket interest. Nothing optional loads before you choose.
         </p>
       </div>
 
@@ -95,11 +96,14 @@ const categories = togglableCategories(buildDeclaration(GA_MEASUREMENT_ID));
     CONSENT_OPEN_EVENT,
   } from '../../scripts/consent';
   import { initAnalytics } from '../../scripts/analytics';
+  import { initMetaPixel } from '../../scripts/meta-pixel';
 
   // Subscribes the GA4 loader to the consent store. Safe on every page:
   // it loads nothing until a stored or freshly-given statistics consent
   // says so.
   initAnalytics();
+  // Same for the Meta Pixel, gated on the marketing category.
+  initMetaPixel();
 
   const banner = document.getElementById('consentBanner');
   const accept = document.getElementById('consentAccept');

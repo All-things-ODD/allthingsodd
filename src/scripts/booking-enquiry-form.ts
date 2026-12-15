@@ -46,6 +46,7 @@ import { turnstileHeaders } from './turnstile';
 import { readOutcome } from './submission-outcome';
 import { captureSubmitSource } from './utm';
 import { trackEvent } from './analytics';
+import { trackLead } from './meta-pixel';
 import { lanePhrase } from './venue-lanes';
 import {
   AUDIENCE,
@@ -1414,6 +1415,7 @@ if (form instanceof HTMLFormElement && dialog instanceof HTMLDialogElement) {
     const outcome = readOutcome(res?.status ?? null, reply, submissionId);
     if (outcome.kind === 'delivered' || outcome.kind === 'queued' || outcome.kind === 'emailed') {
       trackEvent('booking_enquiry_submit', { ...tracked, queued: outcome.kind !== 'delivered' });
+      trackLead('oddspace-booking-enquiry');
       sent = true;
       const ref = submissionId.slice(0, 8).toUpperCase();
       done?.querySelectorAll('[data-done-email]').forEach((el) => {
