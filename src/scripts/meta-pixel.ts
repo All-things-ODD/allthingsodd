@@ -73,14 +73,28 @@ function loadPixel(): void {
   document.head.appendChild(script);
 }
 
+/** Expires the pixel's first-party cookies: host-only and on the registrable
+ *  domain, where fbevents.js sets them. */
+function clearPixelCookies(): void {
+  const root = `.${window.location.hostname.split('.').slice(-2).join('.')}`;
+  for (const name of ['_fbp', '_fbc']) {
+    for (const domain of ['', `; domain=${root}`]) {
+      document.cookie = `${name}=; path=/; max-age=0${domain}`;
+    }
+  }
+}
+
 /** Called once per page load from ConsentBanner.astro. Subscribing (not
  *  reading storage once) makes an in-banner Accept start the pixel on the
- *  same page view. fbevents.js cannot be unloaded, so withdrawal takes effect
- *  on the next load (the stored value is cleared first) and trackLead
- *  re-checks consent on every call. */
+ *  same page view. fbevents.js cannot be unloaded, so withdrawal revokes its
+ *  consent, deletes the cookies it set, and takes full effect on the next load
+ *  (the stored value is cleared first); trackLead re-checks consent on every
+ *  call. */
 export function initMetaPixel(): void {
   onConsentChange((state) => {
-    if (state.marketing) loadPixel();
+    if (state.marketing) return loadPixel();
+    window.fbq?.('consent', 'revoke');
+    clearPixelCookies();
   });
 }
 

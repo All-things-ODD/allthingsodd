@@ -117,6 +117,21 @@ test('after "Cookie settings" and a reload nothing goes to Meta', async ({ page 
   expect(await page.evaluate(() => typeof window.fbq)).toBe('undefined');
 });
 
+test('withdrawing marketing consent deletes the pixel cookies', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#consentAccept').click();
+  await expect.poll(() => page.evaluate(() => typeof window.fbq)).toBe('function');
+  // fbevents.js is aborted in tests, so stand in for the cookie it would set.
+  const hasFbp = () => page.evaluate(() => document.cookie.includes('_fbp='));
+  await page.evaluate(() => (document.cookie = '_fbp=fb.1.1765800000000.1234567890; path=/'));
+  expect(await hasFbp()).toBe(true);
+
+  await page.locator('#consentSettingsLink').click();
+  await page.locator('.consent-check[data-category="marketing"]').uncheck();
+  await page.locator('#consentSave').click();
+  await expect.poll(hasFbp).toBe(false);
+});
+
 test('a page whose address carries an order token gets no pixel, even with consent', async ({
   page,
   context,
