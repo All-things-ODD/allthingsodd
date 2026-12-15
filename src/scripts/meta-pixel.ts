@@ -24,13 +24,24 @@ function loadPixel(): void {
   if (loaded || !META_PIXEL_ID) return;
   // The pixel sends the full page URL, query string included, and unlike GA4
   // (analytics.ts) it is not rewritten here. A page whose URL carries a ticket
-  // order_token or Stripe session_id therefore gets no pixel at all. The
-  // confirmation page scrubs those parameters from the address bar as soon as
-  // it starts, which can happen before this runs, so that page is skipped by
-  // path as well.
+  // order_token or Stripe session_id therefore gets no pixel at all, nor does a
+  // page reached from one (referrer, below). The confirmation page scrubs those
+  // parameters from the address bar as soon as it starts, which can happen
+  // before this runs, so that page is skipped by path as well.
   const params = new URLSearchParams(window.location.search);
   if (SECRET_QUERY_PARAMS.some((param) => params.has(param))) return;
   if (window.location.pathname.startsWith('/tickets/confirmation')) return;
+  // fbevents.js also sends document.referrer. If the confirmation page could not
+  // scrub its URL (no session storage), the next page's referrer is that full
+  // token URL.
+  if (document.referrer) {
+    try {
+      const referred = new URL(document.referrer, window.location.origin).searchParams;
+      if (SECRET_QUERY_PARAMS.some((param) => referred.has(param))) return;
+    } catch {
+      // Unparsable: no parameter to read, so nothing to refuse on.
+    }
+  }
   loaded = true;
   // Meta's own stub, unrolled. Calls queue as `arguments` objects until
   // fbevents.js arrives and replays them; same constraint as gtag (see

@@ -344,9 +344,15 @@ Added 2026-12-15 so ODD can measure ads (ODDspace first). Pixel ID
   types is ever a parameter. No Conversions API. `fbq.disablePushState` is set
   before `fbevents.js` loads, so the hash the enquiry dialogs push sends no
   extra `PageView`.
-- **Automatic events are off in code** (`autoConfig` false). Also check Events
-  Manager for this pixel: Automatic advanced matching and automatic events
-  should be off there too.
+- **Automatic events are off in code** (`autoConfig` false). Checked in Events
+  Manager on 15.12.2026 for dataset 4054801224792163: "Automatic website
+  matching: Off" (automatic advanced matching) and "Automatic events: Off".
+  Keep both off: turning either on makes the privacy page's "never what you
+  wrote in a form" untrue.
+- **Never on a page reached from a secret URL:** `meta-pixel.ts` also skips the
+  pixel when `document.referrer` carries `order_token` or `session_id`
+  (`fbevents.js` sends the referrer; the confirmation page leaves the token in
+  the address bar when session storage is blocked).
 - **CSP:** `scripts/security-headers.mjs` allows `connect.facebook.net`
   (script, connect) and `www.facebook.com` (connect; the `/tr` image is covered
   by `img-src https:`).

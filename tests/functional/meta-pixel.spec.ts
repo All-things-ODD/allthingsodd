@@ -147,6 +147,33 @@ test('a page whose address carries an order token gets no pixel, even with conse
   await expect.poll(() => page.evaluate(() => typeof window.fbq)).toBe('function');
 });
 
+test('a page reached from an order-token address gets no pixel, even with consent', async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await context.addInitScript(() => {
+    localStorage.setItem(
+      'odd_consent_v3',
+      JSON.stringify({
+        necessary: true,
+        preferences: true,
+        statistics: true,
+        marketing: true,
+        decidedAt: '2026-12-15T09:30:00.000Z',
+        v: 3,
+      }),
+    );
+  });
+  const requests = trackRequests(page);
+  await page.goto('/about', {
+    referer: `${baseURL}/tickets/confirmation/?order_token=secret-token`,
+  });
+  await settle(page);
+  expect(requests.filter((url) => META.test(url))).toEqual([]);
+  expect(await page.evaluate(() => typeof window.fbq)).toBe('undefined');
+});
+
 test('accepting marketing loads the pixel and queues init + PageView', async ({ page }) => {
   const requests = trackRequests(page);
   await page.goto('/');
