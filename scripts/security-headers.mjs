@@ -35,8 +35,8 @@ const POLICY = {
   ],
   'style-src': ["'self'", "'unsafe-inline'"],
   'img-src': ["'self'", 'data:', 'blob:', 'https:'],
-  'font-src': ["'self'"],
-  'media-src': ["'self'"],
+  // No font-src or media-src: both fall back to default-src 'self', and the
+  // line below has no characters to spare.
   'connect-src': [
     "'self'",
     'https://*.ronny-507.workers.dev',
@@ -81,8 +81,10 @@ const HEADERS = {
 
 // Cloudflare's own limit for one line of _headers.
 // ponytail: one site-wide policy, so every inline script costs ~52 characters
-// of it. 12 now (1,611 chars); about 19 fit. Past that the build fails here,
-// and the fix is fewer inline scripts or a per-page <meta> policy.
+// of it. The production build (PUBLIC_LEGACY_REDIRECT adds one inline script
+// that PR builds don't have) is at 1,983 characters: the next inline script or
+// origin fails the deploy, not the PR check. The fix is fewer inline scripts or
+// a per-page <meta> policy.
 const MAX_LINE = 2000;
 
 async function htmlFiles(dir) {
