@@ -1,8 +1,8 @@
 {
   "_template": "school-of-odd",
   "seo": {
-    "title": "School of ODD — the oddest school on earth | All Things ODD",
-    "description": "Twelve weeks in Helsinki for creative entrepreneurs who want companies to buy what they are good at. Real customers, a small group, a room at ODDspace, and AI for everything that isn't the creative work.",
+    "title": "School of ODD — twelve weeks to sell your creative work to companies",
+    "description": "A free twelve-week programme in Helsinki for creatives who sell to companies. Applications for batch 1 close 31 January 2027.",
     "ogImage": "/og/oddspace.jpg"
   },
   "nav": {
@@ -22,337 +22,126 @@
       }
     ]
   },
-  "hero": {
-    "roleLabel": "Creative entrepreneurs",
-    "roles": [
-      "designer",
-      "sound designer",
-      "painter",
-      "filmmaker",
-      "game designer",
-      "musician",
-      "illus­trator",
-      "photo­grapher",
-      "architect",
-      "set designer",
-      "writer",
-      "choreo­grapher",
-      "audio engineer",
-      "light designer",
-      "animator",
-      "event producer",
-      "artist",
-      "dj"
-    ],
-    "title": "companies need you. they just don't know it yet.",
-    "sub": "twelve weeks to turn what you're good at into something a company buys. you in?",
-    "facts": ["ODDspace, Helsinki", "about 30 people", "spring 2027"],
-    "primaryCta": {
-      "label": "Raise your hand",
-      "href": "mailto:hello@oddfest.co?subject=School%20of%20ODD"
+  "bar": {
+    "home": {
+      "label": "← All Things ODD",
+      "href": "/"
     },
-    "secondaryCta": {
-      "label": "See what companies bought",
-      "href": "#flip"
-    },
-    "status": "applications open in january 2027. raise your hand now and we write to you first.",
-    "backer": "backed by the City of Helsinki"
-  },
-  "wall": [
-    {
-      "wish": "i want a company to sound like itself.",
-      "image": "../../assets/oddstudio/microphone-detail.jpg",
-      "alt": "A pop filter and coiled cables on a microphone stand in ODDstudio"
-    },
-    {
-      "wish": "i want to know what to charge."
-    },
-    {
-      "wish": "i want to stop quoting by the day.",
-      "image": "../../assets/oddspace/mona-reckless-shoot-crew.jpg",
-      "alt": "A film crew with a camera and lights, seen from behind, in the Gallery at ODDspace"
-    },
-    {
-      "wish": "i want one client who comes back.",
-      "image": "../../assets/oddstudio/resonator-guitar.jpg",
-      "alt": "The steel body of a resonator guitar, in black and white"
-    },
-    {
-      "wish": "i want to say my price without apologising."
-    },
-    {
-      "wish": "i want to be a supplier, not a favour.",
-      "image": "../../assets/oddspace/opening-mural-painting.jpg",
-      "alt": "An artist in a hooded top painting a black-ink mural on a white wall"
-    },
-    {
-      "wish": "i want offices to feel like my installations.",
-      "image": "../../assets/oddspace/imagine-cables-candles.jpg",
-      "alt": "A plant, candles and blue-lit cables on the Gallery floor"
-    },
-    {
-      "wish": "i want a bank to hire a game designer."
-    },
-    {
-      "wish": "i want to sell rhythm to people in meetings.",
-      "image": "../../assets/oddstudio/electronic-drums.jpg",
-      "alt": "An electronic drum kit in front of blue curtains in ODDstudio"
-    },
-    {
-      "wish": "i want my dinners to be a company's best meeting.",
-      "image": "../../assets/oddspace/shared-table-food.jpg",
-      "alt": "A shared table of small bowls of food, hands reaching in"
-    },
-    {
-      "wish": "i want to stop explaining what i do."
-    },
-    {
-      "wish": "i want to design the room, not decorate it.",
-      "image": "../../assets/oddspace/studio-desks.jpg",
-      "alt": "Desks and a painted wall in a studio room at ODDspace"
+    "left": "B2B for creatives",
+    "right": "12 weeks · Free · Helsinki",
+    "apply": {
+      "label": "Apply",
+      "href": "mailto:hello@oddfest.co?subject=School%20of%20ODD%2C%20batch%201"
     }
+  },
+  "film": {
+    "src": "/school-of-odd/intro.mp4",
+    "poster": "/school-of-odd/intro-poster.jpg",
+    "alt": "Old classroom films in a box on black: pupils, a teacher, a hand filling in a job form."
+  },
+  "deadline": "31 January 2027",
+  "ticker": [
+    "Applications for batch 1 close {deadline}",
+    "Free",
+    "Twelve weeks",
+    "One result a week",
+    "ODDspace, Vallila, Helsinki",
+    "For creatives who sell to companies"
   ],
-  "flip": {
-    "poster": "flip it.",
-    "heading": "a talent on the front. what a company bought on the back.",
-    "hint": "tap a card. every one is a real job.",
-    "frontLabel": "you're a",
-    "backLabel": "a company bought",
-    "cards": [
-      {
-        "role": "designer",
-        "value": "a twelve-piece tableware range. meatball plate included.",
-        "buyer": "IKEA, from Gustaf Westman. 2025",
-        "source": "IKEA newsroom",
-        "href": "https://www.ikea.com/global/en/newsroom/collaborations/ikea-and-gustaf-westman-launch-new-collection-250909"
-      },
-      {
-        "role": "3d artist",
-        "value": "a chair that began as one viral render.",
-        "buyer": "Moooi, from Andrés Reisinger. 2021",
-        "source": "Moooi press release",
-        "href": "https://www.moooi.com/en/press/have-you-ever-taken-a-seat-in-30-000-flower-petals"
-      },
-      {
-        "role": "street­wear label",
-        "value": "a runway collection made from its own used uniforms.",
-        "buyer": "McDonald's Finland, from VAIN. 2022",
-        "source": "D&AD awards archive",
-        "href": "https://www.dandad.org/work/d-ad-awards-archive/mcdrip"
-      },
-      {
-        "role": "illus­trator",
-        "value": "two watches that look sketched by hand.",
-        "buyer": "Casio G-SHOCK, from Joshua Vides. 2026",
-        "source": "Hypebeast",
-        "href": "https://hypebeast.com/2026/3/casio-g-shock-joshua-vides-watch-dw5600-dw6900-collaboration-release-info"
-      },
-      {
-        "role": "spatial designer",
-        "value": "the interior of its helsinki flagship store.",
-        "buyer": "Kalevala, from Yatofu. 2025",
-        "source": "Dezeen",
-        "href": "https://www.dezeen.com/2025/03/28/kalevala-helsinki-yatofu-jewellery-store/"
-      },
-      {
-        "role": "textile designer",
-        "value": "its first clothing line: eleven pieces of garden-wear.",
-        "buyer": "Fiskars, from Maria Korkeila. 2020",
-        "source": "Wallpaper",
-        "href": "https://www.wallpaper.com/fashion/fiskars-maria-korkeila-capsule-collection"
-      },
-      {
-        "role": "ceram­icist",
-        "value": "the plates its menu is served on.",
-        "buyer": "Restaurant Ask, Helsinki, from Studio Kaksikko",
-        "source": "Aalto University",
-        "href": "https://aalto.fi/en/news/high-end-restaurants-invest-in-tableware"
-      },
-      {
-        "role": "artist",
-        "value": "a textile and wallcovering collection in his colours.",
-        "buyer": "Momentum, from Yinka Ilori. 2024",
-        "source": "STIRworld",
-        "href": "https://www.stirworld.com/see-lifestyle-yinka-ilori-x-momentums-textiles-collection-is-a-testament-to-the-power-of-happiness"
-      }
-    ],
-    "sourcesLabel": "sources",
-    "money": [
-      {
-        "text": "creative services are a $1.4 trillion export business, twice the size of creative goods.",
-        "source": "UNCTAD, 2022 figures",
-        "href": "https://unctad.org/news/creative-economy-booms-services-leading-growth"
-      },
-      {
-        "text": "a finnish design service firm turns over €62,049 a year on average. a firm in artistic creation, €23,892.",
-        "source": "Ornamo and Statistics Finland, 2024",
-        "href": "https://www.ornamo.fi/app/uploads/2025/12/Muotoilun-toimiala-2025.pdf"
-      },
-      {
-        "text": "half of finland's architects, designers and visual artists earned under €20,000 in 2022.",
-        "source": "Cupore, barometer 2023",
-        "href": "https://www.cupore.fi/wp-content/uploads/2024/04/Cupore_Barometri23.pdf"
-      }
-    ]
+  "brief": {
+    "lines": ["The creatives", "companies", "call first."],
+    "accent": 1,
+    "sub": "School of ODD is a free twelve-week programme in Helsinki for designers, makers, artists and musicians who already make something companies need. You come in with the work. You leave selling it."
   },
-  "era": {
-    "poster": "a new era.",
-    "heading": "the world flipped in the past two years.",
-    "lines": [
-      "one person with a laptop can now run the back office. the tools draft the offer, keep the books and remember who to call back.",
-      "ai is not here to do your creative work. it does the rest, so you can do the one thing it can't."
-    ],
-    "does": {
-      "label": "ai does",
-      "items": [
-        "the background research",
-        "the meeting notes",
-        "the first draft of the offer",
-        "remembering who to call back",
-        "invoices and admin"
-      ]
-    },
-    "you": {
-      "label": "you do",
-      "items": [
-        "the idea",
-        "the taste",
-        "the craft",
-        "the conversation with the customer",
-        "the decision"
-      ]
-    },
-    "loud": "creativity is not decoration. it's infra­structure."
-  },
-  "how": {
-    "heading": "how it works.",
-    "lines": [
-      "for twelve weeks you work on one thing: an offer a company can buy.",
-      "each week has one job. talk to three customers. name a price. test it on a real one. send the quote.",
-      "twice a week you meet. once to work together at ODDspace, once with someone who knows the thing you're stuck on. pricing before you name a price. contracts before you sign one.",
-      "in between you do the real work: you call people.",
-      "you sit in a group of four to six. about thirty of you in all."
-    ],
-    "loud": "we're not promising you customers.",
-    "more": [
-      "what we can promise: a room, a small group and people who know pricing and contracts when you need them.",
-      "that's it. the selling is yours."
-    ],
-    "photo": {
-      "image": "../../assets/oddspace/gallery-circle.jpg",
-      "alt": "A large circle of people seated on sofas and chairs in the Gallery at ODDspace",
-      "caption": "ODDspace, 2026. the school's home. the first group starts in 2027, so there's no photograph of it yet."
-    }
-  },
-  "weeks": {
-    "heading": "twelve weeks. one job a week.",
-    "unit": "Week",
-    "items": [
-      "guess what a customer gets out of you.",
-      "pick one kind of customer. name their problem.",
-      "talk to three of them. write it down.",
-      "sharpen it: the problem, the customer, why you.",
-      "make an offer someone can buy.",
-      "name a price. test it on a real customer.",
-      "show a demo or a prototype they can judge.",
-      "chase the leads that answered.",
-      "write the quote: scope, delivery, margin.",
-      "ask one customer for a decision.",
-      "check whether it can be done twice.",
-      "pack your sales material. write the next step."
-    ]
-  },
-  "report": {
-    "heading": "what you leave with.",
-    "lines": [
-      "turning up isn't enough. to pass you need all four.",
-      "the ones who get furthest present at demo day: a room of buyers, not a jury. evidence gets you in, not charm."
-    ],
-    "card": {
-      "title": "school of ODD",
-      "term": "spring 2027",
-      "nameLabel": "name",
-      "name": "yours, here",
-      "rows": [
-        {
-          "label": "customer conversations, written down",
-          "value": "6+"
-        },
-        {
-          "label": "an offer a company can buy",
-          "value": "1"
-        },
-        {
-          "label": "tested on someone outside",
-          "value": "1"
-        },
-        {
-          "label": "next commercial step",
-          "value": "written"
-        }
-      ],
-      "stamp": "passed"
-    }
-  },
-  "companies": {
-    "line": "are you a company? you're the other half of the school.",
-    "cta": {
-      "label": "See how it works for you",
-      "href": "/school-of-odd/companies/"
-    }
-  },
-  "faq": {
-    "heading": "questions.",
+  "backers": {
+    "heading": "Supported, hosted and powered by the brightest minds",
     "items": [
       {
-        "question": "is it free?",
-        "answer": "we haven't decided. you'll know before you apply."
+        "role": "Supported by",
+        "name": "City of Helsinki",
+        "line": "The programme is funded by the City."
       },
       {
-        "question": "do i need a company?",
-        "answer": "no. one person, a pair, a small team or a micro-company. a team picks one person who's in for all twelve weeks."
+        "role": "Hosted by",
+        "name": "ODDspace",
+        "line": "Teollisuuskatu 9D, Vallila. Your classroom for twelve weeks."
       },
       {
-        "question": "i only have an idea.",
-        "answer": "then it's too early. a skill with a rough idea of who'd pay is enough. an idea with no craft behind it isn't."
-      },
-      {
-        "question": "how much time?",
-        "answer": "two meetings a week, plus your own customer work in between. the days aren't set."
-      },
-      {
-        "question": "do you take a share?",
-        "answer": "no. nothing of your business, nothing of your ideas."
-      },
-      {
-        "question": "who runs it?",
-        "answer": "New Nordic Way rf, the non-profit behind ODDfest, ODDference and ODDspace. the City of Helsinki backs the first year."
+        "role": "Powered by",
+        "name": "The brightest minds",
+        "line": "People who sell creative work to companies every day."
       }
     ]
   },
-  "ask": {
-    "poster": "you in?",
-    "body": "send us three lines: who you are, what you're good at and who you think would pay for it. we write to you first when applications open.",
+  "steps": {
+    "heading": "How it works",
+    "items": [
+      {
+        "big": ["One result", "a week"],
+        "label": "Twelve weeks",
+        "line": "Every week ends with something done and shown to the room. Not a plan. A result."
+      },
+      {
+        "big": ["Talk to", "buyers"],
+        "label": "Six conversations",
+        "line": "You sit down with at least six companies that could pay for what you make. Real ones, not friends."
+      },
+      {
+        "big": ["Put a price", "on it"],
+        "label": "One offer, one test",
+        "line": "You leave with a B2B offer, a price on it, and one test with a company outside the room."
+      },
+      {
+        "big": ["Show up", "or ship out"],
+        "label": "Free, with gates",
+        "line": "It costs nothing. Miss a gate and your seat goes to someone who wanted it more."
+      }
+    ],
     "cta": {
-      "label": "Raise your hand",
-      "href": "mailto:hello@oddfest.co?subject=School%20of%20ODD"
+      "line": "Batch 1 applications close {deadline}."
     }
   },
-  "notesLabel": "draft notes",
+  "space": {
+    "tag": {
+      "label": "ODDspace",
+      "href": "/oddspace/"
+    },
+    "heading": "Your classroom has a front door.",
+    "body": "ODDspace is ODD's workspace, event space and studio at Teollisuuskatu 9D in Vallila. School of ODD lives here. So do the makers, studios and companies who work under the same roof every day. Want a desk among them? Sign up.",
+    "signup": {
+      "label": "Sign up",
+      "href": "/oddspace/membership/"
+    },
+    "model": {
+      "src": "/oddspace/gallery.glb",
+      "alt": "A 3D model of the Gallery at ODDspace, Teollisuuskatu 9D, seen from above: the open hall with its columns and curved wall, the smaller rooms behind it, and one figure for scale.",
+      "caption": "ODDspace, Teollisuuskatu 9D. The Gallery in 3D: drag to turn it."
+    }
+  },
+  "foot": {
+    "name": "School of ODD, by New Nordic Way rf",
+    "links": [
+      {
+        "label": "allthingsodd.co",
+        "href": "/"
+      },
+      {
+        "label": "Instagram",
+        "href": "https://www.instagram.com/allthingsodd.co",
+        "external": true
+      },
+      {
+        "label": "Privacy",
+        "href": "/privacy/"
+      }
+    ]
+  },
   "notes": [
-    "⚑ The day applications open is not set. The plan says January 2027.",
-    "⚑ Spring Demo Day: the plan says May at ODDference, but ODDference is 22–23 April 2027.",
-    "⚑ The price for participants is not decided.",
-    "⚑ The city's credit wording and logo rules are not checked.",
-    "⚑ The plan asks every finisher for one outside test, yet targets 20–25 tests for 45–50 finishers.",
-    "⚑ \"We write to you first\" needs someone keeping the list of raised hands.",
-    "⚑ The letter is signed by the team. The 2025 deck was signed by two names. Sign it with a name?",
-    "⚑ The big section words use the poster type that the design docs keep for ODDtheatre. Needs a yes.",
-    "⚑ Nude Project is not in the proof: it sells almost entirely straight to consumers (about €26 million in 2023, no wholesale, no investors). Its company side is co-branded capsules with no figures published.",
-    "⚑ The wishes on the wall are written by us. They are not quotes.",
-    "⚑ The sound card is missing: Wolt's notification sounds by Tuomas Ahva (AP Sound) rest on his own site only. Confirm with Wolt, then add it.",
-    "⚑ No confirmed fresh case yet for a photographer, game designer, filmmaker, musician, writer or choreographer.",
-    "⚑ The cards name real people and companies from published sources. Nobody has been asked. Ask before the page is public.",
-    "⚑ The lines about what AI does and the back office are our argument, adapted from the 2025 deck. They are not sourced facts."
+    "⚑ Apply opens an email until the application form is built (ten questions drafted in build/apply.md).",
+    "⚑ Film: the v0.1 intro, picture only and silent; its sound sits on the ODDfest track you ruled out. Swap in the real film when it exists.",
+    "⚑ Powered by: no names yet. Who, and do they agree to be named?",
+    "⚑ City of Helsinki: credit wording and logo rules not confirmed, so the name is text, not a logo.",
+    "⚑ Batch 1 start date (March per P0, kick-off 26.2 in the run book) and group size (25 or 30) left off on purpose.",
+    "⚑ The red is page-only (#e5341b), not a site token: the site accent, heat, is a muted ember."
   ]
 }

@@ -1307,99 +1307,53 @@ const pages = defineCollection({
           general: z.object({ label: z.string(), email: z.string() }),
         }),
       }),
-      // /school-of-odd/ — the twelve-week programme (2026-12-09), a hidden
-      // draft page like /oddtheatre/: `noindex`, out of the nav and sitemap,
-      // shared by link. Programme facts come from the application the City of
-      // Helsinki approved on 9.12.2026 (HEL 2026-018391); the voice and the
-      // "new era" argument come from the 2025 School of the ODD deck. `notes`
-      // are the open questions ("⚑"), rendered by DraftNote at the foot.
-      // Distilled 2026-12-10: eight blocks, one action.
+      // /school-of-odd/ — v5 (2026-12-16), its own page with no site nav or
+      // footer, after labs.griflan.com (header bar, ticker) and
+      // founders-house.com (the brief, the numbered principles). Still a
+      // hidden draft: noindex, out of the nav and sitemap. Programme facts come
+      // from the application the City of Helsinki approved on 9.12.2026
+      // (HEL 2026-018391). `notes` are the open questions ("⚑"), rendered by
+      // DraftNote at the foot. `nav` now only feeds /companies/ and /welcome/.
       z.object({
         _template: z.literal('school-of-odd'),
         seo,
-        // The school's own navigation, shared by its three pages (SchoolNav).
         nav: z.object({ name: z.string(), links: z.array(linkCta) }),
-        hero: z.object({
-          // What a screen reader hears in place of the flipping word.
-          roleLabel: z.string(),
-          // The creative roles the hero flips through, in order. A long role
-          // takes a soft hyphen where it may break.
-          roles: z.array(z.string()),
-          title: z.string(),
+        bar: z.object({
+          home: linkCta,
+          left: z.string(),
+          right: z.string(),
+          apply: linkCta,
+        }),
+        film: z.object({ src: z.string(), poster: z.string(), alt: z.string() }),
+        // The deadline is said once, in `deadline`; `{deadline}` in any
+        // ticker item or the CTA line is replaced with it.
+        deadline: z.string(),
+        ticker: z.array(z.string()),
+        brief: z.object({
+          // Three lines; `accent` is the index of the red one.
+          lines: z.array(z.string()).length(3),
+          accent: z.number().int().min(0).max(2),
           sub: z.string(),
-          facts: z.array(z.string()),
-          primaryCta: linkCta,
-          secondaryCta: linkCta,
-          status: z.string(),
-          backer: z.string(),
         }),
-        // The wish wall: one first-person line a card. A card with no image is
-        // set in type alone.
-        wall: z.array(
-          z.object({
-            wish: z.string(),
-            image: image().optional(),
-            alt: z.string().optional(),
-          }),
-        ),
-        // A talent on the front, what a company bought on the back. Every card
-        // and every money line is a real, published fact: no source, no line.
-        flip: z.object({
-          poster: z.string(),
+        backers: z.object({
           heading: z.string(),
-          hint: z.string(),
-          frontLabel: z.string(),
-          backLabel: z.string(),
-          cards: z.array(
-            z.object({
-              role: z.string(),
-              value: z.string(),
-              buyer: z.string(),
-              source: z.string(),
-              href: z.string().url(),
-            }),
+          items: z.array(z.object({ role: z.string(), name: z.string(), line: z.string() })),
+        }),
+        steps: z.object({
+          heading: z.string(),
+          items: z.array(
+            z.object({ big: z.array(z.string()).length(2), label: z.string(), line: z.string() }),
           ),
-          sourcesLabel: z.string(),
-          money: z.array(
-            z.object({ text: z.string(), source: z.string(), href: z.string().url() }),
-          ),
+          cta: z.object({ line: z.string() }),
         }),
-        era: z.object({
-          poster: z.string(),
+        space: z.object({
+          tag: linkCta,
           heading: z.string(),
-          lines: z.array(z.string()),
-          does: z.object({ label: z.string(), items: z.array(z.string()) }),
-          you: z.object({ label: z.string(), items: z.array(z.string()) }),
-          loud: z.string(),
+          body: z.string(),
+          signup: linkCta,
+          model: z.object({ src: z.string(), alt: z.string(), caption: z.string() }),
         }),
-        how: z.object({
-          heading: z.string(),
-          lines: z.array(z.string()),
-          loud: z.string(),
-          more: z.array(z.string()),
-          photo: z.object({ image: image(), alt: z.string(), caption: z.string() }),
-        }),
-        weeks: z.object({
-          heading: z.string(),
-          unit: z.string(),
-          items: z.array(z.string()),
-        }),
-        report: z.object({
-          heading: z.string(),
-          lines: z.array(z.string()),
-          card: z.object({
-            title: z.string(),
-            term: z.string(),
-            nameLabel: z.string(),
-            name: z.string(),
-            rows: z.array(z.object({ label: z.string(), value: z.string() })),
-            stamp: z.string(),
-          }),
-        }),
-        companies: z.object({ line: z.string(), cta: linkCta }),
-        faq: z.object({ heading: z.string(), items: z.array(faqItem) }),
-        ask: z.object({ poster: z.string(), body: z.string(), cta: linkCta }),
-        notesLabel: z.string(),
+        foot: z.object({ name: z.string(), links: z.array(linkCta) }),
         notes: z.array(z.string()),
       }),
       // /school-of-odd/companies/ and /school-of-odd/welcome/ (2026-12-10):

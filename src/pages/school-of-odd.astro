@@ -1,970 +1,582 @@
 ---
-// /school-of-odd/ — School of ODD, the twelve-week programme. Live but hidden
-// (2026-12-09), the same way as /oddtheatre/: `noindex`, out of the nav and
-// footer, out of the sitemap (astro.config.mjs), shared by link.
+// /school-of-odd/ — School of ODD. v5 (2026-12-16), rebuilt from nothing on
+// Ronny's brief: its own page, no site nav or footer (Layout `bare`).
 //
-// Programme facts come from the application the City of Helsinki approved on
-// 9.12.2026 (HEL 2026-018391). Open questions are `notes` in the JSON ("⚑"),
-// rendered by DraftNote at the foot of the page.
+//   header bar   after labs.griflan.com: hairline cells, red Apply
+//   film         the kept v0.1 intro (act 1), silent loop, sticky
+//   ticker       griflan's bottom bar, carrying the batch 1 deadline
+//   the brief    after founders-house.com: a pale panel slides over the film,
+//                three lines rise, one sentence says who and what
+//   backers      supported, hosted, powered by
+//   programme    founders-house principles: number, two big words, one line
+//   ODDspace     tag, text, Sign up, then the Gallery at Teollisuuskatu 9D in 3D
 //
-// v4 (2026-12-10), distilled. v3 had thirteen sections and ran 14,000 px.
-// This one has one job, a creative raising their hand, and eight blocks on
-// one left edge:
-//
-//   the offer (a role that keeps flipping, the wish wall)
-//   flip it (eight real jobs, three money facts)
-//   a new era (why now, and what AI is for)
-//   how it works (the letter, one loud line)
-//   the twelve weeks
-//   what you leave with (the report card)
-//   questions
-//   you in?
-//
-// Form after buildspace's own pages, voice after the 2025 School of the ODD
-// deck. The look stays ODD's: Ink and Paper, Forta and Gabarito, pills for
-// actions, heat as the one accent, real photographs, square corners on content.
-// The school's pages share SchoolNav, which carries the name.
+// Copy lives in src/content/pages/school-of-odd.json. Facts come from the
+// application the City of Helsinki approved on 9.12.2026 and Ronny's P0
+// workshop of 15.12; open points are its ⚑ notes, rendered by DraftNote at the
+// foot. Still hidden: noindex, out of nav and sitemap. The case portfolio
+// (griflan's project floor) comes when there are cases.
 import { getEntry } from 'astro:content';
-import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
-import SchoolNav from '../components/navigation/SchoolNav.astro';
-import FAQList from '../components/sections/FAQList.astro';
+import ModelViewer from '../components/media/ModelViewer.astro';
 import DraftNote from '../components/primitives/DraftNote.astro';
-import PosterWord from '../components/primitives/PosterWord.astro';
-import Pill from '../components/primitives/Pill.astro';
-import { photographers } from '../components/sections/photo-credits';
 
 const entry = await getEntry('pages', 'school-of-odd');
 if (!entry || entry.data._template !== 'school-of-odd')
   throw new Error('school-of-odd.json content entry missing or malformed');
-const page = entry.data;
-
-const two = (n: number) => String(n).padStart(2, '0');
-// The wall is two columns that drift in opposite directions.
-const columns = [0, 1].map((c) => page.wall.filter((_, i) => i % 2 === c));
-const credits = photographers(
-  page.wall.map((w) => w.image),
-  page.how.photo.image,
-).join(', ');
+const { seo, bar, film, deadline, brief, backers, steps, space, foot, notes } = entry.data;
+const fill = (t: string) => t.replace('{deadline}', deadline);
+const ticker = entry.data.ticker.map(fill);
+const [ctaBefore, ctaAfter = ''] = steps.cta.line.split('{deadline}');
+const ext = (l: { external?: boolean }) =>
+  l.external ? { target: '_blank', rel: 'noopener noreferrer' } : {};
 ---
 
-<Layout
-  title={page.seo.title}
-  description={page.seo.description}
-  ogImage={page.seo.ogImage}
-  noindex
->
-  <SchoolNav nav={page.nav} current="/school-of-odd/" />
-
-  <header class="sow-hero">
-    <div class="wrap sow-hero-grid">
-      <div class="sow-hero-words">
-        <h1 class="sow-title">
-          <span class="sr-only">{page.hero.roleLabel}: </span>
-          <span class="sow-role" aria-hidden="true">
-            <span data-role-flip data-roles={JSON.stringify(page.hero.roles)}
-              >{page.hero.roles[0]}</span
-            >,
-          </span>
-          <span class="sow-title-rest">{page.hero.title}</span>
-        </h1>
-        <p class="sow-sub">{page.hero.sub}</p>
-        <ul class="sow-facts" role="list">
-          {page.hero.facts.map((fact) => <li>{fact}</li>)}
-        </ul>
-        <div class="sow-cta">
-          <Pill href={page.hero.primaryCta.href} variant="solid" magnetic>
-            {page.hero.primaryCta.label}
-          </Pill>
-          <Pill href={page.hero.secondaryCta.href} variant="outline" magnetic>
-            {page.hero.secondaryCta.label}
-          </Pill>
-        </div>
-        <p class="sow-quiet sow-status">{page.hero.status}</p>
-        <p class="sow-backer">{page.hero.backer}</p>
-      </div>
-
-      <div class="sow-wall">
-        {
-          columns.map((cards) => (
-            <div class="sow-col">
-              {[0, 1].map((copy) => (
-                <ul class="sow-col-list" role="list" aria-hidden={copy === 1 ? 'true' : undefined}>
-                  {cards.map((card) => (
-                    <li>
-                      <figure class:list={['sow-wish', card.image && 'has-photo']}>
-                        {card.image && (
-                          <Image
-                            src={card.image}
-                            alt={copy === 0 ? (card.alt ?? '') : ''}
-                            widths={[320, 480, 640]}
-                            sizes="(max-width: 899px) 45vw, 18rem"
-                            loading={copy === 0 ? 'eager' : 'lazy'}
-                          />
-                        )}
-                        <figcaption>{card.wish}</figcaption>
-                      </figure>
-                    </li>
-                  ))}
-                </ul>
-              ))}
-            </div>
-          ))
-        }
-      </div>
-    </div>
+<Layout title={seo.title} description={seo.description} noindex bare>
+  <header class="sod-bar">
+    <a class="sod-cell sod-home" href={bar.home.href}>{bar.home.label}</a>
+    <span class="sod-cell sod-meta">{bar.left}</span>
+    <a class="sod-cell sod-mark" href="/school-of-odd/">School <em>of</em> ODD</a>
+    <span class="sod-cell sod-meta">{bar.right}</span>
+    <a class="sod-cell sod-apply" href={bar.apply.href}>{bar.apply.label}</a>
   </header>
 
-  <!-- Flip it: eight real jobs, then where the money is. -->
-  <section id="flip">
-    <div class="wrap sow-stack">
-      <div class="sow-poster" style={`--pw-chars:${page.flip.poster.length}`}>
-        <PosterWord text={page.flip.poster} />
-      </div>
-      <div class="sow-head">
-        <h2 class="sow-h">{page.flip.heading}</h2>
-        <p class="sow-quiet">{page.flip.hint}</p>
-      </div>
-      <ul class="sow-flips" role="list">
-        {
-          page.flip.cards.map((card) => (
-            <li>
-              <button class="sow-flip" type="button" aria-pressed="false" data-flip-card>
-                <span class="sow-flip-inner">
-                  <span class="sow-face">
-                    <span class="sow-label">{page.flip.frontLabel}</span>
-                    <span class="sow-face-role">{card.role}</span>
-                  </span>
-                  <span class="sow-face sow-face-back theme-light">
-                    <span class="sow-label">{page.flip.backLabel}</span>
-                    <span class="sow-face-value">{card.value}</span>
-                    <span class="sow-face-buyer">{card.buyer}</span>
-                  </span>
-                </span>
-              </button>
-            </li>
-          ))
-        }
-      </ul>
-      <p class="sow-sources">
-        <span class="sow-label">{page.flip.sourcesLabel}</span>
-        {
-          page.flip.cards.map((card) => (
-            <a class="sow-source" href={card.href} target="_blank" rel="noreferrer">
-              {card.buyer.split(',')[0]}: {card.source}
-            </a>
-          ))
-        }
-      </p>
-      <ul class="sow-money" role="list">
-        {
-          page.flip.money.map((item) => (
-            <li>
-              <p>{item.text}</p>
-              <a class="sow-source" href={item.href} target="_blank" rel="noreferrer">
-                {item.source}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
-
-  <!-- A new era: why now, and what AI is for. -->
-  <section class="sow-era">
-    <div class="wrap sow-stack">
-      <div class="sow-poster" style={`--pw-chars:${page.era.poster.length}`}>
-        <PosterWord text={page.era.poster} />
-      </div>
-      <div class="sow-two">
-        <div class="sow-block">
-          <h2 class="sow-h">{page.era.heading}</h2>
-          {page.era.lines.map((line) => <p>{line}</p>)}
-          <p class="sow-loud">{page.era.loud}</p>
-        </div>
-        <div class="sow-split">
-          <div>
-            <span class="sow-label">{page.era.does.label}</span>
-            <ul class="sow-does" role="list">
-              {page.era.does.items.map((item) => <li>{item}</li>)}
-            </ul>
-          </div>
-          <div>
-            <span class="sow-label">{page.era.you.label}</span>
-            <ul class="sow-you" role="list">
-              {page.era.you.items.map((item) => <li>{item}</li>)}
-            </ul>
-          </div>
-        </div>
+  <section class="sod-stage" aria-label="Film">
+    <video
+      class="sod-film"
+      src={film.src}
+      poster={film.poster}
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="metadata"
+      aria-label={film.alt}></video>
+    <div class="sod-ticker" role="marquee" aria-label={ticker.join('. ')}>
+      <div class="sod-ticker-track" aria-hidden="true">
+        {[0, 1].map(() => ticker.map((t) => <span>{t}</span>))}
       </div>
     </div>
   </section>
 
-  <!-- How it works: the letter. -->
-  <section id="how">
-    <div class="wrap sow-two">
-      <div class="sow-block">
-        <h2 class="sow-h">{page.how.heading}</h2>
-        {page.how.lines.map((line) => <p>{line}</p>)}
-        <p class="sow-loud">{page.how.loud}</p>
-        {page.how.more.map((line) => <p>{line}</p>)}
-      </div>
-      <figure class="sow-photo">
-        <Image
-          src={page.how.photo.image}
-          alt={page.how.photo.alt}
-          widths={[640, 960, 1280]}
-          sizes="(max-width: 899px) 100vw, 45vw"
-        />
-        <figcaption class="sow-quiet">{page.how.photo.caption}</figcaption>
-      </figure>
-    </div>
+  <section class="sod-brief" aria-labelledby="sod-brief-h">
+    <h1 id="sod-brief-h" class="sod-claim">
+      {
+        brief.lines.map((l, i) => (
+          <span class:list={['sod-line', { 'is-red': i === brief.accent }]}>
+            <span>{l}</span>
+          </span>
+        ))
+      }
+    </h1>
+    <p class="sod-sub sod-line"><span>{brief.sub}</span></p>
   </section>
 
-  <section>
-    <div class="wrap sow-stack">
-      <h2 class="sow-h">{page.weeks.heading}</h2>
-      <ol class="sow-weeks" role="list" tabindex="0" aria-label={page.weeks.heading}>
-        {
-          page.weeks.items.map((item, i) => (
-            <li class="sow-week">
-              <span class="sow-week-n">
-                <span class="sr-only">{page.weeks.unit} </span>
-                {two(i + 1)}
+  <section class="sod-backers" aria-labelledby="sod-backers-h">
+    <h2 id="sod-backers-h" class="sod-kicker">{backers.heading}</h2>
+    <ul class="sod-grid" role="list">
+      {
+        backers.items.map((b) => (
+          <li class="sod-gcell">
+            <span class="sod-mono">{b.role}</span>
+            <strong>{b.name}</strong>
+            <span>{b.line}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="sod-steps" id="how" aria-labelledby="sod-steps-h">
+    <h2 id="sod-steps-h" class="sod-kicker">{steps.heading}</h2>
+    <ol class="sod-steps-list" role="list">
+      {
+        steps.items.map((s, i) => (
+          <li class="sod-step">
+            <span class="sod-mono sod-num">{String(i + 1).padStart(2, '0')}</span>
+            <p class="sod-big sod-line">
+              <span>
+                {s.big[0]}
+                <br />
+                {s.big[1]}
               </span>
-              <p>{item}</p>
-            </li>
-          ))
-        }
-      </ol>
+            </p>
+            <div class="sod-step-text">
+              <span class="sod-mono sod-label">{s.label}</span>
+              <p>{s.line}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+    <div class="sod-cta">
+      <p class="sod-cta-line">
+        {ctaBefore}<strong>{deadline}</strong>{ctaAfter}
+      </p>
+      <a class="sod-apply sod-apply-big" href={bar.apply.href}>{bar.apply.label}</a>
     </div>
   </section>
 
-  <section>
-    <div class="wrap sow-two sow-two-center">
-      <div class="sow-block">
-        <h2 class="sow-h">{page.report.heading}</h2>
-        {page.report.lines.map((line) => <p>{line}</p>)}
-      </div>
-      <div class="sow-report theme-light">
-        <div class="sow-report-top">
-          <span class="sow-report-title">{page.report.card.title}</span>
-          <span class="sow-report-term">{page.report.card.term}</span>
-        </div>
-        <p class="sow-report-name">
-          <span class="sow-report-label">{page.report.card.nameLabel}</span>
-          <span>{page.report.card.name}</span>
-        </p>
-        <dl class="sow-report-rows">
-          {
-            page.report.card.rows.map((row) => (
-              <div>
-                <dt>{row.label}</dt>
-                <dd>{row.value}</dd>
-              </div>
-            ))
-          }
-        </dl>
-        <span class="sow-stamp">{page.report.card.stamp}</span>
-      </div>
+  <section class="sod-space" aria-labelledby="sod-space-h">
+    <div class="sod-space-text">
+      <a class="sod-tag" href={space.tag.href}>{space.tag.label}</a>
+      <h2 id="sod-space-h" class="sod-space-h">{space.heading}</h2>
+      <p>{space.body}</p>
+      <a class="sod-signup" href={space.signup.href}>{space.signup.label}</a>
+    </div>
+    <div class="sod-model">
+      <ModelViewer src={space.model.src} alt={space.model.alt} caption={space.model.caption} />
     </div>
   </section>
 
-  <section>
-    <div class="wrap">
-      <div class="sow-band">
-        <p>{page.companies.line}</p>
-        <Pill href={page.companies.cta.href} variant="outline" magnetic>
-          {page.companies.cta.label}
-        </Pill>
-      </div>
-    </div>
-  </section>
+  <footer class="sod-foot">
+    <span class="sod-cell">{foot.name}</span>
+    {
+      foot.links.map((l) => (
+        <a class="sod-cell" href={l.href} {...ext(l)}>
+          {l.label}
+        </a>
+      ))
+    }
+  </footer>
 
-  <section id="questions">
-    <div class="wrap sow-stack">
-      <h2 class="sow-h">{page.faq.heading}</h2>
-      <div class="sow-faq">
-        <FAQList items={page.faq.items} />
-      </div>
-    </div>
-  </section>
-
-  <section>
-    <div class="wrap sow-stack sow-ask">
-      <h2 class="sow-poster sow-heat" style={`--pw-chars:${page.ask.poster.length}`}>
-        <PosterWord text={page.ask.poster} label={page.ask.poster} />
-      </h2>
-      <p class="sow-ask-body">{page.ask.body}</p>
-      <div class="sow-cta">
-        <Pill href={page.ask.cta.href} variant="solid" magnetic>{page.ask.cta.label}</Pill>
-      </div>
-    </div>
-  </section>
-
-  <section>
-    <div class="wrap">
-      <details class="sow-notes">
-        <summary>{page.notesLabel} ({page.notes.length})</summary>
-        <div class="sow-notes-list">
-          {page.notes.map((note) => <DraftNote align="start" text={note} />)}
-          {credits && <p class="sow-quiet">Photography: {credits}.</p>}
-        </div>
-      </details>
-    </div>
-  </section>
+  <div class="sod-notes">
+    <DraftNote text={notes.join(' ')} />
+  </div>
 </Layout>
 
-<script src="../scripts/school-of-odd.ts"></script>
+<script>
+  // Lines rise as they enter, once (the founders-house reveal). Without JS or
+  // with reduced motion the CSS shows them as they are.
+  const lines = document.querySelectorAll<HTMLElement>('.sod-line');
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    document.documentElement.classList.add('sod-js');
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          e.target.classList.add('is-in');
+          io.unobserve(e.target);
+        }
+      },
+      { rootMargin: '0px 0px -12% 0px' },
+    );
+    lines.forEach((l, i) => {
+      l.style.setProperty('--d', `${(i % 3) * 90}ms`);
+      io.observe(l);
+    });
+  }
+</script>
 
 <style>
-  /* ---------- hero: the whole offer on one screen ---------- */
-  .sow-hero {
-    overflow: hidden;
+  .sod-bar,
+  .sod-stage,
+  .sod-brief,
+  .sod-backers,
+  .sod-steps,
+  .sod-space,
+  .sod-foot,
+  .sod-notes {
+    --red: #e5341b;
+    --line: var(--color-paper-20);
+    --bar-h: 4.25rem;
   }
-  .sow-hero-grid {
-    display: grid;
-    gap: var(--space-10);
-  }
-  .sow-hero-words {
-    display: grid;
-    align-content: center;
-    justify-items: start;
-    gap: var(--space-5);
-    padding-block: var(--space-8);
-  }
-  .sow-title {
-    display: grid;
-    gap: var(--space-2);
-    margin: 0;
-    color: var(--color-paper);
-  }
-  /* The role turns over like a board, on one line, so nothing below it moves.
-     Only the narrowest phones need a second line for "sound designer". */
-  .sow-role {
-    display: block;
-    min-height: 1lh;
-    font: var(--text-display);
-    letter-spacing: var(--tracking-display);
-    color: var(--color-heat);
-    hyphens: manual;
-    perspective: 40rem;
-  }
-  .sow-role [data-role-flip] {
-    display: inline-block;
-    transform-origin: 50% 60%;
-    transition:
-      transform var(--duration-fast) ease-in,
-      opacity var(--duration-fast) ease-in;
-  }
-  .sow-role :global(.is-turning) {
-    transform: rotateX(90deg);
-    opacity: 0;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .sow-role [data-role-flip] {
-      transition: none;
-    }
-  }
-  @media (max-width: 360px) {
-    .sow-role {
-      min-height: 2lh;
-    }
-  }
-  .sow-title-rest {
-    max-width: 18ch;
-    font: var(--text-display);
-    letter-spacing: var(--tracking-display);
-    text-wrap: balance;
-  }
-  .sow-sub {
-    max-width: 36ch;
-    margin: 0;
-    font: var(--text-body);
-    color: var(--color-paper-80);
-  }
-  .sow-facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-8);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font: var(--text-body);
-    color: var(--color-paper);
-  }
-  .sow-cta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-  }
-  .sow-quiet {
-    margin: 0;
-    font: var(--text-small);
-    color: var(--color-paper-60);
-  }
-  .sow-status {
-    max-width: 34ch;
-  }
-  /* Who pays, said on the first screen. A label, so a pill. */
-  .sow-backer {
-    margin: 0;
-    padding: var(--space-2) var(--space-4);
-    border: 1px solid var(--color-paper-20);
-    border-radius: var(--radius-pill);
-    font: var(--text-small);
-    color: var(--color-paper-80);
-  }
-
-  /* The wish wall. Two columns of cards, each list set twice, travelling
-     exactly one list's height so the loop has no seam: the space under a card
-     is its own padding, never a gap. Reduced motion: it does not move. */
-  .sow-wall {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-4);
-    height: 24rem;
-    overflow: hidden;
-    -webkit-mask-image: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(14 9 11) 10%,
-      rgb(14 9 11) 90%,
-      transparent
-    );
-    mask-image: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(14 9 11) 10%,
-      rgb(14 9 11) 90%,
-      transparent
-    );
-  }
-  .sow-col {
-    animation: sow-drift 80s linear infinite;
-  }
-  .sow-col:nth-child(2) {
-    animation-direction: reverse;
-  }
-  .sow-wall:hover .sow-col {
-    animation-play-state: paused;
-  }
-  @keyframes sow-drift {
-    to {
-      transform: translateY(-50%);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .sow-col {
-      animation: none;
-    }
-  }
-  .sow-col-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .sow-col-list li {
-    padding-block-end: var(--space-4);
-  }
-  .sow-wish {
-    position: relative;
-    display: flex;
-    align-items: flex-end;
-    aspect-ratio: 1 / 1;
-    margin: 0;
-    border: 1px solid var(--color-paper-20);
-    overflow: hidden;
-  }
-  .sow-wish.has-photo {
-    aspect-ratio: 4 / 5;
-  }
-  .sow-wish img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  /* A wish in type alone is set loud; on a photograph it sits on a solid Ink
-     panel, so nothing but Paper on Ink ever touches the picture. */
-  .sow-wish figcaption {
-    position: relative;
-    padding: var(--space-4);
-    font: var(--text-heading);
-    letter-spacing: var(--tracking-heading);
-    color: var(--color-paper);
-    text-wrap: balance;
-  }
-  .sow-wish.has-photo figcaption {
-    margin: var(--space-3);
-    padding: var(--space-3) var(--space-4);
-    background: var(--color-ink);
-    font: var(--text-small);
-    letter-spacing: 0;
-  }
-
-  @media (min-width: 900px) {
-    .sow-hero-grid {
-      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-      gap: var(--space-12);
-      /* One screen, less the site nav and the school's own row. */
-      min-height: calc(100svh - var(--nav-h) - 2.75rem);
-    }
-    .sow-wall {
-      height: calc(100svh - var(--nav-h) - 2.75rem);
-    }
-    .sow-wish.has-photo figcaption {
-      font: var(--text-body);
-    }
-    .sow-role {
-      font: var(--text-hero);
-      letter-spacing: var(--tracking-hero);
-      white-space: nowrap;
-    }
-  }
-
-  /* ---------- shared pieces ---------- */
-  .sow-stack {
-    display: grid;
-    /* minmax(0, …): one long word must not widen the column past the screen. */
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-8);
-  }
-  /* A poster word, tall and narrow like the deck's: the box is as wide as its
-     letters need at this height, so short words do not stretch sideways. */
-  .sow-poster {
-    --pw-h: clamp(4.5rem, 16vw, 12rem);
-    width: min(100%, calc(var(--pw-chars) * 0.42 * var(--pw-h)));
-    margin: 0;
-    color: var(--color-paper);
-  }
-  .sow-poster.sow-heat {
-    color: var(--color-heat);
-  }
-  .sow-head {
-    display: grid;
-    gap: var(--space-2);
-  }
-  .sow-h {
-    max-width: 28ch;
-    margin: 0;
-    font: var(--text-heading);
-    letter-spacing: var(--tracking-heading);
-    color: var(--color-paper);
-    text-wrap: balance;
-  }
-  .sow-label {
-    font: var(--text-small);
-    font-weight: 600;
-    letter-spacing: var(--tracking-eyebrow);
+  .sod-mono,
+  .sod-meta,
+  .sod-home,
+  .sod-ticker,
+  .sod-foot {
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--color-heat);
   }
-  /* Text beside its object: the letter and the room, the pass rule and the
-     card. One column on a phone. */
-  .sow-two {
+
+  /* Header: griflan's row of hairline cells. */
+  .sod-bar {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 20;
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-10);
+    grid-template-columns: 1fr 1fr 1.6fr 1fr auto;
+    block-size: var(--bar-h);
+    background: var(--color-ink);
+    border-block-end: 1px solid var(--line);
   }
-  @media (min-width: 900px) {
-    .sow-two {
-      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-      gap: var(--space-16);
-      align-items: start;
-    }
-    .sow-two-center {
-      align-items: center;
-    }
+  .sod-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-inline: var(--space-4);
+    border-inline-end: 1px solid var(--line);
+    color: var(--color-paper-80);
+    text-decoration: none;
   }
-  /* One thought a line. Lines sit close; the loud one takes room. */
-  .sow-block {
+  .sod-home {
+    justify-content: flex-start;
+  }
+  .sod-home:hover,
+  .sod-foot a:hover {
+    color: var(--color-paper);
+  }
+  .sod-mark {
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 1rem + 1.4vw, 2.1rem);
+    color: var(--color-paper);
+    letter-spacing: -0.01em;
+  }
+  .sod-mark em {
+    font-style: italic;
+    margin-inline: 0.25em;
+  }
+  .sod-apply {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: var(--space-2);
+    padding-inline: var(--space-6);
+    background: var(--red);
+    color: #fff;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .sod-apply:hover {
+    background: #ff4a2e;
+  }
+
+  /* Film: sticky, so the brief slides over it. */
+  .sod-stage {
+    position: sticky;
+    inset-block-start: var(--bar-h);
+    z-index: 0;
+    block-size: calc(100svh - var(--bar-h));
     display: grid;
-    justify-items: start;
+    grid-template-rows: 1fr auto;
+    background: var(--color-ink);
+  }
+  .sod-film {
+    inline-size: 100%;
+    block-size: 100%;
+    min-block-size: 0;
+    object-fit: contain;
+    background: var(--color-ink);
+  }
+  .sod-ticker {
+    overflow: hidden;
+    border-block: 1px solid var(--line);
+    color: var(--color-paper);
+    background: var(--color-ink);
+  }
+  .sod-ticker-track {
+    display: flex;
+    inline-size: max-content;
+    animation: sod-tick 38s linear infinite;
+  }
+  .sod-ticker-track span {
+    padding: 0.85rem 1.5rem;
+    white-space: nowrap;
+  }
+  .sod-ticker-track span::after {
+    content: '✦';
+    color: var(--red);
+    margin-inline-start: 3rem;
+  }
+  .sod-ticker-track span:nth-child(6n + 1) {
+    color: var(--red);
+  }
+  @keyframes sod-tick {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* The brief: founders-house panel. */
+  .sod-brief,
+  .sod-backers,
+  .sod-steps,
+  .sod-space,
+  .sod-foot,
+  .sod-notes {
+    position: relative;
+    z-index: 1;
+  }
+  .sod-brief {
+    min-block-size: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: var(--space-24) clamp(1.25rem, 8vw, 9rem);
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .sod-claim {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(3.2rem, 1rem + 9.5vw, 10.5rem);
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+  .sod-claim .is-red {
+    color: var(--red);
+  }
+  .sod-sub {
+    max-inline-size: 34rem;
+    margin: var(--space-8) 0 0;
+    font-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.3rem);
+    line-height: 1.45;
+    color: var(--color-ink-80);
+  }
+
+  /* Reveal: each line rises out of its own mask. */
+  .sod-line {
+    display: block;
+    overflow: hidden;
+    padding-block-end: 0.04em;
+  }
+  .sod-line > span {
+    display: block;
+  }
+  :global(.sod-js) .sod-line > span {
+    transform: translateY(105%);
+    transition: transform 0.9s var(--ease-out-expo) var(--d, 0ms);
+  }
+  :global(.sod-js) .sod-line.is-in > span {
+    transform: none;
+  }
+
+  /* Backers: three cells. */
+  .sod-backers {
+    padding: var(--space-24) clamp(1.25rem, 4vw, 3rem);
+    background: var(--color-ink);
+  }
+  .sod-kicker {
+    margin: 0 0 var(--space-10);
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 1rem + 2.4vw, 3.2rem);
+    line-height: 1;
+    max-inline-size: 18ch;
+    color: var(--color-paper);
+  }
+  .sod-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin: 0;
+    padding: 0;
+    border-block: 1px solid var(--line);
+  }
+  .sod-gcell {
+    display: grid;
     align-content: start;
     gap: var(--space-3);
-    max-width: 36rem;
-  }
-  .sow-block p {
-    margin: 0;
-    font: var(--text-body);
-    color: var(--color-paper-80);
-  }
-  .sow-block .sow-loud {
-    padding-block: var(--space-5);
-    font: var(--text-display);
-    letter-spacing: var(--tracking-display);
-    color: var(--color-heat);
-    text-wrap: balance;
-    hyphens: manual;
-    overflow-wrap: break-word;
-  }
-  .sow-source {
-    font: var(--text-small);
+    padding: var(--space-8) var(--space-6) var(--space-10);
+    border-inline-end: 1px solid var(--line);
     color: var(--color-paper-60);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+  }
+  .sod-gcell:last-child {
+    border-inline-end: 0;
+  }
+  .sod-gcell .sod-mono {
+    color: var(--red);
+  }
+  .sod-gcell strong {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1.6rem, 1.1rem + 1.6vw, 2.6rem);
+    line-height: 1;
+    color: var(--color-paper);
   }
 
-  /* ---------- flip it: a talent on the front, its worth on the back ---------- */
-  .sow-flips {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
-    gap: var(--space-3);
+  /* Programme: founders-house principles. */
+  .sod-steps {
+    padding: var(--space-24) clamp(1.25rem, 4vw, 3rem);
+    background: var(--color-ink);
+    border-block-start: 1px solid var(--line);
+  }
+  .sod-steps-list {
     margin: 0;
     padding: 0;
-    list-style: none;
   }
-  @media (min-width: 700px) {
-    .sow-flips {
-      grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  .sod-step {
+    display: grid;
+    grid-template-columns: 4rem 1.4fr 1fr;
+    gap: var(--space-6);
+    align-items: end;
+    padding-block: var(--space-10);
+    border-block-start: 1px solid var(--line);
+  }
+  .sod-num {
+    align-self: start;
+    color: var(--red);
+  }
+  .sod-big {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.6rem, 1rem + 6vw, 7rem);
+    line-height: 0.88;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    color: var(--color-paper);
+  }
+  .sod-step-text p {
+    margin: var(--space-3) 0 0;
+    max-inline-size: 26rem;
+    font-size: 1.05rem;
+    line-height: 1.45;
+    color: var(--color-paper-80);
+  }
+  .sod-label {
+    color: var(--color-paper-60);
+  }
+  .sod-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+    padding-block-start: var(--space-12);
+    border-block-start: 1px solid var(--line);
+  }
+  .sod-cta-line {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 1rem + 2.2vw, 3rem);
+    line-height: 1.05;
+    color: var(--color-paper);
+  }
+  .sod-cta-line strong {
+    font-weight: 400;
+    color: var(--red);
+  }
+  .sod-apply-big {
+    margin: 0;
+    padding: 1.1rem 3rem;
+    font-size: 1.25rem;
+  }
+
+  /* ODDspace, then the building. */
+  .sod-space {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .sod-space-text {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-6);
+    max-inline-size: 44rem;
+    padding: var(--space-24) clamp(1.25rem, 8vw, 9rem) var(--space-12);
+  }
+  .sod-tag {
+    padding: 0.35rem 0.9rem;
+    border: 1px solid var(--color-ink);
+    border-radius: 999px;
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+  .sod-space-h {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 1rem + 5vw, 5.5rem);
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+  }
+  .sod-space-text p {
+    margin: 0;
+    font-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.3rem);
+    line-height: 1.45;
+    color: var(--color-ink-80);
+  }
+  .sod-signup {
+    padding: 0.95rem 2.4rem;
+    border-radius: 999px;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .sod-signup:hover {
+    background: var(--red);
+  }
+  .sod-model {
+    padding: 0 clamp(1.25rem, 4vw, 3rem) var(--space-16);
+  }
+  .sod-model :global(model-viewer) {
+    aspect-ratio: 16 / 9;
+    max-block-size: 80svh;
+    background: var(--color-ink-06);
+  }
+  .sod-model :global(figcaption) {
+    color: var(--color-ink-60);
+  }
+
+  .sod-foot {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    background: var(--color-ink);
+    border-block-start: 1px solid var(--line);
+  }
+  .sod-foot .sod-cell {
+    padding-block: var(--space-6);
+  }
+  .sod-foot .sod-cell:first-child {
+    justify-content: flex-start;
+  }
+  .sod-notes {
+    padding: var(--space-8) clamp(1.25rem, 4vw, 3rem) var(--space-16);
+    background: var(--color-ink);
+  }
+
+  @media (max-width: 760px) {
+    .sod-bar {
+      grid-template-columns: 1fr auto;
+    }
+    .sod-home,
+    .sod-meta {
+      display: none;
+    }
+    .sod-mark {
+      justify-content: flex-start;
+      border-inline-end: 0;
+    }
+    .sod-stage {
+      block-size: auto;
+      position: relative;
+      inset-block-start: 0;
+    }
+    .sod-film {
+      aspect-ratio: 16 / 9;
+      block-size: auto;
+    }
+    .sod-brief {
+      min-block-size: 80svh;
+    }
+    .sod-grid,
+    .sod-foot {
+      grid-template-columns: 1fr;
+    }
+    .sod-gcell,
+    .sod-foot .sod-cell {
+      border-inline-end: 0;
+      border-block-end: 1px solid var(--line);
+      justify-content: flex-start;
+    }
+    .sod-step {
+      grid-template-columns: 1fr;
       gap: var(--space-4);
     }
   }
-  .sow-flip {
-    display: block;
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    text-align: start;
-    cursor: pointer;
-    perspective: 60rem;
-  }
-  .sow-flip-inner {
-    position: relative;
-    display: block;
-    width: 100%;
-    height: 100%;
-    transform-style: preserve-3d;
-    transition: transform var(--duration-slow) var(--ease-out-expo);
-  }
-  .sow-flip[aria-pressed='true'] .sow-flip-inner {
-    transform: rotateY(180deg);
-  }
-  @media (hover: hover) {
-    .sow-flip:hover .sow-flip-inner {
-      transform: rotateY(180deg);
-    }
-  }
   @media (prefers-reduced-motion: reduce) {
-    .sow-flip-inner {
-      transition: none;
+    .sod-ticker-track {
+      animation: none;
+      flex-wrap: wrap;
+      inline-size: auto;
     }
-  }
-  .sow-face {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    align-content: space-between;
-    gap: var(--space-2);
-    padding: var(--space-3);
-    border: 1px solid var(--color-paper-20);
-    background: var(--color-bg);
-    color: var(--color-paper);
-    overflow: hidden;
-    backface-visibility: hidden;
-  }
-  .sow-face-back {
-    transform: rotateY(180deg);
-  }
-  .sow-face-role {
-    font: var(--text-heading);
-    letter-spacing: var(--tracking-heading);
-    /* Long roles carry a soft hyphen in the content, so they break where a
-       person would break them. */
-    hyphens: manual;
-  }
-  .sow-face-value {
-    font: var(--text-body);
-    text-wrap: balance;
-  }
-  @media (min-width: 700px) {
-    .sow-flip {
-      aspect-ratio: 5 / 4;
-    }
-    .sow-face {
-      gap: var(--space-3);
-      padding: var(--space-5);
-    }
-    .sow-face-value {
-      font: var(--text-heading);
-      letter-spacing: var(--tracking-heading);
-    }
-  }
-  .sow-face-buyer {
-    font: var(--text-small);
-    color: var(--color-paper-60);
-  }
-  .sow-sources {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-2) var(--space-5);
-    margin: 0;
-  }
-  /* Where the money is: three sentences, each with its source. */
-  .sow-money {
-    display: grid;
-    gap: var(--space-6) var(--space-10);
-    margin: 0;
-    padding: var(--space-8) 0 0;
-    list-style: none;
-    border-top: 1px solid var(--color-paper-20);
-  }
-  @media (min-width: 900px) {
-    .sow-money {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-  .sow-money li {
-    display: grid;
-    align-content: start;
-    gap: var(--space-2);
-  }
-  .sow-money p {
-    margin: 0;
-    font: var(--text-heading);
-    letter-spacing: var(--tracking-heading);
-    color: var(--color-paper);
-    text-wrap: pretty;
-  }
-
-  /* ---------- a new era ---------- */
-  /* Heat as a wash behind the argument, never a ground. */
-  .sow-era {
-    background: radial-gradient(
-      70% 60% at 85% 0%,
-      color-mix(in srgb, var(--color-heat) 22%, transparent),
-      transparent 70%
-    );
-  }
-  .sow-split {
-    display: grid;
-    gap: var(--space-8);
-  }
-  @media (min-width: 900px) {
-    .sow-split {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  .sow-era .sow-loud {
-    color: var(--color-paper);
-  }
-  .sow-split > div {
-    display: grid;
-    align-content: start;
-    gap: var(--space-3);
-  }
-  .sow-does,
-  .sow-you {
-    display: grid;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .sow-does li,
-  .sow-you li {
-    padding-block: var(--space-3);
-    border-bottom: 1px solid var(--color-paper-12);
-  }
-  .sow-does li {
-    font: var(--text-body);
-    color: var(--color-paper-60);
-  }
-  .sow-you li {
-    font: var(--text-heading);
-    letter-spacing: var(--tracking-heading);
-    color: var(--color-paper);
-  }
-
-  /* ---------- how it works: the room ---------- */
-  .sow-photo {
-    display: grid;
-    gap: var(--space-3);
-    margin: 0;
-  }
-  .sow-photo img {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-  }
-
-  /* ---------- the twelve weeks ---------- */
-  /* All twelve at a glance on a wide screen; a row to swipe on a phone. */
-  .sow-weeks {
-    /* The containing block for the .sr-only "Week" labels: without it they
-       are placed against the page and widen it by the whole row. */
-    position: relative;
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 15rem;
-    gap: var(--space-6);
-    margin: 0;
-    padding: 0 0 var(--space-4);
-    list-style: none;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    scrollbar-width: thin;
-    scrollbar-color: var(--color-paper-20) transparent;
-  }
-  @media (min-width: 900px) {
-    .sow-weeks {
-      grid-auto-flow: row;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: var(--space-8) var(--space-6);
-      padding: 0;
-      overflow: visible;
-    }
-  }
-  .sow-week {
-    display: grid;
-    align-content: start;
-    gap: var(--space-3);
-    padding-block-start: var(--space-4);
-    border-top: 1px solid var(--color-paper-20);
-    scroll-snap-align: start;
-  }
-  .sow-week-n {
-    font: var(--text-heading);
-    letter-spacing: var(--tracking-heading);
-    color: var(--color-heat);
-  }
-  .sow-week p {
-    margin: 0;
-    font: var(--text-body);
-    color: var(--color-paper);
-  }
-
-  /* ---------- the report card: the object you leave with ---------- */
-  .sow-report {
-    position: relative;
-    display: grid;
-    gap: var(--space-6);
-    padding: var(--space-8);
-    border-radius: var(--radius-panel);
-    background: var(--color-bg);
-    color: var(--color-paper);
-    transform: rotate(-2deg);
-  }
-  .sow-report-top {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: var(--space-2) var(--space-6);
-    padding-block-end: var(--space-4);
-    border-bottom: 1px solid var(--color-paper-20);
-  }
-  .sow-report-title {
-    font: var(--text-heading);
-    letter-spacing: var(--tracking-heading);
-  }
-  .sow-report-term,
-  .sow-report-label {
-    font: var(--text-small);
-    color: var(--color-paper-60);
-  }
-  .sow-report-name {
-    display: grid;
-    gap: var(--space-1);
-    margin: 0;
-    font: var(--text-heading);
-    letter-spacing: var(--tracking-heading);
-  }
-  .sow-report-rows {
-    display: grid;
-    margin: 0;
-  }
-  .sow-report-rows div {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: var(--space-6);
-    padding-block: var(--space-3);
-    border-bottom: 1px solid var(--color-paper-12);
-  }
-  .sow-report-rows dt {
-    font: var(--text-body);
-    color: var(--color-paper-80);
-  }
-  .sow-report-rows dd {
-    margin: 0;
-    font: var(--text-heading);
-    letter-spacing: var(--tracking-heading);
-  }
-  .sow-stamp {
-    justify-self: end;
-    padding: var(--space-2) var(--space-5);
-    border: 1px solid var(--color-heat);
-    border-radius: var(--radius-pill);
-    font: var(--text-small);
-    font-weight: 600;
-    letter-spacing: var(--tracking-eyebrow);
-    text-transform: uppercase;
-    color: var(--color-heat);
-    transform: rotate(6deg);
-  }
-
-  /* ---------- companies: one line, one way in ---------- */
-  .sow-band {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4) var(--space-8);
-    padding-block: var(--space-8);
-    border-block: 1px solid var(--color-paper-20);
-  }
-  .sow-band p {
-    margin: 0;
-    font: var(--text-heading);
-    letter-spacing: var(--tracking-heading);
-    color: var(--color-paper);
-  }
-
-  /* ---------- questions, the ask, the notes ---------- */
-  /* FAQList centres itself; here it runs from the page's one left edge. */
-  .sow-faq {
-    max-width: 44rem;
-  }
-  .sow-faq :global(.faq-list) {
-    max-width: none;
-    margin-inline: 0;
-  }
-  .sow-ask {
-    justify-items: start;
-    gap: var(--space-6);
-  }
-  .sow-ask-body {
-    max-width: var(--measure-prose);
-    margin: 0;
-    font: var(--text-body);
-    color: var(--color-paper-80);
-  }
-  .sow-notes {
-    padding-block-start: var(--space-6);
-    border-top: 1px solid var(--color-paper-12);
-  }
-  .sow-notes summary {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    font: var(--text-small);
-    color: var(--color-paper-60);
-    cursor: pointer;
-  }
-  .sow-notes-list {
-    display: grid;
-    gap: var(--space-3);
-    max-width: 36rem;
-    padding-block-start: var(--space-4);
   }
 </style>
