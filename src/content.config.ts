@@ -1328,6 +1328,8 @@ const pages = defineCollection({
         // The deadline is said once, in `deadline`; `{deadline}` in any
         // ticker item or the CTA line is replaced with it.
         deadline: z.string(),
+        // The same day for the days-left count, end of day in Helsinki.
+        deadlineIso: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
         ticker: z.array(z.string()),
         brief: z.object({
           // Three lines; `accent` is the index of the red one.
@@ -1337,7 +1339,32 @@ const pages = defineCollection({
         }),
         backers: z.object({
           heading: z.string(),
-          items: z.array(z.object({ role: z.string(), name: z.string(), line: z.string() })),
+          // Who pays: a name on a slab, with its logo when the logo may be used.
+          funders: z.object({
+            label: z.string(),
+            items: z.array(
+              z.object({
+                name: z.string(),
+                logo: image().optional(),
+                line: z.string().optional(),
+              }),
+            ),
+          }),
+          // Where it happens: a strip of real photos of the house.
+          host: z.object({
+            label: z.string(),
+            name: z.string(),
+            href: z.string(),
+            line: z.string(),
+            photos: z.array(z.object({ image: image(), alt: z.string() })),
+          }),
+          // Who runs it. A person without a portrait gets a tile set in type.
+          people: z.object({
+            label: z.string(),
+            items: z.array(
+              z.object({ name: z.string(), role: z.string(), image: image().optional() }),
+            ),
+          }),
         }),
         steps: z.object({
           heading: z.string(),
@@ -1349,9 +1376,24 @@ const pages = defineCollection({
         space: z.object({
           tag: linkCta,
           heading: z.string(),
-          body: z.string(),
+          // One beat of text per stop of the camera flight over the building.
+          beats: z.array(z.string()).length(3),
           signup: linkCta,
-          model: z.object({ src: z.string(), alt: z.string(), caption: z.string() }),
+          scene: z.object({
+            alt: z.string(),
+            address: z.string(),
+            coords: z.string(),
+            altitude: z.string(),
+            loading: z.string(),
+            credit: linkCta,
+          }),
+        }),
+        hud: z.object({
+          scroll: z.string(),
+          clock: z.string(),
+          // `{n}` is the number of days to the deadline.
+          dayLeft: z.string(),
+          daysLeft: z.string(),
         }),
         foot: z.object({ name: z.string(), links: z.array(linkCta) }),
         notes: z.array(z.string()),

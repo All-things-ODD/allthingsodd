@@ -1,33 +1,269 @@
-// /school-of-odd/: the two things on the page that flip.
-//
-// 1. The hero's role word. One word at a time from the list the page prints
-//    in `data-roles`, turned over like a board. Reduced motion: it does not
-//    turn, the first role stays. The roles are also real text for a screen
-//    reader (the page's `.sr-only` label), so nothing depends on this script.
-// 2. The talent cards. Both faces are in the markup; a click or a key press
-//    turns a card and says so with `aria-pressed`. Hover turns it too, in CSS.
+/*
+  School of ODD: the page's motion (v6, 2026-12-16).
 
-const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  One loop measures every [data-scrub] section and writes its scroll progress
+  to `--p` (0..1, damped) on that element. Every transform on the page is CSS
+  reading that number (see the <style> in src/pages/school-of-odd.astro), so
+  there is no per-effect JavaScript here. `--sod-page` (0..1) and `--sod-v`
+  (scroll speed, -1..1) go on <html> for the same reason.
 
-const word = document.querySelector<HTMLElement>('[data-role-flip]');
-if (word) {
-  const roles: string[] = JSON.parse(word.dataset.roles ?? '[]');
-  let index = 0;
-  const turn = () => {
-    if (still.matches || document.hidden || roles.length < 2) return;
-    word.classList.add('is-turning');
-    window.setTimeout(() => {
-      index = (index + 1) % roles.length;
-      word.textContent = roles[index] ?? '';
-      word.classList.remove('is-turning');
-    }, 220);
+    data-scrub="pin"   progress through a tall wrapper whose child is pinned
+                       under the bar: 0 when the pin starts, 1 when it ends
+    data-scrub="view"  progress across the viewport: 0 as the element's top
+                       reaches the bottom edge, 1 as its bottom leaves the top
+
+  All of it runs only under `html.sod-js`, which the inline script at the top
+  of the page adds when motion is allowed. That script removes the class again
+  if this module has not set `data-sod-ready` within four seconds, so a failed
+  bundle leaves a plain, readable page (design-system rule 5).
+*/
+
+const root = document.documentElement;
+const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
+
+interface Scrub {
+  el: HTMLElement;
+  pin: boolean;
+  cur: number;
+  target: number;
+}
+
+function start() {
+  root.setAttribute('data-sod-ready', '');
+
+  const bar = document.querySelector<HTMLElement>('.sod-bar');
+  const scrubs: Scrub[] = [...document.querySelectorAll<HTMLElement>('[data-scrub]')].map((el) => ({
+    el,
+    pin: el.dataset.scrub === 'pin',
+    cur: -1,
+    target: 0,
+  }));
+  const readout = document.querySelector<HTMLElement>('[data-sod-scroll]');
+  let raf = 0;
+  // Scroll speed in screens per frame, damped: `--sod-v`, -1..1.
+  let lastY = window.scrollY;
+  let speed = 0;
+
+  // A mouse wheel moves the page in steps; here each step sets a goal and the
+  // page glides to it, the way the reference pages scroll. Touch scrolls natively.
+  // ponytail: the page is the only scroller; a nested scrolling box would need a pass-through.
+  const fine = window.matchMedia('(pointer: fine)').matches;
+  const ease = fine ? 0.2 : 0.12;
+  let pos = window.scrollY;
+  let goal = pos;
+  let gliding = 0;
+  let quiet = 0;
+  const glide = () => {
+    pos += (goal - pos) * 0.11;
+    const done = Math.abs(goal - pos) < 0.5;
+    if (done) pos = goal;
+    gliding = done ? 0 : requestAnimationFrame(glide);
+    window.scrollTo(0, pos);
   };
-  window.setInterval(turn, 1900);
+  if (fine) {
+    window.addEventListener(
+      'wheel',
+      (e) => {
+        if (e.ctrlKey) return;
+        e.preventDefault();
+        if (performance.now() < quiet) return;
+        if (!gliding) pos = goal = window.scrollY;
+        const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
+        const max = root.scrollHeight - window.innerHeight;
+        goal = Math.min(max, Math.max(0, goal + e.deltaY * unit));
+        gliding ||= requestAnimationFrame(glide);
+      },
+      { passive: false },
+    );
+  }
+
+  // The loop: through the door at the end of the page is the top of the page.
+  // By then the film in the doorway fills the frame, and the top of the page
+  // is that same film, so the jump is a cut on one picture: the top starts at
+  // the doorway's size and pulls back (`sod-arriving` in the page's CSS) while
+  // the name flies from its seat in the bar back to the middle (`hold`).
+  // Wheel input rests a moment so a flick's tail does not carry into the new
+  // round.
+  // ponytail: touch scrolling cannot be rested the same way; a hard flick at
+  // the end carries a little into the new round.
+  const ending = scrubs.find((s) => s.el.hasAttribute('data-sod-scene'));
+  const LANDING = 1800;
+  let hold = 0;
+  let seated = 0.24;
+  const again = () => {
+    cancelAnimationFrame(gliding);
+    gliding = 0;
+    pos = goal = 0;
+    quiet = performance.now() + 900;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    for (const s of scrubs) s.cur = -1;
+    lastY = 0;
+    speed = 0;
+    root.classList.add('sod-arriving');
+    const t0 = performance.now();
+    const land = (t: number) => {
+      const k = clamp01((t - t0) / LANDING);
+      hold = seated * (1 - k);
+      if (k < 1) requestAnimationFrame(land);
+      else window.setTimeout(() => root.classList.remove('sod-arriving'), 500);
+    };
+    hold = seated;
+    requestAnimationFrame(land);
+  };
+
+  const frame = () => {
+    raf = 0;
+    const vh = window.innerHeight;
+    const barH = bar?.offsetHeight ?? 0;
+    let moving = false;
+    for (const s of scrubs) {
+      const r = s.el.getBoundingClientRect();
+      s.target = clamp01(
+        s.pin
+          ? (barH - r.top) / Math.max(1, r.height - (vh - barH))
+          : (vh - r.top) / (vh + r.height),
+      );
+      // First frame lands on the value (a reload mid-page must not animate in).
+      const next = s.cur < 0 ? s.target : s.cur + (s.target - s.cur) * ease;
+      const settled = Math.abs(s.target - next) < 0.0004;
+      const value = settled ? s.target : next;
+      if (value !== s.cur) {
+        s.cur = value;
+        s.el.style.setProperty('--p', value.toFixed(4));
+      }
+      if (!settled) moving = true;
+    }
+    if (ending && ending.cur >= 0.97) {
+      // Measure again at the top in this same frame, so no frame is painted
+      // there with the end's values.
+      again();
+      frame();
+      return;
+    }
+
+    const max = root.scrollHeight - vh;
+    const page = max > 0 ? clamp01(window.scrollY / max) : 0;
+    root.style.setProperty('--sod-page', page.toFixed(4));
+    if (readout) readout.textContent = String(Math.round(page * 100)).padStart(3, '0');
+    speed += (((window.scrollY - lastY) / vh) * 9 - speed) * 0.14;
+    lastY = window.scrollY;
+    const lean = Math.abs(speed) < 0.002 ? 0 : Math.max(-1, Math.min(1, speed));
+    root.style.setProperty('--sod-v', lean.toFixed(3));
+    if (lean !== 0) moving = true;
+    if (moving) raf = requestAnimationFrame(frame);
+  };
+  const kick = () => {
+    if (!raf) raf = requestAnimationFrame(frame);
+  };
+  window.addEventListener(
+    'scroll',
+    () => {
+      // Something else moved the page (keys, the scrollbar): let go of the glide.
+      if (gliding && Math.abs(window.scrollY - pos) > 4) {
+        cancelAnimationFrame(gliding);
+        gliding = 0;
+      }
+      kick();
+    },
+    { passive: true },
+  );
+  window.addEventListener('resize', kick);
+  kick();
+
+  // Things that rise once as they enter.
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        e.target.classList.add('is-in');
+        io.unobserve(e.target);
+      }
+    },
+    { rootMargin: '0px 0px -10% 0px' },
+  );
+  document.querySelectorAll('[data-sod-in]').forEach((el) => io.observe(el));
+
+  // Loader counter, in step with the CSS that lifts the loader.
+  const count = document.querySelector<HTMLElement>('[data-sod-count]');
+  if (count) {
+    const t0 = performance.now();
+    const tick = (t: number) => {
+      const k = clamp01((t - t0) / 1400);
+      count.textContent = String(Math.round(k * k * (3 - 2 * k) * 100)).padStart(3, '0');
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  // Helsinki time in the bar.
+  const clock = document.querySelector<HTMLElement>('[data-sod-clock]');
+  if (clock) {
+    const fmt = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Europe/Helsinki',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    const show = () => (clock.textContent = fmt.format(new Date()));
+    show();
+    window.setInterval(show, 1000);
+  }
+
+  const saveData =
+    (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData ===
+    true;
+
+  // The wordmark. The <h1> and the bar's text show instead if this has not
+  // drawn within five seconds, fails, or the visitor is on Data Saver.
+  const sod = document.querySelector<HTMLElement>('.sod');
+  if (sod) {
+    const open = scrubs.find((s) => s.el.classList.contains('sod-open'));
+    const plain = () => {
+      if (!sod.hasAttribute('data-mark-state')) sod.setAttribute('data-mark-state', 'fallback');
+    };
+    if (saveData) plain();
+    else {
+      import('./school-of-odd-mark')
+        .then((m) => {
+          seated = m.DOCK_TO;
+          m.mountMark(sod, () => Math.max(open?.cur ?? 0, hold));
+        })
+        .catch(plain);
+      window.setTimeout(plain, 5000);
+    }
+  }
+
+  const scene = document.querySelector<HTMLElement>('[data-sod-scene]');
+  const sceneScrub = scrubs.find((s) => s.el === scene);
+  if (scene && sceneScrub && !saveData) {
+    const near = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        near.disconnect();
+        import('./school-of-odd-scene')
+          .then((m) => m.mountScene(scene, () => Math.max(0, sceneScrub.cur)))
+          .catch(() => scene.setAttribute('data-scene-state', 'poster'));
+      },
+      { rootMargin: '200% 0px' },
+    );
+    near.observe(scene);
+  }
 }
 
-for (const card of document.querySelectorAll<HTMLButtonElement>('[data-flip-card]')) {
-  card.addEventListener('click', () => {
-    const flipped = card.getAttribute('aria-pressed') === 'true';
-    card.setAttribute('aria-pressed', String(!flipped));
-  });
+// Days to the deadline, counted in the visitor's browser so a cached page
+// never shows yesterday's number. Hidden once the day has passed.
+const left = document.querySelector<HTMLElement>('[data-sod-left]');
+if (left) {
+  const days = Math.ceil(
+    (Date.parse(`${left.dataset.sodLeft}T23:59:59+02:00`) - Date.now()) / 86_400_000,
+  );
+  const text = days === 1 ? left.dataset.one : left.dataset.many;
+  if (days > 0 && text) {
+    left.textContent = text.replace('{n}', String(days));
+    left.hidden = false;
+  }
 }
+
+if (root.classList.contains('sod-js')) start();
+
+export {};

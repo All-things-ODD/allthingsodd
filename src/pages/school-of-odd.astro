@@ -1,582 +1,1745 @@
 ---
-// /school-of-odd/ — School of ODD. v5 (2026-12-16), rebuilt from nothing on
-// Ronny's brief: its own page, no site nav or footer (Layout `bare`).
-//
-//   header bar   after labs.griflan.com: hairline cells, red Apply
-//   film         the kept v0.1 intro (act 1), silent loop, sticky
-//   ticker       griflan's bottom bar, carrying the batch 1 deadline
-//   the brief    after founders-house.com: a pale panel slides over the film,
-//                three lines rise, one sentence says who and what
-//   backers      supported, hosted, powered by
-//   programme    founders-house principles: number, two big words, one line
-//   ODDspace     tag, text, Sign up, then the Gallery at Teollisuuskatu 9D in 3D
-//
-// Copy lives in src/content/pages/school-of-odd.json. Facts come from the
-// application the City of Helsinki approved on 9.12.2026 and Ronny's P0
-// workshop of 15.12; open points are its ⚑ notes, rendered by DraftNote at the
-// foot. Still hidden: noindex, out of nav and sitemap. The case portfolio
-// (griflan's project floor) comes when there are cases.
+/*
+  /school-of-odd/ (v6, 2026-12-16).
+
+  Its own page, without the site's nav and footer (`bare`), built as one
+  scroll: a loader, the film under a ticker, a curtain lift onto the brief
+  (words light up as you scroll), a line that runs across the screen, the
+  programme as four panels sliding over each other, the call to apply, and a
+  camera flight down onto the real building at Teollisuuskatu 9D.
+
+  References, both named by Ronny: labs.griflan.com (bar of hairline cells,
+  red button, ticker pill, live readouts, loader) and founders-house.com
+  (curtain lift, pinned slide-over panels, word-by-word scrub).
+
+  How the motion works: src/scripts/school-of-odd.ts writes each
+  [data-scrub] section's scroll progress to `--p`, and the CSS below does
+  the rest. Every pinned or hidden state is gated on `html.sod-js`, which the
+  inline script adds only when motion is allowed and removes again if the
+  module never arrives. Without it this is a plain page, top to bottom.
+
+  Type: the bespoke display sizes are the three `--sod-*` sizes on `.sod`;
+  everything else takes a role from typography.css. The red is page-only.
+
+  Copy lives in src/content/pages/school-of-odd.json. Still a draft: noindex.
+*/
+import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
-import ModelViewer from '../components/media/ModelViewer.astro';
-import DraftNote from '../components/primitives/DraftNote.astro';
 
 const entry = await getEntry('pages', 'school-of-odd');
 if (!entry || entry.data._template !== 'school-of-odd')
   throw new Error('school-of-odd.json content entry missing or malformed');
-const { seo, bar, film, deadline, brief, backers, steps, space, foot, notes } = entry.data;
+const { seo, nav, bar, film, deadline, deadlineIso, hud, brief, backers, steps, space, foot } =
+  entry.data;
 const fill = (t: string) => t.replace('{deadline}', deadline);
 const ticker = entry.data.ticker.map(fill);
 const [ctaBefore, ctaAfter = ''] = steps.cta.line.split('{deadline}');
 const ext = (l: { external?: boolean }) =>
   l.external ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+const two = (n: number) => String(n).padStart(2, '0');
+
+// The name, letter by letter, for the hero and the footer.
+let c = 0;
+const mark = nav.name.split(' ').map((word) => ({
+  small: word === 'of',
+  chars: [...word].map((ch) => ({ ch, i: c++ })),
+}));
+
+// The claim and its sub line, word by word, for the scrub.
+let w = 0;
+const claim = brief.lines.map((line, li) => ({
+  red: li === brief.accent,
+  words: line.split(' ').map((word) => ({ word, i: w++ })),
+}));
+const claimCount = w;
+const subWords = brief.sub.split(' ');
+const beats = [space.heading, ...space.beats];
+
+// A person with no portrait yet gets their initials on the tile.
+const initials = (name: string) => {
+  const parts = name.split(' ');
+  return `${parts[0]?.[0] ?? ''}${parts.at(-1)?.[0] ?? ''}`;
+};
+
+// The stain under the claim: a blob with a few arms and loose drops, drawn
+// once at build time from a fixed seed so every build gets the same one.
+let seed = 11;
+const rnd = () => {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+};
+const f1 = (n: number) => n.toFixed(1);
+const rim = Array.from({ length: 44 }, (_, i) => {
+  const a = (i / 44) * Math.PI * 2;
+  const r = 52 + rnd() * 11 + (i % 9 === 4 ? 22 + rnd() * 14 : 0);
+  return { x: Math.cos(a) * r, y: Math.sin(a) * r };
+});
+const blot =
+  rim
+    .map((p, i) => {
+      const n = rim[(i + 1) % rim.length] ?? p;
+      const to = `Q${f1(p.x)} ${f1(p.y)} ${f1((p.x + n.x) / 2)} ${f1((p.y + n.y) / 2)}`;
+      if (i > 0) return to;
+      const l = rim.at(-1) ?? p;
+      return `M${f1((l.x + p.x) / 2)} ${f1((l.y + p.y) / 2)}${to}`;
+    })
+    .join('') + 'Z';
+const drops = Array.from({ length: 10 }, () => {
+  const a = rnd() * Math.PI * 2;
+  const d = 74 + rnd() * 22;
+  return { cx: f1(Math.cos(a) * d), cy: f1(Math.sin(a) * d), r: f1(0.8 + rnd() * 2.6) };
+});
 ---
 
 <Layout title={seo.title} description={seo.description} noindex bare>
-  <header class="sod-bar">
-    <a class="sod-cell sod-home" href={bar.home.href}>{bar.home.label}</a>
-    <span class="sod-cell sod-meta">{bar.left}</span>
-    <a class="sod-cell sod-mark" href="/school-of-odd/">School <em>of</em> ODD</a>
-    <span class="sod-cell sod-meta">{bar.right}</span>
-    <a class="sod-cell sod-apply" href={bar.apply.href}>{bar.apply.label}</a>
-  </header>
-
-  <section class="sod-stage" aria-label="Film">
-    <video
-      class="sod-film"
-      src={film.src}
-      poster={film.poster}
-      autoplay
-      muted
-      loop
-      playsinline
-      preload="metadata"
-      aria-label={film.alt}></video>
-    <div class="sod-ticker" role="marquee" aria-label={ticker.join('. ')}>
-      <div class="sod-ticker-track" aria-hidden="true">
-        {[0, 1].map(() => ticker.map((t) => <span>{t}</span>))}
-      </div>
-    </div>
-  </section>
-
-  <section class="sod-brief" aria-labelledby="sod-brief-h">
-    <h1 id="sod-brief-h" class="sod-claim">
-      {
-        brief.lines.map((l, i) => (
-          <span class:list={['sod-line', { 'is-red': i === brief.accent }]}>
-            <span>{l}</span>
-          </span>
-        ))
+  <script is:inline>
+    (function () {
+      var d = document.documentElement;
+      try {
+        if (
+          !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+          'IntersectionObserver' in window &&
+          window.CSS &&
+          CSS.supports('height', '100svh')
+        ) {
+          d.classList.add('sod-js');
+          setTimeout(function () {
+            if (!d.hasAttribute('data-sod-ready')) d.classList.remove('sod-js');
+          }, 4000);
+        }
+      } catch (e) {
+        d.classList.remove('sod-js');
       }
-    </h1>
-    <p class="sod-sub sod-line"><span>{brief.sub}</span></p>
-  </section>
+    })();
+  </script>
 
-  <section class="sod-backers" aria-labelledby="sod-backers-h">
-    <h2 id="sod-backers-h" class="sod-kicker">{backers.heading}</h2>
-    <ul class="sod-grid" role="list">
-      {
-        backers.items.map((b) => (
-          <li class="sod-gcell">
-            <span class="sod-mono">{b.role}</span>
-            <strong>{b.name}</strong>
-            <span>{b.line}</span>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
-
-  <section class="sod-steps" id="how" aria-labelledby="sod-steps-h">
-    <h2 id="sod-steps-h" class="sod-kicker">{steps.heading}</h2>
-    <ol class="sod-steps-list" role="list">
-      {
-        steps.items.map((s, i) => (
-          <li class="sod-step">
-            <span class="sod-mono sod-num">{String(i + 1).padStart(2, '0')}</span>
-            <p class="sod-big sod-line">
-              <span>
-                {s.big[0]}
-                <br />
-                {s.big[1]}
-              </span>
-            </p>
-            <div class="sod-step-text">
-              <span class="sod-mono sod-label">{s.label}</span>
-              <p>{s.line}</p>
-            </div>
-          </li>
-        ))
-      }
-    </ol>
-    <div class="sod-cta">
-      <p class="sod-cta-line">
-        {ctaBefore}<strong>{deadline}</strong>{ctaAfter}
+  <div class="sod">
+    <div class="sod-loader" aria-hidden="true">
+      <p class="sod-loader-mark">{nav.name}</p>
+      <p class="sod-mono sod-loader-meta">
+        <span>{space.scene.coords}</span>
+        <span data-sod-count>000</span>
       </p>
-      <a class="sod-apply sod-apply-big" href={bar.apply.href}>{bar.apply.label}</a>
     </div>
-  </section>
+    <div class="sod-progress" aria-hidden="true"></div>
+    <canvas class="sod-art" data-sod-mark={nav.name} aria-hidden="true"></canvas>
 
-  <section class="sod-space" aria-labelledby="sod-space-h">
-    <div class="sod-space-text">
-      <a class="sod-tag" href={space.tag.href}>{space.tag.label}</a>
-      <h2 id="sod-space-h" class="sod-space-h">{space.heading}</h2>
-      <p>{space.body}</p>
-      <a class="sod-signup" href={space.signup.href}>{space.signup.label}</a>
+    <header class="sod-bar">
+      <a class="sod-cell sod-mono sod-home" href={bar.home.href}
+        ><span aria-hidden="true">←</span><span class="sod-home-t">{bar.home.label}</span></a
+      >
+      <span class="sod-cell sod-mono sod-meta">{bar.left}</span>
+      <a class="sod-cell sod-mark" href="/school-of-odd/"><span data-sod-slot>{nav.name}</span></a>
+      <span class="sod-cell sod-mono sod-meta">
+        <span class="sod-static">{bar.right}</span>
+        <span class="sod-live" aria-hidden="true">
+          <span>{hud.clock} <b data-sod-clock></b></span>
+          <span>{hud.scroll} <b data-sod-scroll>000</b></span>
+        </span>
+      </span>
+      <a class="sod-cell sod-mono sod-apply" href={bar.apply.href}
+        ><span class="sod-roll"><span data-t={bar.apply.label}>{bar.apply.label}</span></span></a
+      >
+    </header>
+
+    <div class="sod-open" data-scrub="pin">
+      <section class="sod-hero" aria-label={nav.name} data-video-stage>
+        <img data-video-poster src={film.poster} alt={film.alt} width="1280" height="720" />
+        <video data-autoplay-video muted loop playsinline preload="none" data-src={film.src}
+        ></video>
+        <div class="sod-hero-in">
+          <p class="sod-mono sod-hero-top">
+            <span>{bar.right}</span>
+            <span>{space.scene.coords}</span>
+          </p>
+          <h1 class="sod-title" aria-label={nav.name}>
+            {
+              mark.map((word) => (
+                <Fragment>
+                  <span class:list={['sod-word', { 'is-red': word.small }]} aria-hidden="true">
+                    {word.chars.map((ch) => (
+                      <span class="sod-ch" style={`--c:${ch.i}`}>
+                        {ch.ch}
+                      </span>
+                    ))}
+                  </span>{' '}
+                </Fragment>
+              ))
+            }
+          </h1>
+          <div class="sod-mono sod-deadbar">
+            <p class="sod-dead-main">
+              <span>{ticker[0]}</span>
+              <b
+                class="sod-left"
+                data-sod-left={deadlineIso}
+                data-one={hud.dayLeft}
+                data-many={hud.daysLeft}
+                hidden></b>
+            </p>
+            {ticker.slice(1).map((t) => <span class="sod-dead-cell">{t}</span>)}
+            <span class="sod-dead-cell sod-scrollhint" aria-hidden="true">{hud.scroll}</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="sod-brief" aria-labelledby="sod-brief-h">
+        <svg class="sod-blot" viewBox="-100 -100 200 200" aria-hidden="true">
+          <g class="sod-blot-rim"><path d={blot}></path></g>
+          <g class="sod-blot-ink">
+            <path d={blot}></path>
+            {drops.map((o) => <circle cx={o.cx} cy={o.cy} r={o.r} />)}
+          </g>
+        </svg>
+        <h2 id="sod-brief-h" class="sod-claim" style={`--n:${claimCount}`}>
+          {
+            claim.map((line) => (
+              <span class:list={['sod-l', { 'is-red': line.red }]}>
+                {line.words.map((x) => (
+                  <Fragment>
+                    <span class="sod-w" style={`--i:${x.i}`}>
+                      {x.word}
+                    </span>{' '}
+                  </Fragment>
+                ))}
+              </span>
+            ))
+          }
+        </h2>
+        <p class="sod-sub" style={`--n:${subWords.length}`}>
+          {
+            subWords.map((word, i) => (
+              <Fragment>
+                <span class="sod-w" style={`--i:${i}`}>
+                  {word}
+                </span>{' '}
+              </Fragment>
+            ))
+          }
+        </p>
+      </section>
     </div>
-    <div class="sod-model">
-      <ModelViewer src={space.model.src} alt={space.model.alt} caption={space.model.caption} />
-    </div>
-  </section>
 
-  <footer class="sod-foot">
-    <span class="sod-cell">{foot.name}</span>
-    {
-      foot.links.map((l) => (
-        <a class="sod-cell" href={l.href} {...ext(l)}>
-          {l.label}
-        </a>
-      ))
-    }
-  </footer>
+    <section class="sod-backers" aria-labelledby="sod-backers-h">
+      <div class="sod-run" data-scrub="view">
+        <h2 id="sod-backers-h" class="sod-run-line">{backers.heading}</h2>
+      </div>
 
-  <div class="sod-notes">
-    <DraftNote text={notes.join(' ')} />
+      <div class="sod-fund" data-scrub="view">
+        <p class="sod-mono sod-label"><i>{two(1)}</i> {backers.funders.label}</p>
+        <ul class="sod-slabs" role="list">
+          {
+            backers.funders.items.map((f) => (
+              <li class="sod-slab">
+                <div class="sod-slab-body">
+                  {[1, 2, 3].map((k) => (
+                    <span class="sod-slab-echo" style={`--k:${k}`} aria-hidden="true" />
+                  ))}
+                  {['t', 'b', 'l', 'r'].map((s) => (
+                    <span class={`sod-slab-side is-${s}`} aria-hidden="true" />
+                  ))}
+                  <div class="sod-slab-face">
+                    {f.logo ? (
+                      <img
+                        src={f.logo.src}
+                        width={f.logo.width}
+                        height={f.logo.height}
+                        alt={f.name}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    ) : (
+                      <strong>{f.name}</strong>
+                    )}
+                  </div>
+                </div>
+                {(f.logo || f.line) && (
+                  <p class="sod-slab-cap">
+                    {f.logo && <span class="sod-mono">{f.name}</span>}
+                    {f.line && <span class="sod-gline">{f.line}</span>}
+                  </p>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="sod-host" data-scrub="view">
+        <div class="sod-host-head">
+          <p class="sod-mono sod-label"><i>{two(2)}</i> {backers.host.label}</p>
+          <a class="sod-host-name" href={backers.host.href}>{backers.host.name}</a>
+          <p class="sod-gline">{backers.host.line}</p>
+        </div>
+        <ul class="sod-strip" role="list">
+          {
+            backers.host.photos.map((ph, i) => (
+              <li class="sod-frame">
+                <Image
+                  src={ph.image}
+                  alt={ph.alt}
+                  widths={[480, 960]}
+                  sizes="(max-width: 760px) 72vw, 34vw"
+                />
+                <span class="sod-mono" aria-hidden="true">
+                  {two(i + 1)}A
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="sod-people">
+        <p class="sod-mono sod-label"><i>{two(3)}</i> {backers.people.label}</p>
+        <ul class="sod-faces" role="list">
+          {
+            backers.people.items.map((m, i) => (
+              <li class="sod-face" data-sod-in style={`--d:${i * 110}ms`}>
+                <div class="sod-face-pic">
+                  {m.image ? (
+                    <Image src={m.image} alt="" width={640} />
+                  ) : (
+                    <span aria-hidden="true">{initials(m.name)}</span>
+                  )}
+                </div>
+                <strong>{m.name}</strong>
+                <span class="sod-mono">{m.role}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section
+      class="sod-steps"
+      id="how"
+      aria-labelledby="sod-steps-h"
+      data-scrub="pin"
+      style={`--n:${steps.items.length}`}
+    >
+      <div class="sod-steps-pin">
+        <h2 id="sod-steps-h" class="sod-mono sod-steps-h">{steps.heading}</h2>
+        <ol class="sod-panels" role="list">
+          {
+            steps.items.map((s, i) => (
+              <li class="sod-panel" style={`--i:${i}`}>
+                <span class="sod-ghost" aria-hidden="true">
+                  {two(i + 1)}
+                </span>
+                <p class="sod-mono sod-panel-top">
+                  <span>
+                    {two(i + 1)} / {two(steps.items.length)}
+                  </span>
+                  <span>{s.label}</span>
+                </p>
+                <div class="sod-panel-foot">
+                  <h3 class="sod-big">
+                    <span>{s.big[0]}</span>
+                    <span>{s.big[1]}</span>
+                  </h3>
+                  <p class="sod-panel-line">{s.line}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+        <div class="sod-rail" aria-hidden="true">
+          {steps.items.map((_, i) => <i style={`--i:${i}`} />)}
+        </div>
+      </div>
+    </section>
+
+    <section class="sod-cta" data-scrub="view" aria-label={bar.apply.label}>
+      <div class="sod-cta-in">
+        <p class="sod-cta-line" data-sod-in>
+          {ctaBefore}<strong>{deadline}</strong>{ctaAfter}
+        </p>
+        <a class="sod-cta-btn magnetic" href={bar.apply.href}
+          ><span class="sod-roll"><span data-t={bar.apply.label}>{bar.apply.label}</span></span></a
+        >
+      </div>
+    </section>
+    <section
+      class="sod-space"
+      aria-labelledby="sod-space-h"
+      data-scrub="pin"
+      data-sod-scene
+      data-sod-name={nav.name}
+    >
+      <div class="sod-space-pin">
+        <div class="sod-scene">
+          <img
+            src="/school-of-odd/building-poster.jpg"
+            alt={space.scene.alt}
+            width="1600"
+            height="900"
+            loading="lazy"
+            decoding="async"
+          />
+          <canvas aria-hidden="true"></canvas>
+          <div class="sod-pinlabel sod-mono" data-sod-label aria-hidden="true">
+            <span>{space.scene.address}</span>
+          </div>
+        </div>
+        <div class="sod-space-top">
+          <a class="sod-mono sod-tag" href={space.tag.href}
+            ><span class="sod-roll"><span data-t={space.tag.label}>{space.tag.label}</span></span
+            ></a
+          >
+          <a class="sod-mono sod-signup magnetic" href={space.signup.href}
+            ><span class="sod-roll"
+              ><span data-t={space.signup.label}>{space.signup.label}</span></span
+            ></a
+          >
+        </div>
+        <div class="sod-space-foot">
+          <div class="sod-beats">
+            {
+              beats.map((text, i) =>
+                i === 0 ? (
+                  <h2 id="sod-space-h" class="sod-beat sod-beat-h" style={`--i:${i}`}>
+                    {text}
+                  </h2>
+                ) : (
+                  <p class="sod-beat" style={`--i:${i}`}>
+                    {text}
+                  </p>
+                ),
+              )
+            }
+          </div>
+          <p class="sod-mono sod-readout">
+            <span class="sod-readout-live" aria-hidden="true">
+              <span>{space.scene.coords}</span>
+              <span>{space.scene.altitude} <b data-sod-alt>000</b> m</span>
+              <span class="sod-loading">{space.scene.loading}</span>
+            </span>
+            <a href={space.scene.credit.href} {...ext(space.scene.credit)}>
+              {space.scene.credit.label}
+            </a>
+          </p>
+          <p class="sod-mono sod-legal">
+            <span>{foot.name}</span>
+            {
+              foot.links.map((l) => (
+                <a href={l.href} {...ext(l)}>
+                  {l.label}
+                </a>
+              ))
+            }
+          </p>
+        </div>
+      </div>
+    </section>
   </div>
 </Layout>
 
-<script>
-  // Lines rise as they enter, once (the founders-house reveal). Without JS or
-  // with reduced motion the CSS shows them as they are.
-  const lines = document.querySelectorAll<HTMLElement>('.sod-line');
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
-    document.documentElement.classList.add('sod-js');
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (!e.isIntersecting) continue;
-          e.target.classList.add('is-in');
-          io.unobserve(e.target);
-        }
-      },
-      { rootMargin: '0px 0px -12% 0px' },
-    );
-    lines.forEach((l, i) => {
-      l.style.setProperty('--d', `${(i % 3) * 90}ms`);
-      io.observe(l);
-    });
-  }
-</script>
+<script src="../scripts/autoplay-video.ts"></script>
+<script src="../scripts/school-of-odd.ts"></script>
 
 <style>
-  .sod-bar,
-  .sod-stage,
-  .sod-brief,
-  .sod-backers,
-  .sod-steps,
-  .sod-space,
-  .sod-foot,
-  .sod-notes {
+  .sod {
     --red: #e5341b;
     --line: var(--color-paper-20);
     --bar-h: 4.25rem;
+    --pin-h: calc(100svh - var(--bar-h));
+    --sod-mark: clamp(2.75rem, 6.4vw, 7.5rem);
+    --sod-claim: clamp(3rem, 10.5vw, 12rem);
+    --sod-big: clamp(2.75rem, 8.6vw, 9.5rem);
+    background: var(--color-ink);
+    color: var(--color-paper);
   }
-  .sod-mono,
-  .sod-meta,
-  .sod-home,
-  .sod-ticker,
-  .sod-foot {
+  .sod section {
+    padding-block: 0;
+  }
+  .sod-mono {
     font-family: ui-monospace, 'SF Mono', Menlo, monospace;
     font-size: 0.72rem;
+    font-weight: 400;
     letter-spacing: 0.08em;
+    line-height: 1.4;
     text-transform: uppercase;
   }
+  .sod-mono b {
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+  .is-red {
+    color: var(--red);
+  }
+  /* A label that rolls up into a second copy of itself on hover. The copy is
+     drawn, not read: the empty alternative keeps it away from screen readers. */
+  .sod-roll {
+    display: inline-block;
+    overflow: hidden;
+    line-height: 1.3;
+    vertical-align: bottom;
+  }
+  .sod-roll > span {
+    position: relative;
+    display: block;
+    transition: transform var(--duration-base) var(--ease-out-expo);
+  }
+  .sod-roll > span::after {
+    content: attr(data-t);
+    content: attr(data-t) / '';
+    position: absolute;
+    top: 100%;
+    left: 0;
+  }
+  a:hover > .sod-roll > span,
+  a:focus-visible > .sod-roll > span {
+    transform: translateY(-100%);
+  }
 
-  /* Header: griflan's row of hairline cells. */
+  /* ---------- Loader (griflan's intro, in type) ---------- */
+  .sod-loader,
+  .sod-progress {
+    display: none;
+  }
+  :global(html.sod-js) .sod-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: grid;
+    place-content: center;
+    gap: var(--space-6);
+    background: var(--color-ink);
+    pointer-events: none;
+    animation: sod-lift 0.9s var(--ease-out-expo) 1.5s both;
+  }
+  .sod-loader-mark {
+    font: 400 var(--sod-big) / 1 var(--font-display);
+    letter-spacing: -0.02em;
+    text-align: center;
+    animation: sod-chroma 1.3s var(--ease-out-expo) both;
+  }
+  .sod-loader-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-8);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--line);
+    color: var(--color-paper-60);
+    background: linear-gradient(var(--red), var(--red)) no-repeat left top / 0% 1px;
+    animation: sod-load 1.4s ease-in-out both;
+  }
+  @keyframes sod-lift {
+    to {
+      clip-path: inset(0 0 100% 0);
+      visibility: hidden;
+    }
+  }
+  @keyframes sod-chroma {
+    from {
+      opacity: 0;
+      filter: blur(14px);
+      letter-spacing: 0.12em;
+      text-shadow:
+        -0.09em 0 var(--red),
+        0.09em 0 #2bd9d0;
+    }
+    to {
+      text-shadow:
+        0 0 var(--red),
+        0 0 #2bd9d0;
+    }
+  }
+  @keyframes sod-load {
+    to {
+      background-size: 100% 1px;
+    }
+  }
+  :global(html.sod-js) .sod-progress {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 60;
+    display: block;
+    height: 2px;
+    background: var(--red);
+    transform: scaleX(var(--sod-page, 0));
+    transform-origin: left;
+  }
+
+  /* ---------- Bar: a row of hairline cells ---------- */
   .sod-bar {
     position: sticky;
-    inset-block-start: 0;
-    z-index: 20;
+    top: 0;
+    z-index: 50;
     display: grid;
-    grid-template-columns: 1fr 1fr 1.6fr 1fr auto;
-    block-size: var(--bar-h);
+    grid-template-columns: auto 1fr auto 1fr auto;
+    height: var(--bar-h);
     background: var(--color-ink);
-    border-block-end: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
   }
   .sod-cell {
     display: flex;
     align-items: center;
-    justify-content: center;
-    padding-inline: var(--space-4);
-    border-inline-end: 1px solid var(--line);
-    color: var(--color-paper-80);
+    gap: var(--space-6);
+    padding-inline: var(--space-6);
+    border-right: 1px solid var(--line);
+    color: var(--color-paper);
     text-decoration: none;
+    white-space: nowrap;
   }
-  .sod-home {
-    justify-content: flex-start;
+  .sod-cell:last-child {
+    border-right: 0;
   }
-  .sod-home:hover,
-  .sod-foot a:hover {
+  .sod-meta {
+    color: var(--color-paper-60);
+  }
+  .sod-meta:nth-of-type(2) {
+    justify-content: flex-end;
+  }
+  .sod-live {
+    display: none;
+  }
+  :global(html.sod-js) .sod-live {
+    display: flex;
+    gap: var(--space-6);
+  }
+  :global(html.sod-js) .sod-static {
+    display: none;
+  }
+  .sod-live b {
     color: var(--color-paper);
   }
   .sod-mark {
-    font-family: var(--font-display);
-    font-size: clamp(1.4rem, 1rem + 1.4vw, 2.1rem);
-    color: var(--color-paper);
+    font: 400 var(--font-size-heading) / 1 var(--font-display);
     letter-spacing: -0.01em;
   }
-  .sod-mark em {
-    font-style: italic;
-    margin-inline: 0.25em;
+  .sod-home {
+    transition: color var(--duration-fast);
+  }
+  .sod-home:hover {
+    color: var(--red);
   }
   .sod-apply {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: var(--space-2);
-    padding-inline: var(--space-6);
-    background: var(--red);
-    color: #fff;
-    font-family: var(--font-body);
-    font-weight: 600;
-    font-size: 1rem;
-    text-decoration: none;
-    transition: background 0.2s;
+    padding-inline: var(--space-10);
+    color: var(--color-ink);
+    background: linear-gradient(var(--color-paper), var(--color-paper)) no-repeat bottom / 100% 0%
+      var(--red);
+    transition: background-size var(--duration-base) var(--ease-out-expo);
   }
-  .sod-apply:hover {
-    background: #ff4a2e;
+  .sod-apply:hover,
+  .sod-apply:focus-visible {
+    background-size: 100% 100%;
+  }
+  :global(html.sod-js) .sod-bar {
+    animation: sod-drop 0.9s var(--ease-out-expo) 1.6s both;
+  }
+  @keyframes sod-drop {
+    from {
+      transform: translateY(-100%);
+    }
+  }
+  .sod-home {
+    gap: var(--space-2);
   }
 
-  /* Film: sticky, so the brief slides over it. */
-  .sod-stage {
-    position: sticky;
-    inset-block-start: var(--bar-h);
-    z-index: 0;
-    block-size: calc(100svh - var(--bar-h));
+  /* ---------- Hero: the film, the name, the deadline ---------- */
+  .sod-hero {
+    position: relative;
     display: grid;
-    grid-template-rows: 1fr auto;
-    background: var(--color-ink);
-  }
-  .sod-film {
-    inline-size: 100%;
-    block-size: 100%;
-    min-block-size: 0;
-    object-fit: contain;
-    background: var(--color-ink);
-  }
-  .sod-ticker {
+    min-height: var(--pin-h);
     overflow: hidden;
-    border-block: 1px solid var(--line);
-    color: var(--color-paper);
     background: var(--color-ink);
   }
-  .sod-ticker-track {
+  .sod-hero > img,
+  .sod-hero > video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .sod-hero > video {
+    opacity: 0;
+    transition: opacity var(--duration-slow) ease;
+  }
+  .sod-hero[data-video-state='playing'] > video {
+    opacity: 1;
+  }
+  .sod-hero-in {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: var(--space-6);
+    padding: var(--space-6);
+    background:
+      radial-gradient(ellipse 58% 46% at 50% 50%, rgb(14 9 11 / 50%), rgb(14 9 11 / 0%) 72%),
+      linear-gradient(to top, rgb(14 9 11 / 88%), rgb(14 9 11 / 0%) 62%);
+    isolation: isolate;
+  }
+  /* The name. The <h1> is the name itself; with motion on, a canvas over the
+     page draws it as a moving solid (school-of-odd-mark.ts): in the middle of
+     the film at the top, then flown into its seat in the bar. The <h1> and
+     the bar's text are kept for readers and as the fallback. */
+  .sod-art {
+    display: none;
+  }
+  :global(html.sod-js) .sod-art {
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  :global(html.sod-js) .sod:not([data-mark-state='fallback']) .sod-title {
+    opacity: 0;
+  }
+  :global(html.sod-js) .sod[data-mark-state='fallback'] .sod-art {
+    display: none;
+  }
+  .sod[data-mark-state='ready'] .sod-mark {
+    color: transparent;
+  }
+  .sod-hero-top {
     display: flex;
-    inline-size: max-content;
-    animation: sod-tick 38s linear infinite;
+    justify-content: space-between;
+    gap: var(--space-6);
+    color: var(--color-paper-80);
   }
-  .sod-ticker-track span {
-    padding: 0.85rem 1.5rem;
+  .sod-title {
+    place-self: center;
+    font: 400 var(--sod-mark) / 0.9 var(--font-display);
+    letter-spacing: -0.02em;
+    text-align: center;
+  }
+  .sod-word {
+    display: inline-block;
+    padding-block: 0.06em;
+    overflow: hidden;
     white-space: nowrap;
+    vertical-align: bottom;
   }
-  .sod-ticker-track span::after {
-    content: '✦';
+  .sod-ch {
+    display: inline-block;
+  }
+  :global(html.sod-js) .sod-title .sod-ch {
+    animation: sod-rise 1s var(--ease-out-expo) calc(1.75s + var(--c) * 40ms) both;
+  }
+  @keyframes sod-rise {
+    from {
+      transform: translateY(112%) rotate(6deg);
+    }
+  }
+  /* The deadline, said once and plainly: a row of cells on the film's
+     bottom edge, flush with the frame. */
+  .sod-deadbar {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0 calc(var(--space-6) * -1) calc(var(--space-6) * -1);
+    border-top: 1px solid var(--line);
+    background: var(--color-ink);
+  }
+  .sod-dead-main,
+  .sod-dead-cell {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    min-height: 3.25rem;
+    padding: var(--space-2) var(--space-6);
+    border-right: 1px solid var(--line);
+    color: var(--color-paper-80);
+  }
+  .sod-dead-main {
+    flex: 1 1 auto;
+    color: var(--color-paper);
+  }
+  .sod-dead-main::before {
+    content: '';
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    background: var(--red);
+  }
+  :global(html.sod-js) .sod-dead-main::before {
+    animation: sod-blink 1.2s steps(2) infinite;
+  }
+  .sod-left {
+    margin-left: auto;
     color: var(--red);
-    margin-inline-start: 3rem;
   }
-  .sod-ticker-track span:nth-child(6n + 1) {
-    color: var(--red);
+  .sod-deadbar > :last-child {
+    border-right: 0;
   }
-  @keyframes sod-tick {
-    to {
-      transform: translateX(-50%);
+  .sod-scrollhint {
+    display: none;
+  }
+  :global(html.sod-js) .sod-scrollhint {
+    display: flex;
+  }
+  .sod-scrollhint::after {
+    content: '';
+    width: 1px;
+    height: 1.5rem;
+    background: linear-gradient(var(--red), var(--red)) no-repeat top / 100% 40% var(--line);
+    animation: sod-hint 1.8s ease-in-out infinite;
+  }
+  @keyframes sod-hint {
+    50% {
+      background-position: bottom;
     }
   }
 
-  /* The brief: founders-house panel. */
-  .sod-brief,
-  .sod-backers,
-  .sod-steps,
-  .sod-space,
-  .sod-foot,
-  .sod-notes {
-    position: relative;
-    z-index: 1;
-  }
+  /* ---------- Brief: what lies under the film ---------- */
   .sod-brief {
-    min-block-size: 100svh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: var(--space-24) clamp(1.25rem, 8vw, 9rem);
+    display: grid;
+    align-content: space-between;
+    gap: var(--space-12);
+    min-height: var(--pin-h);
+    padding: var(--space-12) var(--space-6) var(--space-10);
     background: var(--color-paper);
     color: var(--color-ink);
   }
   .sod-claim {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: clamp(3.2rem, 1rem + 9.5vw, 10.5rem);
-    line-height: 0.9;
-    letter-spacing: -0.02em;
-    text-transform: uppercase;
+    font: 400 var(--sod-claim) / 0.9 var(--font-display);
+    letter-spacing: -0.03em;
   }
-  .sod-claim .is-red {
-    color: var(--red);
+  .sod-l {
+    display: block;
   }
   .sod-sub {
-    max-inline-size: 34rem;
-    margin: var(--space-8) 0 0;
-    font-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.3rem);
-    line-height: 1.45;
-    color: var(--color-ink-80);
+    justify-self: end;
+    max-width: 46rem;
+    font: 400 var(--font-size-heading) / 1.25 var(--font-display);
+  }
+  .sod-blot {
+    display: none;
   }
 
-  /* Reveal: each line rises out of its own mask. */
-  .sod-line {
-    display: block;
+  /* The curtain: film and brief share one cell of a tall wrapper. The film
+     scrolls away as it would anyway; the brief stays pinned underneath it,
+     and its words light up with the scroll that follows. */
+  :global(html.sod-js) .sod-open {
+    display: grid;
+    height: 340svh;
+  }
+  :global(html.sod-js) .sod-hero,
+  :global(html.sod-js) .sod-brief {
+    grid-area: 1 / 1;
+    align-self: start;
+    height: var(--pin-h);
+  }
+  :global(html.sod-js) .sod-hero {
+    z-index: 2;
+    box-shadow: 0 2rem 5rem rgb(14 9 11 / 55%);
+  }
+  :global(html.sod-js) .sod-hero > img,
+  :global(html.sod-js) .sod-hero > video {
+    transform: translateY(calc(var(--p, 0) * 55svh)) scale(1.04);
+    /* The name lands in the dark; then the film opens behind it. */
+    animation: sod-iris 1.9s var(--ease-out-expo) 2.35s backwards;
+  }
+  @keyframes sod-iris {
+    from {
+      clip-path: circle(0% at 50% 47%);
+    }
+    to {
+      clip-path: circle(75% at 50% 47%);
+    }
+  }
+  /* A viewfinder round the name: four corners that lock on, then open out
+     as the film lifts away. */
+  :global(html.sod-js) .sod-hero-in::after {
+    --b: 1.25rem;
+    --o: calc(var(--p, 0) * 30%);
+    content: '';
+    position: absolute;
+    inset: calc(31% - var(--o)) calc(21% - var(--o));
+    z-index: -1;
+    background:
+      linear-gradient(var(--red), var(--red)) left top / var(--b) 1px,
+      linear-gradient(var(--red), var(--red)) left top / 1px var(--b),
+      linear-gradient(var(--red), var(--red)) right top / var(--b) 1px,
+      linear-gradient(var(--red), var(--red)) right top / 1px var(--b),
+      linear-gradient(var(--red), var(--red)) left bottom / var(--b) 1px,
+      linear-gradient(var(--red), var(--red)) left bottom / 1px var(--b),
+      linear-gradient(var(--red), var(--red)) right bottom / var(--b) 1px,
+      linear-gradient(var(--red), var(--red)) right bottom / 1px var(--b);
+    background-repeat: no-repeat;
+    opacity: calc(1 - var(--p, 0) * 5);
+    pointer-events: none;
+    animation: sod-lock 1.5s var(--ease-out-expo) 2.5s backwards;
+  }
+  @keyframes sod-lock {
+    from {
+      inset: 12% 6%;
+      opacity: 0;
+    }
+  }
+  :global(html.sod-js) .sod-title {
+    transform: translateY(calc(var(--p, 0) * -26svh));
+  }
+  :global(html.sod-js) .sod-brief {
+    position: sticky;
+    top: var(--bar-h);
+    z-index: 1;
+  }
+  /* The stain: the brief starts as bare Paper with its words set in Paper.
+     A blot of Ink spreads from the middle with the scroll, and the words show
+     only where it has reached. It ends as a full Ink ground. */
+  :global(html.sod-js) .sod-brief {
     overflow: hidden;
-    padding-block-end: 0.04em;
+    background: var(--swatch-paper);
+    color: var(--swatch-paper);
   }
-  .sod-line > span {
+  :global(html.sod-js) .sod-blot {
+    --s: clamp(0, calc((var(--p, 0) - 0.2) / 0.4), 1);
+    position: absolute;
+    top: 50%;
+    left: 50%;
     display: block;
+    width: 300vmax;
+    height: 300vmax;
+    margin: -150vmax 0 0 -150vmax;
+    overflow: visible;
+    transform: scale(calc(var(--s) * var(--s)));
+    pointer-events: none;
   }
-  :global(.sod-js) .sod-line > span {
-    transform: translateY(105%);
-    transition: transform 0.9s var(--ease-out-expo) var(--d, 0ms);
+  .sod-blot-rim {
+    fill: var(--red);
+    transform: scale(1.05) rotate(4deg);
   }
-  :global(.sod-js) .sod-line.is-in > span {
+  .sod-blot-ink {
+    fill: var(--swatch-ink);
+  }
+  :global(html.sod-js) .sod-claim,
+  :global(html.sod-js) .sod-sub {
+    position: relative;
+    z-index: 1;
+  }
+  :global(html.sod-js) .sod-claim {
+    --lit: calc((var(--p, 0) - 0.3) / 0.22 * var(--n));
+  }
+  :global(html.sod-js) .sod-sub {
+    --lit: calc((var(--p, 0) - 0.56) / 0.22 * var(--n));
+  }
+  :global(html.sod-js) .sod-brief .sod-w {
+    opacity: clamp(0, calc(var(--lit) - var(--i)), 1);
+  }
+  /* The red line comes up in Paper like the rest, then turns. */
+  :global(html.sod-js) .sod-brief .sod-l.is-red {
+    --k: clamp(0, calc((var(--p, 0) - 0.52) / 0.12), 1);
+    color: color-mix(in srgb, var(--red) calc(var(--k) * 100%), var(--swatch-paper));
+  }
+
+  /* ---------- Backers: a line that runs across, then who pays, where, who ---------- */
+  .sod-backers {
+    overflow: clip;
+    border-top: 1px solid var(--line);
+  }
+  .sod-run {
+    padding: var(--space-24) var(--space-6) var(--space-16);
+  }
+  .sod-run-line {
+    font: 400 var(--sod-big) / 1 var(--font-display);
+    letter-spacing: -0.03em;
+  }
+  :global(html.sod-js) .sod-run {
+    padding-inline: 0;
+  }
+  :global(html.sod-js) .sod-run-line {
+    width: max-content;
+    white-space: nowrap;
+    transform: translateX(calc(45vw - var(--p, 0) * (100% - 15vw)))
+      skewX(calc(var(--sod-v, 0) * -16deg));
+  }
+  .sod-label {
+    color: var(--color-paper-80);
+  }
+  .sod-label i {
+    font-style: normal;
+    color: var(--red);
+  }
+  .sod-gline {
+    max-width: 22rem;
+    font: var(--text-body);
+    color: var(--color-paper-80);
+  }
+
+  /* Who pays: each name on a slab of Paper with a red edge, turning as it
+     passes, with its own outline trailing behind it. Flat without motion. */
+  .sod-fund {
+    padding: var(--space-12) var(--space-6) var(--space-20);
+    border-top: 1px solid var(--line);
+  }
+  .sod-slabs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-12) var(--space-16);
+    margin-top: var(--space-12);
+    padding-inline: 4vw;
+  }
+  .sod-slab {
+    display: grid;
+    align-content: start;
+    gap: var(--space-8);
+  }
+  .sod-slab-body {
+    --t: 2.75rem;
+    position: relative;
+    aspect-ratio: 16 / 9;
+  }
+  .sod-slab-face {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: var(--space-8);
+    background: var(--swatch-paper);
+    color: var(--swatch-ink);
+  }
+  .sod-slab-face strong {
+    font: 400 var(--font-size-hero) / 0.95 var(--font-display);
+    letter-spacing: -0.02em;
+    text-align: center;
+  }
+  .sod-slab-face img {
+    width: min(58%, 18rem);
+    height: auto;
+  }
+  .sod-slab-cap {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .sod-slab-side,
+  .sod-slab-echo {
+    display: none;
+  }
+  :global(html.sod-js) .sod-slab {
+    --dir: 1;
+    perspective: 1100px;
+  }
+  :global(html.sod-js) .sod-slab:nth-child(even) {
+    --dir: -1;
+  }
+  :global(html.sod-js) .sod-slab-body {
+    --a: calc(var(--p, 0.5) - 0.5);
+    transform-style: preserve-3d;
+    transform: rotateX(calc(8deg - var(--a) * 50deg))
+      rotateY(calc(var(--dir) * (-16deg + var(--a) * 80deg)));
+  }
+  :global(html.sod-js) .sod-slab-face {
+    transform: translateZ(calc(var(--t) / 2));
+  }
+  :global(html.sod-js) .sod-slab-side {
+    position: absolute;
+    display: block;
+    background: var(--red);
+  }
+  .sod-slab-side.is-t {
+    inset: 0 0 auto;
+    height: var(--t);
+    transform: translateZ(calc(var(--t) / 2)) rotateX(-90deg);
+    transform-origin: top;
+    filter: brightness(0.8);
+  }
+  .sod-slab-side.is-b {
+    inset: auto 0 0;
+    height: var(--t);
+    transform: translateZ(calc(var(--t) / 2)) rotateX(90deg);
+    transform-origin: bottom;
+    filter: brightness(0.6);
+  }
+  .sod-slab-side.is-l {
+    inset: 0 auto 0 0;
+    width: var(--t);
+    transform: translateZ(calc(var(--t) / 2)) rotateY(90deg);
+    transform-origin: left;
+  }
+  .sod-slab-side.is-r {
+    inset: 0 0 0 auto;
+    width: var(--t);
+    transform: translateZ(calc(var(--t) / 2)) rotateY(-90deg);
+    transform-origin: right;
+    filter: brightness(0.86);
+  }
+  :global(html.sod-js) .sod-slab-echo {
+    position: absolute;
+    inset: 0;
+    display: block;
+    border: 1px solid var(--red);
+    opacity: calc(0.75 - var(--k) * 0.2);
+    transform: translateZ(calc(var(--t) / -2 - var(--k) * 3rem));
+  }
+
+  /* Where: a strip of film of the real rooms, pulled across by the scroll. */
+  .sod-host {
+    padding-block: var(--space-12) var(--space-20);
+    border-top: 1px solid var(--line);
+  }
+  .sod-host-head {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-4);
+    padding-inline: var(--space-6);
+  }
+  .sod-host-name {
+    font: 400 var(--sod-big) / 0.95 var(--font-display);
+    letter-spacing: -0.03em;
+    color: var(--color-paper);
+    text-decoration: none;
+    transition: color var(--duration-fast);
+  }
+  .sod-host-name:hover {
+    color: var(--red);
+  }
+  .sod-strip {
+    display: flex;
+    gap: var(--space-3);
+    margin-top: var(--space-12);
+    padding: var(--space-8) var(--space-6) var(--space-10);
+    overflow-x: auto;
+    background:
+      repeating-linear-gradient(90deg, var(--color-paper-20) 0 0.9rem, transparent 0.9rem 2.2rem)
+        left 0 top var(--space-2) / 100% 0.6rem no-repeat,
+      repeating-linear-gradient(90deg, var(--color-paper-20) 0 0.9rem, transparent 0.9rem 2.2rem)
+        left 0 bottom var(--space-2) / 100% 0.6rem no-repeat,
+      var(--color-paper-06);
+  }
+  .sod-frame {
+    position: relative;
+    flex: none;
+    width: min(34vw, 30rem);
+  }
+  .sod-frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+  }
+  .sod-frame span {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    color: var(--color-paper-60);
+  }
+  :global(html.sod-js) .sod-strip {
+    width: max-content;
+    overflow: visible;
+    transform: translateX(calc(6vw - var(--p, 0) * (100% - 88vw))) rotate(-1.5deg);
+  }
+
+  /* Who: a face where there is a portrait, initials where there is not yet. */
+  .sod-people {
+    padding: var(--space-12) var(--space-6) var(--space-24);
+    border-top: 1px solid var(--line);
+  }
+  .sod-faces {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-10) var(--space-6);
+    margin-top: var(--space-12);
+  }
+  .sod-face {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+  }
+  .sod-face-pic {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 5;
+    margin-bottom: var(--space-4);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--color-paper-06);
+  }
+  .sod-face-pic img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(1) contrast(1.08);
+    transition:
+      filter var(--duration-slow),
+      transform var(--duration-slow) var(--ease-out-expo);
+  }
+  .sod-face:hover .sod-face-pic img {
+    filter: none;
+    transform: scale(1.03);
+  }
+  .sod-face-pic span {
+    font: 400 var(--sod-big) / 1 var(--font-display);
+    letter-spacing: -0.03em;
+    color: var(--red);
+  }
+  .sod-face strong {
+    font: 400 var(--font-size-heading) / 1.1 var(--font-display);
+  }
+  .sod-face .sod-mono {
+    color: var(--color-paper-80);
+  }
+  :global(html.sod-js) .sod-face {
+    opacity: 0;
+    transform: translateY(2.5rem);
+    transition:
+      opacity 0.9s var(--ease-out-expo) var(--d),
+      transform 0.9s var(--ease-out-expo) var(--d);
+  }
+  :global(html.sod-js) .sod-face.is-in {
+    opacity: 1;
     transform: none;
   }
 
-  /* Backers: three cells. */
-  .sod-backers {
-    padding: var(--space-24) clamp(1.25rem, 4vw, 3rem);
+  /* ---------- Programme: four panels, each sliding over the last ---------- */
+  .sod-steps-h {
+    padding: var(--space-6);
+    border-top: 1px solid var(--line);
+  }
+  .sod-panel {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    min-height: 82svh;
+    padding: var(--space-16) var(--space-6) var(--space-12);
+    overflow: hidden;
     background: var(--color-ink);
-  }
-  .sod-kicker {
-    margin: 0 0 var(--space-10);
-    font-family: var(--font-display);
-    font-size: clamp(1.6rem, 1rem + 2.4vw, 3.2rem);
-    line-height: 1;
-    max-inline-size: 18ch;
     color: var(--color-paper);
+    border-top: 1px solid var(--line);
   }
-  .sod-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    margin: 0;
-    padding: 0;
-    border-block: 1px solid var(--line);
+  .sod-panel:nth-child(4n + 2) {
+    background: var(--red);
+    color: var(--color-ink);
   }
-  .sod-gcell {
-    display: grid;
-    align-content: start;
-    gap: var(--space-3);
-    padding: var(--space-8) var(--space-6) var(--space-10);
-    border-inline-end: 1px solid var(--line);
-    color: var(--color-paper-60);
-  }
-  .sod-gcell:last-child {
-    border-inline-end: 0;
-  }
-  .sod-gcell .sod-mono {
-    color: var(--red);
-  }
-  .sod-gcell strong {
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-size: clamp(1.6rem, 1.1rem + 1.6vw, 2.6rem);
-    line-height: 1;
-    color: var(--color-paper);
-  }
-
-  /* Programme: founders-house principles. */
-  .sod-steps {
-    padding: var(--space-24) clamp(1.25rem, 4vw, 3rem);
-    background: var(--color-ink);
-    border-block-start: 1px solid var(--line);
-  }
-  .sod-steps-list {
-    margin: 0;
-    padding: 0;
-  }
-  .sod-step {
-    display: grid;
-    grid-template-columns: 4rem 1.4fr 1fr;
-    gap: var(--space-6);
-    align-items: end;
-    padding-block: var(--space-10);
-    border-block-start: 1px solid var(--line);
-  }
-  .sod-num {
-    align-self: start;
-    color: var(--red);
-  }
-  .sod-big {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: clamp(2.6rem, 1rem + 6vw, 7rem);
-    line-height: 0.88;
-    letter-spacing: -0.02em;
-    text-transform: uppercase;
-    color: var(--color-paper);
-  }
-  .sod-step-text p {
-    margin: var(--space-3) 0 0;
-    max-inline-size: 26rem;
-    font-size: 1.05rem;
-    line-height: 1.45;
-    color: var(--color-paper-80);
-  }
-  .sod-label {
-    color: var(--color-paper-60);
-  }
-  .sod-cta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-6);
-    padding-block-start: var(--space-12);
-    border-block-start: 1px solid var(--line);
-  }
-  .sod-cta-line {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: clamp(1.6rem, 1rem + 2.2vw, 3rem);
-    line-height: 1.05;
-    color: var(--color-paper);
-  }
-  .sod-cta-line strong {
-    font-weight: 400;
-    color: var(--red);
-  }
-  .sod-apply-big {
-    margin: 0;
-    padding: 1.1rem 3rem;
-    font-size: 1.25rem;
-  }
-
-  /* ODDspace, then the building. */
-  .sod-space {
+  .sod-panel:nth-child(4n + 3) {
     background: var(--color-paper);
     color: var(--color-ink);
   }
-  .sod-space-text {
-    display: grid;
-    justify-items: start;
+  .sod-panel:nth-child(4n + 4) .sod-big,
+  .sod-panel:nth-child(2n + 1) .sod-panel-top span:first-child {
+    color: var(--red);
+  }
+  .sod-ghost {
+    position: absolute;
+    top: 50%;
+    right: -0.04em;
+    font: 400 clamp(14rem, 44vw, 46rem) / 0.78 var(--font-display);
+    letter-spacing: -0.05em;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--color-paper);
+    opacity: 0.22;
+    translate: 0 -50%;
+  }
+  .sod-panel:nth-child(4n + 2) .sod-ghost,
+  .sod-panel:nth-child(4n + 3) .sod-ghost {
+    -webkit-text-stroke-color: var(--color-ink);
+  }
+  .sod-panel-top {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
     gap: var(--space-6);
-    max-inline-size: 44rem;
-    padding: var(--space-24) clamp(1.25rem, 8vw, 9rem) var(--space-12);
   }
-  .sod-tag {
-    padding: 0.35rem 0.9rem;
-    border: 1px solid var(--color-ink);
-    border-radius: 999px;
-    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-ink);
-    text-decoration: none;
+  .sod-panel-foot {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 24rem);
+    align-items: end;
+    align-self: end;
+    gap: var(--space-10);
   }
-  .sod-space-h {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: clamp(2.4rem, 1rem + 5vw, 5.5rem);
-    line-height: 0.92;
-    letter-spacing: -0.02em;
+  .sod-big {
+    font: 400 var(--sod-big) / 0.9 var(--font-display);
+    letter-spacing: -0.03em;
   }
-  .sod-space-text p {
-    margin: 0;
-    font-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.3rem);
-    line-height: 1.45;
-    color: var(--color-ink-80);
+  .sod-big span {
+    display: block;
   }
-  .sod-signup {
-    padding: 0.95rem 2.4rem;
-    border-radius: 999px;
+  .sod-panel-line {
+    font: 400 var(--font-size-heading) / 1.25 var(--font-display);
+  }
+  .sod-rail {
+    display: none;
+  }
+  :global(html.sod-js) .sod-steps {
+    height: calc(var(--n) * 115svh);
+  }
+  :global(html.sod-js) .sod-steps-pin {
+    --t: calc(var(--p, 0) * (var(--n) - 1) * 1.1 - 0.04);
+    position: sticky;
+    top: var(--bar-h);
+    height: var(--pin-h);
+    overflow: hidden;
     background: var(--color-ink);
+  }
+  :global(html.sod-js) .sod-steps-h {
+    position: absolute;
+    top: var(--space-6);
+    left: 50%;
+    z-index: 3;
+    padding: 0;
+    border: 0;
     color: var(--color-paper);
-    font-weight: 600;
-    text-decoration: none;
+    mix-blend-mode: difference;
+    translate: -50% 0;
   }
-  .sod-signup:hover {
-    background: var(--red);
+  :global(html.sod-js) .sod-panel {
+    --in: clamp(0, calc(var(--i) - var(--t)), 1);
+    --out: clamp(0, calc(var(--t) - var(--i)), 1);
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+    padding-top: var(--space-6);
+    padding-bottom: var(--space-16);
+    border-top: 0;
+    transform: translateX(calc(var(--in) * 100%)) scale(calc(1 - var(--out) * 0.1));
+    transform-origin: 20% 50%;
+    filter: brightness(calc(1 - var(--out) * 0.5));
+    will-change: transform;
   }
-  .sod-model {
-    padding: 0 clamp(1.25rem, 4vw, 3rem) var(--space-16);
+  :global(html.sod-js) .sod-panel:not(:first-child) {
+    box-shadow: -3rem 0 6rem rgb(14 9 11 / 45%);
   }
-  .sod-model :global(model-viewer) {
-    aspect-ratio: 16 / 9;
-    max-block-size: 80svh;
-    background: var(--color-ink-06);
+  :global(html.sod-js) .sod-ghost {
+    transform: translateX(calc(var(--in) * -45%)) skewX(calc(var(--sod-v, 0) * -10deg));
   }
-  .sod-model :global(figcaption) {
-    color: var(--color-ink-60);
+  :global(html.sod-js) .sod-panel-foot {
+    transform: translateX(calc(var(--in) * 28vw));
+  }
+  :global(html.sod-js) .sod-rail {
+    position: absolute;
+    inset: auto var(--space-6) var(--space-6);
+    z-index: 3;
+    display: flex;
+    gap: var(--space-2);
+    mix-blend-mode: difference;
+  }
+  .sod-rail i {
+    flex: 1;
+    height: 2px;
+    background: linear-gradient(var(--color-paper), var(--color-paper)) no-repeat left / 0% 100%
+      var(--color-paper-20);
+    background-size: calc(clamp(0, calc(var(--t) - var(--i) + 1), 1) * 100%) 100%;
   }
 
-  .sod-foot {
+  /* ---------- Apply ---------- */
+  .sod-cta {
+    background: var(--color-ink);
+  }
+  .sod-cta-in {
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1fr;
+    justify-items: start;
+    align-content: center;
+    gap: var(--space-12);
+    min-height: 92svh;
+    padding: var(--space-24) var(--space-6);
+    background: var(--red);
+    color: var(--color-ink);
+  }
+  .sod-cta-line {
+    max-width: 16ch;
+    font: 400 var(--sod-big) / 0.92 var(--font-display);
+    letter-spacing: -0.03em;
+  }
+  .sod-cta-line strong {
+    font-weight: 400;
+    color: var(--color-paper);
+  }
+  .sod-cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-6) var(--space-12);
+    border-radius: var(--radius-pill);
+    background: linear-gradient(var(--color-paper), var(--color-paper)) no-repeat bottom / 100% 0%
+      var(--color-ink);
+    color: var(--color-paper);
+    font: 400 var(--font-size-display) / 1 var(--font-display);
+    text-decoration: none;
+    transition:
+      background-size var(--duration-base) var(--ease-out-expo),
+      color var(--duration-fast);
+  }
+  .sod-cta-btn::after {
+    content: '→';
+    transition: translate var(--duration-base) var(--ease-out-expo);
+  }
+  .sod-cta-btn:hover,
+  .sod-cta-btn:focus-visible {
+    background-size: 100% 100%;
+    color: var(--color-ink);
+  }
+  .sod-cta-btn:hover::after {
+    translate: 0.35em 0;
+  }
+  :global(html.sod-js) .sod-cta-in {
+    --e: clamp(0, calc(var(--p, 0) * 2.4), 1);
+    clip-path: inset(calc((1 - var(--e)) * 16%) calc((1 - var(--e)) * 9%));
+  }
+  :global(html.sod-js) .sod-cta-line {
+    opacity: 0;
+    transform: translateY(3rem);
+    transition:
+      opacity 1s var(--ease-out-expo),
+      transform 1s var(--ease-out-expo);
+  }
+  :global(html.sod-js) .sod-cta-line.is-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ---------- ODDspace: the flight down to the building ---------- */
+  .sod-space {
     background: var(--color-ink);
-    border-block-start: 1px solid var(--line);
   }
-  .sod-foot .sod-cell {
-    padding-block: var(--space-6);
+  .sod-space-pin {
+    position: relative;
+    display: grid;
+    gap: var(--space-8);
+    padding-bottom: var(--space-12);
   }
-  .sod-foot .sod-cell:first-child {
-    justify-content: flex-start;
+  .sod-scene {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    grid-row: 2;
   }
-  .sod-notes {
-    padding: var(--space-8) clamp(1.25rem, 4vw, 3rem) var(--space-16);
-    background: var(--color-ink);
+  .sod-scene > img,
+  .sod-scene > canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .sod-scene > canvas {
+    opacity: 0;
+    transition: opacity 1.2s ease;
+  }
+  .sod-space[data-scene-state='ready'] .sod-scene > canvas {
+    opacity: 1;
+  }
+  .sod-space-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-6) var(--space-6) 0;
+  }
+  .sod-tag,
+  .sod-signup {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--space-3) var(--space-6);
+    border: 1px solid var(--color-paper);
+    border-radius: var(--radius-pill);
+    color: var(--color-paper);
+    text-decoration: none;
+    background: rgb(14 9 11 / 45%);
+    backdrop-filter: blur(10px);
+    transition:
+      background-color var(--duration-fast),
+      color var(--duration-fast),
+      border-color var(--duration-fast);
+  }
+  .sod-tag::after {
+    content: '→';
+    margin-left: var(--space-3);
+  }
+  .sod-tag:hover {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .sod-signup {
+    border-color: var(--red);
+    background: var(--red);
+    color: var(--color-ink);
+  }
+  .sod-signup:hover {
+    border-color: var(--color-paper);
+    background: var(--color-paper);
+  }
+  .sod-beats {
+    display: grid;
+    gap: var(--space-6);
+    max-width: 44rem;
+    padding-inline: var(--space-6);
+  }
+  .sod-beat {
+    font: 400 var(--font-size-heading) / 1.25 var(--font-display);
+  }
+  .sod-beat-h {
+    font: 400 var(--font-size-hero) / 0.95 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  .sod-readout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    padding-inline: var(--space-6);
+    color: var(--color-paper-80);
+  }
+  .sod-readout a {
+    color: inherit;
+  }
+  .sod-readout-live,
+  .sod-pinlabel {
+    display: none;
+  }
+  .sod-space-foot {
+    display: grid;
+    gap: var(--space-6);
+  }
+  :global(html.sod-js) .sod-space {
+    height: 680svh;
+  }
+  :global(html.sod-js) .sod-space-pin {
+    position: sticky;
+    top: var(--bar-h);
+    display: block;
+    height: var(--pin-h);
+    padding: 0;
+    overflow: hidden;
+  }
+  :global(html.sod-js) .sod-scene {
+    --e: clamp(0, calc(var(--p, 0) * 10), 1);
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+    clip-path: inset(calc((1 - var(--e)) * 14%) calc((1 - var(--e)) * 10%));
+  }
+  /* Ink in from the corners and up from the text side: the vignette that
+     keeps the type readable over a daylight city. */
+  :global(html.sod-js) .sod-scene::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(70deg, rgb(14 9 11 / 82%), rgb(14 9 11 / 0%) 52%),
+      radial-gradient(ellipse at 60% 45%, rgb(14 9 11 / 0%) 45%, rgb(14 9 11 / 70%) 100%);
+    pointer-events: none;
+  }
+  :global(html.sod-js) .sod-pinlabel {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    display: block;
+    opacity: 0;
+    will-change: transform;
+  }
+  .sod-pinlabel span {
+    position: absolute;
+    bottom: 3.5rem;
+    left: 0;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-pill);
+    background: var(--red);
+    color: var(--color-ink);
+    white-space: nowrap;
+    translate: -50% 0;
+  }
+  .sod-pinlabel::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 1px;
+    height: 3.5rem;
+    background: var(--red);
+  }
+  /* Both clear the frame once the film in the doorway has filled it. */
+  :global(html.sod-js) .sod-space-top,
+  :global(html.sod-js) .sod-space-foot {
+    opacity: clamp(0, calc((0.95 - var(--p, 0)) * 25), 1);
+  }
+  :global(html.sod-js) .sod-space-top {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 2;
+  }
+  /* The foot of the last frame: the lines, the readout, the small print. */
+  :global(html.sod-js) .sod-space-foot {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 2;
+    grid-template-columns: minmax(0, 42rem) 1fr;
+    align-items: end;
+    padding: var(--space-6);
+  }
+  :global(html.sod-js) .sod-beats {
+    max-width: none;
+    padding: 0;
+  }
+  :global(html.sod-js) .sod-legal {
+    grid-column: 1 / -1;
+    padding: var(--space-4) 0 0;
+    border-top: 1px solid var(--line);
+  }
+  :global(html.sod-js) .sod-beat {
+    --u: calc(var(--p, 0) * 6.2 - var(--i) + 0.25);
+    grid-area: 1 / 1;
+    align-self: end;
+    opacity: clamp(0, min(calc(var(--u) * 6), calc((1 - var(--u)) * 6)), 1);
+    transform: translateY(calc((0.5 - var(--u)) * 5rem));
+  }
+  /* The last line holds until the camera turns for the door. */
+  :global(html.sod-js) .sod-beat:last-child {
+    opacity: clamp(0, min(calc(var(--u) * 6), calc((0.7 - var(--p, 0)) * 12)), 1);
+    transform: translateY(calc(clamp(0, calc(0.5 - var(--u)), 1) * 5rem));
+  }
+  :global(html.sod-js) .sod-readout {
+    justify-self: end;
+    flex-direction: column;
+    align-items: flex-end;
+    padding: 0;
+    text-align: right;
+  }
+  :global(html.sod-js) .sod-readout-live {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-2);
+  }
+  .sod-readout-live b {
+    color: var(--color-paper);
+  }
+  .sod-loading {
+    color: var(--red);
+    animation: sod-blink 1s steps(2) infinite;
+  }
+  .sod-space:not([data-scene-state='loading']) .sod-loading {
+    display: none;
+  }
+  @keyframes sod-blink {
+    50% {
+      opacity: 0.2;
+    }
+  }
+
+  /* ---------- Small print and the loop ---------- */
+  .sod-legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-8);
+    padding-inline: var(--space-6);
+    color: var(--color-paper-60);
+  }
+  .sod-legal span {
+    margin-right: auto;
+  }
+  .sod-legal a {
+    color: var(--color-paper);
+    text-decoration: none;
+  }
+  .sod-legal a:hover {
+    color: var(--red);
+  }
+  /* Through the door is the top of the page again, and it is one cut on one
+     film: the doorway shows the middle of the film at --sod-door-s times its
+     size up here (set by school-of-odd-scene.ts), so the top starts at that
+     size and pulls back into its frame while the rest of the hero arrives
+     (school-of-odd.ts adds the class for the length of the landing). */
+  :global(html.sod-arriving) .sod-hero > img,
+  :global(html.sod-arriving) .sod-hero > video {
+    /* The iris stays first in the list: dropping it here would start it
+       again, from the dark, when the landing ends. */
+    animation:
+      sod-iris 1.9s var(--ease-out-expo) 2.35s backwards,
+      sod-arrive 2.2s cubic-bezier(0.45, 0, 0.15, 1) backwards;
+  }
+  :global(html.sod-arriving) .sod-hero-in {
+    animation: sod-arrive-in 2.2s ease backwards;
+  }
+  @keyframes sod-arrive {
+    from {
+      transform: scale(var(--sod-door-s, 3.5));
+    }
+  }
+  @keyframes sod-arrive-in {
+    from,
+    45% {
+      opacity: 0;
+    }
+  }
+  /* The wheel is eased in script; the site's own smooth scrolling would
+     ease it a second time. */
+  :global(html.sod-js) {
+    scroll-behavior: auto;
   }
 
   @media (max-width: 760px) {
-    .sod-bar {
-      grid-template-columns: 1fr auto;
+    .sod {
+      --sod-claim: 15.5vw;
+      --sod-big: 13.5vw;
     }
-    .sod-home,
+    /* Back, the name's seat, Apply: the name is never in the corner. */
+    .sod-bar {
+      grid-template-columns: auto 1fr auto;
+    }
     .sod-meta {
       display: none;
     }
+    .sod-home-t {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
     .sod-mark {
-      justify-content: flex-start;
-      border-inline-end: 0;
+      justify-content: center;
     }
-    .sod-stage {
-      block-size: auto;
-      position: relative;
-      inset-block-start: 0;
+    .sod-apply {
+      padding-inline: var(--space-6);
     }
-    .sod-film {
-      aspect-ratio: 16 / 9;
-      block-size: auto;
+    .sod-hero-top span:last-child {
+      display: none;
     }
-    .sod-brief {
-      min-block-size: 80svh;
+    :global(html.sod-js) .sod-hero-in::after {
+      inset: calc(27% - var(--o)) calc(8% - var(--o));
     }
-    .sod-grid,
-    .sod-foot {
+    .sod-dead-cell:not(.sod-scrollhint) {
+      display: none;
+    }
+    .sod-slabs {
+      grid-template-columns: 1fr;
+      padding-inline: 0;
+    }
+    .sod-slab-body {
+      --t: 1.5rem;
+    }
+    .sod-frame {
+      width: 72vw;
+    }
+    .sod-faces {
+      grid-template-columns: 1fr 1fr;
+    }
+    .sod-panel-foot {
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+    }
+    .sod-ghost {
+      top: 34%;
+    }
+    :global(html.sod-js) .sod-space-foot {
       grid-template-columns: 1fr;
     }
-    .sod-gcell,
-    .sod-foot .sod-cell {
-      border-inline-end: 0;
-      border-block-end: 1px solid var(--line);
-      justify-content: flex-start;
+    :global(html.sod-js) .sod-readout-live span:first-child {
+      display: none;
     }
-    .sod-step {
-      grid-template-columns: 1fr;
-      gap: var(--space-4);
+    :global(html.sod-js) .sod-readout {
+      justify-self: start;
+      align-items: flex-start;
+      text-align: left;
     }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .sod-ticker-track {
-      animation: none;
-      flex-wrap: wrap;
-      inline-size: auto;
+    :global(html.sod-js) .sod-readout-live {
+      align-items: flex-start;
+    }
+    .sod-legal a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
     }
   }
 </style>

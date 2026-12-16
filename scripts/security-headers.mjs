@@ -21,6 +21,10 @@ import { fileURLToPath } from 'node:url';
 // embedded Checkout, Link). GA4: Google's tag platform CSP guide. Turnstile:
 // challenges.cloudflare.com. Forms API: *.ronny-507.workers.dev (production
 // and staging Workers). Instagram wall: feeds.behold.so plus images (https:).
+// 3D building on /school-of-odd/ (2026-12-16): the model's geometry is
+// unpacked by a WebAssembly decoder ('wasm-unsafe-eval' allows WebAssembly
+// only, not eval) and three.js reads the model's own textures through blob:
+// URLs it creates itself (connect-src blob:). Both files are served from here.
 const POLICY = {
   'default-src': ["'self'"],
   'script-src': [
@@ -30,6 +34,7 @@ const POLICY = {
     'https://*.js.stripe.com',
     'https://checkout.stripe.com',
     'https://challenges.cloudflare.com',
+    "'wasm-unsafe-eval'",
   ],
   'style-src': ["'self'", "'unsafe-inline'"],
   'img-src': ["'self'", 'data:', 'blob:', 'https:'],
@@ -37,6 +42,7 @@ const POLICY = {
   'media-src': ["'self'"],
   'connect-src': [
     "'self'",
+    'blob:',
     'https://*.ronny-507.workers.dev',
     'https://*.google-analytics.com',
     'https://*.analytics.google.com',
