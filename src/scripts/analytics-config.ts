@@ -41,3 +41,10 @@
 // file but a vendor; keep the two responsibilities apart when reading
 // docs/analytics.md.
 export const GA_MEASUREMENT_ID: string | null = 'G-9Q90CQMBK8';
+
+// Meta Pixel (ODD's ad account, ODDspace first). Loaded only after the
+// visitor accepts the `marketing` category — see meta-pixel.ts. `null` ships
+// it switched off: nothing loads, the banner has no marketing toggle and
+// /privacy does not mention Meta. The ID is not a secret (it is visible in
+// every page's network requests once consent exists).
+export const META_PIXEL_ID: string | null = '4054801224792163';

@@ -52,7 +52,6 @@ import SectionIntro from '../components/sections/SectionIntro.astro';
 import FeatureGrid from '../components/sections/FeatureGrid.astro';
 import PricingGrid from '../components/sections/PricingGrid.astro';
 import FAQList from '../components/sections/FAQList.astro';
-import LogoStrip from '../components/sections/LogoStrip.astro';
 import Pill from '../components/primitives/Pill.astro';
 import oddferenceWordmark from '../assets/logos/oddference-wordmark.svg';
 import experienceDance from '../assets/oddfest-2026/aerial-duo.jpg';
@@ -77,9 +76,10 @@ const lineup = hub.data.lineup.speakers;
 // images and should be rechecked whenever a speaker supplies a new portrait.
 const speakerPortraits: Record<string, { focus: string; zoom: number }> = {
   // Art direction based on the actual source portraits, not a shared centre crop.
-  // Henry and Tim have no extra headroom in the originals: never zoom them.
-  'Henry De Sio': { focus: '50% 0%', zoom: 1 },
-  'Tim Leberecht': { focus: '42% 0%', zoom: 1 },
+  // Henry uses the wider supplied original, with a little extra headroom.
+  'Henry De Sio': { focus: '55% 0%', zoom: 1 },
+  // Wider stage portrait: centre Tim's face, preserving space above his head.
+  'Tim Leberecht': { focus: '37% 35%', zoom: 1.08 },
   'Ada Parris': { focus: '49% 0%', zoom: 1 },
   'Petteri Masalin': { focus: '56% 20%', zoom: 1.10 },
   // Keep the little figure beside Ferdinando's head in the composition.
@@ -118,7 +118,7 @@ const structuredData = [oddference2027(siteUrl, page.seo.description, page.seo.o
       video={page.heroMedia.video}
       poster={page.heroMedia.poster}
       sub={page.title}
-      support="A new kind of conference for people shaping the future of business and society."
+      support="A two-day conference exploring what business and society can learn from art, culture and the creative industries."
       meta={page.meta}
       logo={oddferenceWordmark}
       logoAlt="ODDference"
@@ -225,7 +225,7 @@ const structuredData = [oddference2027(siteUrl, page.seo.description, page.seo.o
                     <div class={`spk-face spk-front ${s.image ? 'has-photo' : 'no-photo'}`}>
                       {s.image && (
                         <div
-                          class="spk-photo"
+                          class:list={['spk-photo', { 'spk-photo--henry': s.title === 'Henry De Sio' }]}
                           style={`--speaker-focus: ${speakerPortraits[s.title]?.focus ?? '50% 50%'}; --speaker-zoom: ${speakerPortraits[s.title]?.zoom ?? 1};`}
                         >
                           <Image src={s.image} alt="" width={720} />
@@ -334,20 +334,22 @@ const structuredData = [oddference2027(siteUrl, page.seo.description, page.seo.o
               ))}
             </div>
           </div>
+          {page.speakerOrganisations && page.speakerOrganisations.items.length > 0 && (
+            <div class="oddc-past-logos" role="region" aria-label="Organisations represented by ODDference 2026 speakers" tabindex="0">
+              <div class="oddc-past-logo-track">
+                {[false, true].map((copy) => (
+                  <ul class="oddc-past-logo-list" aria-hidden={copy ? 'true' : undefined}>
+                    {page.speakerOrganisations!.items.map((item) => (
+                      <li>
+                        <img src={item.logo.src} alt={copy ? '' : item.name} width={item.logo.width} height={item.logo.height} loading="lazy" />
+                      </li>
+                    ))}
+                  </ul>
+                ))}
+              </div>
+            </div>
+          )}
         </section>
-      )
-    }
-
-    {
-      /* Historical organisations represented by the 2026 speakers, not sponsors. */
-      page.speakerOrganisations && (
-        <LogoStrip
-          eyebrow={page.speakerOrganisations.eyebrow}
-          title={page.speakerOrganisations.title}
-          items={page.speakerOrganisations.items}
-          size="large"
-          compact
-        />
       )
     }
 
@@ -869,6 +871,19 @@ const structuredData = [oddference2027(siteUrl, page.seo.description, page.seo.o
     transform-origin: var(--speaker-focus, 50% 50%);
     filter: contrast(1.05) saturate(1.05);
   }
+  /* Henry's wider original keeps the whole head and shoulders. The
+     additional 4% uses a neutral backdrop matching the source's top edge;
+     no pixels of the portrait itself are retouched or enlarged. */
+  .spk-photo--henry {
+    background: linear-gradient(90deg, #565656, #5f5f5f 48%, #4b4b4b);
+  }
+  .spk-photo--henry :global(img) {
+    position: absolute;
+    top: 4%;
+    left: 0;
+    height: 96%;
+    mask-image: linear-gradient(to bottom, transparent, black 1.5%);
+  }
   .spk-photo::after {
     content: '';
     position: absolute;
@@ -1139,6 +1154,78 @@ const structuredData = [oddference2027(siteUrl, page.seo.description, page.seo.o
       overflow-x: auto;
     }
     .oddc-past-list[aria-hidden='true'] {
+      display: none;
+    }
+  }
+
+  /* The organisations are a continuation of the historical speaker banner,
+     not a separate section or a sponsor wall. Two equal lists meet without
+     a jump at the loop boundary, with the same edge fade as the portraits. */
+  .oddc-past-logos {
+    margin-top: clamp(1.25rem, 2.5vw, 2.5rem);
+    width: 100%;
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  }
+  .oddc-past-logo-track {
+    display: flex;
+    width: max-content;
+  }
+  .oddc-past-logo-list {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-around;
+    min-width: 100vw;
+    box-sizing: border-box;
+    gap: 3rem;
+    margin: 0;
+    padding: 0.25rem 1.5rem;
+    list-style: none;
+  }
+  .oddc-past-logo-list li {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 13rem;
+  }
+  .oddc-past-logo-list img {
+    display: block;
+    height: 4.25rem;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    filter: brightness(0) invert(1);
+    opacity: 0.85;
+  }
+  @media (max-width: 640px) {
+    .oddc-past-logo-list {
+      gap: 1.75rem;
+      padding-inline: 0.875rem;
+    }
+    .oddc-past-logo-list li {
+      width: 9.5rem;
+    }
+    .oddc-past-logo-list img {
+      height: 3.25rem;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .oddc-past-logo-track {
+      /* Normal direction runs -50% to 0; the portraits above run in reverse. */
+      animation: marquee-right 80s linear infinite;
+    }
+    .oddc-past-logos:hover .oddc-past-logo-track,
+    .oddc-past-logos:focus-within .oddc-past-logo-track {
+      animation-play-state: paused;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .oddc-past-logos {
+      overflow-x: auto;
+      mask-image: none;
+    }
+    .oddc-past-logo-list[aria-hidden='true'] {
       display: none;
     }
   }

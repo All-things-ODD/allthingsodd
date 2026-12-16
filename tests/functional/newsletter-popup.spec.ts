@@ -14,14 +14,14 @@ import type { BrowserContext, Page } from '@playwright/test';
 async function seedConsent(context: BrowserContext) {
   await context.addInitScript(() => {
     localStorage.setItem(
-      'odd_consent_v2',
+      'odd_consent_v3',
       JSON.stringify({
         necessary: true,
         preferences: false,
         statistics: false,
         marketing: false,
         decidedAt: new Date().toISOString(),
-        v: 2,
+        v: 3,
       }),
     );
   });

@@ -298,18 +298,37 @@ test('ODDference speakers have public relevance hooks and mobile-readable biogra
   ).toBe('none');
 });
 
-test('ODDference restores the 2026 organisation logos directly after past speakers', async ({
+test('ODDference rolls historical organisation logos directly under the past speakers in the opposite direction', async ({
   page,
 }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/oddference');
-  const wall = page.locator('.oddc-past-sub + .logo-strip-section');
-  await expect(wall).toHaveCount(1);
-  await expect(wall.getByRole('heading', { name: oddference.speakerOrganisations.title })).toBeVisible();
-  const logos = wall.locator('.logo-strip-row img');
-  await expect(logos).toHaveCount(oddference.speakerOrganisations.items.length);
-  for (const [index, item] of oddference.speakerOrganisations.items.entries()) {
-    await expect(logos.nth(index)).toHaveAttribute('alt', item.name);
+  const banner = page.locator('.oddc-past-sub');
+  const logos = banner.locator('.oddc-past + .oddc-past-logos');
+  await expect(logos).toHaveCount(1);
+  await expect(banner.getByRole('heading', { level: 2 })).toHaveCount(1);
+  await expect(logos.getByRole('heading')).toHaveCount(0);
+  const items = oddference.speakerOrganisations.items;
+  const originals = logos.locator('.oddc-past-logo-list:not([aria-hidden]) img');
+  await expect(originals).toHaveCount(items.length);
+  for (const [index, item] of items.entries()) {
+    await expect(originals.nth(index)).toHaveAttribute('alt', item.name);
   }
+  const copies = logos.locator('.oddc-past-logo-list[aria-hidden="true"] img');
+  await expect(copies).toHaveCount(items.length);
+  await expect(logos.locator('.oddc-past-logo-track')).toHaveCSS('animation-name', 'marquee-right');
+  await expect(logos.locator('.oddc-past-logo-track')).toHaveCSS('animation-direction', 'normal');
+  await expect(banner.locator('.oddc-past-track')).toHaveCSS('animation-direction', 'reverse');
+  const equalLoop = await logos.locator('.oddc-past-logo-list').evaluateAll((lists) => {
+    return Math.abs(lists[0].getBoundingClientRect().width - lists[1].getBoundingClientRect().width) < 1;
+  });
+  expect(equalLoop).toBe(true);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(logos.locator('.oddc-past-logo-track')).toHaveCSS('animation-name', 'none');
+  await expect(logos.locator('.oddc-past-logo-list[aria-hidden="true"]')).toBeHidden();
+  await expect(logos).toHaveCSS('overflow-x', 'auto');
 });
 
 test('ODDference archive photos are monochrome and outdated ticket copy is removed', async ({

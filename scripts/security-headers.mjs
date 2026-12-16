@@ -19,7 +19,8 @@ import { fileURLToPath } from 'node:url';
 // third party goes in here first, or browsers will refuse it.
 // Stripe: docs.stripe.com/security/guide#content-security-policy (Stripe.js,
 // embedded Checkout, Link). GA4: Google's tag platform CSP guide. Turnstile:
-// challenges.cloudflare.com. Forms API: *.ronny-507.workers.dev (production
+// challenges.cloudflare.com. Meta Pixel: fbevents.js from connect.facebook.net,
+// hits to www.facebook.com/tr (img-src already allows https:). Forms API: *.ronny-507.workers.dev (production
 // and staging Workers). Instagram wall: feeds.behold.so plus images (https:).
 // 3D building on /school-of-odd/ (2026-12-16): the model's geometry is
 // unpacked by a WebAssembly decoder ('wasm-unsafe-eval' allows WebAssembly
@@ -34,12 +35,13 @@ const POLICY = {
     'https://*.js.stripe.com',
     'https://checkout.stripe.com',
     'https://challenges.cloudflare.com',
+    'https://connect.facebook.net',
     "'wasm-unsafe-eval'",
   ],
   'style-src': ["'self'", "'unsafe-inline'"],
   'img-src': ["'self'", 'data:', 'blob:', 'https:'],
-  'font-src': ["'self'"],
-  'media-src': ["'self'"],
+  // No font-src or media-src: both fall back to default-src 'self', and the
+  // line below has no characters to spare.
   'connect-src': [
     "'self'",
     'blob:',
@@ -49,6 +51,8 @@ const POLICY = {
     'https://*.googletagmanager.com',
     'https://*.g.doubleclick.net',
     'https://*.google.com',
+    'https://www.facebook.com',
+    'https://connect.facebook.net',
     'https://api.stripe.com',
     'https://checkout.stripe.com',
     'https://link.com',
@@ -83,8 +87,10 @@ const HEADERS = {
 
 // Cloudflare's own limit for one line of _headers.
 // ponytail: one site-wide policy, so every inline script costs ~52 characters
-// of it. 12 now (1,611 chars); about 19 fit. Past that the build fails here,
-// and the fix is fewer inline scripts or a per-page <meta> policy.
+// of it. The production build (PUBLIC_LEGACY_REDIRECT adds one inline script
+// that PR builds don't have) is at 1,983 characters: the next inline script or
+// origin fails the deploy, not the PR check. The fix is fewer inline scripts or
+// a per-page <meta> policy.
 const MAX_LINE = 2000;
 
 async function htmlFiles(dir) {

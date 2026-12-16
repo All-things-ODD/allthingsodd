@@ -93,26 +93,7 @@ const drops = Array.from({ length: 10 }, () => {
 ---
 
 <Layout title={seo.title} description={seo.description} noindex bare>
-  <script is:inline>
-    (function () {
-      var d = document.documentElement;
-      try {
-        if (
-          !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
-          'IntersectionObserver' in window &&
-          window.CSS &&
-          CSS.supports('height', '100svh')
-        ) {
-          d.classList.add('sod-js');
-          setTimeout(function () {
-            if (!d.hasAttribute('data-sod-ready')) d.classList.remove('sod-js');
-          }, 4000);
-        }
-      } catch (e) {
-        d.classList.remove('sod-js');
-      }
-    })();
-  </script>
+  <script is:inline src="/school-of-odd/boot.js"></script>
 
   <div class="sod">
     <div class="sod-loader" aria-hidden="true">

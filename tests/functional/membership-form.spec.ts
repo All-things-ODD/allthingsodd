@@ -313,3 +313,42 @@ test('the newsletter popup stays away once the enquiry has been opened', async (
   await page.clock.fastForward(20_000);
   await expect(page.locator('#newsletterPopup')).toBeHidden();
 });
+
+test('a sent enquiry fires one Lead with its own label, with marketing consent', async ({
+  page,
+  context,
+}) => {
+  await context.addInitScript(() => {
+    localStorage.setItem(
+      'odd_consent_v3',
+      JSON.stringify({
+        necessary: true,
+        preferences: false,
+        statistics: false,
+        marketing: true,
+        decidedAt: '2026-12-15T09:30:00.000Z',
+        v: 3,
+      }),
+    );
+  });
+  await page.route(SUBMIT, (r) =>
+    fulfil(r, 200, {
+      ok: true,
+      status: 'delivered',
+      submission_id: r.request().postDataJSON().submission_id,
+    }),
+  );
+  await page.clock.setFixedTime(NOW);
+  await page.goto(PAGE);
+  await expect(page.locator('#membershipForm')).toHaveAttribute('data-ready', 'true');
+  await viewingReady(page);
+  await page.click(NEXT);
+  await expect(page.locator('#msf-done')).toBeVisible();
+
+  const leads = await page.evaluate(() =>
+    ((window.fbq?.queue ?? []) as IArguments[])
+      .map((call) => Array.from(call))
+      .filter((call) => call[1] === 'Lead'),
+  );
+  expect(leads).toEqual([['track', 'Lead', { content_name: 'oddspace-membership-enquiry' }]]);
+});
