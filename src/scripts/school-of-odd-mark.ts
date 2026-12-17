@@ -44,6 +44,8 @@ const HALF_TAN = Math.tan(MathUtils.degToRad(15));
 // The share of the hero's width the name takes: on one line, and stacked.
 const FILL_LINE = 0.46;
 const FILL_STACK = 0.5;
+// From one stacked word to the next, in scene units.
+const LEAD = 1.22;
 // The page's loader has lifted by now (ms since the page began).
 const ASSEMBLE_AT = 1700;
 // The floor: how bright its lines are as the name assembles, and after.
@@ -327,6 +329,7 @@ export function mountMark(host: HTMLElement, progress: () => number) {
   let dist = 30;
   let radius = 1;
   let span = line.width;
+  let rise = line.width * 0.2;
   let fit = '';
   const layout = () => {
     fullW = document.documentElement.clientWidth || 1;
@@ -335,9 +338,14 @@ export function mountMark(host: HTMLElement, progress: () => number) {
     const stack = camera.aspect < 0.9;
     for (const p of pieces) {
       p.bx = stack ? p.wx : p.lx;
-      p.by = stack ? ((line.widths.length - 1) / 2 - p.word) * 1.22 : 0;
+      p.by = stack ? ((line.widths.length - 1) / 2 - p.word) * LEAD : 0;
     }
     span = stack ? Math.max(...line.widths) : line.width;
+    // The solids swing as far past a stack of words as past one line: one
+    // line's swing plus the height the stack adds, in the art's own units
+    // (the art is drawn at span / line.width). Without the extra they sat
+    // on the letters of a stacked name.
+    rise = line.width * (0.2 + (stack ? ((line.widths.length - 1) * LEAD) / span : 0));
     dist = span / ((stack ? FILL_STACK : FILL_LINE) * 2 * HALF_TAN * camera.aspect);
     camera.position.set(0, 0, dist);
     radius = dist * 1.5;
@@ -489,7 +497,7 @@ export function mountMark(host: HTMLElement, progress: () => number) {
       thing.body.scale.setScalar(Math.max(here, 0.001));
       thing.body.position.set(
         Math.cos(a) * line.width * 0.62,
-        Math.sin(a * 1.7) * line.width * 0.2,
+        Math.sin(a * 1.7) * rise,
         Math.sin(a) * 1.2,
       );
       thing.body.rotation.set(T * 0.31 + thing.phase, T * 0.23, 0);
