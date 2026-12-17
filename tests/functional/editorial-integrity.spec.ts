@@ -351,7 +351,7 @@ test('ODDference interest form posts to /api/interest, and to the newsletter onl
   expect(posted).toEqual(['/api/interest']);
   posted.length = 0;
   await submit(true);
-  expect(posted).toEqual(['/api/interest', '/api/newsletter']);
+  await expect.poll(() => posted).toEqual(['/api/interest', '/api/newsletter']);
 });
 
 test('Work with ODD uses a collaborative invitation in its contact section', async ({ page }) => {
