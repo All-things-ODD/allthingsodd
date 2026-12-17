@@ -22,10 +22,6 @@ import { fileURLToPath } from 'node:url';
 // challenges.cloudflare.com. Meta Pixel: fbevents.js from connect.facebook.net,
 // hits to www.facebook.com/tr (img-src already allows https:). Forms API: *.ronny-507.workers.dev (production
 // and staging Workers). Instagram wall: feeds.behold.so plus images (https:).
-// 3D building on /school-of-odd/ (2026-12-16): the model's geometry is
-// unpacked by a WebAssembly decoder ('wasm-unsafe-eval' allows WebAssembly
-// only, not eval) and three.js reads the model's own textures through blob:
-// URLs it creates itself (connect-src blob:). Both files are served from here.
 const POLICY = {
   'default-src': ["'self'"],
   'script-src': [
@@ -36,7 +32,6 @@ const POLICY = {
     'https://checkout.stripe.com',
     'https://challenges.cloudflare.com',
     'https://connect.facebook.net',
-    "'wasm-unsafe-eval'",
   ],
   'style-src': ["'self'", "'unsafe-inline'"],
   'img-src': ["'self'", 'data:', 'blob:', 'https:'],
@@ -44,7 +39,6 @@ const POLICY = {
   // line below has no characters to spare.
   'connect-src': [
     "'self'",
-    'blob:',
     'https://*.ronny-507.workers.dev',
     'https://*.google-analytics.com',
     'https://*.analytics.google.com',
@@ -75,6 +69,28 @@ const POLICY = {
   'frame-ancestors': ["'none'"],
   'upgrade-insecure-requests': [],
 };
+
+// The 3D building on /school-of-odd/ (2026-12-16) needs two sources more: the
+// model's geometry is unpacked by a WebAssembly decoder ('wasm-unsafe-eval'
+// allows WebAssembly only, not eval), and three.js reads the model's own
+// textures through blob: URLs it makes itself. Those pages get a policy line of
+// their own, because the site-wide line has no room for them, and they load
+// nothing from the shop's or the Instagram wall's origins.
+const SCHOOL = { 'script-src': ["'wasm-unsafe-eval'"], 'connect-src': ['blob:'] };
+const NOT_ON_SCHOOL = /stripe\.com|link\.com|behold\.so/;
+
+function policyLine(scriptHashes, extra = {}, drop = /^$/) {
+  const policy = Object.entries(POLICY)
+    .map(([name, values]) =>
+      [
+        name,
+        ...[...values, ...(extra[name] ?? [])].filter((v) => !drop.test(v)),
+        ...(name === 'script-src' ? scriptHashes : []),
+      ].join(' '),
+    )
+    .join('; ');
+  return `  Content-Security-Policy: ${policy}`;
+}
 
 const HEADERS = {
   'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
@@ -126,15 +142,17 @@ export async function videoSizes(dir) {
 }
 
 export function headersFile(scriptHashes, videos = []) {
-  const policy = Object.entries(POLICY)
-    .map(([name, values]) =>
-      [name, ...(name === 'script-src' ? [...values, ...scriptHashes] : values)].join(' '),
-    )
-    .join('; ');
   const lines = [
     '/*',
     ...Object.entries(HEADERS).map(([k, v]) => `  ${k}: ${v}`),
-    `  Content-Security-Policy: ${policy}`,
+    policyLine(scriptHashes),
+    '',
+    // Cloudflare runs matching rules in byte order of their patterns, so /*
+    // always runs first, and a rule's "!" runs before its own headers: this
+    // removes the site-wide policy, then sets the page's own.
+    '/school-of-odd/*',
+    '  ! Content-Security-Policy',
+    policyLine(scriptHashes, SCHOOL, NOT_ON_SCHOOL),
     '',
     // Content-hashed file names: safe to cache for a year.
     '/_astro/*',
