@@ -58,6 +58,161 @@ test.describe('reveal system (normal motion)', () => {
     });
   }
 
+  test('/school-of-odd — what scroll position hides, it also shows', async ({ page }) => {
+    // This page scrubs and loops, so INVISIBLE_BY_DESIGN excuses the heading
+    // the 3D mark stands in for, the brief's words, the closing frame's
+    // buttons, lines and foot, and the hero copy during a landing. An excuse
+    // is only safe if the thing does show when its turn comes: that is
+    // asserted here.
+    test.setTimeout(90_000); // the walks below count frames, and a busy machine draws few
+    await page.goto('/school-of-odd/');
+    await page.waitForLoadState('load');
+    const scrubbed = await page.evaluate(() =>
+      document.documentElement.classList.contains('sod-js'),
+    );
+    test.skip(!scrubbed, 'the plain page scrubs nothing');
+
+    // The heading is hidden only while the 3D mark stands in for it: so the
+    // mark is drawn, or the page has fallen back to the heading.
+    const sod = page.locator('.sod');
+    await expect(sod).toHaveAttribute('data-mark-state', /^(ready|fallback)$/, {
+      timeout: 10_000,
+    });
+    if ((await sod.getAttribute('data-mark-state')) === 'ready') {
+      const art = await page.locator('.sod-art').boundingBox();
+      expect((art?.width ?? 0) * (art?.height ?? 0), 'the 3D mark has no box').toBeGreaterThan(0);
+    }
+
+    // The claim fits the row the page keeps for it.
+    const spill = await page.evaluate(() => {
+      const claim = document.querySelector<HTMLElement>('.sod-claim')!;
+      return claim.scrollHeight - claim.closest<HTMLElement>('.sod-claim-fit')!.clientHeight;
+    });
+    expect(spill, 'the claim is taller than the row kept for it').toBeLessThanOrEqual(1);
+
+    // Scrolls the pinned section holding `selector` to a share of its run and
+    // reads the lowest opacity among the matches. Polled: the page eases its
+    // scroll progress, so the first reading is always behind.
+    const dimmest = (selector: string, share: number) =>
+      page.evaluate(
+        ([sel, at]) => {
+          const els = [...document.querySelectorAll<HTMLElement>(sel)];
+          const box = els[0].closest('[data-scrub]')!.getBoundingClientRect();
+          window.scrollTo(0, window.scrollY + box.top + (box.height - window.innerHeight) * at);
+          return Math.min(...els.map((el) => Number(getComputedStyle(el).opacity)));
+        },
+        [selector, share] as const,
+      );
+
+    await expect
+      .poll(() => dimmest('.sod-brief .sod-w', 0.9), { message: 'the brief stays dark in view' })
+      .toBeGreaterThan(0.99);
+    await expect
+      .poll(() => dimmest('.sod-space-top, .sod-space-foot, .sod-beat-h', 0.03), {
+        message: 'the closing frame stays empty',
+      })
+      .toBeGreaterThan(0.99);
+
+    // Every line of the closing frame has its turn somewhere in the first part
+    // of the scene, counted with whatever its parents let through. The page
+    // eases its progress a share per frame, so a busy machine draws fewer
+    // frames, not different ones. The walk counts frames, not seconds: it
+    // moves the scroll a hundredth of the scene per frame and looks at every
+    // frame, so the progress never skips a line's whole stretch (about a
+    // tenth of the scene) unseen.
+    const seen = await page.evaluate(async () => {
+      const els = [...document.querySelectorAll<HTMLElement>('.sod-beat')];
+      const pin = els[0].closest<HTMLElement>('[data-scrub]')!;
+      const frame = () => new Promise<number>((done) => requestAnimationFrame(done));
+      const progress = () => getComputedStyle(pin).getPropertyValue('--p');
+      const goTo = (at: number) => {
+        const box = pin.getBoundingClientRect();
+        window.scrollTo(0, window.scrollY + box.top + (box.height - window.innerHeight) * at);
+      };
+      const through = (el: Element) => {
+        let o = 1;
+        for (let n: Element | null = el; n && n !== pin; n = n.parentElement)
+          o *= Number(getComputedStyle(n).opacity);
+        return o;
+      };
+      // From the start of the scene, once the progress has stopped there.
+      goTo(0);
+      for (let still = 0, last = '', n = 0; still < 3 && n < 600; n++) {
+        await frame();
+        still = progress() === last ? still + 1 : 0;
+        last = progress();
+      }
+      const most = els.map(() => 0);
+      for (let at = 0, n = 0; n < 400 && Math.min(...most) <= 0.99; n++) {
+        at = Math.min(at + 0.01, 0.6);
+        goTo(at);
+        await frame();
+        els.forEach((el, i) => (most[i] = Math.max(most[i], through(el))));
+      }
+      return most;
+    });
+    expect(Math.min(...seen), 'a line of the closing frame never shows whole').toBeGreaterThan(
+      0.99,
+    );
+
+    // The end of the page is its beginning, and the hero copy is back once
+    // the landing is over.
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY), { timeout: 15_000 })
+      .toBeLessThan(50);
+    await expect(page.locator('html')).not.toHaveClass(/sod-arriving/, { timeout: 15_000 });
+    await expect(page.locator('.sod-hero-in')).toHaveCSS('opacity', '1');
+
+    // The apply line's longest word fits its card, down to the narrowest phone.
+    const spare = () =>
+      page.evaluate(() => {
+        const line = document.querySelector<HTMLElement>('.sod-cta-line')!;
+        const card = getComputedStyle(line.parentElement!);
+        const room =
+          line.parentElement!.clientWidth -
+          parseFloat(card.paddingLeft) -
+          parseFloat(card.paddingRight);
+        return room - line.scrollWidth;
+      });
+    expect(await spare(), 'the apply line is wider than its card').toBeGreaterThanOrEqual(0);
+    await page.setViewportSize({ width: 320, height: 640 });
+    expect(await spare(), 'the apply line is wider than its card at 320px').toBeGreaterThanOrEqual(
+      0,
+    );
+  });
+
+  test('/school-of-odd — turned on its side, it starts again plain', async ({ page }) => {
+    // A pinned screen needs height, so public/school-of-odd/boot.js loads the
+    // page again as plain sections when a phone is turned. It has to land at
+    // the top (a scroll position in the pinned page means nothing in the plain
+    // one) and leave the browser's own scroll restoring as it was.
+    await page.goto('/school-of-odd/');
+    await page.waitForLoadState('load');
+    const html = page.locator('html');
+    // Ready, or given up on after four seconds: only a scrubbed page turns.
+    await page.waitForFunction(
+      () =>
+        document.documentElement.hasAttribute('data-sod-ready') ||
+        !document.documentElement.classList.contains('sod-js'),
+    );
+    const scrubbed = await html.evaluate((el) => el.classList.contains('sod-js'));
+    test.skip(!scrubbed, 'the plain page has nothing to turn');
+
+    await page.evaluate(() => window.scrollTo(0, 4000));
+    const upright = page.viewportSize() ?? { width: 390, height: 844 };
+    const again = page.waitForEvent('load');
+    await page.setViewportSize({ width: upright.height, height: upright.width });
+    await again;
+    await page.waitForTimeout(500); // a restored scroll position would be back by now
+    await expect(html).not.toHaveClass(/sod-js/);
+    // The top, not where the pinned page was. Chromium has landed 7 px down
+    // when the machine was busy, so a tenth of a screen counts as the top.
+    const { y, h } = await page.evaluate(() => ({ y: window.scrollY, h: window.innerHeight }));
+    expect(y, 'the plain page starts at the top').toBeLessThan(h / 10);
+    expect(await page.evaluate(() => history.scrollRestoration)).toBe('auto');
+  });
+
   test('a reveal element taller than the viewport still reveals', async ({ page }) => {
     // The exact shape of failure mode 1: IntersectionObserver's ratio is
     // measured against the *target*, so a target several screens tall can

@@ -5,15 +5,34 @@
 (function () {
   var d = document.documentElement;
   try {
+    // A phone on its side has no room for a pinned screen: it gets the page
+    // as plain flowing sections.
+    var tall = window.matchMedia('(min-height: 520px)');
     if (
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+      tall.matches &&
       'IntersectionObserver' in window &&
       window.CSS &&
-      CSS.supports('height', '100svh')
+      CSS.supports('height', '100svh') &&
+      // The pinned screens size their type with container units.
+      CSS.supports('height', '1cqh')
     ) {
       d.classList.add('sod-js');
+      // Turned on its side later, it loads again as the plain page. One way
+      // only: a plain page has no listener, so nothing can loop. It starts
+      // from the top: a scroll position in the pinned page means nothing in
+      // the plain one. Scrolling there first is what the reload restores, and
+      // it leaves the history entry's own scroll restoring alone.
+      var turn = function () {
+        scrollTo(0, 0);
+        location.reload();
+      };
+      tall.addEventListener('change', turn);
       setTimeout(function () {
-        if (!d.hasAttribute('data-sod-ready')) d.classList.remove('sod-js');
+        if (d.hasAttribute('data-sod-ready')) return;
+        // The scripts never came up: the page is plain now, so it stays put.
+        d.classList.remove('sod-js');
+        tall.removeEventListener('change', turn);
       }, 4000);
     }
   } catch (e) {

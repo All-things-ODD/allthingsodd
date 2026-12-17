@@ -111,6 +111,26 @@ const INVISIBLE_BY_DESIGN = [
   // definition, and the whole thing is a decoration that only exists once a
   // mouse or pen moves — never on the touch devices this suite emulates.
   '.cursor *',
+  // School of ODD: the 3D mark is drawn on a canvas over the hero and stands in
+  // for the h1, which stays in the DOM as the accessible name and is faded out.
+  // A mark that cannot start sets data-mark-state="fallback": the h1 shows
+  // again and this entry stops matching, so that failure is still caught. The
+  // closing scene's lines are scrubbed in and out by scroll position, one on
+  // screen at a time by design.
+  'html.sod-js .sod:not([data-mark-state=fallback]) .sod-title',
+  'html.sod-js .sod-beat',
+  // School of ODD loops: reaching the end starts the page again at the top.
+  // This check lands on one of two frames, depending on how fast the machine
+  // gets there. Still on the last frame: the buttons and the foot have cleared
+  // for the walk through the door. Already back at the top: the hero copy
+  // fades in during the first second of the landing, and the brief's words
+  // are lit by scrolling into them. The arriving class comes off when the
+  // landing ends, so copy that stayed hidden after it is still caught.
+  // reveal.spec.ts proves each of these excuses: lit when its turn comes.
+  'html.sod-js .sod-space-top',
+  'html.sod-js .sod-space-foot',
+  'html.sod-arriving .sod-hero-in',
+  'html.sod-js .sod-brief .sod-w',
 ];
 
 /**

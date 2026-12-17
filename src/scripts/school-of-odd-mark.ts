@@ -442,12 +442,13 @@ export function mountMark(host: HTMLElement, progress: () => number) {
     for (const m of faces) {
       m.metalness += (look.metal - m.metalness) * k;
       m.roughness += (look.rough - m.roughness) * k;
-      m.opacity += (look.fill - m.opacity) * k;
+      // Seated, the name is a label: it stays solid whatever the look.
+      m.opacity += (MathUtils.lerp(look.fill, 1, d) - m.opacity) * k;
       m.iridescence = 0.4 + 0.4 * Math.sin(T * 0.11);
     }
     for (const m of edges) m.opacity += (look.line - m.opacity) * k;
     // Seated, it turns less: it has to stay readable at the size of a label.
-    const calm = 1 - 0.6 * d;
+    const calm = 1 - 0.85 * d;
     const tx = (look.tilt[0] + Math.sin(T * 0.23) * 0.06 + py * 0.16) * calm;
     const ty = (look.tilt[1] + Math.sin(T * 0.31) * 0.12 + px * 0.3) * calm;
     group.rotation.x += (tx - group.rotation.x) * k;

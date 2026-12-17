@@ -159,7 +159,9 @@ const GRADE = /* glsl */ `
   float sodLum = dot(sodBase, vec3(0.2126, 0.7152, 0.0722));
   vec3 sodNight = mix(vec3(sodLum), sodBase, 0.35) * vec3(0.16, 0.19, 0.3);
   gl_FragColor.rgb = mix(sodBase, sodNight, uSpot.w * (1.0 - sodPool * uPing.z));
-  gl_FragColor.rgb += sodBase * vec3(1.0, 0.82, 0.62) * uDoor.w * exp(-distance(vAt, uDoor.xyz) * 0.16);
+  // Pale surfaces take less of the lamp, or they bleach to white beside the door.
+  float sodLamp = uDoor.w * (1.0 - smoothstep(0.5, 0.9, sodLum));
+  gl_FragColor.rgb += sodBase * vec3(1.0, 0.82, 0.62) * sodLamp * exp(-distance(vAt, uDoor.xyz) * 0.16);
   float sodR = distance(vAt.xz, uDoor.xz);
   float sodRing = smoothstep(uPing.x - 2.5, uPing.x, sodR) * (1.0 - smoothstep(uPing.x, uPing.x + 0.4, sodR));
   float sodLow = 1.0 - smoothstep(0.3, 1.4, vAt.y - uDoor.y + 2.0);
@@ -299,6 +301,13 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
   if (!canvas || !frameEl) return;
   const altitude = host.querySelector<HTMLElement>('[data-sod-alt]');
   const label = host.querySelector<HTMLElement>('[data-sod-label]');
+  const pill = label?.querySelector<HTMLElement>('span');
+  const buttons = host.querySelector<HTMLElement>('.sod-space-top');
+  // The lines at the foot, each with where it begins in the frame.
+  const footLines = Array.from(host.querySelectorAll<HTMLElement>('.sod-beat'), (el) => ({
+    el,
+    top: 0,
+  }));
   const name = host.getAttribute('data-sod-name') ?? '';
 
   const small = window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
@@ -351,9 +360,28 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
   let width = 1;
   let height = 1;
   let threshold = 2;
+  // The label's pill stands `lift` above its pin, and the row of buttons ends
+  // `clear` below the top of the frame.
+  let lift = 0;
+  let clear = 0;
+  // How far right the lines at the foot reach.
+  let lineRight = 0;
   const resize = () => {
     width = frameEl.clientWidth || 1;
     height = frameEl.clientHeight || 1;
+    if (label && pill && buttons) {
+      lift = label.getBoundingClientRect().top - pill.getBoundingClientRect().top;
+      clear = buttons.getBoundingClientRect().bottom - frameEl.getBoundingClientRect().top;
+    }
+    const frameBox = frameEl.getBoundingClientRect();
+    lineRight = 0;
+    for (const line of footLines) {
+      const box = line.el.getBoundingClientRect();
+      // Where the line rests, without the slide it is scrubbed through.
+      const slide = new DOMMatrixReadOnly(getComputedStyle(line.el).transform).m42;
+      line.top = box.top - slide - frameBox.top;
+      lineRight = Math.max(lineRight, box.right - frameBox.left);
+    }
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
@@ -373,6 +401,8 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
   };
   new ResizeObserver(resize).observe(frameEl);
   resize();
+  // The lines at the foot are set in the display face: measured again once it is in.
+  void document.fonts.ready.then(resize);
 
   // Pointer leans the camera a few degrees (mouse only).
   let px = 0;
@@ -450,12 +480,16 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
     fog.near = dist + 50;
     fog.far = dist + 330;
 
-    // Dusk comes on with the descent; at the door the block dims as well.
+    // Dusk comes on with the descent; at the door the block dims as well, and
+    // the door's own light eases: up close it would bleach the pale scan.
     grade.uSpot.value.w = MathUtils.smoothstep(q, 0.12, 0.85) * 0.84;
     const lit = MathUtils.smoothstep(q, 0.3, 0.6);
-    grade.uDoor.value.w = lit * (1.6 + walk * 1.4);
+    grade.uDoor.value.w = lit * (1.6 - walk * 0.8);
     const beat = (time / 3600) % 1;
-    grade.uPing.value.set(beat * 40, (1 - beat) ** 1.5 * lit * (1 - walk * 0.7), 1 - walk * 0.72);
+    // The ring on the ground is for the view from above. From the street it is
+    // a red wash, so it is gone before the camera lands.
+    const ring = lit * (1 - MathUtils.smoothstep(q, 0.7, 0.88));
+    grade.uPing.value.set(beat * 40, (1 - beat) ** 1.5 * ring, 1 - walk * 0.72);
     door.glow.opacity = (0.2 + lit * 0.5 + Math.sin(time / 900) * 0.06) * (1 - walk);
 
     renderer.render(scene, camera);
@@ -467,15 +501,26 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
     }
     if (label) {
       projected.copy(LABEL_AT).project(camera);
+      const x = (projected.x * 0.5 + 0.5) * width;
+      const y = (-projected.y * 0.5 + 0.5) * height;
       const on =
         MathUtils.smoothstep(q, 0.1, 0.24) *
         (1 - MathUtils.smoothstep(q, 0.72, 0.88)) *
+        // A short frame carries the pin up into the row of buttons early: the
+        // label is gone by the time its pill gets there.
+        MathUtils.smoothstep(y - lift, clear, clear + 24) *
         (projected.z < 1 ? 1 : 0);
-      label.style.opacity = on.toFixed(3);
-      label.style.transform = `translate(${((projected.x * 0.5 + 0.5) * width).toFixed(1)}px, ${(
-        (-projected.y * 0.5 + 0.5) *
-        height
-      ).toFixed(1)}px)`;
+      // And it gives way to a line at the foot before its pin drops in among
+      // the words: each line counts for as much as it shows.
+      let free = 1;
+      if (on > 0 && x < lineRight) {
+        for (const line of footLines) {
+          const under = MathUtils.smoothstep(y, line.top - 24, line.top);
+          if (under > 0) free *= 1 - Number(getComputedStyle(line.el).opacity) * under;
+        }
+      }
+      label.style.opacity = (on * free).toFixed(3);
+      label.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
     }
   };
 
@@ -486,4 +531,8 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
 
   draw(0);
   host.setAttribute('data-scene-state', 'ready');
+  // The loading row is gone now: the lines are measured again where they rest,
+  // and painted once more, since a resize clears the canvas.
+  resize();
+  draw(0);
 }
