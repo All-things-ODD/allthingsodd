@@ -344,7 +344,7 @@ test('ODDference interest form posts to /api/interest, and to the newsletter onl
     const form = page.locator('#interest form');
     await form.locator('input[type="email"]').fill('test@example.com');
     if (tick) await page.getByLabel('Also send me the ODD newsletter').check();
-    await form.getByRole('button', { name: 'Sign up your interest' }).click();
+    await form.getByRole('button', { name: oddference.primaryCta.label }).click();
     await expect(page.locator('#interest .nl-status')).toContainText('ok');
   };
   await submit(false);
