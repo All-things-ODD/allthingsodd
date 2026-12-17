@@ -1,3 +1,7 @@
+// Runs before first paint on /school-of-odd/ (a plain script tag, not a
+// module). It is a file and not inline because every inline script costs the
+// site-wide Content-Security-Policy line 52 characters it does not have: see
+// MAX_LINE in scripts/security-headers.mjs.
 (function () {
   var d = document.documentElement;
   var search = location.search;
@@ -28,8 +32,9 @@
       // The pinned screens size their type with container units.
       CSS.supports('height', '1cqh');
     // ?motion is the visitor's own yes under Reduce Motion. Nothing is
-    // stored: the parameter is read once and removed, so a shared link never
-    // forces motion and a reload goes back to holding still.
+    // stored: the parameter is read once and cleaned from the address bar.
+    // A copied "Let it move" link does turn motion on for its first load;
+    // a reload, or the clean URL, holds still again.
     var asked = /[?&]motion(=|&|$)/.test(search);
     if (asked) {
       try {
@@ -37,7 +42,7 @@
           history.state,
           '',
           location.pathname +
-            search.replace(/([?&])motion(=[^&]*)?(&|$)/, function (m, a, b, c) {
+            search.replace(/([?&])motion(=[^&]*)?(&|$)/g, function (m, a, b, c) {
               return c ? a : '';
             }) +
             location.hash,
@@ -45,23 +50,25 @@
       } catch (e) {}
       if (reduce) d.classList.add('sod-moved');
     }
+    // Turned on its side later, it loads again as the plain page; turned
+    // upright again, as the moving one. It reloads only when this query
+    // changes, and a reload starts a fresh page, so nothing can loop. It starts
+    // from the top: a scroll position in the pinned page means nothing in the
+    // plain one. Scrolling there first is what the reload restores, and it
+    // leaves the history entry's own scroll restoring alone.
+    var turn = function () {
+      scrollTo(0, 0);
+      location.reload();
+    };
     if (reduce && !asked) {
       d.classList.add('sod-calm');
       stay('reduce motion is on');
-    } else if (side.matches) stay('phone on its side');
-    else if (!modern) stay('browser too old', true);
+    } else if (side.matches) {
+      stay('phone on its side');
+      side.addEventListener('change', turn);
+    } else if (!modern) stay('browser too old', true);
     else {
       d.classList.add('sod-js');
-      // Turned on its side later, it loads again as the plain page; turned
-      // upright again, as the moving one. It reloads only when this query
-      // changes, so nothing can loop. It starts from the top: a scroll
-      // position in the pinned page means nothing in the plain one. Scrolling
-      // there first is what the reload restores, and it leaves the history
-      // entry's own scroll restoring alone.
-      var turn = function () {
-        scrollTo(0, 0);
-        location.reload();
-      };
       side.addEventListener('change', turn);
       // By the HTML spec, module scripts have run by DOMContentLoaded, and
       // start() sets data-sod-ready synchronously. An engine that runs the

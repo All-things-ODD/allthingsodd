@@ -645,6 +645,8 @@ const drops = Array.from({ length: 10 }, () => {
 
   /* ---------- Hero: the film, the name, the deadline ---------- */
   .sod-hero {
+    /* The deadline bar's height; the Reduce Motion note sits on top of it. */
+    --sod-deadbar-h: calc(3.25rem + 1px);
     position: relative;
     display: grid;
     min-height: var(--pin-h);
@@ -739,7 +741,7 @@ const drops = Array.from({ length: 10 }, () => {
     flex-wrap: wrap;
     /* One row, always: whatever does not fit wraps under the row and is cut
        off there, last cell first. */
-    height: calc(3.25rem + 1px);
+    height: var(--sod-deadbar-h);
     margin: 0 calc(var(--space-6) * -1) calc(var(--space-6) * -1);
     padding-right: var(--space-2);
     overflow: hidden;
@@ -846,7 +848,7 @@ const drops = Array.from({ length: 10 }, () => {
   :global(html.sod-calm) .sod-calm {
     position: absolute;
     right: 0;
-    bottom: calc(3.25rem + 1px);
+    bottom: var(--sod-deadbar-h);
     left: 0;
     display: flex;
     flex-wrap: wrap;

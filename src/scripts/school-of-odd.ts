@@ -54,8 +54,6 @@ function record(step: string, e: unknown) {
 }
 
 function start() {
-  root.setAttribute('data-sod-ready', '');
-
   const saveData =
     (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData ===
     true;
@@ -236,6 +234,10 @@ function start() {
     { rootMargin: '0px 0px -10% 0px' },
   );
   document.querySelectorAll('[data-sod-in]').forEach((el) => io.observe(el));
+
+  // The core is up. Had it thrown above, this is never set and boot.js drops
+  // back to the plain page instead of leaving a dead one.
+  root.setAttribute('data-sod-ready', '');
 
   // From here on, nothing is needed for the page to work.
   guard('lean', startLean);

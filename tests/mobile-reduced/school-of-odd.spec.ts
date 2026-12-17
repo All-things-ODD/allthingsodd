@@ -27,6 +27,8 @@ test.describe('/school-of-odd/ under reduced motion', () => {
     await expect(move).toBeVisible();
     await expect(move).toHaveAttribute('href', '?motion');
     await expect(page.locator('[data-sod-hold]')).toBeHidden();
+    // Reduce Motion is a choice, not a failure: no panel unless asked for.
+    await expect(page.locator('[data-sod-why]')).toHaveCount(0);
   });
 
   test('"?motion" moves it, strips the parameter, and "hold" goes back', async ({ page }) => {
@@ -42,7 +44,7 @@ test.describe('/school-of-odd/ under reduced motion', () => {
     expect(new URL(page.url()).search, 'the parameter is removed once read').toBe('');
     await expect(page.locator('[data-sod-calm]')).toBeHidden();
 
-    // Moving under Reduce Motion: the film is allowed to play, so it is not held on the poster.
+    // Moving under Reduce Motion: scrolling drives the pinned screen again.
     await page.evaluate(() => window.scrollTo(0, 900));
     await expect
       .poll(() =>
@@ -59,7 +61,7 @@ test.describe('/school-of-odd/ under reduced motion', () => {
     expect(new URL(page.url()).search).toBe('');
   });
 
-  test('a shared link with ?motion is clean after load and a reload holds still', async ({
+  test('a link with ?motion moves for that load, is cleaned, and a reload holds still', async ({
     page,
   }) => {
     await page.goto('/school-of-odd/?why&motion');

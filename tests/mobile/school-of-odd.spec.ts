@@ -68,9 +68,16 @@ test.describe('/school-of-odd/ moves', () => {
     const html = await settle(page);
     await expect(html).not.toHaveAttribute('data-sod-still', /.*/);
     // Shrinking after load must not reload it into the plain page either.
+    // A reload would wipe this marker.
+    await page.evaluate(() => {
+      (window as unknown as { __noReload?: number }).__noReload = 1;
+    });
     await page.setViewportSize({ width: size.width, height: 460 });
     await page.waitForTimeout(800);
     await expect(html).toHaveClass(/\bsod-js\b/);
+    expect(
+      await page.evaluate(() => (window as unknown as { __noReload?: number }).__noReload),
+    ).toBe(1);
   });
 
   test('on its side it holds still and says why', async ({ page }) => {
@@ -83,6 +90,22 @@ test.describe('/school-of-odd/ moves', () => {
     await expect(html).toHaveAttribute('data-sod-still', /.+/);
     // The reason is a choice, not a failure: no panel unless asked for (?why is).
     await expect(page.locator('[data-sod-why]')).toHaveAttribute('data-mode', 'still');
+  });
+
+  test('on its side with no ?why there is no panel, and turning upright moves it', async ({
+    page,
+  }) => {
+    const size = page.viewportSize() ?? { width: 390, height: 664 };
+    await page.setViewportSize({ width: 844, height: Math.min(size.width, 390) });
+    await page.goto('/school-of-odd/');
+    await page.waitForLoadState('load');
+    const html = page.locator('html');
+    await expect(html).not.toHaveClass(/\bsod-js\b/);
+    await expect(page.locator('[data-sod-why]')).toHaveCount(0);
+    await page.setViewportSize({ width: size.width, height: size.height });
+    await expect(html).toHaveClass(/\bsod-js\b/);
+    await expect(html).toHaveAttribute('data-sod-ready', '');
+    await expect(html).not.toHaveAttribute('data-sod-still', /.*/);
   });
 
   test('a step that throws is recorded and the page keeps moving', async ({ page }) => {
