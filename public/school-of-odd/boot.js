@@ -1,15 +1,25 @@
-// Runs before first paint on /school-of-odd/ (a plain script tag, not a
-// module). It is a file and not inline because every inline script costs the
-// site-wide Content-Security-Policy line 52 characters it does not have: see
-// MAX_LINE in scripts/security-headers.mjs.
 (function () {
   var d = document.documentElement;
-  // Why the plain page was chosen, for the ?why panel below.
+  var search = location.search;
+  // Why the plain page was chosen. Also on <html> as data-sod-still, so a
+  // screenshot, a test or a stylesheet can tell why it went still.
   var still = '';
+  var opened = false;
+  var prod = /^(www\.)?allthingsodd\.co$/.test(location.hostname);
+
+  function stay(reason, failed) {
+    still = reason;
+    d.setAttribute('data-sod-still', reason);
+    // A failure the owner should see: on the preview hosts the panel opens by
+    // itself. Reduce Motion and a phone on its side are choices, not failures.
+    if (failed && !prod) open();
+  }
+
   try {
     // A phone on its side has no room for a pinned screen: it gets the page
-    // as plain flowing sections.
-    var tall = window.matchMedia('(min-height: 520px)');
+    // as plain flowing sections. Only that: a portrait phone with Display
+    // Zoom or tall toolbars is short too, and must still move.
+    var side = window.matchMedia('(orientation: landscape) and (max-height: 519px)');
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var modern =
       'IntersectionObserver' in window &&
@@ -17,37 +27,61 @@
       CSS.supports('height', '100svh') &&
       // The pinned screens size their type with container units.
       CSS.supports('height', '1cqh');
-    if (reduce) still = 'reduce motion is on';
-    else if (!tall.matches) still = 'screen under 520px tall';
-    else if (!modern) still = 'browser too old';
+    // ?motion is the visitor's own yes under Reduce Motion. Nothing is
+    // stored: the parameter is read once and removed, so a shared link never
+    // forces motion and a reload goes back to holding still.
+    var asked = /[?&]motion(=|&|$)/.test(search);
+    if (asked) {
+      try {
+        history.replaceState(
+          history.state,
+          '',
+          location.pathname +
+            search.replace(/([?&])motion(=[^&]*)?(&|$)/, function (m, a, b, c) {
+              return c ? a : '';
+            }) +
+            location.hash,
+        );
+      } catch (e) {}
+      if (reduce) d.classList.add('sod-moved');
+    }
+    if (reduce && !asked) {
+      d.classList.add('sod-calm');
+      stay('reduce motion is on');
+    } else if (side.matches) stay('phone on its side');
+    else if (!modern) stay('browser too old', true);
     else {
       d.classList.add('sod-js');
-      // Turned on its side later, it loads again as the plain page. One way
-      // only: a plain page has no listener, so nothing can loop. It starts
-      // from the top: a scroll position in the pinned page means nothing in the
-      // plain one. Scrolling there first is what the reload restores, and
-      // it leaves the history entry's own scroll restoring alone.
+      // Turned on its side later, it loads again as the plain page; turned
+      // upright again, as the moving one. It reloads only when this query
+      // changes, so nothing can loop. It starts from the top: a scroll
+      // position in the pinned page means nothing in the plain one. Scrolling
+      // there first is what the reload restores, and it leaves the history
+      // entry's own scroll restoring alone.
       var turn = function () {
         scrollTo(0, 0);
         location.reload();
       };
-      tall.addEventListener('change', turn);
+      side.addEventListener('change', turn);
       // By the HTML spec, module scripts have run by DOMContentLoaded, and
       // start() sets data-sod-ready synchronously. An engine that runs the
       // module a little late gets a short grace, so it keeps the moving page.
       // The grace is capped (window load, or 4 seconds, whichever is first), so
       // a failed bundle never hides content for more than about 4 seconds.
       var check = function () {
-        if (d.hasAttribute('data-sod-ready')) return;
+        if (d.hasAttribute('data-sod-ready')) {
+          // Up, but a step of it threw (start() writes data-sod-error).
+          if (d.hasAttribute('data-sod-error') && !prod) open();
+          return;
+        }
         // The scripts never came up: the page is plain now, so it stays put.
         d.classList.remove('sod-js');
-        tall.removeEventListener('change', turn);
-        still = 'page script did not start';
+        side.removeEventListener('change', turn);
+        stay('page script did not start', true);
       };
       var wait = function () {
-        if (d.hasAttribute('data-sod-ready')) return;
         // Everything has loaded already (a cached repeat visit): check now.
-        if (document.readyState === 'complete') {
+        if (d.hasAttribute('data-sod-ready') || document.readyState === 'complete') {
           check();
           return;
         }
@@ -68,15 +102,22 @@
     }
   } catch (e) {
     d.classList.remove('sod-js');
-    still = 'error: ' + e.message;
+    stay('error: ' + e.message, true);
   }
 
   // /school-of-odd/?why: a small panel saying what this phone got and why. The
-  // owner screenshots it from a phone and sends it. It is built with DOM calls
-  // and style properties only, which the Content-Security-Policy allows.
-  // Without ?why nothing is added.
-  if (!/[?&]why(=|&|$)/.test(location.search)) return;
-  var show = function () {
+  // owner screenshots it from a phone and sends it. It also opens by itself
+  // on the preview hosts when the page failed (stay() and check() above).
+  // It is built with DOM calls and style properties only, which the
+  // Content-Security-Policy allows. Otherwise nothing is added.
+  function open() {
+    if (opened) return;
+    opened = true;
+    if (document.readyState === 'complete') show();
+    else window.addEventListener('load', show);
+  }
+  if (/[?&]why(=|&|$)/.test(search)) open();
+  function show() {
     var box = document.createElement('pre');
     box.setAttribute('data-sod-why', '');
     var s = box.style;
@@ -115,7 +156,11 @@
       box.setAttribute('data-mode', moving ? 'moving' : 'still');
       box.textContent = [
         'page ' + document.lastModified,
-        moving ? 'mode moving' : 'mode still: ' + still,
+        moving
+          ? 'mode moving' +
+            (d.classList.contains('sod-moved') ? ' (asked for under Reduce Motion)' : '')
+          : 'mode still: ' + (d.getAttribute('data-sod-still') || still || '-'),
+        d.hasAttribute('data-sod-error') ? 'error ' + d.getAttribute('data-sod-error') : 'error -',
         'ready ' +
           (d.hasAttribute('data-sod-ready') ? 'yes' : 'no') +
           '  mark ' +
@@ -142,7 +187,5 @@
     };
     refresh();
     setInterval(refresh, 1000);
-  };
-  if (document.readyState === 'complete') show();
-  else window.addEventListener('load', show);
+  }
 })();

@@ -1297,6 +1297,11 @@ const pages = defineCollection({
           daysLeft: z.string(),
           // The pill on iPhones that asks to use the tilt sensor; it appears only there.
           tilt: z.string(),
+          // Under Reduce Motion the page holds still: the note says so, the
+          // pill ("?motion") asks to move it, and once moving, "hold" goes back.
+          calmNote: z.string(),
+          move: z.string(),
+          hold: z.string(),
         }),
         foot: z.object({ name: z.string(), links: z.array(linkCta) }),
         notes: z.array(z.string()),

@@ -106,7 +106,9 @@ high-level notes:
   is the header (`bar.apply` links to the application, `/school-of-odd/apply/`); `film` the hero film; `ticker` the strip under it, where `{deadline}`
   becomes `deadline` (so does the one in `steps.cta.line`), and `deadlineIso`
   is the date the "days left" count runs to (`hud.dayLeft`/`hud.daysLeft`; `hud.tilt` is the pill
-  that asks iPhones to use the tilt sensor, shown only there);
+  that asks iPhones to use the tilt sensor, shown only there; `hud.calmNote`, `hud.move` and
+  `hud.hold` are the note and the two pills under Reduce Motion, where the page holds still until
+  the visitor asks for motion with `?motion`);
   `brief` the sentence that appears as you scroll; `backers` the funders, the
   host and the people (`backers.people`: add a face only once that person has
   said yes, and a portrait needs its credit entry); `steps` the numbered

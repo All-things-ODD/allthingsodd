@@ -204,6 +204,9 @@
     "clock": "Helsinki",
     "dayLeft": "{n} day left",
     "daysLeft": "{n} days left",
-    "tilt": "Tilt me"
+    "tilt": "Tilt me",
+    "calmNote": "Your phone asks for less motion, so this page holds still.",
+    "move": "Let it move",
+    "hold": "Hold still"
   }
 }

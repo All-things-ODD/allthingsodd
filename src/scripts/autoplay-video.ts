@@ -56,6 +56,9 @@
 */
 
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
+// /school-of-odd/ lets a visitor ask for motion under Reduce Motion (?motion):
+// boot.js then puts `sod-moved` on <html>. Everywhere else it is REDUCED.matches.
+const reduced = () => REDUCED.matches && !document.documentElement.classList.contains('sod-moved');
 const SAVE_DATA =
   (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
 
@@ -80,8 +83,7 @@ const stages: Stage[] = [];
 /** A full film is playing (film-player.ts); no preview competes with it. */
 let held = false;
 
-const wanted = (s: Stage) =>
-  s.visible && !document.hidden && !REDUCED.matches && !held && !s.userPaused;
+const wanted = (s: Stage) => s.visible && !document.hidden && !reduced() && !held && !s.userPaused;
 
 function show(stage: Stage, layer: 'poster' | 'playing') {
   stage.root.dataset.videoState = layer;
@@ -129,7 +131,7 @@ function whenReady(video: HTMLVideoElement): Promise<boolean> {
 }
 
 async function load(stage: Stage) {
-  if (stage.loading || stage.failed || REDUCED.matches || SAVE_DATA) return;
+  if (stage.loading || stage.failed || reduced() || SAVE_DATA) return;
   stage.loading = true;
 
   const src = stage.video.dataset.src;
@@ -194,7 +196,7 @@ async function play(stage: Stage) {
 /** Plays exactly when wanted() says so; the one place that decides. */
 function sync(stage: Stage) {
   if (stage.failed) return;
-  if (REDUCED.matches) {
+  if (reduced()) {
     // A visitor turning reduced motion on mid-visit stops seeing motion
     // immediately, and gets the still back rather than a frozen frame.
     if (!stage.video.paused) stage.video.pause();
@@ -229,7 +231,7 @@ function onGesture() {
   // scrolls in. A refusal again (not a gesture after all) re-arms via play().
   refused.forEach((s) => {
     if (wanted(s)) sync(s);
-    else if (!REDUCED.matches) {
+    else if (!reduced()) {
       s.video.play().then(
         () => {
           s.video.pause();
@@ -318,7 +320,7 @@ if (stages.length) {
     stages.forEach((stage) => {
       // Turned off again: a stage that never loaded starts now if it is
       // close; sync() alone covers one that already had.
-      if (!REDUCED.matches && stage.visible) void load(stage);
+      if (!reduced() && stage.visible) void load(stage);
       sync(stage);
     }),
   );

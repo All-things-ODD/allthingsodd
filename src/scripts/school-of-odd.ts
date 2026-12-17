@@ -32,20 +32,43 @@ interface Scrub {
   target: number;
 }
 
+/**
+  One step throwing must not leave `sod-js` on over a dead page. The core (the
+  scrub loop, the reveals, the wordmark's fallback timer) is set up first and
+  every other step runs through here: a failure is written to
+  <html data-sod-error="step: message"> (the ?why panel shows it) and the rest
+  carries on.
+*/
+function guard(step: string, run: () => void) {
+  try {
+    run();
+  } catch (e) {
+    record(step, e);
+  }
+}
+
+function record(step: string, e: unknown) {
+  const msg = `${step}: ${e instanceof Error ? e.message : String(e)}`;
+  const was = root.getAttribute('data-sod-error') ?? '';
+  if (!was.includes(msg)) root.setAttribute('data-sod-error', was ? `${was} | ${msg}` : msg);
+}
+
 function start() {
   root.setAttribute('data-sod-ready', '');
-  startLean();
 
-  // iOS keeps the tilt sensor behind a tap: the pill asks, then goes, whatever
-  // the answer. Android and desktop never see it.
-  const tiltPill = document.querySelector<HTMLButtonElement>('[data-sod-tilt]');
-  if (tiltPill && canAskTilt()) {
-    tiltPill.hidden = false;
-    const done = () => {
-      tiltPill.hidden = true;
-    };
-    tiltPill.addEventListener('click', () => void askTilt().then(done, done));
-  }
+  const saveData =
+    (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData ===
+    true;
+
+  // The wordmark. The <h1> and the bar's text show instead if this has not
+  // drawn within five seconds, fails, or the visitor is on Data Saver. The
+  // timer starts before anything that could throw.
+  const sod = document.querySelector<HTMLElement>('.sod');
+  const plain = () => {
+    if (sod && !sod.hasAttribute('data-mark-state'))
+      sod.setAttribute('data-mark-state', 'fallback');
+  };
+  if (sod) window.setTimeout(plain, 5000);
 
   const bar = document.querySelector<HTMLElement>('.sod-bar');
   const scrubs: Scrub[] = [...document.querySelectorAll<HTMLElement>('[data-scrub]')].map((el) => ({
@@ -78,22 +101,23 @@ function start() {
     gliding = done ? 0 : requestAnimationFrame(glide);
     window.scrollTo(0, pos);
   };
-  if (fine) {
-    window.addEventListener(
-      'wheel',
-      (e) => {
-        if (e.ctrlKey) return;
-        e.preventDefault();
-        if (performance.now() < quiet) return;
-        if (!gliding) pos = goal = window.scrollY;
-        const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
-        const max = root.scrollHeight - window.innerHeight;
-        goal = Math.min(max, Math.max(0, goal + e.deltaY * unit));
-        gliding ||= requestAnimationFrame(glide);
-      },
-      { passive: false },
+  if (fine)
+    guard('wheel', () =>
+      window.addEventListener(
+        'wheel',
+        (e) => {
+          if (e.ctrlKey) return;
+          e.preventDefault();
+          if (performance.now() < quiet) return;
+          if (!gliding) pos = goal = window.scrollY;
+          const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
+          const max = root.scrollHeight - window.innerHeight;
+          goal = Math.min(max, Math.max(0, goal + e.deltaY * unit));
+          gliding ||= requestAnimationFrame(glide);
+        },
+        { passive: false },
+      ),
     );
-  }
 
   // The loop: through the door at the end of the page is the top of the page.
   // By then the film in the doorway fills the frame, and the top of the page
@@ -178,10 +202,12 @@ function start() {
     lean.v = pitch;
     root.style.setProperty('--sod-v', pitch.toFixed(3));
     if (pitch !== 0) moving = true;
-    if (moving) raf = requestAnimationFrame(frame);
+    if (moving) raf = requestAnimationFrame(tick);
   };
+  // A throw in one frame is recorded and the loop starts again on the next scroll.
+  const tick = (now: number) => guard('scroll', () => frame(now));
   const kick = () => {
-    if (!raf) raf = requestAnimationFrame(frame);
+    if (!raf) raf = requestAnimationFrame(tick);
   };
   window.addEventListener(
     'scroll',
@@ -211,21 +237,38 @@ function start() {
   );
   document.querySelectorAll('[data-sod-in]').forEach((el) => io.observe(el));
 
+  // From here on, nothing is needed for the page to work.
+  guard('lean', startLean);
+
+  // iOS keeps the tilt sensor behind a tap: the pill asks, then goes, whatever
+  // the answer. Android and desktop never see it.
+  guard('tilt', () => {
+    const tiltPill = document.querySelector<HTMLButtonElement>('[data-sod-tilt]');
+    if (!tiltPill || !canAskTilt()) return;
+    tiltPill.hidden = false;
+    const done = () => {
+      tiltPill.hidden = true;
+    };
+    tiltPill.addEventListener('click', () => void askTilt().then(done, done));
+  });
+
   // Loader counter, in step with the CSS that lifts the loader.
-  const count = document.querySelector<HTMLElement>('[data-sod-count]');
-  if (count) {
+  guard('loader', () => {
+    const count = document.querySelector<HTMLElement>('[data-sod-count]');
+    if (!count) return;
     const t0 = performance.now();
-    const tick = (t: number) => {
+    const step = (t: number) => {
       const k = clamp01((t - t0) / 1400);
       count.textContent = String(Math.round(k * k * (3 - 2 * k) * 100)).padStart(3, '0');
-      if (k < 1) requestAnimationFrame(tick);
+      if (k < 1) requestAnimationFrame(step);
     };
-    requestAnimationFrame(tick);
-  }
+    requestAnimationFrame(step);
+  });
 
   // Helsinki time in the bar.
-  const clock = document.querySelector<HTMLElement>('[data-sod-clock]');
-  if (clock) {
+  guard('clock', () => {
+    const clock = document.querySelector<HTMLElement>('[data-sod-clock]');
+    if (!clock) return;
     const fmt = new Intl.DateTimeFormat('en-GB', {
       timeZone: 'Europe/Helsinki',
       hour: '2-digit',
@@ -235,35 +278,27 @@ function start() {
     const show = () => (clock.textContent = fmt.format(new Date()));
     show();
     window.setInterval(show, 1000);
-  }
+  });
 
-  const saveData =
-    (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData ===
-    true;
-
-  // The wordmark. The <h1> and the bar's text show instead if this has not
-  // drawn within five seconds, fails, or the visitor is on Data Saver.
-  const sod = document.querySelector<HTMLElement>('.sod');
-  if (sod) {
+  guard('mark', () => {
+    if (!sod) return;
+    if (saveData) return plain();
     const open = scrubs.find((s) => s.el.classList.contains('sod-open'));
-    const plain = () => {
-      if (!sod.hasAttribute('data-mark-state')) sod.setAttribute('data-mark-state', 'fallback');
-    };
-    if (saveData) plain();
-    else {
-      import('./school-of-odd-mark')
-        .then((m) => {
-          seated = m.DOCK_TO;
-          m.mountMark(sod, () => Math.max(open?.cur ?? 0, hold));
-        })
-        .catch(plain);
-      window.setTimeout(plain, 5000);
-    }
-  }
+    import('./school-of-odd-mark')
+      .then((m) => {
+        seated = m.DOCK_TO;
+        m.mountMark(sod, () => Math.max(open?.cur ?? 0, hold));
+      })
+      .catch((e) => {
+        record('mark', e);
+        plain();
+      });
+  });
 
-  const scene = document.querySelector<HTMLElement>('[data-sod-scene]');
-  const sceneScrub = scrubs.find((s) => s.el === scene);
-  if (scene && sceneScrub && !saveData) {
+  guard('scene', () => {
+    const scene = document.querySelector<HTMLElement>('[data-sod-scene]');
+    const sceneScrub = scrubs.find((s) => s.el === scene);
+    if (!scene || !sceneScrub || saveData) return;
     const near = new IntersectionObserver(
       (entries) => {
         if (!entries.some((e) => e.isIntersecting)) return;
@@ -275,7 +310,7 @@ function start() {
       { rootMargin: '200% 0px' },
     );
     near.observe(scene);
-  }
+  });
 }
 
 // Days to the deadline, counted in the visitor's browser so a cached page

@@ -170,8 +170,14 @@ const drops = Array.from({ length: 10 }, () => {
             {ticker.slice(1).map((t) => <span class="sod-dead-cell">{t}</span>)}
             <span class="sod-dead-cell sod-scrollhint" aria-hidden="true">{hud.scroll}</span>
             <button type="button" class="sod-mono sod-tilt" data-sod-tilt hidden>{hud.tilt}</button>
+            <a class="sod-mono sod-tilt sod-hold" data-sod-hold href="/school-of-odd/">{hud.hold}</a
+            >
           </div>
         </div>
+        <p class="sod-mono sod-calm" data-sod-calm>
+          <span>{hud.calmNote}</span>
+          <a class="sod-tilt" data-sod-move href="?motion">{hud.move}</a>
+        </p>
       </section>
 
       <section class="sod-brief" aria-labelledby="sod-brief-h">
@@ -821,9 +827,43 @@ const drops = Array.from({ length: 10 }, () => {
   .sod-tilt[hidden] {
     display: none;
   }
-  /* The bar is one row and cuts off its last cells. While the pill is there
+  /* The same pill as a link: "Let it move" and "Hold still" (boot.js sets
+     html.sod-calm under Reduce Motion, and html.sod-moved once the visitor
+     has asked for motion). */
+  a.sod-tilt {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+  }
+  a.sod-hold,
+  .sod-calm {
+    display: none;
+  }
+  :global(html.sod-moved) a.sod-hold {
+    display: flex;
+  }
+  /* The note sits on the film, just above the deadline bar. */
+  :global(html.sod-calm) .sod-calm {
+    position: absolute;
+    right: 0;
+    bottom: calc(3.25rem + 1px);
+    left: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-6);
+    margin: 0;
+    padding: var(--space-4) var(--space-6);
+    background: rgb(14 9 11 / 88%);
+    color: var(--color-paper);
+  }
+  .sod-calm a.sod-tilt {
+    margin-left: 0;
+  }
+  /* The bar is one row and cuts off its last cells. While a pill is there
      the ticker cells give way, so an iPad never clips the pill. */
-  .sod-deadbar:has(.sod-tilt:not([hidden])) .sod-dead-cell:not(.sod-scrollhint) {
+  .sod-deadbar:has(.sod-tilt:not([hidden], .sod-hold)) .sod-dead-cell:not(.sod-scrollhint),
+  :global(html.sod-moved) .sod-deadbar .sod-dead-cell:not(.sod-scrollhint) {
     display: none;
   }
 
@@ -902,7 +942,7 @@ const drops = Array.from({ length: 10 }, () => {
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    :global(html.sod-js) .sod-hero > video {
+    :global(html.sod-js:not(.sod-moved)) .sod-hero > video {
       translate: none;
     }
   }
@@ -1279,7 +1319,7 @@ const drops = Array.from({ length: 10 }, () => {
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    :global(html.sod-js) .sod-face.is-in .sod-face-pic img {
+    :global(html.sod-js:not(.sod-moved)) .sod-face.is-in .sod-face-pic img {
       transition: none;
     }
   }

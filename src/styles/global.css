@@ -185,6 +185,16 @@ a {
     animation-duration: 1.2s;
   }
 }
+/* /school-of-odd/ lets a visitor ask for motion under Reduce Motion (boot.js
+   adds html.sod-moved): the grain moves there too. */
+html.sod-moved .grain {
+  animation: grain 0.5s steps(1) infinite;
+}
+@media (max-width: 820px) {
+  html.sod-moved .grain {
+    animation-duration: 1.2s;
+  }
+}
 @keyframes grain {
   0% {
     transform: translate(0, 0);

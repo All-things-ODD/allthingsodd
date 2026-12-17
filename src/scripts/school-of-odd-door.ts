@@ -1,7 +1,7 @@
 /*
   The red door. A plain click on a link to the application page grows a red
   layer out of the button's own rectangle until it fills the screen, then
-  navigates. Reduced motion and modified clicks (new tab, download) are left to
+  navigates. Reduced motion (unless the visitor asked for motion) and modified clicks (new tab, download) are left to
   the browser. The layer is removed on pageshow, so Back from the form never
   shows a red page.
 */
@@ -13,6 +13,8 @@ const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)'; // --ease-out-expo
 const FALLBACK_RED = 'rgb(229 52 27)';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+// A visitor who asked for motion under Reduce Motion (boot.js adds this).
+const moved = document.documentElement.classList.contains('sod-moved');
 let layer: HTMLElement | null = null;
 
 function red(): string {
@@ -23,7 +25,7 @@ function red(): string {
 document.addEventListener('click', (event) => {
   if (event.defaultPrevented || event.button !== 0) return;
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  if (reduced.matches || layer) return;
+  if ((reduced.matches && !moved) || layer) return;
   const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href]');
   if (!link || link.target || link.hasAttribute('download')) return;
   const url = new URL(link.href, location.href);
