@@ -147,13 +147,6 @@ const logoScale = logo ? logo.width / logo.height / SPACE_FRAME_LOGO_RATIO : 1;
         </div>
       )
     }
-    {
-      Astro.slots.has('default') && (
-        <div class="oddfest-hero-slot">
-          <slot />
-        </div>
-      )
-    }
   </div>
   <VideoToggle name={logoAlt ? `${logoAlt} background video` : 'background video'} />
 </header>
@@ -161,14 +154,6 @@ const logoScale = logo ? logo.width / logo.height / SPACE_FRAME_LOGO_RATIO : 1;
 <script src="../../scripts/autoplay-video.ts"></script>
 
 <style>
-  /* Optional extra under the CTA (ODDference's signup counter, 2026-12-17):
-     one owner for its gap and width, so the slotted thing carries neither. */
-  .oddfest-hero-slot {
-    margin-top: var(--space-6);
-    width: min(20rem, 80%);
-    display: flex;
-    justify-content: center;
-  }
   /* Full-frame height (2026-08-31, requirement 23): nav + hero should read
      as one first viewport, not nav-height-plus-92vh (previously always
      taller than one screen). calc(100vh - var(--nav-h)) is the fallback for
@@ -404,11 +389,6 @@ const logoScale = logo ? logo.width / logo.height / SPACE_FRAME_LOGO_RATIO : 1;
     }
     .oddfest-hero--frame-space .oddfest-hero-overlay {
       gap: 0.6rem;
-    }
-    /* A landscape phone has no room for the extra; the page repeats it
-       (ODDference's counter is also in its sign-up section). */
-    .oddfest-hero-slot {
-      display: none;
     }
   }
 </style>

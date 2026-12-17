@@ -345,9 +345,9 @@ test('ODDference interest form posts to /api/interest, and to the newsletter onl
   };
   await submit(false);
   expect(posted).toEqual(['/api/interest']);
-  // A signup adds one to both counters (hero and section).
+  // A signup adds one to the counter.
   await expect(page.locator('[data-ic-n]')).toHaveText(
-    Array(2).fill(String(oddference.interest.counter.signed + 1)),
+    String(oddference.interest.counter.signed + 1),
   );
   posted.length = 0;
   await submit(true);
