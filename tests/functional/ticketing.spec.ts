@@ -176,8 +176,8 @@ test.describe('/tickets/confirmation', () => {
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('h1')).toHaveText(/thank you for your purchase/i);
     await expect(page.locator('#tixfCode')).toHaveText('ODD-TEST1234');
-    // copy-pin: the confirmation must not promise an event ticket for a cancelled event (2026-12-15)
-    await expect(page.locator('#tixfSuccess')).toContainText('ODDference 2027 will not take place');
+    // copy-pin: no 2027 event ticket promised; public wording is "moves to spring 2028" (Ronny, 2026-12-15)
+    await expect(page.locator('#tixfSuccess')).toContainText('ODDference moves to spring 2028');
     // The official ticket comes by email later — the codes stay off this page.
     await expect(page.locator('#tixfSuccess')).not.toContainText('TEST-TICKET-CODE-1');
 
