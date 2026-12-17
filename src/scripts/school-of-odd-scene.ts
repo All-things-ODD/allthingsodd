@@ -21,8 +21,9 @@
     door and into the film. school-of-odd.ts then takes the page back to
     its top, where the same film is running: the page is a loop.
 
-  This module is imported lazily by school-of-odd.ts, which hands it the
-  section's damped scroll progress. It only ever draws while the section is
+  This module is imported lazily by school-of-odd.ts (in a quiet moment after
+  the page has loaded, or as the section comes near, whichever is first),
+  which hands it the section's damped scroll progress. It only ever draws while the section is
   on screen. If WebGL or a download fails the caller keeps the poster.
 */
 import {
@@ -46,6 +47,7 @@ import {
   VideoTexture,
   WebGLRenderer,
   type Object3D,
+  type Texture,
   type WebGLProgramParametersWithUniforms,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -184,20 +186,26 @@ function graded(shader: WebGLProgramParametersWithUniforms) {
     );
 }
 
+// The build is done in steps with a breath between them: in one piece it held
+// the page still for most of a second, in the middle of somebody's scroll.
+const breath = () => new Promise<void>((done) => setTimeout(done));
+
 // Where the door stands: on the scan's own facade, at the scan's own
 // pavement height, found by looking at it from the street.
-function placeDoor(block: Object3D) {
+// ponytail: each ray tests every triangle of the block; a BVH if six rays ever cost a visible pause.
+async function placeDoor(block: Object3D) {
   block.updateMatrixWorld(true);
   const ray = new Raycaster();
   const from = new Vector3();
-  const reach = [2.2, 5, 9]
-    .map((h) => {
-      ray.set(from.copy(DOOR_NEAR).addScaledVector(OUT, 25).setY(h), OUT.clone().negate());
-      return ray.intersectObject(block, true)[0]?.distance ?? 0;
-    })
+  const reach: number[] = [];
+  for (const h of [2.2, 5, 9]) {
+    ray.set(from.copy(DOOR_NEAR).addScaledVector(OUT, 25).setY(h), OUT.clone().negate());
+    const d = ray.intersectObject(block, true)[0]?.distance ?? 0;
     // A tree or a car in the way is not the facade.
-    .filter((d) => d > 12 && d < 38)
-    .sort((a, b) => a - b);
+    if (d > 12 && d < 38) reach.push(d);
+    await breath();
+  }
+  reach.sort((a, b) => a - b);
   const door = DOOR_NEAR.clone();
   const hit = reach[reach.length >> 1];
   if (hit) door.addScaledVector(OUT, 25 - hit);
@@ -208,6 +216,7 @@ function placeDoor(block: Object3D) {
   for (const d of [1, 2.5, 4.5]) {
     ray.set(from.copy(door).addScaledVector(OUT, d).setY(30), new Vector3(0, -1, 0));
     ground = Math.min(ground, ray.intersectObject(block, true)[0]?.point.y ?? Infinity);
+    await breath();
   }
   door.y = Math.abs(ground) < 6 ? ground : 0;
   return door;
@@ -333,17 +342,21 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
     loader.loadAsync(file('building')),
     loader.loadAsync(file('context')),
   ]);
+  await breath();
+  const maps = new Set<Texture>();
   for (const model of [block.scene, context.scene]) {
     model.traverse((o) => {
       const material = (o as Mesh).material;
       for (const m of Array.isArray(material) ? material : material ? [material] : []) {
         m.onBeforeCompile = graded;
+        const map = (m as MeshBasicMaterial).map;
+        if (map) maps.add(map);
       }
     });
     scene.add(model);
   }
 
-  const at = placeDoor(block.scene);
+  const at = await placeDoor(block.scene);
   // The hero's own film. It has a frame to show once it has been on screen,
   // which it has by the time anyone is down here.
   const film = document.querySelector<HTMLVideoElement>('.sod-hero video');
@@ -545,6 +558,16 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
       label.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
     }
   };
+
+  // The shaders are compiled off the main thread where the browser can, and
+  // the scan's pictures go to the graphics card one at a time, all before the
+  // first frame is drawn: drawn cold, that one frame did the lot at once.
+  await renderer.compileAsync(scene, camera);
+  for (const map of maps) {
+    if (lost) return;
+    renderer.initTexture(map);
+    await breath();
+  }
 
   new IntersectionObserver((entries) => {
     visible = entries.some((e) => e.isIntersecting);
