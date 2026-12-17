@@ -10,12 +10,22 @@
 // distinct id per placement. `source` tags which surface a signup came from
 // in the same POST payload newsletter-form.ts already sends (see
 // src/scripts/newsletter-form.ts and src/scripts/utm.ts).
+//
+// `endpoint` (an API path such as /api/interest) turns the form into a signup
+// for something other than the newsletter: submit posts there instead, and
+// `optInLabel` adds an unticked, never-required box that, only if ticked,
+// also subscribes the address to the newsletter (same `source`). Without
+// `endpoint` the form is the newsletter form it always was. The no-JS
+// fallback of an `endpoint` form is a mail to hello@oddfest.co, because the
+// beehiiv page would subscribe people to the thing they did not ask for.
 interface Props {
   id: string;
   source: string;
   newsletterHref: string;
   placeholder?: string;
   buttonLabel?: string;
+  endpoint?: string;
+  optInLabel?: string;
 }
 const {
   id,
@@ -23,6 +33,8 @@ const {
   newsletterHref,
   placeholder = 'you@example.com',
   buttonLabel = 'Sign up',
+  endpoint,
+  optInLabel,
 } = Astro.props;
 ---
 
@@ -31,9 +43,11 @@ const {
   id={id}
   data-newsletter-form
   data-source={source}
-  action={newsletterHref}
-  method="get"
-  target="_blank"
+  data-endpoint={endpoint}
+  action={endpoint ? 'mailto:hello@oddfest.co' : newsletterHref}
+  method={endpoint ? 'post' : 'get'}
+  enctype={endpoint ? 'text/plain' : undefined}
+  target={endpoint ? undefined : '_blank'}
 >
   <input
     type="text"
@@ -53,6 +67,14 @@ const {
   />
   <button type="submit">{buttonLabel}</button>
 </form>
+{
+  optInLabel && (
+    <label class="nl-optin">
+      <input type="checkbox" form={id} data-newsletter-optin />
+      <span>{optInLabel}</span>
+    </label>
+  )
+}
 <p class="nl-status" role="status" aria-live="polite"></p>
 
 <script src="../../scripts/newsletter-form.ts"></script>
@@ -108,6 +130,22 @@ const {
   }
   .nl-form button:hover {
     opacity: 0.85;
+  }
+  .nl-optin {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.75rem;
+    font: var(--text-small);
+    color: var(--color-paper-60);
+    cursor: pointer;
+  }
+  .nl-optin input {
+    flex-shrink: 0;
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: var(--color-paper);
+    cursor: pointer;
   }
   .nl-botcheck {
     position: absolute;

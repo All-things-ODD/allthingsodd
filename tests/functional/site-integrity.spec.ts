@@ -29,8 +29,6 @@ const ROUTES = [
   // covered here and in tests/mobile.
   '/brand-book',
   '/impact-report-2026',
-  // The speakers' page (2026-11-25): noindex, shared by link only.
-  '/oddference/speakers',
   // ODDtheatre (2026-12-02): live but hidden, noindex, shared by link.
   '/oddtheatre',
   '/school-of-odd',

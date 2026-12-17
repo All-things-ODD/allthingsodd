@@ -22,8 +22,6 @@ export const ROUTES = [
   '/school-of-odd',
   '/school-of-odd/companies',
   '/school-of-odd/welcome',
-  '/tickets',
-  '/tickets/checkout',
 ];
 
 /** The phone/tablet widths this pass treats as first-class. */

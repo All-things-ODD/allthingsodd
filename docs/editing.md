@@ -97,34 +97,24 @@ high-level notes:
   section was removed on 2026-09-14. One rule on this page in particular:
   the deleted "shared platform" block must not come back until there is a
   platform to describe.
-- **ODDference for speakers** (`oddference-speakers.json`, added 2026-11-25)
-  at `/oddference/speakers/`: the home page for confirmed 2027 speakers,
-  shared by link (noindex, not in the nav or sitemap). Welcome, the speaker
-  form link, the confirmed line-up (`lineup.speakers`, each with an optional
-  `link`; add a name only once
-  the speaker has said yes), photos, the venue and its photos (`venuePhotos`),
-  what is coming to the page and
-  the team's contacts. The hero video, the premise, the three questions and
-  the 2026 speakers are read from `oddference.json`, so edit those there.
 - **School of ODD** (`school-of-odd.json`, added 2026-12-09) at
   `/school-of-odd/`: the twelve-week programme, live but hidden (noindex, not
   in the nav or sitemap), shared by link. Programme facts are from the
   application the City of Helsinki approved on 9.12.2026; change a number only
-  when the plan itself changes. The voice is the 2025 deck's: lowercase, short.
-  The page runs in the order of the pitch. `hero.roles` are the creative roles
-  the first word flips through; `wall` is the wish wall (one first-person line
-  a card, with a real ODD photograph or none). `era` is "why now". `flip.cards`
-  are the cards that turn over: a role on the front, what a company buys on
-  the back; a long role takes a soft hyphen where it may break. `proof.stats`
-  and `proof.cases` must each carry a `source` and an `href` to where the
-  figure was published: no source, no line. `ai` is what AI does and what you
-  do. `letter.blocks` are the letter (each line its own paragraph, `loud` the
-  one line set large). `weeks.items` is the row of twelve; `report.card` the
-  four pass requirements. The wishes and the card lines are ours, never
-  quotes, so none goes on a photograph of a recognisable person. `notes` are
-  the open questions, each starting with "⚑" and shown as a "Draft note":
-  delete one when it is answered. The ask is an email link until there is an
-  application form.
+  when the plan itself changes. The page has its own header and footer, no
+  site nav (rebuilt 2026-12-16 after labs.griflan.com). Top to bottom: `bar`
+  is the header (`bar.apply` is an email link until there is an application
+  form); `film` the hero film; `ticker` the strip under it, where `{deadline}`
+  becomes `deadline` (so does the one in `steps.cta.line`), and `deadlineIso`
+  is the date the "days left" count runs to (`hud.dayLeft`/`hud.daysLeft`);
+  `brief` the sentence that appears as you scroll; `backers` the funders, the
+  host and the people (`backers.people`: add a face only once that person has
+  said yes, and a portrait needs its credit entry); `steps` the numbered
+  cards and the apply line; `space` the ODDspace part and the closing door
+  scene (`space.beats` are its lines in order, `space.scene` the building's
+  alt text and address); `foot` the footer. `notes` are the open questions,
+  each starting with "⚑": not shown on the page, delete one when it is
+  answered.
 - **ODDtheatre** (`oddtheatre.json`, added 2026-12-02) at `/oddtheatre/`:
   ODDfest 2027's closing night, live but hidden (noindex, not in the nav or
   sitemap), shared by link. The copy is a draft: every "⚑" in the JSON is

@@ -28,13 +28,13 @@ export default defineConfig({
       // telling crawlers not to index them is a contradiction Search Console
       // reports as "Indexed, though blocked" / "Excluded by noindex" noise,
       // and it would follow the site onto the new domain as day-one errors.
-      // Everything else — the ten real content pages plus /tickets itself —
-      // stays in. Keep in sync with the pages that pass `noindex` to Layout.
+      // Everything else stays in. /tickets/ is a redirect stub now (2026-12-15,
+      // ODDference 2027 cancelled), like /membership/. Keep in sync with the pages that pass `noindex` to Layout.
       // /brand-book/ is `noindex` for the same reason: a working document
       // for designers, partners and agents, not a page for search (2026-09-18).
       // /impact-report-2026/ is hidden the same way (2026-10-29): `noindex`, no
-      // link from any page, shared by URL only. /oddference/speakers/ the same
-      // way (2026-11-25): the speakers' own page, shared with them by link.
+      // link from any page, shared by URL only. /oddference/speakers/ is a redirect
+      // stub to /oddference/ since 2026-12-15 (2027 speakers' page retired).
       // /oddtheatre/ the same way (2026-12-02): ODDfest 2027's closing night, a
       // live-but-hidden draft shared by link. /school-of-odd/ the same way
       // (2026-12-09): the twelve-week programme, before applications open.
@@ -43,7 +43,7 @@ export default defineConfig({
       // /oddspace/membership/.
       filter: (page) =>
         ![
-          '/tickets/checkout/',
+          '/tickets/',
           '/tickets/confirmation/',
           '/brand-book/',
           '/impact-report-2026/',
