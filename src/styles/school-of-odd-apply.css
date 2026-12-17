@@ -14,7 +14,7 @@
 
 .soa {
   --red: #e5341b;
-  --bar-h: 3.5rem;
+  --bar-h: 4.75rem;
   --rail-w: 15rem;
   --soa-pad: var(--space-5);
   position: relative;
@@ -192,7 +192,7 @@
 
 .soa-back {
   grid-column: 1;
-  grid-row: 1 / span 2;
+  grid-row: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -216,36 +216,53 @@
 .soa-title {
   display: none;
   margin: 0;
-  font: var(--text-heading);
+  font-family: var(--font-display);
+  font-size: var(--font-size-body);
   letter-spacing: var(--tracking-heading);
+  white-space: nowrap;
+}
+
+/* The step and the save status share one line. The exercise count gives way
+   first, then the step name; the status keeps its words longest. */
+.soa-bar-meta {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding-bottom: var(--space-1);
 }
 
 .soa-bar-step {
-  grid-column: 2;
-  grid-row: 1;
-  align-self: center;
   display: flex;
-  flex-wrap: wrap;
+  flex: 1 1 0;
   gap: 0 var(--space-3);
   min-width: 0;
 }
 
 .soa-bar-step > p,
 .soa-save-status {
+  min-width: 0;
   margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .soa-step-label {
+  flex: 0 1 auto;
   color: var(--color-paper-60);
 }
 
 .soa-progress {
+  flex: 0 100 auto;
   color: var(--color-paper);
 }
 
 .soa-save-status {
-  grid-column: 2;
-  grid-row: 2;
+  flex: 0 1 auto;
+  max-width: 60%;
   color: var(--color-paper-60);
 }
 
@@ -264,55 +281,61 @@
 
 .soa-contents-btn {
   grid-column: 3;
-  grid-row: 1 / span 2;
+  grid-row: 1;
 }
 
 .soa-save-btn {
   grid-column: 4;
-  grid-row: 1 / span 2;
+  grid-row: 1;
   max-width: 6.5rem;
   padding-inline: var(--space-3);
 }
 
 @media (min-width: 48rem) {
   .soa-bar {
-    grid-template-columns: auto minmax(0, 1fr) auto auto auto auto;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
     padding: 0 var(--space-5);
   }
   .soa-back {
-    grid-row: 1;
     gap: var(--space-3);
     font-size: var(--font-size-small);
     padding-right: var(--space-5);
     border-right: 1px solid var(--color-paper-20);
   }
+  .soa-bar-meta {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 0 0 0 var(--space-5);
+  }
+  .soa-save-status {
+    padding-inline: var(--space-5);
+    border-left: 1px solid var(--color-paper-20);
+  }
+  .soa-save-btn {
+    max-width: none;
+    padding-inline: var(--space-5);
+    margin-left: var(--space-3);
+  }
+}
+
+/* From 64rem the rail is always on screen: the title gets its room back and
+   the contents button has nothing left to open. */
+@media (min-width: 64rem) {
+  .soa-bar {
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+  }
   .soa-title {
     display: block;
     grid-column: 2;
     grid-row: 1;
-    padding-left: var(--space-5);
+    padding-inline: var(--space-5);
   }
-  .soa-bar-step {
+  .soa-bar-meta {
     grid-column: 3;
-    padding-inline: var(--space-5);
     border-left: 1px solid var(--color-paper-20);
   }
-  .soa-save-status {
-    grid-column: 4;
-    grid-row: 1;
-    padding-inline: var(--space-5);
-    border-left: 1px solid var(--color-paper-20);
-  }
-  .soa-contents-btn {
-    grid-column: 5;
-    grid-row: 1;
-  }
-  .soa-save-btn {
-    grid-column: 6;
-    grid-row: 1;
-    max-width: none;
-    padding-inline: var(--space-5);
-    margin-left: var(--space-3);
+  .soa .soa-bar .soa-contents-btn {
+    display: none;
   }
 }
 
@@ -335,10 +358,10 @@
 
 .soa-rail a {
   display: grid;
-  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
   grid-template-areas:
-    'num title state'
-    'num min state';
+    'num title'
+    'num meta';
   column-gap: var(--space-2);
   align-items: center;
   min-height: 2.75rem;
@@ -358,14 +381,26 @@
   font-weight: 600;
 }
 
-.soa-rail-min {
-  grid-area: min;
+.soa-rail-meta {
+  grid-area: meta;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: var(--space-3);
+}
+
+.soa-rail-min,
+.soa-rail-state {
+  white-space: nowrap;
   color: var(--color-paper-60);
 }
 
-.soa-rail-state {
-  grid-area: state;
-  color: var(--color-paper-60);
+.soa-rail li[data-state='empty'] .soa-rail-state {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .soa-rail li[data-state='done'] .soa-rail-state,
@@ -1181,7 +1216,7 @@
 .soa-item-title {
   font: var(--text-heading);
   letter-spacing: var(--tracking-heading);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .soa-item-meta {
@@ -1292,7 +1327,10 @@
     grid-column: 1 / -1;
   }
   .soa .soa-step[data-soa-step='03-customers'] .soa-items {
-    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  }
+  .soa .soa-step:is([data-soa-step='02-work'], [data-soa-step='03-customers']) .soa-item-summary {
+    grid-template-columns: minmax(0, 1fr);
   }
   .soa .soa-step[data-soa-step='03-customers'] .soa-item[data-state='open'] {
     grid-column: 1 / -1;

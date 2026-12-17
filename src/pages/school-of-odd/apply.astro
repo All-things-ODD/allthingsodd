@@ -250,11 +250,13 @@ const conditions = ['english', 'inPerson', 'schedule', 'approachCustomers', 'one
         {chrome.back.label}
       </a>
       <p class="soa-title">{chrome.titleLead} <span class="soa-zero">{chrome.titleAccent}</span></p>
-      <div class="soa-bar-step">
-        <p class="soa-mono soa-step-label" data-soa-step-label>{S('cover').label}</p>
-        <p class="soa-mono soa-progress" data-soa-progress></p>
+      <div class="soa-bar-meta">
+        <div class="soa-bar-step">
+          <p class="soa-mono soa-step-label" data-soa-step-label>{S('cover').label}</p>
+          <p class="soa-mono soa-progress" data-soa-progress></p>
+        </div>
+        <p class="soa-mono soa-save-status" data-soa-save-status role="status"></p>
       </div>
-      <p class="soa-mono soa-save-status" data-soa-save-status role="status"></p>
       <Pill
         variant="outline"
         class="soa-contents-btn"
@@ -284,10 +286,12 @@ const conditions = ['english', 'inPerson', 'schedule', 'approachCustomers', 'one
               <a href={`#step-${c.first}`} data-soa-goto={c.first}>
                 <span class="soa-mono soa-rail-num">{c.num}</span>
                 <span class="soa-rail-title">{c.title}</span>
-                <span class="soa-mono soa-rail-min">
-                  {fill(chrome.minutesShort, { minutes: c.minutes })}
+                <span class="soa-rail-meta">
+                  <span class="soa-mono soa-rail-min">
+                    {fill(chrome.minutesShort, { minutes: c.minutes })}
+                  </span>
+                  <span class="soa-mono soa-rail-state" data-soa-chapter-state />
                 </span>
-                <span class="soa-mono soa-rail-state" data-soa-chapter-state />
               </a>
             </li>
           ))
@@ -735,7 +739,7 @@ const conditions = ['english', 'inPerson', 'schedule', 'approachCustomers', 'one
           </svg>
           <p class="soa-received-word">{done.stamp}</p>
           <p class="soa-mono soa-received-ref">
-            {done.refLabel}
+            {done.refLabel}{' '}
             <span data-soa-slot="ref" data-empty=""></span>
           </p>
           <p class="soa-mono soa-received-at">
