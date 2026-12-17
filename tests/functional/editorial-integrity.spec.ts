@@ -209,26 +209,22 @@ test('ODDference shows its approved seven-question FAQ after the sign-up', async
   await expect(firstItem).toContainText(oddference.faq[0].answer);
 });
 
-test('ODDference shows the 2026 speaker banner after its three themes, before the sign-up, and omits the former session list', async ({
+test('ODDference shows the 2026 speaker banner before the sign-up, has no themes block, and omits the former session list', async ({
   page,
 }) => {
   await page.goto('/oddference');
   await expect(page.locator('.oddc-past-sub')).toHaveCount(1);
   await expect(page.locator('.oddc-sessions-sub')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'What was on stage.' })).toHaveCount(0);
-  const order = await page.evaluate(() => {
-    const themes = document.querySelector('.oddc-reasons');
+  // The three themes ("The questions shaping ODDference") were removed 2026-12-17.
+  await expect(page.locator('.oddc-reasons')).toHaveCount(0);
+  const pastBeforeInterest = await page.evaluate(() => {
     const past = document.querySelector('.oddc-past-sub');
     const interest = document.querySelector('#interest');
-    if (!themes || !past || !interest) return null;
-    return {
-      themesBeforePast: !!(themes.compareDocumentPosition(past) & Node.DOCUMENT_POSITION_FOLLOWING),
-      pastBeforeInterest: !!(
-        past.compareDocumentPosition(interest) & Node.DOCUMENT_POSITION_FOLLOWING
-      ),
-    };
+    if (!past || !interest) return null;
+    return !!(past.compareDocumentPosition(interest) & Node.DOCUMENT_POSITION_FOLLOWING);
   });
-  expect(order).toEqual({ themesBeforePast: true, pastBeforeInterest: true });
+  expect(pastBeforeInterest).toBe(true);
 });
 
 test('ODDference rolls historical organisation logos directly under the past speakers in the opposite direction', async ({
@@ -344,11 +340,15 @@ test('ODDference interest form posts to /api/interest, and to the newsletter onl
     const form = page.locator('#interest form');
     await form.locator('input[type="email"]').fill('test@example.com');
     if (tick) await page.getByLabel('Also send me the ODD newsletter').check();
-    await form.getByRole('button', { name: oddference.primaryCta.label }).click();
+    await form.locator('button[type="submit"]').click();
     await expect(page.locator('#interest .nl-status')).toContainText('ok');
   };
   await submit(false);
   expect(posted).toEqual(['/api/interest']);
+  // A signup adds one to the counter.
+  await expect(page.locator('[data-ic-n]')).toHaveText(
+    String(oddference.interest.counter.signed + 1),
+  );
   posted.length = 0;
   await submit(true);
   await expect.poll(() => posted).toEqual(['/api/interest', '/api/newsletter']);

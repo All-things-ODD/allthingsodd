@@ -8,7 +8,7 @@
   },
   "eyebrow": "ODDference · 2028",
   "title": "Unlocking the Creative & Cultural Advantage",
-  "meta": "Helsinki · 2028",
+  "meta": "Postponed to 2028",
   "primaryCta": {
     "label": "Sign up your interest",
     "href": "#interest"
@@ -377,6 +377,11 @@
   "interest": {
     "eyebrow": "ODDference 2028",
     "headline": "Sign up your interest",
-    "body": "One email address. We’ll tell you when the 2028 dates are set. Nothing else, unless you tick the box."
+    "body": "One email address. We’ll tell you when the 2028 dates are set. Nothing else, unless you tick the box.",
+    "counter": {
+      "signed": 102,
+      "goal": 500,
+      "label": "people have signed up"
+    }
   }
 }

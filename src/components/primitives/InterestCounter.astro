@@ -1,0 +1,120 @@
+---
+// "102 / 500 people have signed up" (2026-12-17, Ronny) — above the ODDference
+// sign-up form. The number is hand-kept in content
+// (`interest.counter`); the page renders it as text, so it is right with no JS.
+// With JS it counts up when it scrolls into view (not under reduced motion),
+// and a successful signup on the page adds one (newsletter-form.ts fires
+// `odd:interest-signed`).
+interface Props {
+  signed: number;
+  goal: number;
+  label: string;
+}
+const { signed, goal, label } = Astro.props;
+const pct = Math.min(100, (signed / goal) * 100);
+---
+
+<div class="ic" data-interest-counter data-signed={signed} data-goal={goal}>
+  <p class="ic-line">
+    <strong class="ic-n" data-ic-n>{signed}</strong><span class="ic-goal"> / {goal}</span>
+    <span class="ic-label">{label}</span>
+  </p>
+  <div
+    class="ic-bar"
+    role="progressbar"
+    aria-label={`${signed} of ${goal} ${label}`}
+    aria-valuemin="0"
+    aria-valuemax={goal}
+    aria-valuenow={signed}
+  >
+    <span class="ic-fill" style={`--ic-p: ${pct}%`}></span>
+  </div>
+</div>
+
+<script>
+  const counters = [...document.querySelectorAll<HTMLElement>('[data-interest-counter]')];
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function show(el: HTMLElement, n: number) {
+    const goal = Number(el.dataset.goal);
+    const bar = el.querySelector<HTMLElement>('.ic-bar')!;
+    el.querySelector('[data-ic-n]')!.textContent = String(n);
+    el.querySelector<HTMLElement>('.ic-fill')!.style.setProperty(
+      '--ic-p',
+      `${Math.min(100, (n / goal) * 100)}%`,
+    );
+    bar.setAttribute('aria-valuenow', String(n));
+    bar.setAttribute('aria-label', bar.getAttribute('aria-label')!.replace(/^\d+/, String(n)));
+  }
+
+  function countUp(el: HTMLElement) {
+    const t0 = performance.now();
+    // Reads the live target each frame, so a signup mid-animation is kept.
+    const step = (t: number) => {
+      const k = Math.min(1, (t - t0) / 1200);
+      show(el, Math.round(Number(el.dataset.signed) * (1 - (1 - k) ** 3)));
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  if (!still && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        io.unobserve(e.target);
+        countUp(e.target as HTMLElement);
+      }
+    });
+    counters.forEach((el) => io.observe(el));
+  }
+
+  document.addEventListener('odd:interest-signed', () => {
+    for (const el of counters) {
+      el.dataset.signed = String(Number(el.dataset.signed) + 1);
+      show(el, Number(el.dataset.signed));
+    }
+  });
+</script>
+
+<style>
+  .ic {
+    width: min(22rem, 100%);
+    text-align: center;
+  }
+  .ic-line {
+    margin: 0 0 0.6rem;
+    font: var(--text-small);
+    color: var(--color-paper-60);
+  }
+  .ic-n {
+    font: var(--text-heading);
+    letter-spacing: var(--tracking-heading);
+    color: var(--color-paper);
+    font-variant-numeric: tabular-nums;
+  }
+  .ic-goal {
+    font: var(--text-heading);
+    letter-spacing: var(--tracking-heading);
+    color: var(--color-paper-40);
+  }
+  .ic-label {
+    display: block;
+    margin-top: 0.2rem;
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-caps);
+  }
+  .ic-bar {
+    height: 6px;
+    border-radius: var(--radius-pill);
+    background: var(--color-paper-20);
+    overflow: hidden;
+  }
+  .ic-fill {
+    display: block;
+    width: var(--ic-p);
+    height: 100%;
+    border-radius: inherit;
+    background: var(--color-paper);
+  }
+</style>
