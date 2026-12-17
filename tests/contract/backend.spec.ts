@@ -13,7 +13,7 @@ import { test, expect } from '@playwright/test';
 const API = process.env.CONTRACT_API_BASE || 'https://odd-field-guide.ronny-507.workers.dev';
 const ORIGIN = 'https://allthingsodd.co';
 
-test('the ticket catalogue answers for the shop', async ({ request }) => {
+test('the ticket catalogue answers, with no ticket type on sale', async ({ request }) => {
   const res = await request.get(`${API}/api/tickets/catalog?event=oddference-2027`, {
     headers: { Origin: ORIGIN },
   });
@@ -21,9 +21,10 @@ test('the ticket catalogue answers for the shop', async ({ request }) => {
   const body = await res.json();
   expect(body.ok).toBe(true);
   expect(typeof body.event?.pricesIncludeTax).toBe('boolean');
+  // ODDference 2027 is cancelled (2026-12-15): nothing may be purchasable.
   for (const t of body.ticketTypes) {
-    expect(Number.isInteger(t.displayPriceMinor), `${t.slug} price`).toBe(true);
-    expect(t.currency).toBe('EUR');
+    expect(t.availableToPurchase, `${t.slug} available`).toBe(0);
+    expect(t.status, `${t.slug} status`).not.toBe('active');
   }
 });
 

@@ -61,7 +61,6 @@ const ROUTES = [
   '/oddference/',
   '/oddspace/',
   '/oddspace/venue/',
-  '/tickets/',
   '/work-with-odd/',
   '/contact/',
   '/oddfest/',

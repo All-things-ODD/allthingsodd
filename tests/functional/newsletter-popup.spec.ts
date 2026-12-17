@@ -242,7 +242,7 @@ test('stays away while the mobile menu is open', async ({ page, context }) => {
   await pastTheDelay(page);
 });
 
-for (const path of ['/tickets/', '/tickets/checkout/', '/tickets/confirmation/']) {
+for (const path of ['/tickets/confirmation/']) {
   test(`stays away during ticket buying: ${path}`, async ({ page, context }) => {
     await seedConsent(context);
     await page.route('**/api/tickets/**', (route) => route.abort());

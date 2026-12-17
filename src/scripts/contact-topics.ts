@@ -30,7 +30,7 @@ export const CONTACT_TOPICS: readonly ContactTopic[] = [
   },
   {
     value: 'partnering',
-    label: 'Partnerships & ODDference',
+    label: 'Partnerships',
   },
   { value: 'oddspace', label: 'ODDspace' },
   { value: 'oddfest', label: 'ODDfest' },
