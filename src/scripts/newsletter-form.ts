@@ -26,9 +26,7 @@ document.querySelectorAll<HTMLFormElement>('[data-newsletter-form]').forEach((fo
   const source = form.dataset.source || 'newsletter';
   const endpoint = form.dataset.endpoint;
   const optIn = endpoint
-    ? document.querySelector<HTMLInputElement>(
-        `input[data-newsletter-optin][form="${form.id}"]`,
-      )
+    ? document.querySelector<HTMLInputElement>(`input[data-newsletter-optin][form="${form.id}"]`)
     : null;
 
   const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
@@ -54,12 +52,15 @@ document.querySelectorAll<HTMLFormElement>('[data-newsletter-form]').forEach((fo
     const result = await send(endpoint || '/api/newsletter');
     if (result.kind === 'ok') {
       status.textContent = result.message;
+      // InterestCounter listens for this and adds the new signature.
+      if (endpoint) document.dispatchEvent(new CustomEvent('odd:interest-signed'));
       let subscribed = !endpoint;
       if (endpoint && optIn?.checked) {
         const nl = await send('/api/newsletter');
         subscribed = nl.kind === 'ok';
         if (!subscribed) {
-          status.textContent += " We couldn't add you to the newsletter, though. You can sign up in the footer.";
+          status.textContent +=
+            " We couldn't add you to the newsletter, though. You can sign up in the footer.";
         }
       }
       if (subscribed) trackEvent('newsletter_signup', { signup_source: source });

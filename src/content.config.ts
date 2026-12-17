@@ -1125,7 +1125,18 @@ const pages = defineCollection({
           .optional(),
         // The page's one ask since 2026-12-15 (ODDference moved to 2028):
         // the words above the sign-up form.
-        interest: z.object({ eyebrow: z.string(), headline: z.string(), body: z.string() }),
+        interest: z.object({
+          eyebrow: z.string(),
+          headline: z.string(),
+          body: z.string(),
+          // Hand-kept "102 / 500 people have signed up" (2026-12-17, Ronny):
+          // edit `signed` when the number moves.
+          counter: z.object({
+            signed: z.number().int().nonnegative(),
+            goal: z.number().int().positive(),
+            label: z.string(),
+          }),
+        }),
         // Kept for a real future 2027 programme (ProgrammeList is exactly
         // what it'll need) — ships empty, same "don't invent it" rule as
         // oddfest.examples. Not rendered while empty.

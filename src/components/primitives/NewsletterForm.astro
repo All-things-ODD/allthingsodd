@@ -39,7 +39,7 @@ const {
 ---
 
 <form
-  class="nl-form"
+  class:list={['nl-form', { 'nl-form--wide': endpoint }]}
   id={id}
   data-newsletter-form
   data-source={source}
@@ -97,6 +97,11 @@ const {
      pill's overflow:hidden/rounded corners anyway) — :focus-within on the
      container itself is the visible replacement, since there was none at
      all before. */
+  /* The interest form (2026-12-17) sits alone in its section, not in a footer
+     row: a wider pill keeps the email field readable next to the button. */
+  .nl-form--wide {
+    max-width: min(28rem, 100%);
+  }
   .nl-form:focus-within {
     border-color: var(--color-paper);
   }
