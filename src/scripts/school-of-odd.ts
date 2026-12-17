@@ -5,7 +5,8 @@
   to `--p` (0..1, damped) on that element. Every transform on the page is CSS
   reading that number (see the <style> in src/pages/school-of-odd.astro), so
   there is no per-effect JavaScript here. `--sod-page` (0..1) and `--sod-v`
-  (scroll speed, -1..1) go on <html> for the same reason.
+  (scroll speed, -1..1) are for the same reason, written on the few elements
+  that read them.
 
     data-scrub="pin"   progress through a tall wrapper whose child is pinned
                        under the bar: 0 when the pin starts, 1 when it ends
@@ -54,9 +55,10 @@ function record(step: string, e: unknown) {
 }
 
 function start() {
-  const saveData =
-    (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData ===
-    true;
+  const connection = (
+    navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
+  ).connection;
+  const saveData = connection?.saveData === true;
 
   // The wordmark. The <h1> and the bar's text show instead if this has not
   // drawn within five seconds, fails, or the visitor is on Data Saver. The
@@ -76,6 +78,13 @@ function start() {
     target: 0,
   }));
   const readout = document.querySelector<HTMLElement>('[data-sod-scroll]');
+  // The page's two own numbers go on the elements that read them, and only
+  // when they change. On <html> every frame made the browser restyle the
+  // whole document every frame.
+  const progress = document.querySelector<HTMLElement>('.sod-progress');
+  const leaners = document.querySelectorAll<HTMLElement>('.sod-run-line, .sod-ghost');
+  let pageWas = '';
+  let pitchWas = '';
   let raf = 0;
   // Scroll speed in screens per frame, damped: `--sod-v`, -1..1.
   let lastY = window.scrollY;
@@ -160,9 +169,12 @@ function start() {
     if (dt < 4 || dt > 50) dt = 16.67;
     // A mouse keeps its per-frame 0.2; a finger's is the same pull at any refresh rate.
     const ease = fine ? 0.2 : 1 - Math.pow(1 - 0.2, dt / 16.67);
+    // Measure everything, then write everything. A write between two
+    // measurements makes the browser lay the page out again for the second.
     const vh = window.innerHeight;
     const barH = bar?.offsetHeight ?? 0;
-    let moving = false;
+    const y = window.scrollY;
+    const max = root.scrollHeight - vh;
     for (const s of scrubs) {
       const r = s.el.getBoundingClientRect();
       s.target = clamp01(
@@ -170,6 +182,9 @@ function start() {
           ? (barH - r.top) / Math.max(1, r.height - (vh - barH))
           : (vh - r.top) / (vh + r.height),
       );
+    }
+    let moving = false;
+    for (const s of scrubs) {
       // First frame lands on the value (a reload mid-page must not animate in).
       const next = s.cur < 0 ? s.target : s.cur + (s.target - s.cur) * ease;
       const settled = Math.abs(s.target - next) < 0.0004;
@@ -188,17 +203,23 @@ function start() {
       return;
     }
 
-    const max = root.scrollHeight - vh;
-    const page = max > 0 ? clamp01(window.scrollY / max) : 0;
-    root.style.setProperty('--sod-page', page.toFixed(4));
-    if (readout) readout.textContent = String(Math.round(page * 100)).padStart(3, '0');
-    speed += (((window.scrollY - lastY) / vh) * 9 - speed) * 0.14;
-    lastY = window.scrollY;
+    const page = (max > 0 ? clamp01(y / max) : 0).toFixed(4);
+    if (page !== pageWas) {
+      pageWas = page;
+      progress?.style.setProperty('--sod-page', page);
+      if (readout) readout.textContent = String(Math.round(Number(page) * 100)).padStart(3, '0');
+    }
+    speed += (((y - lastY) / vh) * 9 - speed) * 0.14;
+    lastY = y;
     // The loop runs on until this is back at 0, so the pitch it feeds the
     // scenes does not stay stuck after the scrolling stops.
     const pitch = Math.abs(speed) < 0.002 ? 0 : Math.max(-1, Math.min(1, speed));
     lean.v = pitch;
-    root.style.setProperty('--sod-v', pitch.toFixed(3));
+    const lean3 = pitch.toFixed(3);
+    if (lean3 !== pitchWas) {
+      pitchWas = lean3;
+      for (const el of leaners) el.style.setProperty('--sod-v', lean3);
+    }
     if (pitch !== 0) moving = true;
     if (moving) raf = requestAnimationFrame(tick);
   };
@@ -301,17 +322,33 @@ function start() {
     const scene = document.querySelector<HTMLElement>('[data-sod-scene]');
     const sceneScrub = scrubs.find((s) => s.el === scene);
     if (!scene || !sceneScrub || saveData) return;
+    let asked = false;
+    const mount = () => {
+      if (asked) return;
+      asked = true;
+      near.disconnect();
+      import('./school-of-odd-scene')
+        .then((m) => m.mountScene(scene, () => Math.max(0, sceneScrub.cur)))
+        .catch(() => scene.setAttribute('data-scene-state', 'poster'));
+    };
     const near = new IntersectionObserver(
       (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        near.disconnect();
-        import('./school-of-odd-scene')
-          .then((m) => m.mountScene(scene, () => Math.max(0, sceneScrub.cur)))
-          .catch(() => scene.setAttribute('data-scene-state', 'poster'));
+        if (entries.some((e) => e.isIntersecting)) mount();
       },
       { rootMargin: '200% 0px' },
     );
     near.observe(scene);
+    // Fetched and built in a quiet moment once the page itself is in, so it
+    // is standing when somebody gets down there. Before, the download began
+    // two screens away and the build landed in the middle of the scroll.
+    // A slow line keeps the old way: the scan is 5 MB on a phone, 16 MB on a desk.
+    if (/2g|3g/.test(connection?.effectiveType ?? '')) return;
+    const idle = () => {
+      if ('requestIdleCallback' in window) requestIdleCallback(mount, { timeout: 4000 });
+      else setTimeout(mount, 1500);
+    };
+    if (document.readyState === 'complete') idle();
+    else window.addEventListener('load', idle, { once: true });
   });
 }
 
