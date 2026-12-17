@@ -14,7 +14,7 @@
 
 .soa {
   --red: #e5341b;
-  --bar-h: 4.75rem;
+  --bar-h: 3.5rem;
   --rail-w: 15rem;
   --soa-pad: var(--space-5);
   position: relative;
@@ -56,6 +56,7 @@
 .soa-intro a,
 .soa-contact a,
 .soa-welcome-privacy a,
+.soa-start-note a,
 .soa-dialog a:not(.pill) {
   color: inherit;
   text-decoration: underline;
@@ -64,7 +65,7 @@
 
 @media (min-width: 48rem) {
   .soa {
-    --bar-h: 4.25rem;
+    --bar-h: 3.75rem;
     --soa-pad: var(--space-8);
   }
 }
@@ -222,47 +223,14 @@
   white-space: nowrap;
 }
 
-/* The step and the save status share one line. The exercise count gives way
-   first, then the step name; the status keeps its words longest. */
-.soa-bar-meta {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-width: 0;
-  padding-bottom: var(--space-1);
-}
-
-.soa-bar-step {
-  display: flex;
-  flex: 1 1 0;
-  gap: 0 var(--space-3);
-  min-width: 0;
-}
-
-.soa-bar-step > p,
+/* One row. The save status is a single short word, so nothing in it can be cut
+   mid-word; the progress is a hairline along the bar's bottom edge. */
 .soa-save-status {
+  grid-column: 2;
+  grid-row: 1;
   min-width: 0;
   margin: 0;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.soa-step-label {
-  flex: 0 1 auto;
-  color: var(--color-paper-60);
-}
-
-.soa-progress {
-  flex: 0 100 auto;
-  color: var(--color-paper);
-}
-
-.soa-save-status {
-  flex: 0 1 auto;
-  max-width: 60%;
   color: var(--color-paper-60);
 }
 
@@ -287,8 +255,59 @@
 .soa-save-btn {
   grid-column: 4;
   grid-row: 1;
-  max-width: 6.5rem;
   padding-inline: var(--space-3);
+}
+
+.soa-progress {
+  position: absolute;
+  inset: auto 0 -1px 0;
+  height: 2px;
+  background: var(--color-paper-12);
+  pointer-events: none;
+}
+
+.soa-progress-fill {
+  display: block;
+  height: 100%;
+  background: var(--red);
+  transform: scaleX(var(--p, 0));
+  transform-origin: left;
+}
+
+/* On a phone the two actions and the status word share one row at 360px:
+   tighter pills and gaps leave the word its room. */
+@media (max-width: 47.99rem) {
+  .soa-bar {
+    column-gap: var(--space-2);
+  }
+  .soa .soa-bar :is(.soa-contents-btn, .soa-save-btn) {
+    padding-inline: var(--space-3);
+  }
+}
+
+/* Below 26rem the three controls and the one short save word still share a row
+   at 360px: tighter pills, gaps and letter-spacing leave the word its room. A
+   failed or offline save is longer, so it drops to a strip under the bar, never cut off. */
+@media (max-width: 25.99rem) {
+  .soa-bar {
+    column-gap: var(--space-1);
+  }
+  .soa .soa-bar :is(.soa-contents-btn, .soa-save-btn) {
+    padding-inline: var(--space-1);
+  }
+  .soa-save-status:not([data-state='error'], [data-state='offline']) {
+    text-align: center;
+    letter-spacing: 0;
+  }
+  .soa-save-status:is([data-state='error'], [data-state='offline']) {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    padding: var(--space-2) var(--space-3);
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--color-paper-20);
+  }
 }
 
 @media (min-width: 48rem) {
@@ -302,17 +321,10 @@
     padding-right: var(--space-5);
     border-right: 1px solid var(--color-paper-20);
   }
-  .soa-bar-meta {
-    grid-column: 2;
-    grid-row: 1;
-    padding: 0 0 0 var(--space-5);
-  }
   .soa-save-status {
     padding-inline: var(--space-5);
-    border-left: 1px solid var(--color-paper-20);
   }
   .soa-save-btn {
-    max-width: none;
     padding-inline: var(--space-5);
     margin-left: var(--space-3);
   }
@@ -330,12 +342,18 @@
     grid-row: 1;
     padding-inline: var(--space-5);
   }
-  .soa-bar-meta {
+  .soa-save-status {
     grid-column: 3;
-    border-left: 1px solid var(--color-paper-20);
+    text-align: right;
   }
   .soa .soa-bar .soa-contents-btn {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .soa-progress-fill {
+    transition: transform var(--duration-base) var(--ease-out-expo);
   }
 }
 
@@ -389,13 +407,13 @@
   column-gap: var(--space-3);
 }
 
-.soa-rail-min,
-.soa-rail-state {
+.soa-rail-min {
   white-space: nowrap;
   color: var(--color-paper-60);
 }
 
-.soa-rail li[data-state='empty'] .soa-rail-state {
+/* The state word is for screen readers; sighted readers get a tick. */
+.soa-rail-state {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -403,20 +421,33 @@
   clip-path: inset(50%);
 }
 
-.soa-rail li[data-state='done'] .soa-rail-state,
-.soa-rail li[data-state='progress'] .soa-rail-state {
-  color: var(--color-paper);
+.soa-rail-meta {
+  display: block;
 }
 
-.soa-rail li[data-state='done'] .soa-rail-title {
-  text-decoration: line-through;
-  text-decoration-thickness: 1px;
-  text-decoration-color: var(--color-paper-40);
+.soa-rail li[data-state='done'] .soa-rail-num {
+  font-size: 0;
+}
+
+.soa-rail li[data-state='done'] .soa-rail-num::before {
+  content: '';
+  display: block;
+  width: 0.4rem;
+  height: 0.8rem;
+  margin: 0 0 0.25rem 0.35rem;
+  border: solid var(--color-paper);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
 }
 
 .soa-rail a[aria-current='step'] {
   background: var(--color-paper-06);
-  box-shadow: inset 2px 0 0 var(--red);
+  box-shadow: inset 4px 0 0 var(--red);
+}
+
+.soa-rail a[aria-current='step'] :is(.soa-rail-title, .soa-rail-num) {
+  color: var(--color-paper);
+  font-weight: 700;
 }
 
 /* Below 64rem the rail is a sheet that rises from the bottom edge. The scrim
@@ -538,32 +569,21 @@
 
 .soa-opener {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: end;
-  gap: var(--space-2) var(--space-4);
-  padding-bottom: var(--space-5);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-top: 2px solid var(--red);
   border-bottom: 1px solid var(--color-paper-20);
 }
 
 .soa-opener-kicker,
 .soa-opener-min {
-  grid-column: 1 / -1;
   margin: 0;
   color: var(--color-paper-60);
 }
 
-.soa-opener-num {
-  margin: 0;
-  font: var(--text-hero);
-  letter-spacing: var(--tracking-hero);
-  line-height: 0.85;
-  color: var(--red);
-}
-
-.soa-opener-title {
-  margin: 0;
-  font: var(--text-heading);
-  letter-spacing: var(--tracking-heading);
+.soa-opener-min {
+  text-align: right;
 }
 
 .soa-exercise {
@@ -744,6 +764,28 @@
   transform: perspective(1800px) rotateY(-105deg);
 }
 
+.soa-facts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.soa-fact {
+  padding: var(--space-3) var(--space-3) var(--space-3) 0;
+  font: var(--text-small);
+  border-bottom: 1px solid var(--color-paper-12);
+}
+
+.soa-fact:nth-child(even) {
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--color-paper-12);
+}
+
+.soa-fact:nth-last-child(-n + 2) {
+  border-bottom: 0;
+}
+
 @media (min-width: 48rem) {
   .soa-exam {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -759,6 +801,18 @@
   .soa-cell:last-child {
     border-right: 0;
   }
+  .soa-facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .soa-fact,
+  .soa-fact:nth-child(even) {
+    padding: var(--space-4) var(--space-4) var(--space-4) var(--space-4);
+    border-left: 0;
+    border-bottom: 0;
+  }
+  .soa-fact:first-child {
+    padding-left: 0;
+  }
 }
 
 @media (min-width: 64rem) {
@@ -769,10 +823,110 @@
 
 /* ---------- welcome (00) ---------- */
 
+.soa-hello {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 61rem;
+}
+
+.soa-hello-media {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  max-height: 26rem;
+  object-fit: cover;
+  background: var(--color-ink);
+}
+
+/* On a phone the video is capped so the first statement starts above the fold. */
+@media (max-width: 47.99rem) {
+  .soa-hello-media {
+    max-height: 7rem;
+  }
+}
+
+.soa-hello-text {
+  display: grid;
+  gap: var(--space-2);
+  max-width: var(--measure-prose);
+}
+
+.soa-hello-text p {
+  margin: 0;
+  font: var(--text-body);
+}
+
+.soa-hello-transcript {
+  max-width: var(--measure-prose);
+  font: var(--text-small);
+}
+
+.soa-hello-transcript summary,
+.soa-why summary,
+.soa-welcome > summary {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  cursor: pointer;
+}
+
+/* display:flex drops the browser's disclosure marker, so draw one: a chevron
+   that turns over when the panel is open. */
+.soa-hello-transcript summary::after,
+.soa-why summary::after,
+.soa-welcome > summary::after {
+  content: '';
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-0.125rem) rotate(45deg);
+}
+
+.soa-hello-transcript[open] > summary::after,
+.soa-why[open] > summary::after,
+.soa-welcome[open] > summary::after {
+  transform: translateY(0.125rem) rotate(-135deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .soa-hello-transcript summary::after,
+  .soa-why summary::after,
+  .soa-welcome > summary::after {
+    transition: transform var(--duration-fast) var(--ease-out-expo);
+  }
+}
+
+.soa-hello-transcript p {
+  margin: 0 0 var(--space-2);
+}
+
+/* The gate: five statements, ticked one at a time. */
+.soa-gate-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+
+.soa-gate-done {
+  margin: 0;
+  font: var(--text-small);
+  color: var(--color-paper-80);
+}
+
 .soa-welcome {
+  max-width: 42rem;
+  border-top: 1px solid var(--color-paper-20);
+}
+
+.soa-welcome[open] {
   display: grid;
   gap: var(--space-8);
-  max-width: 42rem;
+  padding-bottom: var(--space-4);
 }
 
 .soa-welcome-label {
@@ -806,7 +960,6 @@
 }
 
 .soa-journey,
-.soa-conditions,
 .soa-missing-list,
 .soa-next {
   margin: 0;
@@ -828,20 +981,17 @@
   border-bottom: 1px solid var(--color-paper-20);
 }
 
-.soa-conditions,
 .soa-missing-list {
   display: grid;
   gap: var(--space-2);
 }
 
 /* The list marker: a hairline dash, never a dot. */
-.soa-conditions li,
 .soa-missing-list li {
   position: relative;
   padding-left: var(--space-5);
 }
 
-.soa-conditions li::before,
 .soa-missing-list li::before {
   content: '';
   position: absolute;
@@ -854,6 +1004,13 @@
 
 .soa-welcome-privacy {
   margin: 0;
+  font: var(--text-small);
+  color: var(--color-paper-60);
+}
+
+.soa-start-note {
+  margin: 0;
+  max-width: 36rem;
   font: var(--text-small);
   color: var(--color-paper-60);
 }
@@ -881,6 +1038,18 @@
   color: var(--color-paper-60);
 }
 
+.soa-legend-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 .soa-why {
   padding-left: var(--space-4);
   border-left: 1px solid var(--color-paper-20);
@@ -888,13 +1057,12 @@
   color: var(--color-paper-60);
 }
 
-.soa-why p {
-  margin: 0;
+.soa-why summary {
+  color: var(--color-paper);
 }
 
-.soa-why .soa-label {
-  margin-bottom: var(--space-1);
-  color: var(--color-paper);
+.soa-why p {
+  margin: 0 0 var(--space-2);
 }
 
 .soa-field {
@@ -1912,11 +2080,70 @@
   display: none;
 }
 
+.soa-worksheet-title {
+  margin: 0 0 var(--space-3);
+}
+
+.soa-worksheet-intro {
+  margin: 0 0 var(--space-6);
+  color: var(--color-paper-60);
+}
+
+.soa-worksheet-next {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-6);
+  padding-left: var(--space-5);
+}
+
+/* Room to write by hand: ruled lines on the printed page. */
+.soa-worksheet-notes {
+  min-height: 12rem;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(1.75rem - 1px),
+    var(--color-paper-35) calc(1.75rem - 1px) 1.75rem
+  );
+}
+
+.soa-profile-picked {
+  margin-left: var(--space-2);
+  font: var(--text-small);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--red);
+}
+
+.soa-preview-note {
+  font: var(--text-small);
+  color: var(--color-paper-60);
+}
+
+@keyframes soa-tick {
+  from {
+    clip-path: inset(0 100% 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
 /* ---------- motion ---------- */
 
 @media (prefers-reduced-motion: no-preference) {
   .soa.soa-js .soa-curtain {
     animation: soa-curtain 700ms var(--ease-out-expo) 120ms backwards;
+  }
+
+  .soa.soa-js .soa-statement.is-new {
+    animation: soa-reveal var(--duration-base) var(--ease-out-expo) backwards;
+  }
+
+  /* The tick is drawn in. The box and its fill are already there, so the
+     animation only decorates a state that is visible without it. */
+  .soa-check input:checked + .soa-check-box::after {
+    animation: soa-tick var(--duration-fast) var(--ease-out-expo) backwards;
   }
 
   .soa.soa-js .soa-step.is-entering > * {
@@ -2002,6 +2229,15 @@
     }
   }
 
+  /* A statement that has just appeared stays tappable: no clip, so the whole
+     row takes the click from the first frame. */
+  @keyframes soa-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+
   @keyframes soa-rise {
     from {
       opacity: 0;
@@ -2057,6 +2293,15 @@
 /* ---------- forced colours ---------- */
 
 @media (forced-colors: active) {
+  .soa-progress {
+    border-top: 1px solid CanvasText;
+  }
+  .soa-progress-fill {
+    background: Highlight;
+  }
+  .soa-hello-media {
+    border: 1px solid CanvasText;
+  }
   .soa :is(a, button).pill,
   .soa-edit,
   .soa-skip {

@@ -12,7 +12,7 @@ import {
 // POSTs and on how the page reacts to each answer the Worker can give. The
 // answers come from three made-up applicants in tests/school-of-odd-apply-people.ts;
 // the wording the page shows is read from the content file, never repeated here.
-// Written without a browser run: the first run on a machine that has one is the proof.
+// The first step asks for a name and an email and makes the server draft; every later step saves to it.
 
 test.describe.configure({ timeout: 90_000 });
 
@@ -45,6 +45,8 @@ async function open(page: Page, hash = '') {
   if (await banner.evaluate((el) => el.classList.contains('is-visible')).catch(() => false)) {
     await page.getByRole('button', { name: 'Reject all' }).click();
     await expect(banner).not.toHaveClass(/is-visible/);
+    // It fades out; until then it still sits over the form and takes the clicks.
+    await expect(banner).toBeHidden();
   }
   await expect(page.locator('[data-soa]')).toHaveClass(/soa-js/);
 }
@@ -53,8 +55,12 @@ const activeStep = (page: Page) => page.locator('[data-soa]');
 const stored = (page: Page) =>
   page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? 'null'), KEY) as Promise<any>;
 
+/** A step slides in, and the cover turns away, for a moment; a forced click then lands beside or under them. */
+const settled = (page: Page) => expect(page.locator('.is-entering, .is-turning')).toHaveCount(0);
+
 async function next(page: Page, id: string) {
   await page.locator(`${step(id)} [data-soa-action="next"]`).click();
+  await settled(page);
 }
 
 interface Api {
@@ -91,27 +97,111 @@ test.beforeEach(async ({ context }) => {
   });
 });
 
-test('the eligibility gate holds until all five are ticked', async ({ page }) => {
+const statements = (page: Page) =>
+  page.locator(`${step('00')} [data-group="eligibility"] [data-soa-field]`);
+const visibleCount = (page: Page) =>
+  statements(page).evaluateAll((els) => els.filter((e) => !(e as HTMLElement).hidden).length);
+
+/** Cover, then the start step with a name and an email, then step 00. */
+async function startGate(page: Page, api?: Api) {
+  api ??= await mockApi(page);
   await open(page);
   await page.locator('[data-soa-action="start"]').click();
+  await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', 'start');
+  await settled(page);
+  const who = musician().personal;
+  await page.locator(control('personal.fullName')).fill(who.fullName);
+  await page.locator(control('personal.email')).fill(who.email);
+  await next(page, 'start');
   await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '00');
-  await next(page, '00');
-  await expect(page.locator(`${step('00')} .soa-errsum`)).toBeVisible();
-  await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '00');
-  for (const box of await page.locator('input[name^="eligibility."]').all())
-    await box.check({ force: true });
+  await settled(page);
+  return api;
+}
+
+test('the gate shows one statement at a time and says so when all five are ticked', async ({
+  page,
+}) => {
+  await startGate(page);
+  const doneLine = page.locator(`${step('00')} [data-soa-gate-done]`);
+  await expect(doneLine).toBeEmpty();
+  for (let n = 1; n <= 5; n++) {
+    await expect.poll(() => visibleCount(page)).toBe(n);
+    await statements(page)
+      .nth(n - 1)
+      .locator('input')
+      .check({ force: true });
+  }
+  expect(await visibleCount(page)).toBe(5);
+  await expect(doneLine).toHaveText(copy.hello.gateDone);
   await next(page, '00');
   await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '01');
   expect((await stored(page)).app.eligibility.english).toBe(true);
+});
+
+test('Keep going with a statement unticked shows all five and a summary with no skip', async ({
+  page,
+}) => {
+  await startGate(page);
+  await next(page, '00');
+  expect(await visibleCount(page)).toBe(5);
+  const summary = page.locator(`${step('00')} .soa-errsum`);
+  await expect(summary).toBeVisible();
+  await expect(summary).toContainText(copy.groups.eligibility.why);
+  await expect(summary.locator('[data-soa-action="skip"]')).toHaveCount(0);
+  await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '00');
+});
+
+test('a draft with three ticks comes back with four statements showing', async ({ page }) => {
+  const a = musician();
+  a.eligibility = { ...a.eligibility, english: false, onePerson: false };
+  await seed(page, a, '00');
+  await open(page, '#step-00');
+  expect(await visibleCount(page)).toBe(4);
+});
+
+test('a link past step 00 with a statement unticked lands back on 00', async ({ page }) => {
+  const a = musician();
+  a.eligibility = { ...a.eligibility, english: false, onePerson: false };
+  await seed(page, a, '00');
+  await open(page, '#step-02-work');
+  await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '00');
+  expect(await visibleCount(page)).toBe(5);
+});
+
+test('reduced motion leaves every revealed statement in place and visible', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await startGate(page);
+  for (let n = 0; n < 3; n++) {
+    await expect.poll(() => visibleCount(page)).toBe(n + 1);
+    await statements(page).nth(n).locator('input').check({ force: true });
+  }
+  await expect.poll(() => visibleCount(page)).toBe(4);
+  for (const el of await statements(page)
+    .all()
+    .then((all) => all.slice(0, 4))) {
+    await expect(el).toBeVisible();
+    await expect(el).toHaveCSS('opacity', '1');
+    await expect(el).toHaveCSS('animation-name', 'none');
+  }
+});
+
+test.describe('without script', () => {
+  test.use({ javaScriptEnabled: false });
+  test('all five statements are on the page', async ({ page }) => {
+    await page.goto(URL);
+    const boxes = page.locator('input[name^="eligibility."]');
+    await expect(boxes).toHaveCount(5);
+    for (const box of await boxes.all()) await expect(box).toBeAttached();
+    for (const row of await statements(page).all()) await expect(row).toBeVisible();
+  });
 });
 
 test('typed answers reach storage, and the registered-only fields follow the status', async ({
   page,
 }) => {
   const a = musician();
-  await seed(page, { ...a, personal: { ...a.personal, fullName: '' } }, '01');
+  await seed(page, a, '01');
   await open(page, '#step-01');
-  await page.locator(control('personal.fullName')).fill(a.personal.fullName);
   await page
     .locator('input[name="business.applyingAs"][value="individual"]')
     .check({ force: true });
@@ -128,10 +218,8 @@ test('typed answers reach storage, and the registered-only fields follow the sta
   await expect(page.locator(field('business.yearEstablished'))).toBeVisible();
   await page.locator('input[name="business.applyingAs"][value="team"]').check({ force: true });
   await expect(page.locator(field('business.teamMembers'))).toBeVisible();
-  await expect
-    .poll(async () => (await stored(page)).app.personal.fullName)
-    .toBe(a.personal.fullName);
-  expect((await stored(page)).app.business.status).toBe('limited-company');
+  await expect.poll(async () => (await stored(page)).app.business.status).toBe('limited-company');
+  expect((await stored(page)).app.business.applyingAs).toBe('team');
 });
 
 test('a 51-word answer, a bad link and a blank required answer each stop the step', async ({
@@ -140,7 +228,7 @@ test('a 51-word answer, a bad link and a blank required answer each stop the ste
   const a = musician();
   a.work.whatYouDo = Array.from({ length: 51 }, () => 'word').join(' ');
   a.work.samples[0]!.link = 'not a link';
-  a.work.madeItHappen = '';
+  a.work.samples[0]!.what = '';
   await seed(page, a, '02-work');
   await open(page, '#step-02-work');
   await next(page, '02-work');
@@ -149,7 +237,7 @@ test('a 51-word answer, a bad link and a blank required answer each stop the ste
   await expect(page.locator('[data-soa-error="work.whatYouDo"]')).toHaveText(
     fillTokens(client.errors.too_long_words, { limit: 50 }),
   );
-  await expect(page.locator('[data-soa-error="work.madeItHappen"]')).toHaveText(
+  await expect(page.locator('[data-soa-error="work.samples.0.what"]')).toHaveText(
     client.errors.required,
   );
   await expect(page.locator('[data-soa-error="work.samples.0.link"]')).toHaveText(
@@ -160,7 +248,7 @@ test('a 51-word answer, a bad link and a blank required answer each stop the ste
 
 test('skip goes on past a step that has errors', async ({ page }) => {
   const a = musician();
-  a.work.madeItHappen = '';
+  a.work.samples[0]!.what = '';
   await seed(page, a, '02-work');
   await open(page, '#step-02-work');
   await next(page, '02-work');
@@ -221,7 +309,7 @@ test('an Edit link on the review goes back to that part of the form', async ({ p
   await seed(page, musician(), '05');
   await open(page, '#step-05');
   await page.locator('[data-soa-view="review"] .soa-edit').first().click();
-  await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '01');
+  await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', 'start');
   await expect(page.locator(control('personal.fullName'))).toHaveValue(
     musician().personal.fullName,
   );
@@ -319,4 +407,115 @@ test('an incomplete application cannot be handed in and lists what is missing', 
   await expect(page.locator('[data-soa-view="missing"]')).toBeVisible();
   await expect(page.locator('[data-soa-view="missing"] li')).toHaveCount(2);
   expect(api.drafts).toHaveLength(0);
+});
+
+// ---- the start step -----------------------------------------------------------
+
+const startStep = (page: Page) => page.locator(step('start'));
+
+async function onStart(page: Page, api?: Api) {
+  api ??= await mockApi(page);
+  await open(page);
+  await page.locator('[data-soa-action="start"]').click();
+  await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', 'start');
+  await settled(page);
+  return api;
+}
+
+test('the start step needs a name and a valid email before anything else opens', async ({
+  page,
+}) => {
+  const api = await onStart(page);
+  await next(page, 'start');
+  await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', 'start');
+  await expect(page.locator('[data-soa-error="personal.fullName"]')).toHaveText(
+    client.errors.required,
+  );
+  await expect(page.locator('[data-soa-error="personal.email"]')).toHaveText(
+    client.errors.required,
+  );
+  await page.locator(control('personal.fullName')).fill(musician().personal.fullName);
+  await page.locator(control('personal.email')).fill('not an address');
+  await next(page, 'start');
+  await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', 'start');
+  await expect(page.locator('[data-soa-error="personal.email"]')).toHaveText(
+    client.errors.invalid_email,
+  );
+  expect(api.drafts).toHaveLength(0);
+  await expect(startStep(page).locator('.soa-start-note a')).toHaveAttribute(
+    'href',
+    copy.chrome.privacyHref,
+  );
+});
+
+test('continuing from the start step posts a draft that holds only the name and email', async ({
+  page,
+}) => {
+  const api = await startGate(page);
+  const who = musician().personal;
+  await expect
+    .poll(() => api.drafts.filter((d) => d.method === 'POST' && d.url.endsWith('/drafts')).length)
+    .toBe(1);
+  const post = api.drafts.find((d) => d.method === 'POST' && d.url.endsWith('/drafts'))!;
+  expect(post.body.application).toEqual({
+    personal: { fullName: who.fullName, email: who.email },
+  });
+  expect(post.headers.authorization).toBeUndefined();
+  await expect.poll(async () => (await stored(page)).server?.id).toBe('d1');
+});
+
+test('after the start step every step change saves to the draft', async ({ page }) => {
+  const api = await startGate(page);
+  const puts = () => api.drafts.filter((d) => d.method === 'PUT');
+  await expect.poll(() => puts().length).toBeGreaterThan(0);
+  const before = puts().length;
+  for (let n = 0; n < 5; n++) {
+    await expect.poll(() => visibleCount(page)).toBe(n + 1);
+    await statements(page).nth(n).locator('input').check({ force: true });
+  }
+  await next(page, '00');
+  await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '01');
+  await expect.poll(() => puts().length).toBeGreaterThan(before);
+  const last = puts().at(-1)!;
+  expect(last.url.endsWith('/drafts/d1')).toBe(true);
+  expect(last.headers.authorization).toBe('Bearer t1');
+  expect(last.body.step).toBe('01');
+  expect(last.body.rev).toBeGreaterThan(0);
+  expect(last.body.application.eligibility.english).toBe(true);
+});
+
+test('a failing server does not stop the applicant from carrying on', async ({ page }) => {
+  const api = await mockApi(page, async (route, url, method) => {
+    if (method !== 'POST' || !url.endsWith('/drafts')) return false;
+    await route.abort('failed');
+    return true;
+  });
+  await startGate(page, api);
+  await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '00');
+  expect((await stored(page)).app.personal.email).toBe(musician().personal.email);
+  expect((await stored(page)).server).toBeUndefined();
+});
+
+test('a link past the start step with no name or email lands on the start step', async ({
+  page,
+}) => {
+  const a = musician();
+  await seed(page, { ...a, personal: { ...a.personal, email: '' } }, '02-work');
+  await open(page, '#step-02-work');
+  await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', 'start');
+});
+
+test('the start step comes before the fit gate, and the gate before the chapters', async ({
+  page,
+}) => {
+  const a = musician();
+  a.eligibility = { ...a.eligibility, english: false };
+  await seed(page, { ...a, personal: { ...a.personal, fullName: '' } }, '03-offer');
+  await open(page, '#step-03-offer');
+  await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', 'start');
+  await page.locator(control('personal.fullName')).fill(a.personal.fullName);
+  await next(page, 'start');
+  await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '00');
+  await page.goto(`${URL}#step-03-offer`);
+  await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '00');
 });

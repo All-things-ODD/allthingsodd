@@ -28,10 +28,10 @@ const customers = (names: string[]) =>
 function build(over: (app: SooApplication) => void): SooApplication {
   const app = emptyApplication();
   app.eligibility = {
-    english: true,
-    inPerson: true,
-    schedule: true,
+    buildBusiness: true,
     approachCustomers: true,
+    inPerson: true,
+    english: true,
     onePerson: true,
   };
   app.work = {

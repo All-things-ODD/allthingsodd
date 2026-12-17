@@ -1351,12 +1351,23 @@ const pages = defineCollection({
           schedule: z.string(),
           language: z.string(),
           place: z.string(),
-          season: z.string(),
           selection: z.string(),
           hearBackBy: z.string(),
           contactEmail: z.string(),
           time: z.string(),
           price: z.string(),
+          length: z.string(),
+        }),
+        // The greeting block at the top of step 00. `video` stays null until the
+        // greeting is shot; then it is a self-hosted file and its captions.
+        hello: z.object({
+          video: z.object({ src: z.string(), captions: z.string() }).nullable(),
+          photoAlt: z.string(),
+          transcriptLabel: z.string(),
+          captionsLabel: z.string(),
+          greeting: z.array(z.string()),
+          facts: z.array(z.string()),
+          gateDone: z.string(),
         }),
         chrome: z.object({
           back: linkCta,
@@ -1368,6 +1379,7 @@ const pages = defineCollection({
           formLabel: z.string(),
           chapterLabel: z.string(),
           whyLabel: z.string(),
+          progressLabel: z.string(),
           minutesLabel: z.string(),
           minutesShort: z.string(),
           optional: z.string(),
@@ -1406,10 +1418,11 @@ const pages = defineCollection({
             personal: z.string().optional(),
             intro: z.array(z.string()).optional(),
             exercise: z.string().optional(),
+            // A line under the step's questions (the start step's privacy sentence).
+            note: z.string().optional(),
             next: z.string().optional(),
           }),
         ),
-        progress: z.string(),
         boardCount: z.string(),
         groups: z.record(
           z.string(),
@@ -1438,8 +1451,6 @@ const pages = defineCollection({
           label: z.string(),
           rows: z.array(z.object({ term: z.string(), text: z.string() })),
           journeyLabel: z.string(),
-          conditionsLabel: z.string(),
-          conditionsIntro: z.string(),
         }),
         offerCard: z.object({
           label: z.string(),

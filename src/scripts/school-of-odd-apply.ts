@@ -12,8 +12,11 @@
 
   State is one object: the raw answers (`app`), the current step, an optional
   server draft ({id, token, rev}) and, after hand-in, the receipt. It lives in
-  localStorage under the key declared in consent-config.ts. Answers go to the
-  server only when the applicant makes a resume link or hands the application in.
+  localStorage under the key declared in consent-config.ts. The first step asks
+  only for name and email; passing it creates the server draft (name and email,
+  nothing else), and from then on every step change and a pause in typing saves
+  the answers to it (PUT, with rev and conflict handling). If the API cannot be
+  reached the applicant carries on locally and the save is retried quietly.
   Views are built with textContent and DOM nodes, never innerHTML.
 */
 
@@ -22,6 +25,7 @@ import { trackEvent } from './analytics';
 import { API_BASE } from './api-base';
 import { turnstileHeaders } from './turnstile';
 import {
+  ELIGIBILITY,
   MAX_ITEMS,
   emptyApplication,
   limitKey,
@@ -40,7 +44,8 @@ const STORAGE_KEY = 'odd_soo_application_v1';
 const API = `${API_BASE}/api/school-of-odd`;
 const PREVIEW_BUILD = Boolean(import.meta.env.PUBLIC_API_BASE);
 const TIMEOUT_MS = 20_000;
-const SYNC_MS = 3000;
+const SYNC_MS = 5000;
+const RETRY_MS = 60_000;
 const ENTER_MS = 700;
 const TURN_MS = 850;
 const ERROR_CODES: readonly string[] = [
@@ -71,6 +76,8 @@ interface Saved {
   app: SooApplication;
   step: string;
   server?: ServerInfo;
+  // True once the applicant has passed the start step (and so seen the privacy line).
+  begun?: boolean;
   submitted?: Receipt;
   updatedAt: number;
 }
@@ -259,6 +266,7 @@ function boot(root: HTMLElement, copy: Copy): void {
         app: normalizeApplication(saved.app),
         step: typeof saved.step === 'string' ? saved.step : 'cover',
         server: saved.server?.id && saved.server?.token ? saved.server : undefined,
+        begun: saved.begun === true || Boolean(saved.server?.id && saved.server?.token),
         submitted: saved.submitted?.ref
           ? { ...saved.submitted, app: normalizeApplication(saved.submitted.app) }
           : undefined,
@@ -703,6 +711,7 @@ function boot(root: HTMLElement, copy: Copy): void {
   }
 
   function focusField(path: string): void {
+    if (path.startsWith('eligibility.')) refreshGate(true);
     const field = fieldEl(path);
     if (!field) return;
     const li = field.closest<HTMLElement>('[data-soa-item]');
@@ -743,10 +752,16 @@ function boot(root: HTMLElement, copy: Copy): void {
       h('p', 'soa-errsum-title', fill(errCopy.summary ?? '', { n: errors.length })),
       missingList(errors),
     );
-    const skip = h('button', 'soa-skip', errCopy.skip ?? '') as HTMLButtonElement;
-    skip.type = 'button';
-    skip.dataset.soaAction = 'skip';
-    box.append(skip);
+    if (stepId === '00') {
+      // The gate cannot be skipped: say why we ask instead.
+      const why = $('[data-group="eligibility"] .soa-why p', step)?.textContent;
+      if (why) box.append(h('p', 'soa-errsum-why', why));
+    } else {
+      const skip = h('button', 'soa-skip', errCopy.skip ?? '') as HTMLButtonElement;
+      skip.type = 'button';
+      skip.dataset.soaAction = 'skip';
+      box.append(skip);
+    }
     const nav = $(':scope > .soa-nav', step);
     if (nav) nav.before(box);
     else step.append(box);
@@ -907,14 +922,36 @@ function boot(root: HTMLElement, copy: Copy): void {
   }
 
   function refreshHeader(): void {
-    const label = $('[data-soa-step-label]');
-    if (label) label.textContent = stepCopy[current]?.label ?? '';
-    const progress = $('[data-soa-progress]');
-    if (progress) {
-      const ex = ORDER.filter((id) => id.startsWith('03-'));
-      const n = ex.indexOf(current) + 1;
-      progress.textContent = n ? fill(copy.progress ?? '', { n, total: ex.length }) : '';
-    }
+    const bar = $('[data-soa-progress]');
+    if (!bar) return;
+    const steps = ORDER.filter((id) => id !== 'cover' && id !== '06');
+    const at = steps.indexOf(current);
+    const pct = current === '06' ? 100 : at < 0 ? 0 : Math.round((at / steps.length) * 100);
+    bar.setAttribute('aria-valuenow', String(pct));
+    bar.style.setProperty('--p', String(pct / 100));
+  }
+
+  // The gate on step 00: statements appear one at a time, up to the first one not
+  // ticked. Without script all five are visible; once shown, one never hides again.
+  let gateShown = 0;
+  function refreshGate(reveal = false): void {
+    const items = $$<HTMLElement>('[data-group="eligibility"] [data-soa-field]');
+    if (!items.length) return;
+    const ticked = items.map((f) => getAt(state.app, f.dataset.soaField as string) === true);
+    const firstOpen = ticked.indexOf(false);
+    const want = reveal || firstOpen < 0 ? items.length : firstOpen + 1;
+    const animate = gateShown > 0 && !reducedMotion();
+    items.forEach((f, i) => {
+      const show = i < Math.max(gateShown, want);
+      if (show && f.hidden && animate) {
+        f.classList.add('is-new');
+        window.setTimeout(() => f.classList.remove('is-new'), ENTER_MS);
+      }
+      f.hidden = !show;
+    });
+    gateShown = Math.max(gateShown, want);
+    const done = $('[data-soa-gate-done]');
+    if (done) done.textContent = firstOpen < 0 ? (copy.hello?.gateDone ?? '') : '';
   }
 
   function refresh(): void {
@@ -925,6 +962,7 @@ function boot(root: HTMLElement, copy: Copy): void {
     refreshTemplates();
     refreshMove();
     refreshSummary();
+    refreshGate();
     refreshRail();
     refreshWelcome();
     const received = $('.soa-received[data-soa-stamp]');
@@ -967,10 +1005,12 @@ function boot(root: HTMLElement, copy: Copy): void {
       lists: [],
     });
 
+    const start = section('start', 'start');
+    row('personal.fullName', p.fullName, start.rows);
+    row('personal.email', p.email, start.rows);
+
     const who = section('who', '01');
     const primary = optLabel('disciplines', p.primaryDiscipline);
-    row('personal.fullName', p.fullName, who.rows);
-    row('personal.email', p.email, who.rows);
     row('personal.phone', p.phone, who.rows);
     row('personal.city', p.city, who.rows);
     row(
@@ -1078,7 +1118,7 @@ function boot(root: HTMLElement, copy: Copy): void {
       label: [stepCopy.cover?.label, facts.batch].filter(Boolean).join(', '),
       name: p.fullName || (reviewCopy.empty ?? ''),
       meta: [primary, p.city, b.name].filter(Boolean).join(', '),
-      sections: [who, work, asg, why],
+      sections: [start, who, work, asg, why],
     };
   }
 
@@ -1141,7 +1181,7 @@ function boot(root: HTMLElement, copy: Copy): void {
     if (!host) return;
     const ws: Loose = copy.worksheet ?? {};
     const app = state.submitted?.app ?? state.app;
-    const body = h('div', 'soa-worksheet-body');
+    const body = h('div');
     renderProfile(body, app, false);
     const next = h('ol', 'soa-worksheet-next');
     for (const line of (ws.next ?? []) as string[]) next.append(h('li', undefined, line));
@@ -1216,6 +1256,14 @@ function boot(root: HTMLElement, copy: Copy): void {
   ): void {
     let id = ORDER.includes(requested) ? requested : 'cover';
     if (id === '06' && !state.submitted) id = '05';
+    // Two doors hold for every way in (contents, #step links, back/forward, Resume),
+    // in order: name and email first, then the fit gate.
+    if (id !== 'cover' && id !== 'start' && id !== '06' && !startReady()) id = 'start';
+    const gateOpen = ELIGIBILITY.every((k) => state.app.eligibility?.[k] === true);
+    if (id !== 'cover' && id !== 'start' && id !== '00' && id !== '06' && !gateOpen) {
+      id = '00';
+      refreshGate(true);
+    }
     const from = current;
     const target = stepEl(id);
     if (!target) return;
@@ -1257,7 +1305,8 @@ function boot(root: HTMLElement, copy: Copy): void {
       else if (opts.replace) history.replaceState({ soa: id }, '', url);
     }
     current = id;
-    state.step = id;
+    // The cover is a doorway, not a place: keep the last real step so Resume can go back to it.
+    if (id !== 'cover') state.step = id;
     refreshHeader();
     if (id === '05') renderReview();
     if (id === '06') renderWorksheet();
@@ -1276,6 +1325,9 @@ function boot(root: HTMLElement, copy: Copy): void {
     if (view) renderProfile(view, state.app, true);
   }
 
+  const START_PATHS = ['personal.fullName', 'personal.email'];
+  const startReady = (): boolean => !allErrors().some((e) => START_PATHS.includes(e.path));
+
   const nextOf = (id: string): string => ORDER[ORDER.indexOf(id) + 1] ?? id;
   const prevOf = (id: string): string => ORDER[Math.max(0, ORDER.indexOf(id) - 1)] ?? id;
 
@@ -1284,9 +1336,11 @@ function boot(root: HTMLElement, copy: Copy): void {
     const here = all.filter((e) => stepOf(e.path) === current);
     clearAllErrors();
     if (!here.length) {
+      if (current === 'start') state.begun = true;
       goTo(nextOf(current), { push: true });
       return;
     }
+    if (current === '00') refreshGate(true);
     here.forEach(showError);
     renderErrsum(current, here);
     reportCodes(here);
@@ -1341,6 +1395,7 @@ function boot(root: HTMLElement, copy: Copy): void {
   }
 
   async function send(app: SooApplication): Promise<ApiResult> {
+    if (creating) await creating;
     const slot = $('[data-soa-turnstile]') ?? root;
     if (!state.server) {
       const made = await call(
@@ -1433,8 +1488,35 @@ function boot(root: HTMLElement, copy: Copy): void {
     bar.hidden = !on;
   }
 
+  // The draft is made the moment the start step is passed; `begun` keeps the retries going.
+  let creating: Promise<boolean> | null = null;
+  let lastSaved = '';
+
+  function ensureDraft(application: unknown): Promise<boolean> {
+    creating ??= (async () => {
+      const r = await call(
+        'POST',
+        '/drafts',
+        { application },
+        await turnstileHeaders($('[data-soa-turnstile]') ?? root),
+      );
+      if (r.status !== 201 || !r.data?.id) return false;
+      state.server = {
+        id: r.data.id,
+        token: r.data.token,
+        rev: r.data.rev,
+        savedAt: r.data.savedAt,
+      };
+      persistNow();
+      return true;
+    })().finally(() => {
+      creating = null;
+    });
+    return creating;
+  }
+
   function syncSoon(delay = SYNC_MS): void {
-    if (!state.server || state.submitted || conflict) return;
+    if ((!state.server && !state.begun) || state.submitted || conflict) return;
     window.clearTimeout(syncTimer);
     syncDirty = true;
     syncTimer = window.setTimeout(() => void syncNow(), delay);
@@ -1442,8 +1524,7 @@ function boot(root: HTMLElement, copy: Copy): void {
   }
 
   async function syncNow(): Promise<void> {
-    const server = state.server;
-    if (!server || state.submitted || conflict) return;
+    if ((!state.server && !state.begun) || state.submitted || conflict) return;
     if (syncing) {
       syncDirty = true;
       return;
@@ -1452,10 +1533,33 @@ function boot(root: HTMLElement, copy: Copy): void {
     syncDirty = false;
     syncState = 'saving';
     updateStatus();
+    if (!state.server) {
+      // Name and email only; the save that follows carries the rest.
+      const p = normalizeApplication(state.app).personal;
+      const first = { personal: { fullName: p.fullName, email: p.email } };
+      if (!(await ensureDraft(first))) {
+        syncing = false;
+        syncState = 'idle';
+        updateStatus();
+        window.clearTimeout(syncTimer);
+        syncTimer = window.setTimeout(() => void syncNow(), RETRY_MS);
+        return;
+      }
+      lastSaved = JSON.stringify([normalizeApplication(first), null]);
+    }
+    const server = state.server as ServerInfo;
+    const application = normalizeApplication(state.app);
+    const sentKey = JSON.stringify([application, current]);
+    if (sentKey === lastSaved) {
+      syncing = false;
+      syncState = 'ok';
+      updateStatus();
+      return;
+    }
     const r = await call(
       'PUT',
       `/drafts/${server.id}`,
-      { application: normalizeApplication(state.app), rev: server.rev },
+      { application, rev: server.rev, step: current },
       bearer(server.token),
     );
     syncing = false;
@@ -1464,6 +1568,7 @@ function boot(root: HTMLElement, copy: Copy): void {
       server.rev = Number(d.rev) || server.rev;
       server.savedAt = d.savedAt;
       syncState = 'ok';
+      lastSaved = sentKey;
       persistSoon();
     } else if (r.status === 409 && d.error === 'stale') {
       conflictRev = Number(d.rev) || 0;
@@ -1541,6 +1646,7 @@ function boot(root: HTMLElement, copy: Copy): void {
       app: incoming,
       step: same ? state.step : 'cover',
       server: { id, token, rev: Number(r.data.rev) || 1, savedAt: r.data.savedAt },
+      begun: true,
       submitted:
         r.data.status === 'submitted' && r.data.ref
           ? { ref: r.data.ref, at: r.data.submittedAt ?? new Date().toISOString(), app: incoming }
@@ -1577,6 +1683,7 @@ function boot(root: HTMLElement, copy: Copy): void {
   }
 
   async function createLink(): Promise<void> {
+    if (creating) await creating;
     if (!state.server) {
       dialogSay(copy.dialog?.creating ?? '');
       const slot = $('[data-soa-turnstile]') ?? root;
@@ -1686,7 +1793,7 @@ function boot(root: HTMLElement, copy: Copy): void {
           started = true;
           trackEvent('school_of_odd_apply_start');
         }
-        goTo('00', { push: true });
+        goTo(state.begun && startReady() ? '00' : 'start', { push: true });
         break;
       case 'resume':
         goTo(state.step !== 'cover' ? state.step : '00', { push: true });
@@ -1803,6 +1910,11 @@ function boot(root: HTMLElement, copy: Copy): void {
   });
 
   root.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && current === 'start' && e.target instanceof HTMLInputElement) {
+      e.preventDefault();
+      advance();
+      return;
+    }
     if (e.key === 'Escape' && rail?.classList.contains('is-open')) {
       closeRail();
       contents?.focus();
@@ -1816,6 +1928,7 @@ function boot(root: HTMLElement, copy: Copy): void {
   // ---- start ------------------------------------------------------------------
 
   function rebuild(): void {
+    gateShown = 0;
     $$('[data-soa-repeat]').forEach(renderRepeat);
     syncFormFromState();
     refresh();
@@ -1827,7 +1940,7 @@ function boot(root: HTMLElement, copy: Copy): void {
   const resumeHash = location.hash;
   const first = state.submitted ? '06' : (stepFromHash() ?? 'cover');
   goTo(first, { replace: true, focus: false });
-  if (state.server && !state.submitted) {
+  if ((state.server || state.begun) && !state.submitted) {
     syncState = 'idle';
     syncSoon(1500);
   }

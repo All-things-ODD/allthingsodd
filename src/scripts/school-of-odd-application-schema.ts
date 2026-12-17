@@ -36,7 +36,12 @@ export const DISCIPLINES = [
   'other',
 ] as const;
 export const APPLYING_AS = ['individual', 'team'] as const;
-export const BUSINESS_STATUS = ['limited-company', 'sole-trader', 'other-registered', 'not-registered'] as const;
+export const BUSINESS_STATUS = [
+  'limited-company',
+  'sole-trader',
+  'other-registered',
+  'not-registered',
+] as const;
 export const TEAM_SIZE = ['1', '2-3', '4-10', '11-plus'] as const;
 export const BUSINESS_MODEL = [
   'client-projects',
@@ -48,7 +53,15 @@ export const BUSINESS_MODEL = [
   'not-yet',
 ] as const;
 export const STAGE = ['exploring', 'first-customers', 'steady', 'established-new-b2b'] as const;
-export const REVENUE = ['none', 'under-10k', '10k-50k', '50k-150k', '150k-500k', 'over-500k', 'prefer-not'] as const;
+export const REVENUE = [
+  'none',
+  'under-10k',
+  '10k-50k',
+  '50k-150k',
+  '150k-500k',
+  'over-500k',
+  'prefer-not',
+] as const;
 export const PAYING_CUSTOMERS = ['0', '1-5', '6-20', '21-50', 'over-50'] as const;
 export const ACTION_TYPES = [
   'contacted',
@@ -60,7 +73,13 @@ export const ACTION_TYPES = [
   'other',
 ] as const;
 /** Eligibility statements in the order the form shows them. All five must be true to hand in. */
-export const ELIGIBILITY = ['english', 'inPerson', 'schedule', 'approachCustomers', 'onePerson'] as const;
+export const ELIGIBILITY = [
+  'buildBusiness',
+  'approachCustomers',
+  'inPerson',
+  'english',
+  'onePerson',
+] as const;
 export type SooEligibilityKey = (typeof ELIGIBILITY)[number];
 
 export interface SooTeamMember {
@@ -159,7 +178,13 @@ export interface SooApplication {
   consent: { accurate: boolean; commitment: boolean; marketing: boolean };
 }
 
-export const MAX_ITEMS = { otherDisciplines: 5, teamMembers: 9, samples: 3, customers: 5, actions: 5 } as const;
+export const MAX_ITEMS = {
+  otherDisciplines: 5,
+  teamMembers: 9,
+  samples: 3,
+  customers: 5,
+  actions: 5,
+} as const;
 export const MIN_ITEMS = { samples: 1, customers: 5, actions: 1 } as const;
 /** Ceiling on any one string, so a pasted novel cannot fill the database. */
 export const MAX_FIELD_CHARS = 4000;
@@ -271,16 +296,21 @@ export function isValidEmail(raw: string): boolean {
 const isHandle = (raw: string): boolean => /^@[\w.]{1,30}$/.test(raw);
 
 type Loose = Record<string, unknown>;
-const obj = (v: unknown): Loose => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Loose) : {});
-const list = (v: unknown, max: number): Loose[] => (Array.isArray(v) ? v.slice(0, max).map((x) => obj(x)) : []);
-const str = (v: unknown): string => (typeof v === 'string' ? v.trim().slice(0, MAX_FIELD_CHARS) : '');
+const obj = (v: unknown): Loose =>
+  v && typeof v === 'object' && !Array.isArray(v) ? (v as Loose) : {};
+const list = (v: unknown, max: number): Loose[] =>
+  Array.isArray(v) ? v.slice(0, max).map((x) => obj(x)) : [];
+const str = (v: unknown): string =>
+  typeof v === 'string' ? v.trim().slice(0, MAX_FIELD_CHARS) : '';
 const url = (v: unknown): string => normalizeUrl(str(v));
 const bool = (v: unknown): boolean => v === true;
 const oneOf = (options: readonly string[], v: unknown): string =>
   typeof v === 'string' && options.includes(v) ? v : '';
 const someOf = (options: readonly string[], v: unknown, max: number): string[] =>
   Array.isArray(v)
-    ? [...new Set(v.filter((x): x is string => typeof x === 'string' && options.includes(x)))].slice(0, max)
+    ? [
+        ...new Set(v.filter((x): x is string => typeof x === 'string' && options.includes(x))),
+      ].slice(0, max)
     : [];
 
 /**
@@ -327,10 +357,10 @@ export function normalizeApplication(input: unknown): SooApplication {
     schemaVersion: SOO_SCHEMA_VERSION,
     programme: SOO_PROGRAMME,
     eligibility: {
-      english: bool(el.english),
-      inPerson: bool(el.inPerson),
-      schedule: bool(el.schedule),
+      buildBusiness: bool(el.buildBusiness),
       approachCustomers: bool(el.approachCustomers),
+      inPerson: bool(el.inPerson),
+      english: bool(el.english),
       onePerson: bool(el.onePerson),
     },
     personal: {
@@ -359,7 +389,10 @@ export function normalizeApplication(input: unknown): SooApplication {
       teamSize: oneOf(TEAM_SIZE, b.teamSize),
       teamMembers:
         applyingAs === 'team'
-          ? list(b.teamMembers, MAX_ITEMS.teamMembers).map((m) => ({ name: str(m.name), role: str(m.role) }))
+          ? list(b.teamMembers, MAX_ITEMS.teamMembers).map((m) => ({
+              name: str(m.name),
+              role: str(m.role),
+            }))
           : [],
       businessModel: someOf(BUSINESS_MODEL, b.businessModel, BUSINESS_MODEL.length),
       businessModelOther: str(b.businessModelOther),
@@ -414,7 +447,11 @@ export function normalizeApplication(input: unknown): SooApplication {
       teachOthers: str(y.teachOthers),
       giveUp: str(y.giveUp),
     },
-    consent: { accurate: bool(c.accurate), commitment: bool(c.commitment), marketing: bool(c.marketing) },
+    consent: {
+      accurate: bool(c.accurate),
+      commitment: bool(c.commitment),
+      marketing: bool(c.marketing),
+    },
   };
 }
 
@@ -454,14 +491,16 @@ export function validateApplication(app: SooApplication, todayIso: string): SooF
       return;
     }
     const words = WORD_LIMITS[key];
-    if (words !== undefined && wordCount(value) > words) add({ path, code: 'too_long', limit: words, unit: 'words' });
+    if (words !== undefined && wordCount(value) > words)
+      add({ path, code: 'too_long', limit: words, unit: 'words' });
   };
   const link = (path: string, value: string, required = true): void => {
     if (!value) {
       if (required) add({ path, code: 'required' });
       return;
     }
-    if (value.length > (CHAR_LIMITS.url ?? 500) || !isValidUrl(value)) add({ path, code: 'invalid_url' });
+    if (value.length > (CHAR_LIMITS.url ?? 500) || !isValidUrl(value))
+      add({ path, code: 'invalid_url' });
   };
   const choice = (path: string, value: string): void => {
     if (!value) add({ path, code: 'required' });
@@ -470,17 +509,20 @@ export function validateApplication(app: SooApplication, todayIso: string): SooF
     if (count < min) add({ path, code: 'min_items', limit: min });
   };
 
-  for (const key of ELIGIBILITY) if (!app.eligibility[key]) add({ path: `eligibility.${key}`, code: 'not_confirmed' });
+  for (const key of ELIGIBILITY)
+    if (!app.eligibility[key]) add({ path: `eligibility.${key}`, code: 'not_confirmed' });
 
   const p = app.personal;
   text('personal.fullName', p.fullName);
   if (!p.email) add({ path: 'personal.email', code: 'required' });
   else if (!isValidEmail(p.email)) add({ path: 'personal.email', code: 'invalid_email' });
   if (!p.phone) add({ path: 'personal.phone', code: 'required' });
-  else if (!/^\+?[\d\s()-]{6,40}$/.test(p.phone)) add({ path: 'personal.phone', code: 'invalid_phone' });
+  else if (!/^\+?[\d\s()-]{6,40}$/.test(p.phone))
+    add({ path: 'personal.phone', code: 'invalid_phone' });
   text('personal.city', p.city);
   choice('personal.primaryDiscipline', p.primaryDiscipline);
-  if (p.primaryDiscipline === 'other') text('personal.primaryDisciplineOther', p.primaryDisciplineOther);
+  if (p.primaryDiscipline === 'other')
+    text('personal.primaryDisciplineOther', p.primaryDisciplineOther);
   link('personal.website', p.website, false);
   link('personal.linkedin', p.linkedin, false);
   if (!isHandle(p.instagram)) link('personal.instagram', p.instagram, false);
@@ -492,10 +534,18 @@ export function validateApplication(app: SooApplication, todayIso: string): SooF
   text('business.name', b.name);
   choice('business.status', b.status);
   if (b.status && b.status !== 'not-registered') {
-    text('business.businessId', b.businessId, b.status === 'limited-company' || b.status === 'sole-trader');
+    text(
+      'business.businessId',
+      b.businessId,
+      b.status === 'limited-company' || b.status === 'sole-trader',
+    );
     const year = Number(b.yearEstablished);
     if (!b.yearEstablished) add({ path: 'business.yearEstablished', code: 'required' });
-    else if (!/^\d{4}$/.test(b.yearEstablished) || year < 1900 || year > Number(todayIso.slice(0, 4)))
+    else if (
+      !/^\d{4}$/.test(b.yearEstablished) ||
+      year < 1900 ||
+      year > Number(todayIso.slice(0, 4))
+    )
       add({ path: 'business.yearEstablished', code: 'invalid_year' });
     link('business.companyWebsite', b.companyWebsite, false);
   }
@@ -532,7 +582,8 @@ export function validateApplication(app: SooApplication, todayIso: string): SooF
   text('work.changedMindAfter', w.changedMindAfter);
 
   const a = app.assignment;
-  for (const key of ['what', 'value', 'who', 'price', 'whyYou'] as const) text(`assignment.offer.${key}`, a.offer[key]);
+  for (const key of ['what', 'value', 'who', 'price', 'whyYou'] as const)
+    text(`assignment.offer.${key}`, a.offer[key]);
   atLeast('assignment.customers', a.customers.length, MIN_ITEMS.customers);
   a.customers.forEach((x, i) => {
     const at = `assignment.customers.${i}`;
@@ -551,7 +602,8 @@ export function validateApplication(app: SooApplication, todayIso: string): SooF
     const at = `assignment.actions.${i}`;
     choice(`${at}.type`, x.type);
     if (!x.when) add({ path: `${at}.when`, code: 'required' });
-    else if (!isIsoDate(x.when) || x.when < '2000-01-01' || x.when > latest) add({ path: `${at}.when`, code: 'invalid_date' });
+    else if (!isIsoDate(x.when) || x.when < '2000-01-01' || x.when > latest)
+      add({ path: `${at}.when`, code: 'invalid_date' });
     text(`${at}.what`, x.what);
     text(`${at}.result`, x.result);
     text(`${at}.evidence`, x.evidence, false);
@@ -560,7 +612,14 @@ export function validateApplication(app: SooApplication, todayIso: string): SooF
   text('assignment.assumption', a.assumption);
   text('assignment.nextTest', a.nextTest);
 
-  for (const key of ['holdingBack', 'worthIt', 'tried', 'willingToChange', 'teachOthers', 'giveUp'] as const)
+  for (const key of [
+    'holdingBack',
+    'worthIt',
+    'tried',
+    'willingToChange',
+    'teachOthers',
+    'giveUp',
+  ] as const)
     text(`why.${key}`, app.why[key]);
 
   if (!app.consent.accurate) add({ path: 'consent.accurate', code: 'not_confirmed' });

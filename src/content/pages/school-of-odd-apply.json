@@ -13,12 +13,31 @@
     "schedule": "Tuesdays and Thursdays, 15:00–17:00",
     "language": "English",
     "place": "ODDspace, Vallila, Helsinki",
-    "season": "March to May 2027",
     "selection": "February 2027",
     "hearBackBy": "by the end of February 2027",
     "contactEmail": "hello@oddfest.co",
     "time": "90–150 minutes",
-    "price": "Free. No equity."
+    "price": "Free. No equity.",
+    "length": "12 weeks"
+  },
+  "hello": {
+    "video": null,
+    "photoAlt": "The ODDspace gallery in Vallila: a wide concrete-floored hall with white columns, a curved white wall and a few red armchairs in the far corner.",
+    "transcriptLabel": "Read it instead",
+    "captionsLabel": "English",
+    "greeting": [
+      "Hi. Aki and Ronny here, from ODDspace in Vallila.",
+      "School of ODD is for people who make things and want customers to pay for them. This is your first assignment.",
+      "It's long. {saveLabel}, top right, lets you stop and come back.",
+      "If you can tick all five boxes below, keep going."
+    ],
+    "facts": [
+      "{price}",
+      "{length}, in person in Vallila",
+      "Closes {deadline}",
+      "{time}, in one go or in parts"
+    ],
+    "gateDone": "Five ticks. Right place, then."
   },
   "chrome": {
     "back": {
@@ -52,7 +71,8 @@
       "body": "It saves your answers as you go, and that only works with JavaScript switched on. Switch it on and reload, or write to us at {contactEmail} and we'll find another way.",
       "mailLabel": "Write to {contactEmail}"
     },
-    "whyLabel": "Why we ask"
+    "whyLabel": "Why we ask",
+    "progressLabel": "Application progress"
   },
   "cover": {
     "school": "School of ODD",
@@ -107,23 +127,26 @@
       "chapter": "Assignment Zero",
       "heading": "Assignment Zero"
     },
+    "start": {
+      "label": "Your name and email",
+      "chapter": "00 Before you start",
+      "heading": "Start with you",
+      "intro": ["Your name and email first, so nothing you write gets lost."],
+      "note": "We keep your name, email and answers as you go so nothing is lost, and we use them only for this application.",
+      "next": "Start my application"
+    },
     "00": {
       "label": "Before you start",
       "chapter": "00 Before you start",
       "heading": "Before you start",
-      "intro": [
-        "Over the next couple of hours, we'll ask you to think about what you create, who might need it and what you're ready to do about it.",
-        "By the time you finish, you should be a little closer to building the business you want."
-      ],
-      "next": "Start chapter 01"
+      "intro": [],
+      "next": "Keep going"
     },
     "01": {
       "label": "Who's applying",
       "chapter": "01 Who's applying",
       "heading": "Who's applying",
-      "intro": [
-        "Five statements first, so nobody wastes an evening. Then you. Then the business, if there is one."
-      ]
+      "intro": ["You first. Then the business, if there is one."]
     },
     "02-work": {
       "label": "Your work",
@@ -135,7 +158,7 @@
       "label": "Your stories",
       "chapter": "02 Your work",
       "heading": "Tell us a few stories",
-      "intro": ["A real example beats a big claim. Pick moments you can describe in a few lines."]
+      "intro": ["A real example beats a big claim."]
     },
     "03-offer": {
       "label": "Your offer",
@@ -143,8 +166,7 @@
       "heading": "Let's make something happen.",
       "personal": "Right, {firstName}. Let's make something happen.",
       "intro": [
-        "Pick one commercial opportunity you'd genuinely like to pursue. It can be an existing service, a new product or a new way of applying your creative expertise.",
-        "You're welcome to use AI. We're interested in your thinking, decisions and actions."
+        "Pick one opportunity you'd genuinely like to go after. AI is welcome; the decisions are yours."
       ],
       "exercise": "Exercise 1: What are you selling?"
     },
@@ -153,7 +175,7 @@
       "chapter": "03 Assignment Zero",
       "heading": "Find five potential customers",
       "intro": [
-        "Five real organisations that could plausibly pay for what you just described. Build the board one card at a time, then pick the one you'd most like to win."
+        "Five real organisations that could pay for what you just described. Then pick one."
       ],
       "exercise": "Exercise 2: Find five potential customers"
     },
@@ -168,14 +190,14 @@
       "label": "What you learned",
       "chapter": "03 Assignment Zero",
       "heading": "What did you learn?",
-      "intro": ["Three questions, then a look at everything you've made in the last hour or so."],
+      "intro": ["Three questions, then a look at what you've made."],
       "exercise": "Exercise 4: What did you learn?"
     },
     "04": {
       "label": "Why School of ODD",
       "chapter": "04 Why School of ODD",
       "heading": "Why School of ODD?",
-      "intro": ["Six questions with no right answers. Write the way you'd talk across a table."]
+      "intro": ["Six questions. No right answers."]
     },
     "05": {
       "label": "Hand it in",
@@ -190,12 +212,14 @@
       "heading": "Class dismissed. For now."
     }
   },
-  "progress": "Exercise {n} of {total}",
   "boardCount": "{n} of {total}",
   "groups": {
     "eligibility": {
       "legend": "Five things to check first",
-      "why": "Sessions are in person, in English, twice a week. If one of these is a no, this batch won't work, and it's better to know now than in March."
+      "why": "These five are what the programme runs on: you build something customers pay for, you talk to them yourself, you come in person, you work in English, and one person speaks for the business. If one is a no, this batch won't work for you, and it's kinder to find out now."
+    },
+    "start": {
+      "legend": "Your name and email"
     },
     "personal": {
       "legend": "You",
@@ -254,17 +278,17 @@
     }
   },
   "fields": {
-    "eligibility.english": {
-      "label": "I can take part in English."
-    },
-    "eligibility.inPerson": {
-      "label": "I can come to {place} in person."
-    },
-    "eligibility.schedule": {
-      "label": "I can make {schedule}, {season}."
+    "eligibility.buildBusiness": {
+      "label": "I want to build something customers pay for. Getting more grants isn't the goal."
     },
     "eligibility.approachCustomers": {
       "label": "I'm willing to approach potential customers myself."
+    },
+    "eligibility.inPerson": {
+      "label": "I can be at {place} in person on {schedule}."
+    },
+    "eligibility.english": {
+      "label": "I can take part in English."
     },
     "eligibility.onePerson": {
       "label": "One person will represent the business throughout the programme."
@@ -604,7 +628,7 @@
       "label": "What I've written is true and mine."
     },
     "consent.commitment": {
-      "label": "If I'm offered a place, I'll commit to {schedule}, {season}, at {place}."
+      "label": "If I'm offered a place, I'll commit to {schedule}, at {place}."
     },
     "consent.marketing": {
       "label": "Keep me posted about School of ODD and other ODD news by email.",
@@ -728,16 +752,14 @@
       },
       {
         "term": "The programme",
-        "text": "{season}. {schedule}. In {language}, at {place}. {price}"
+        "text": "{length}. {schedule}. In {language}, at {place}. {price}"
       },
       {
         "term": "Deadline",
         "text": "Applications close {deadline}. We'll tell you the outcome {hearBackBy}."
       }
     ],
-    "journeyLabel": "The journey",
-    "conditionsLabel": "Five conditions",
-    "conditionsIntro": "Check these before you start. If one is a no, this batch won't work, and it's better to know now."
+    "journeyLabel": "The journey"
   },
   "offerCard": {
     "label": "Your offer, so far",
@@ -839,12 +861,12 @@
       "skip": "Skip for now"
     },
     "status": {
-      "savedLocal": "Saved on this device",
-      "savedOnline": "Saved online",
-      "saving": "Saving…",
-      "notSaved": "Not saved. Your browser is blocking storage.",
-      "offline": "Offline. We'll sync when you're back.",
-      "onlineMissing": "The online copy is gone. Your answers are safe on this device."
+      "savedLocal": "Saved",
+      "savedOnline": "Synced",
+      "saving": "Saving",
+      "notSaved": "Not saved",
+      "offline": "Offline",
+      "onlineMissing": "Local only"
     },
     "conflict": "This draft was changed somewhere else.",
     "counter": "{n} / {limit} words",
@@ -859,6 +881,7 @@
     },
     "review": {
       "sections": {
+        "start": "Name and email",
         "who": "Who you are",
         "work": "Your work",
         "assignment": "Assignment Zero",
@@ -933,10 +956,12 @@
     }
   },
   "notes": [
-    "⚑ Programme facts (batch, deadline, cohort size, schedule, language, place, season, selection month, hear-back date, price) come from Ronny's brief of 17.12.2026 and are not confirmed against the wiki or the City of Helsinki application. Edit them once, in `facts`.",
+    "⚑ Programme facts (batch, deadline, cohort size, schedule, language, place, selection month, hear-back date, price) come from Ronny's brief of 17.12.2026 and are not confirmed against the wiki or the City of Helsinki application. Edit them once, in `facts`.",
     "⚑ Draft copy Ronny must approve: every line in this file that is not quoted from the brief, including the microcopy, the 'why we ask' notes, the privacy and AI paragraphs in `consent`, the save dialog text and the confirmation steps in `done.next`.",
     "⚑ `consent.privacy` says unfinished drafts are deleted 30 days after the deadline. That is a proposal until the privacy page is approved.",
     "⚑ Reviewers are not decided. Copy says 'the School of ODD team' and names no one.",
-    "⚑ Currency symbols in `options.revenue` assume euros."
+    "⚑ Currency symbols in `options.revenue` assume euros.",
+    "⚑ Batch 1 start date is unconfirmed and the sources conflict: March per P0, kick-off 26.2 in the run book (same flag as school-of-odd.json). No dates are shown on this page; `facts.season` was removed on 17.12 for that reason. Put it back only once the date is confirmed.",
+    "⚑ Step 00 greeting (hello.greeting), the five eligibility statements and the '12 weeks' fact (facts.length) are draft copy awaiting Ronny's OK. hello.video is null until Aki and Ronny shoot the greeting in the ODDspace gallery."
   ]
 }

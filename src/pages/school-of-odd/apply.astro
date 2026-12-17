@@ -12,6 +12,7 @@
   needs travels in the `#soa-copy` JSON below.
 */
 import { getEntry } from 'astro:content';
+import { Image, getImage } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import Pill from '../../components/primitives/Pill.astro';
 import SoaField from '../../components/sections/SoaField.astro';
@@ -21,14 +22,16 @@ import SoaRepeat from '../../components/sections/SoaRepeat.astro';
 import SoaStep from '../../components/sections/SoaStep.astro';
 import { deepFill, fill } from '../../components/sections/soa-fill';
 import { MAX_ITEMS, MIN_ITEMS } from '../../scripts/school-of-odd-application-schema';
+import galleryPhoto from '../../assets/oddspace/gallery-floor.jpg';
 import '../../styles/school-of-odd-apply.css';
 
 const entry = await getEntry('pages', 'school-of-odd-apply');
 if (!entry || entry.data._template !== 'school-of-odd-apply')
   throw new Error('school-of-odd-apply.json content entry missing or malformed');
 const page = entry.data;
-const { seo, facts, chrome, cover, chapters, steps, groups, fields, options, welcome, offerCard } =
+const { seo, facts, hello, chrome, cover, chapters, steps, groups, fields, options, welcome } =
   page;
+const { offerCard } = page;
 const { move, summaryView, consent, dialog, done, preview } = page;
 const client = page.client as Record<string, unknown>;
 
@@ -41,12 +44,13 @@ const vars = {
   schedule: facts.schedule,
   language: facts.language,
   place: facts.place,
-  season: facts.season,
   selection: facts.selection,
   hearBackBy: facts.hearBackBy,
   contactEmail: facts.contactEmail,
   time: facts.time,
   price: facts.price,
+  length: facts.length,
+  saveLabel: chrome.saveLabel,
 };
 const V = <T,>(value: T, extra: Record<string, string | number> = {}): T =>
   deepFill(value, { ...vars, ...extra });
@@ -147,7 +151,7 @@ const total = String(chapters.length - 1).padStart(2, '0');
 const step = (
   id: string,
   ground: 'ink' | 'paper' | 'grid',
-  o: { prev?: boolean; next?: string | false } = {},
+  o: { prev?: boolean; next?: string | false; chapter?: string } = {},
 ) => {
   const s = S(id);
   const chap = chapters.find((c) => c.first === id);
@@ -155,14 +159,12 @@ const step = (
     chap && chap.num !== '00'
       ? {
           kicker: fill(chrome.chapterLabel, { num: chap.num, total }),
-          num: chap.num,
-          title: chap.title !== s.heading ? chap.title : undefined,
           minutes: fill(chrome.minutesLabel, { minutes: chap.minutes }),
         }
       : undefined;
   return {
     id,
-    chapter: id.slice(0, 2),
+    chapter: o.chapter ?? id.slice(0, 2),
     ground,
     heading: V(s.heading),
     headingTemplate: s.personal,
@@ -180,7 +182,7 @@ const clientCopy = V({
   steps: Object.fromEntries(
     Object.entries(steps).map(([id, s]) => [id, { label: s.label, chapter: s.chapter }]),
   ),
-  progress: page.progress,
+  hello: { gateDone: hello.gateDone },
   boardCount: page.boardCount,
   options,
   fieldLabels: Object.fromEntries(
@@ -235,9 +237,10 @@ const drops = Array.from({ length: 10 }, () => {
   return { cx: f1(Math.cos(a) * d), cy: f1(Math.sin(a) * d), r: f1(0.8 + rnd() * 2.6) };
 });
 
-const conditions = ['english', 'inPerson', 'schedule', 'approachCustomers', 'onePerson'].map(
-  (key) => V(fields[`eligibility.${key}`]?.label ?? ''),
-);
+// The greeting's poster, and the photo shown while there is no video yet.
+const poster = await getImage({ src: galleryPhoto, width: 1280, format: 'jpg' });
+const helloFacts = V(hello.facts);
+const helloGreeting = V(hello.greeting);
 ---
 
 <Layout title={seo.title} description={seo.description} ogImage={seo.ogImage} noindex bare>
@@ -250,13 +253,7 @@ const conditions = ['english', 'inPerson', 'schedule', 'approachCustomers', 'one
         {chrome.back.label}
       </a>
       <p class="soa-title">{chrome.titleLead} <span class="soa-zero">{chrome.titleAccent}</span></p>
-      <div class="soa-bar-meta">
-        <div class="soa-bar-step">
-          <p class="soa-mono soa-step-label" data-soa-step-label>{S('cover').label}</p>
-          <p class="soa-mono soa-progress" data-soa-progress></p>
-        </div>
-        <p class="soa-mono soa-save-status" data-soa-save-status role="status"></p>
-      </div>
+      <p class="soa-mono soa-save-status" data-soa-save-status role="status"></p>
       <Pill
         variant="outline"
         class="soa-contents-btn"
@@ -268,6 +265,17 @@ const conditions = ['english', 'inPerson', 'schedule', 'approachCustomers', 'one
       <Pill variant="outline" class="soa-save-btn" data-soa-action="save-online"
         >{chrome.saveLabel}</Pill
       >
+      <div
+        class="soa-progress"
+        role="progressbar"
+        aria-label={chrome.progressLabel}
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+        data-soa-progress
+      >
+        <span class="soa-progress-fill"></span>
+      </div>
     </header>
 
     <noscript>
@@ -290,7 +298,7 @@ const conditions = ['english', 'inPerson', 'schedule', 'approachCustomers', 'one
                   <span class="soa-mono soa-rail-min">
                     {fill(chrome.minutesShort, { minutes: c.minutes })}
                   </span>
-                  <span class="soa-mono soa-rail-state" data-soa-chapter-state />
+                  <span class="soa-rail-state" data-soa-chapter-state />
                 </span>
               </a>
             </li>
@@ -348,57 +356,121 @@ const conditions = ['english', 'inPerson', 'schedule', 'approachCustomers', 'one
         </div>
       </section>
 
-      <!-- 00: before you start -->
-      <SoaStep {...step('00', 'paper', { prev: false })}>
-        <div class="soa-welcome">
-          <p class="soa-mono soa-welcome-label">{welcome.label}</p>
-          <dl class="soa-explain">
-            {
-              welcome.rows.map((row) => (
-                <div class="soa-explain-row">
-                  <dt>{row.term}</dt>
-                  <dd>{fill(row.text, vars)}</dd>
-                </div>
-              ))
-            }
-          </dl>
-          <p class="soa-mono soa-welcome-label">{welcome.journeyLabel}</p>
-          <ol class="soa-journey">
-            {
-              chapters.map((c) => (
-                <li>
-                  <span class="soa-mono">{c.num}</span>
-                  <span>{c.title}</span>
-                  <span class="soa-mono">{fill(chrome.minutesShort, { minutes: c.minutes })}</span>
-                </li>
-              ))
-            }
-          </ol>
-          <p class="soa-mono soa-welcome-label">{welcome.conditionsLabel}</p>
-          <p class="soa-hint">{welcome.conditionsIntro}</p>
-          <ol class="soa-conditions">
-            {conditions.map((line) => <li>{line}</li>)}
-          </ol>
-          <p class="soa-welcome-privacy">
+      <form class="soa-form" id="soa-form" novalidate aria-label={chrome.formLabel}>
+        <!-- start: name and email, so a draft exists from the first step -->
+        <SoaStep {...step('start', 'ink', { chapter: '00' })}>
+          <SoaGroup {...G('start')} whyLabel={chrome.whyLabel} name="start" hideLegend>
+            <SoaField {...f('personal.fullName', 'text', { autocomplete: 'name' })} />
+            <SoaField {...f('personal.email', 'email', { autocomplete: 'email' })} />
+          </SoaGroup>
+          <p class="soa-start-note">
+            {S('start').note}{' '}
             <a href={chrome.privacyHref}>{chrome.privacyLabel}</a>
           </p>
-        </div>
-      </SoaStep>
+        </SoaStep>
 
-      <form class="soa-form" id="soa-form" novalidate aria-label={chrome.formLabel}>
-        <!-- 01: who's applying -->
-        <SoaStep {...step('01', 'ink')}>
+        <!-- 00: hello, the facts, the five statements -->
+        <SoaStep {...step('00', 'paper', { prev: false, next: false })}>
+          <div class="soa-hello">
+            {
+              hello.video ? (
+                <video
+                  class="soa-hello-media"
+                  controls
+                  playsinline
+                  preload="none"
+                  poster={poster.src}
+                  src={hello.video.src}
+                >
+                  <track
+                    kind="captions"
+                    srclang="en"
+                    label={hello.captionsLabel}
+                    src={hello.video.captions}
+                    default
+                  />
+                </video>
+              ) : (
+                <Image
+                  class="soa-hello-media"
+                  src={galleryPhoto}
+                  alt={hello.photoAlt}
+                  widths={[640, 960, 1280]}
+                  sizes="(min-width: 64rem) 61rem, 100vw"
+                  loading="eager"
+                />
+              )
+            }
+            {
+              hello.video ? (
+                <details class="soa-hello-transcript">
+                  <summary>{hello.transcriptLabel}</summary>
+                  {helloGreeting.map((line) => (
+                    <p>{line}</p>
+                  ))}
+                </details>
+              ) : (
+                <div class="soa-hello-text">
+                  {helloGreeting.map((line) => (
+                    <p>{line}</p>
+                  ))}
+                </div>
+              )
+            }
+          </div>
+
+          <ul class="soa-exam soa-facts">
+            {helloFacts.map((line) => <li class="soa-cell soa-fact">{line}</li>)}
+          </ul>
+
           <SoaGroup {...G('eligibility')} whyLabel={chrome.whyLabel} name="eligibility">
-            <SoaField {...f('eligibility.english', 'boolean')} />
-            <SoaField {...f('eligibility.inPerson', 'boolean')} />
-            <SoaField {...f('eligibility.schedule', 'boolean')} />
+            <SoaField {...f('eligibility.buildBusiness', 'boolean')} />
             <SoaField {...f('eligibility.approachCustomers', 'boolean')} />
+            <SoaField {...f('eligibility.inPerson', 'boolean')} />
+            <SoaField {...f('eligibility.english', 'boolean')} />
             <SoaField {...f('eligibility.onePerson', 'boolean')} />
           </SoaGroup>
 
+          <details class="soa-welcome">
+            <summary class="soa-mono soa-welcome-label">{welcome.label}</summary>
+            <dl class="soa-explain">
+              {
+                welcome.rows.map((row) => (
+                  <div class="soa-explain-row">
+                    <dt>{row.term}</dt>
+                    <dd>{fill(row.text, vars)}</dd>
+                  </div>
+                ))
+              }
+            </dl>
+            <p class="soa-mono soa-welcome-label">{welcome.journeyLabel}</p>
+            <ol class="soa-journey">
+              {
+                chapters.map((c) => (
+                  <li>
+                    <span class="soa-mono">{c.num}</span>
+                    <span>{c.title}</span>
+                    <span class="soa-mono">
+                      {fill(chrome.minutesShort, { minutes: c.minutes })}
+                    </span>
+                  </li>
+                ))
+              }
+            </ol>
+          </details>
+          <p class="soa-welcome-privacy">
+            <a href={chrome.privacyHref}>{chrome.privacyLabel}</a>
+          </p>
+
+          <div slot="nav" class="soa-nav soa-gate-nav">
+            <Pill variant="solid" data-soa-action="next">{S('00').next}</Pill>
+            <p class="soa-gate-done" data-soa-gate-done role="status"></p>
+          </div>
+        </SoaStep>
+
+        <!-- 01: who's applying -->
+        <SoaStep {...step('01', 'ink')}>
           <SoaGroup {...G('personal')} whyLabel={chrome.whyLabel} name="personal">
-            <SoaField {...f('personal.fullName', 'text', { autocomplete: 'name' })} />
-            <SoaField {...f('personal.email', 'email', { autocomplete: 'email' })} />
             <SoaField {...f('personal.phone', 'tel', { autocomplete: 'tel' })} />
             <SoaField {...f('personal.city', 'text', { autocomplete: 'address-level2' })} />
             <SoaField {...f('personal.primaryDiscipline', 'radio', { options: 'disciplines' })} />
@@ -498,7 +570,7 @@ const conditions = ['english', 'inPerson', 'schedule', 'approachCustomers', 'one
         </SoaStep>
 
         <SoaStep {...step('02-stories', 'ink')}>
-          <SoaGroup {...G('stories')} whyLabel={chrome.whyLabel} name="stories">
+          <SoaGroup {...G('stories')} whyLabel={chrome.whyLabel} name="stories" hideLegend>
             <SoaField {...f('work.madeItHappen', 'textarea', { rows: 6 })} />
             <SoaField {...f('work.unusuallyGood', 'textarea', { rows: 5 })} />
           </SoaGroup>
@@ -513,7 +585,7 @@ const conditions = ['english', 'inPerson', 'schedule', 'approachCustomers', 'one
         <SoaStep {...step('03-offer', 'grid')}>
           <div class="soa-split">
             <div class="soa-split-fields">
-              <SoaGroup {...G('offer')} whyLabel={chrome.whyLabel} name="offer">
+              <SoaGroup {...G('offer')} whyLabel={chrome.whyLabel} name="offer" hideLegend>
                 <SoaField {...f('assignment.offer.what', 'textarea', { rows: 3 })} />
                 <SoaField {...f('assignment.offer.value', 'textarea', { rows: 3 })} />
                 <SoaField {...f('assignment.offer.who', 'textarea', { rows: 3 })} />
@@ -528,7 +600,7 @@ const conditions = ['english', 'inPerson', 'schedule', 'approachCustomers', 'one
         </SoaStep>
 
         <SoaStep {...step('03-customers', 'grid')}>
-          <SoaGroup {...G('board')} whyLabel={chrome.whyLabel} name="board">
+          <SoaGroup {...G('board')} whyLabel={chrome.whyLabel} name="board" hideLegend>
             <SoaRepeat {...r('assignment.customers', 'customers', { board: true })}>
               <Fragment slot="summary">
                 <span
@@ -650,7 +722,7 @@ const conditions = ['english', 'inPerson', 'schedule', 'approachCustomers', 'one
         </SoaStep>
 
         <SoaStep {...step('03-learn', 'grid')}>
-          <SoaGroup {...G('learn')} whyLabel={chrome.whyLabel} name="learn">
+          <SoaGroup {...G('learn')} whyLabel={chrome.whyLabel} name="learn" hideLegend>
             <SoaField {...f('assignment.learned', 'textarea', { rows: 5 })} />
             <SoaField {...f('assignment.assumption', 'textarea', { rows: 3 })} />
             <SoaField {...f('assignment.nextTest', 'textarea', { rows: 3 })} />
@@ -681,7 +753,7 @@ const conditions = ['english', 'inPerson', 'schedule', 'approachCustomers', 'one
 
         <!-- 04: why School of ODD -->
         <SoaStep {...step('04', 'ink')}>
-          <SoaGroup {...G('why04')} whyLabel={chrome.whyLabel} name="why">
+          <SoaGroup {...G('why04')} whyLabel={chrome.whyLabel} name="why" hideLegend>
             <SoaField {...f('why.holdingBack', 'textarea', { rows: 4 })} />
             <SoaField {...f('why.worthIt', 'textarea', { rows: 4 })} />
             <SoaField {...f('why.tried', 'textarea', { rows: 4 })} />
