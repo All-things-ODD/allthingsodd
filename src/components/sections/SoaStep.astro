@@ -1,0 +1,85 @@
+---
+// One step of the School of ODD application: the section the script shows and
+// hides, a chapter opener on a chapter's first step, the heading, the intro
+// lines and the step's own Back/Continue bar. Questions go in the default slot;
+// a step with its own buttons fills the `nav` slot. Styles: school-of-odd-apply.css.
+import Pill from '../primitives/Pill.astro';
+
+interface Props {
+  id: string;
+  chapter: string;
+  ground: 'ink' | 'paper' | 'grid';
+  heading: string;
+  // Personalised heading: the script fills {firstName}; `heading` is the fallback.
+  headingTemplate?: string;
+  intro?: string[];
+  exercise?: string;
+  opener?: { kicker: string; num: string; title?: string; minutes: string };
+  prev?: string;
+  next?: string;
+}
+const {
+  id,
+  chapter,
+  ground,
+  heading,
+  headingTemplate,
+  intro = [],
+  exercise,
+  opener,
+  prev,
+  next,
+} = Astro.props;
+---
+
+<section
+  class="soa-step"
+  id={`step-${id}`}
+  data-soa-step={id}
+  data-soa-chapter={chapter}
+  data-soa-ground={ground}
+  aria-labelledby={`h-${id}`}
+>
+  {
+    opener && (
+      <div class="soa-opener">
+        <p class="soa-mono soa-opener-kicker">{opener.kicker}</p>
+        <p class="soa-opener-num" aria-hidden="true">
+          {opener.num}
+        </p>
+        {opener.title && <p class="soa-opener-title">{opener.title}</p>}
+        <p class="soa-mono soa-opener-min">{opener.minutes}</p>
+      </div>
+    )
+  }
+  <h2 class="soa-h" id={`h-${id}`} tabindex="-1" data-soa-template={headingTemplate}>{heading}</h2>
+  {exercise && <p class="soa-mono soa-exercise">{exercise}</p>}
+  {
+    intro.length > 0 && (
+      <div class="soa-intro">
+        {intro.map((line) => (
+          <p>{line}</p>
+        ))}
+      </div>
+    )
+  }
+  <slot />
+  <slot name="nav">
+    {
+      (prev || next) && (
+        <div class="soa-nav">
+          {prev && (
+            <Pill variant="outline" data-soa-action="prev">
+              {prev}
+            </Pill>
+          )}
+          {next && (
+            <Pill variant="solid" data-soa-action="next">
+              {next}
+            </Pill>
+          )}
+        </div>
+      )
+    }
+  </slot>
+</section>

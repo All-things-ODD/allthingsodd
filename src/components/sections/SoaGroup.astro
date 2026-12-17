@@ -1,0 +1,24 @@
+---
+// A group of questions on the School of ODD application: a fieldset with a
+// mono legend and an optional "Why we ask" aside. Styles: school-of-odd-apply.css.
+interface Props {
+  legend: string;
+  why?: string;
+  whyLabel: string;
+  name?: string;
+}
+const { legend, why, whyLabel, name } = Astro.props;
+---
+
+<fieldset class="soa-group" data-group={name}>
+  <legend class="soa-legend">{legend}</legend>
+  {
+    why && (
+      <aside class="soa-why">
+        <p class="soa-label">{whyLabel}</p>
+        <p>{why}</p>
+      </aside>
+    )
+  }
+  <slot />
+</fieldset>

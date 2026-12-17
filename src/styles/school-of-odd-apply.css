@@ -1,0 +1,2115 @@
+/* School of ODD application ("Assignment Zero"): /school-of-odd/apply/.
+   Plain CSS, every selector under .soa (the script builds nodes, so no scoped
+   styles). Filled in by WEB-STYLE; WEB-A only marks the file.
+
+   Reading order: shell, grounds, bar, rail, pills, curtain, steps, cover,
+   welcome, fields, repeaters, offer card, letter and summary, review, step 06,
+   dialog, motion, forced colours, print. Mobile first: base rules are the
+   phone, 48rem / 64rem / 72rem / 80rem add to them.
+
+   Red is page-local. It is a graphic colour (stamps, corners, rules, the two
+   red actions) and only ever carries words at display size or larger. */
+
+/* ---------- shell ---------- */
+
+.soa {
+  --red: #e5341b;
+  --bar-h: 3.5rem;
+  --rail-w: 15rem;
+  --soa-pad: var(--space-5);
+  position: relative;
+  min-height: 100svh;
+  overflow-x: clip;
+  background: var(--swatch-ink);
+  color: var(--swatch-paper);
+  font: var(--text-body);
+}
+
+.soa[data-soa-active-ground='paper'],
+.soa[data-soa-active-ground='grid'] {
+  background: var(--swatch-paper);
+  color: var(--swatch-ink);
+}
+
+/* The script and the markup both use hidden; a display rule must never beat it. */
+.soa [hidden] {
+  display: none !important;
+}
+
+.soa-main {
+  min-width: 0;
+}
+
+.soa > noscript {
+  grid-column: 1 / -1;
+}
+
+.soa-noscript {
+  display: block;
+  padding: var(--space-6) var(--soa-pad);
+  background: var(--swatch-paper);
+  color: var(--swatch-ink);
+}
+
+.soa-noscript a,
+.soa-hint a,
+.soa-intro a,
+.soa-contact a,
+.soa-welcome-privacy a,
+.soa-dialog a:not(.pill) {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (min-width: 48rem) {
+  .soa {
+    --bar-h: 4.25rem;
+    --soa-pad: var(--space-8);
+  }
+}
+
+@media (min-width: 64rem) {
+  .soa {
+    display: grid;
+    grid-template-columns: var(--rail-w) minmax(0, 1fr);
+    grid-template-areas:
+      'bar bar'
+      'rail main';
+    align-content: start;
+  }
+  .soa-bar {
+    grid-area: bar;
+  }
+  .soa-rail {
+    grid-area: rail;
+  }
+  .soa-main {
+    grid-area: main;
+  }
+}
+
+/* ---------- grounds ---------- */
+
+/* The same re-pointing .theme-light does, applied per step, so every Pill,
+   chip, border and muted text below flips with its ground without a rule of
+   its own. The offer card and the red actions use fixed swatches instead. */
+.soa .soa-step[data-soa-ground='paper'],
+.soa .soa-step[data-soa-ground='grid'],
+.soa .soa-conflict,
+.soa[data-soa-active-ground='paper'] :is(.soa-bar, .soa-rail),
+.soa[data-soa-active-ground='grid'] :is(.soa-bar, .soa-rail) {
+  --color-bg: var(--swatch-paper);
+  --color-ink: var(--swatch-paper);
+  --color-paper: var(--swatch-ink);
+  --color-paper-80: var(--color-ink-80);
+  --color-paper-60: var(--color-ink-60);
+  --color-paper-40: var(--color-ink-40);
+  --color-paper-35: var(--color-ink-35);
+  --color-paper-20: var(--color-ink-20);
+  --color-paper-12: var(--color-ink-12);
+  --color-paper-06: var(--color-ink-06);
+  --color-paper-03: var(--color-ink-03);
+  --color-backstage: var(--swatch-backstage-light);
+  --color-heat: var(--color-amber);
+  --color-clay-read: #6b5551;
+}
+
+/* Grid ground: a squared exercise page with a red margin rule. */
+.soa .soa-step[data-soa-ground='grid'] {
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 calc(1.5rem - 1px),
+      var(--color-paper-12) calc(1.5rem - 1px) 1.5rem
+    ),
+    repeating-linear-gradient(
+      to right,
+      transparent 0 calc(1.5rem - 1px),
+      var(--color-paper-12) calc(1.5rem - 1px) 1.5rem
+    );
+}
+
+.soa .soa-step[data-soa-ground='grid']::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: var(--space-3);
+  width: 2px;
+  background: var(--red);
+  pointer-events: none;
+}
+
+/* ---------- shared voices ---------- */
+
+.soa-mono,
+.soa-label,
+.soa-legend,
+.soa-exercise,
+.soa-opt,
+.soa-count,
+.soa-cell > span,
+.soa-profile-meta {
+  font: var(--text-small);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.soa-hint {
+  margin: 0;
+  font: var(--text-small);
+  color: var(--color-paper-60);
+}
+
+.soa-h {
+  margin: 0;
+  font: var(--text-display);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+
+.soa-zero {
+  color: var(--red);
+}
+
+/* ---------- bar ---------- */
+
+.soa-bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: var(--space-3);
+  min-height: var(--bar-h);
+  padding: var(--space-1) var(--space-3);
+  background: var(--color-bg);
+  color: var(--color-paper);
+  border-bottom: 1px solid var(--color-paper-20);
+}
+
+.soa-back {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  color: inherit;
+  text-decoration: none;
+  font: var(--text-small);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0;
+}
+
+.soa-back > span {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.soa-title {
+  display: none;
+  margin: 0;
+  font: var(--text-heading);
+  letter-spacing: var(--tracking-heading);
+}
+
+.soa-bar-step {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  min-width: 0;
+}
+
+.soa-bar-step > p,
+.soa-save-status {
+  margin: 0;
+}
+
+.soa-step-label {
+  color: var(--color-paper-60);
+}
+
+.soa-progress {
+  color: var(--color-paper);
+}
+
+.soa-save-status {
+  grid-column: 2;
+  grid-row: 2;
+  color: var(--color-paper-60);
+}
+
+.soa-save-status:empty {
+  display: none;
+}
+
+.soa-save-status[data-state='error']::before {
+  content: '↳ ';
+}
+
+.soa-save-status[data-state='error'] {
+  color: var(--color-heat);
+  font-weight: 700;
+}
+
+.soa-contents-btn {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+}
+
+.soa-save-btn {
+  grid-column: 4;
+  grid-row: 1 / span 2;
+  max-width: 6.5rem;
+  padding-inline: var(--space-3);
+}
+
+@media (min-width: 48rem) {
+  .soa-bar {
+    grid-template-columns: auto minmax(0, 1fr) auto auto auto auto;
+    padding: 0 var(--space-5);
+  }
+  .soa-back {
+    grid-row: 1;
+    gap: var(--space-3);
+    font-size: var(--font-size-small);
+    padding-right: var(--space-5);
+    border-right: 1px solid var(--color-paper-20);
+  }
+  .soa-title {
+    display: block;
+    grid-column: 2;
+    grid-row: 1;
+    padding-left: var(--space-5);
+  }
+  .soa-bar-step {
+    grid-column: 3;
+    padding-inline: var(--space-5);
+    border-left: 1px solid var(--color-paper-20);
+  }
+  .soa-save-status {
+    grid-column: 4;
+    grid-row: 1;
+    padding-inline: var(--space-5);
+    border-left: 1px solid var(--color-paper-20);
+  }
+  .soa-contents-btn {
+    grid-column: 5;
+    grid-row: 1;
+  }
+  .soa-save-btn {
+    grid-column: 6;
+    grid-row: 1;
+    max-width: none;
+    padding-inline: var(--space-5);
+    margin-left: var(--space-3);
+  }
+}
+
+/* ---------- rail (contents) ---------- */
+
+.soa-rail {
+  background: var(--color-bg);
+  color: var(--color-paper);
+}
+
+.soa-rail ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.soa-rail li {
+  border-bottom: 1px solid var(--color-paper-12);
+}
+
+.soa-rail a {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+  grid-template-areas:
+    'num title state'
+    'num min state';
+  column-gap: var(--space-2);
+  align-items: center;
+  min-height: 2.75rem;
+  padding: var(--space-3) var(--space-4);
+  color: inherit;
+  text-decoration: none;
+}
+
+.soa-rail-num {
+  grid-area: num;
+  color: var(--color-paper-60);
+}
+
+.soa-rail-title {
+  grid-area: title;
+  font: var(--text-small);
+  font-weight: 600;
+}
+
+.soa-rail-min {
+  grid-area: min;
+  color: var(--color-paper-60);
+}
+
+.soa-rail-state {
+  grid-area: state;
+  color: var(--color-paper-60);
+}
+
+.soa-rail li[data-state='done'] .soa-rail-state,
+.soa-rail li[data-state='progress'] .soa-rail-state {
+  color: var(--color-paper);
+}
+
+.soa-rail li[data-state='done'] .soa-rail-title {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--color-paper-40);
+}
+
+.soa-rail a[aria-current='step'] {
+  background: var(--color-paper-06);
+  box-shadow: inset 2px 0 0 var(--red);
+}
+
+/* Below 64rem the rail is a sheet that rises from the bottom edge. The scrim
+   is the sheet's own shadow, so one element does both jobs. */
+.soa.soa-js .soa-rail {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 70;
+  max-height: 80svh;
+  overflow-y: auto;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+  transform: translateY(100%);
+  visibility: hidden;
+}
+
+.soa.soa-js .soa-rail.is-open {
+  transform: none;
+  visibility: visible;
+  box-shadow: 0 0 0 100vmax rgb(14 9 11 / 60%);
+}
+
+@media (min-width: 64rem) {
+  .soa .soa-rail,
+  .soa.soa-js .soa-rail,
+  .soa.soa-js .soa-rail.is-open {
+    position: sticky;
+    top: var(--bar-h);
+    inset: auto;
+    z-index: 1;
+    align-self: start;
+    height: calc(100svh - var(--bar-h));
+    max-height: none;
+    overflow-y: auto;
+    padding-bottom: 0;
+    border-radius: 0;
+    border-right: 1px solid var(--color-paper-20);
+    transform: none;
+    visibility: visible;
+    box-shadow: none;
+  }
+  .soa :is(a, button).soa-contents-btn {
+    display: none;
+  }
+}
+
+/* ---------- pills ---------- */
+
+.soa :is(a, button).pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  white-space: normal;
+  text-align: center;
+}
+
+/* The two red actions. Fixed swatches, so they read on every ground; the paper
+   fill rises from the bottom edge on hover and focus. */
+.soa :is(a, button).pill.soa-pill-red {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--red);
+  border-color: var(--red);
+  color: var(--swatch-ink);
+}
+
+.soa :is(a, button).pill.soa-pill-red::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--swatch-paper);
+  transform: scaleY(0);
+  transform-origin: bottom;
+}
+
+.soa :is(a, button).pill.soa-pill-red:focus-visible::before,
+.soa :is(a, button).pill.soa-pill-red:active::before {
+  transform: scaleY(1);
+}
+
+@media (hover: hover) {
+  .soa :is(a, button).pill.soa-pill-red:hover::before {
+    transform: scaleY(1);
+  }
+}
+
+/* ---------- curtain ---------- */
+
+.soa-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--red);
+  transform: scaleY(0);
+  transform-origin: top;
+  pointer-events: none;
+}
+
+/* ---------- steps ---------- */
+
+.soa section.soa-step {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--space-8);
+  min-height: calc(100svh - var(--bar-h));
+  padding-block: var(--space-10) var(--space-16);
+  padding-inline: max(var(--soa-pad), calc((100% - 61rem) / 2));
+  background-color: var(--color-bg);
+  color: var(--color-paper);
+}
+
+.soa .soa-step > * {
+  min-width: 0;
+}
+
+.soa-opener {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: end;
+  gap: var(--space-2) var(--space-4);
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--color-paper-20);
+}
+
+.soa-opener-kicker,
+.soa-opener-min {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--color-paper-60);
+}
+
+.soa-opener-num {
+  margin: 0;
+  font: var(--text-hero);
+  letter-spacing: var(--tracking-hero);
+  line-height: 0.85;
+  color: var(--red);
+}
+
+.soa-opener-title {
+  margin: 0;
+  font: var(--text-heading);
+  letter-spacing: var(--tracking-heading);
+}
+
+.soa-exercise {
+  margin: 0;
+  color: var(--color-paper-60);
+}
+
+.soa-intro {
+  display: grid;
+  gap: var(--space-3);
+  max-width: var(--measure-prose);
+  color: var(--color-paper-80);
+}
+
+.soa-intro p {
+  margin: 0;
+}
+
+.soa-nav {
+  position: sticky;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-inline: calc(-1 * var(--soa-pad));
+  padding: var(--space-3) var(--soa-pad) calc(var(--space-3) + env(safe-area-inset-bottom));
+  background: var(--color-bg);
+  border-top: 1px solid var(--color-paper-20);
+}
+
+.soa-nav > :is(a, button) {
+  flex: 1 1 8rem;
+}
+
+.soa .soa-step[data-soa-step='06'] .soa-nav {
+  position: static;
+  margin-inline: 0;
+  padding: 0;
+  background: none;
+  border-top: 0;
+}
+
+@media (min-width: 64rem) {
+  .soa .soa-nav {
+    position: static;
+    margin-inline: 0;
+    padding: var(--space-5) 0 0;
+    background: none;
+    justify-content: space-between;
+  }
+  .soa-nav > :is(a, button) {
+    flex: 0 0 auto;
+  }
+}
+
+/* ---------- cover ---------- */
+
+.soa section.soa-cover {
+  position: relative;
+  align-content: space-between;
+  gap: var(--space-10);
+  padding-block: var(--space-6) var(--space-10);
+  overflow: hidden;
+  transform-origin: left center;
+  backface-visibility: hidden;
+}
+
+.soa-exam {
+  display: grid;
+  border-top: 2px solid var(--red);
+  border-bottom: 1px solid var(--color-paper-20);
+}
+
+.soa-cell {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-paper-12);
+}
+
+.soa-cell:last-child {
+  border-bottom: 0;
+}
+
+.soa-cell > span {
+  color: var(--color-paper-60);
+}
+
+.soa-cell time {
+  font: var(--text-body);
+  color: var(--color-paper);
+}
+
+.soa-blank {
+  display: block;
+  min-height: 1.75rem;
+  border-bottom: 1px solid var(--color-paper-35);
+}
+
+.soa-cover-title {
+  margin: 0;
+  max-width: 11ch;
+  font: var(--text-hero);
+  font-size: min(var(--font-size-hero), 14.5vw);
+  letter-spacing: var(--tracking-hero);
+  overflow-wrap: break-word;
+}
+
+.soa-cover-title .soa-zero {
+  display: block;
+}
+
+.soa-lead {
+  margin: 0;
+  max-width: 28ch;
+  font: var(--text-heading);
+  letter-spacing: var(--tracking-heading);
+  color: var(--color-paper-80);
+}
+
+.soa-welcome-back {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--color-paper-35);
+}
+
+.soa-welcome-title {
+  margin: 0;
+  font: var(--text-heading);
+}
+
+.soa-welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* Viewfinder: four red corners. The cover wears them always; a picked
+   customer wears them when chosen. */
+.soa-cover::after,
+.soa-item.is-picked::after,
+.soa-summary-customer.is-picked::after,
+.soa-profile-item.is-picked::after {
+  --b: 1.25rem;
+  content: '';
+  position: absolute;
+  inset: var(--space-2);
+  pointer-events: none;
+  background:
+    linear-gradient(var(--red), var(--red)) top left / var(--b) 2px no-repeat,
+    linear-gradient(var(--red), var(--red)) top left / 2px var(--b) no-repeat,
+    linear-gradient(var(--red), var(--red)) top right / var(--b) 2px no-repeat,
+    linear-gradient(var(--red), var(--red)) top right / 2px var(--b) no-repeat,
+    linear-gradient(var(--red), var(--red)) bottom left / var(--b) 2px no-repeat,
+    linear-gradient(var(--red), var(--red)) bottom left / 2px var(--b) no-repeat,
+    linear-gradient(var(--red), var(--red)) bottom right / var(--b) 2px no-repeat,
+    linear-gradient(var(--red), var(--red)) bottom right / 2px var(--b) no-repeat;
+}
+
+.soa-summary-customer.is-picked::after,
+.soa-profile-item.is-picked::after {
+  --b: 0.75rem;
+  inset: var(--space-1);
+}
+
+/* The turn: the cover sits fixed over step 00, then swings off its left edge. */
+.soa .soa-cover.is-turning {
+  position: fixed;
+  inset: var(--bar-h) 0 0 0;
+  z-index: 60;
+  overflow-y: auto;
+}
+
+.soa .soa-cover.is-turned {
+  transform: perspective(1800px) rotateY(-105deg);
+}
+
+@media (min-width: 48rem) {
+  .soa-exam {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .soa-cell {
+    padding: var(--space-4) var(--space-4) var(--space-4) 0;
+    border-bottom: 0;
+    border-right: 1px solid var(--color-paper-12);
+  }
+  .soa-cell + .soa-cell {
+    padding-left: var(--space-4);
+  }
+  .soa-cell:last-child {
+    border-right: 0;
+  }
+}
+
+@media (min-width: 64rem) {
+  .soa .soa-cover.is-turning {
+    left: var(--rail-w);
+  }
+}
+
+/* ---------- welcome (00) ---------- */
+
+.soa-welcome {
+  display: grid;
+  gap: var(--space-8);
+  max-width: 42rem;
+}
+
+.soa-welcome-label {
+  margin: 0;
+  color: var(--color-paper-60);
+}
+
+.soa-explain {
+  display: grid;
+  margin: 0;
+  border-top: 1px solid var(--color-paper-20);
+}
+
+.soa-explain-row {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--color-paper-20);
+}
+
+.soa-explain dt {
+  font: var(--text-small);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-paper-60);
+}
+
+.soa-explain dd {
+  margin: 0;
+}
+
+.soa-journey,
+.soa-conditions,
+.soa-missing-list,
+.soa-next {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.soa-journey {
+  display: grid;
+  border-top: 1px solid var(--color-paper-20);
+}
+
+.soa-journey li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-4);
+  align-items: baseline;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-paper-20);
+}
+
+.soa-conditions,
+.soa-missing-list {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* The list marker: a hairline dash, never a dot. */
+.soa-conditions li,
+.soa-missing-list li {
+  position: relative;
+  padding-left: var(--space-5);
+}
+
+.soa-conditions li::before,
+.soa-missing-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.8em;
+  width: 0.5rem;
+  height: 1px;
+  background: currentcolor;
+}
+
+.soa-welcome-privacy {
+  margin: 0;
+  font: var(--text-small);
+  color: var(--color-paper-60);
+}
+
+/* ---------- form, groups, fields ---------- */
+
+.soa-form {
+  display: contents;
+}
+
+.soa-group {
+  display: grid;
+  gap: var(--space-8);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.soa-legend {
+  width: 100%;
+  margin: 0 0 var(--space-6);
+  padding: 0 0 var(--space-3);
+  border-bottom: 1px solid var(--color-paper-20);
+  color: var(--color-paper-60);
+}
+
+.soa-why {
+  padding-left: var(--space-4);
+  border-left: 1px solid var(--color-paper-20);
+  font: var(--text-small);
+  color: var(--color-paper-60);
+}
+
+.soa-why p {
+  margin: 0;
+}
+
+.soa-why .soa-label {
+  margin-bottom: var(--space-1);
+  color: var(--color-paper);
+}
+
+.soa-field {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.soa-field > .soa-label,
+.soa-repeat > .soa-label {
+  margin: 0;
+  font: var(--text-body);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.soa .soa-step[data-soa-step='04'] .soa-field > .soa-label {
+  font: var(--text-heading);
+  letter-spacing: var(--tracking-heading);
+}
+
+.soa-opt {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-paper-35);
+  color: var(--color-paper-60);
+  font-weight: 400;
+  vertical-align: 0.1em;
+}
+
+.soa-field > p {
+  margin: 0;
+}
+
+.soa-field :is(input, textarea):not([type='radio'], [type='checkbox']),
+.soa-dialog-link input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: var(--space-3) 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-paper-35);
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: var(--text-body);
+  appearance: none;
+}
+
+.soa .soa-field textarea {
+  min-height: 8rem;
+  padding: var(--space-3);
+  resize: vertical;
+  border-bottom-color: var(--color-paper-35);
+  background-color: var(--color-paper-03);
+  background-image: linear-gradient(
+    to bottom,
+    transparent calc(1lh - 1px),
+    var(--color-paper-12) calc(1lh - 1px)
+  );
+  background-size: 100% 1lh;
+  background-attachment: local;
+  background-origin: content-box;
+}
+
+.soa-field :is(input, textarea)::placeholder {
+  color: var(--color-paper-40);
+}
+
+.soa-field :is(input, textarea):not([type='radio'], [type='checkbox']):focus,
+.soa-dialog-link input:focus {
+  border-bottom-color: var(--color-paper);
+  box-shadow: inset 0 -1px 0 var(--color-paper);
+}
+
+.soa-count {
+  margin: 0;
+  text-align: right;
+  color: var(--color-paper-60);
+}
+
+.soa-count.is-near {
+  color: var(--color-paper);
+  font-weight: 700;
+}
+
+.soa-count.is-over {
+  color: var(--color-heat);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* Errors: keyline, border, arrow and bold. Never colour alone. */
+.soa-field::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: calc(-1 * var(--space-4));
+  width: 2px;
+  background: var(--color-heat);
+  opacity: 0;
+}
+
+.soa-field.is-invalid::before {
+  opacity: 1;
+}
+
+.soa-field.is-invalid :is(input, textarea):not([type='radio'], [type='checkbox']) {
+  border-bottom-color: var(--color-heat);
+}
+
+.field-error {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  font: var(--text-small);
+  font-weight: 600;
+  color: var(--color-heat);
+}
+
+.field-error::before {
+  content: '↳';
+}
+
+/* Choice chips: the hidden input fills the chip so the whole face is the target. */
+.soa-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.soa-chip {
+  position: relative;
+  display: inline-flex;
+}
+
+.soa-chip input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.soa .soa-chip input:focus-visible,
+.soa .soa-check input:focus-visible,
+.soa .soa-pick input:focus-visible {
+  outline: none;
+}
+
+.soa-chip span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-paper-35);
+  border-radius: var(--radius-pill);
+  font: var(--text-small);
+  color: var(--color-paper-80);
+}
+
+.soa-chip input:checked + span {
+  background: var(--color-paper);
+  border-color: var(--color-paper);
+  color: var(--color-bg);
+  font-weight: 600;
+}
+
+.soa-chip input:focus-visible + span {
+  outline: 2px solid var(--color-paper);
+  outline-offset: 3px;
+}
+
+.soa-field.is-invalid .soa-chip span {
+  border-color: var(--color-heat);
+}
+
+/* Statements: a drawn square box and a tick, one full-width row each. */
+.soa-check {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+  min-height: 2.75rem;
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-paper-20);
+  cursor: pointer;
+}
+
+.soa-check input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.soa-check-box {
+  position: relative;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid var(--color-paper-35);
+}
+
+.soa-check input:checked + .soa-check-box {
+  background: var(--color-paper);
+  border-color: var(--color-paper);
+}
+
+.soa-check input:checked + .soa-check-box::after {
+  content: '';
+  position: absolute;
+  left: 0.45rem;
+  top: 0.12rem;
+  width: 0.4rem;
+  height: 0.8rem;
+  border: solid var(--color-bg);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.soa-check input:focus-visible + .soa-check-box {
+  outline: 2px solid var(--color-paper);
+  outline-offset: 3px;
+}
+
+.soa-field.is-invalid .soa-check-box {
+  border-color: var(--color-heat);
+  border-width: 2px;
+}
+
+.soa-check-text {
+  font: var(--text-body);
+}
+
+@media (min-width: 80rem) {
+  .soa-group {
+    grid-template-columns: minmax(0, 42rem) 16rem;
+    column-gap: var(--space-12);
+    align-items: start;
+  }
+  .soa-group > * {
+    grid-column: 1;
+  }
+  .soa-group > .soa-why {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+/* ---------- repeaters: work wall and customers board ---------- */
+
+.soa-repeat {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.soa-repeat > p {
+  margin: 0;
+}
+
+.soa-items {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.soa-item {
+  position: relative;
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-paper-20);
+  background: var(--color-paper-03);
+}
+
+.soa-item.is-empty,
+.soa-item[data-state='empty'] {
+  border-style: dashed;
+  background: none;
+  color: var(--color-paper-60);
+}
+
+.soa-item[data-state='open'] .soa-item-summary,
+.soa-item[data-state='closed'] .soa-item-fields {
+  display: none;
+}
+
+.soa-item-summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3) var(--space-4);
+}
+
+.soa-item-n {
+  color: var(--color-paper-60);
+}
+
+.soa-item-text {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.soa-item-title {
+  font: var(--text-heading);
+  letter-spacing: var(--tracking-heading);
+  overflow-wrap: anywhere;
+}
+
+.soa-item-meta {
+  font: var(--text-small);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.08em;
+  color: var(--color-paper-60);
+  overflow-wrap: anywhere;
+}
+
+.soa-item-what {
+  color: var(--color-paper-80);
+}
+
+.soa-item-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.soa-item-actions .pill {
+  padding-inline: var(--space-4);
+}
+
+.soa-item-fields {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.soa-item-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.soa-pick {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-paper-35);
+  border-radius: var(--radius-pill);
+  font: var(--text-small);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.soa-pick input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.soa-pick:has(input:checked) {
+  background: var(--color-paper);
+  border-color: var(--color-paper);
+  color: var(--color-bg);
+}
+
+.soa-pick:has(input:focus-visible) {
+  outline: 2px solid var(--color-paper);
+  outline-offset: 3px;
+}
+
+.soa-pick-field {
+  margin-top: var(--space-2);
+}
+
+/* The board: five numbered slots and a hairline that fills as they do. */
+.soa-board-count {
+  position: relative;
+  margin: 0;
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-paper-20);
+  color: var(--color-paper-60);
+}
+
+.soa-board-count::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 2px;
+  background: var(--red);
+  transform: scaleX(var(--soa-progress, 0));
+  transform-origin: left;
+}
+
+.soa-item.is-picked {
+  padding: var(--space-6) var(--space-5);
+  border-color: var(--color-paper-60);
+}
+
+@media (min-width: 48rem) {
+  .soa .soa-step[data-soa-step='02-work'] .soa-items {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .soa .soa-step[data-soa-step='02-work'] .soa-item[data-state='open'] {
+    grid-column: 1 / -1;
+  }
+  .soa .soa-step[data-soa-step='03-customers'] .soa-items {
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  }
+  .soa .soa-step[data-soa-step='03-customers'] .soa-item[data-state='open'] {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- offer card (03) ---------- */
+
+.soa-split {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.soa-split-fields {
+  display: grid;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.soa-offer {
+  --o-dim: color-mix(in srgb, var(--swatch-paper) 62%, transparent);
+  --o-line: color-mix(in srgb, var(--swatch-paper) 22%, transparent);
+  position: relative;
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+  padding: var(--space-6);
+  background: var(--swatch-backstage-dark);
+  color: var(--swatch-paper);
+  border: 1px solid var(--o-line);
+  box-shadow:
+    inset 0 0 0 0.5rem var(--swatch-backstage-dark),
+    inset 0 0 0 calc(0.5rem + 1px) var(--o-line);
+}
+
+.soa-offer-label {
+  margin: 0;
+  color: var(--o-dim);
+}
+
+.soa-offer-sentence {
+  margin: 0;
+  font: var(--text-heading);
+  letter-spacing: var(--tracking-heading);
+}
+
+.soa-slot {
+  padding-inline: 0.15em;
+  border-bottom: 2px solid var(--red);
+  box-decoration-break: clone;
+}
+
+.soa-slot.is-empty {
+  color: var(--o-dim);
+  border-bottom: 1px dashed var(--o-dim);
+}
+
+.soa-offer-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.soa-offer-note {
+  margin: 0;
+  flex: 1 1 10rem;
+  font: var(--text-small);
+  color: var(--o-dim);
+}
+
+.soa-stamp {
+  display: inline-block;
+  padding: var(--space-1) var(--space-3);
+  border: 2px dashed var(--o-dim);
+  color: var(--o-dim);
+  font: var(--text-small);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  transform: rotate(-6deg);
+}
+
+.soa-stamp.is-stamped {
+  border: 2px solid var(--red);
+  background: var(--swatch-paper);
+  color: var(--swatch-ink);
+}
+
+.soa-offer-mini {
+  padding: var(--space-4);
+  gap: var(--space-3);
+  box-shadow: none;
+}
+
+.soa-offer-mini .soa-offer-sentence {
+  font: var(--text-body);
+}
+
+@media (min-width: 72rem) {
+  .soa-split {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: var(--space-10);
+    align-items: start;
+  }
+  .soa-split-card {
+    position: sticky;
+    top: calc(var(--bar-h) + var(--space-6));
+  }
+}
+
+/* ---------- the move and the letter (03) ---------- */
+
+.soa-move {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.soa-move-context {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border: 1px solid var(--color-paper-20);
+}
+
+.soa-move-context > p {
+  margin: 0;
+}
+
+.soa-move-label,
+.soa-move-domain {
+  font: var(--text-small);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-paper-60);
+}
+
+.soa-move-name {
+  font: var(--text-heading);
+  letter-spacing: var(--tracking-heading);
+}
+
+.soa-move-why {
+  color: var(--color-paper-80);
+}
+
+.soa-no-pick {
+  margin: 0;
+  padding: var(--space-5);
+  border: 1px dashed var(--color-paper-35);
+}
+
+.soa-letter-head {
+  display: grid;
+  gap: var(--space-1);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-paper-20);
+}
+
+.soa-letter-head > p {
+  margin: 0;
+  color: var(--color-paper-60);
+}
+
+.soa .soa-letter textarea {
+  min-height: 16rem;
+}
+
+.soa-copy-note,
+.soa-copy-status {
+  margin: 0;
+}
+
+.soa-copy-status,
+.soa-submit-status,
+.soa-dialog-status {
+  font: var(--text-small);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.soa-summary {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-5);
+  border: 1px solid var(--color-paper-20);
+}
+
+.soa-summary-title {
+  margin: 0;
+  font: var(--text-heading);
+  letter-spacing: var(--tracking-heading);
+}
+
+.soa-summary-label {
+  margin: 0;
+  font: var(--text-small);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-paper-60);
+}
+
+.soa-summary-customers {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.soa-summary-customer {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3) var(--space-2);
+  border-top: 1px solid var(--color-paper-20);
+}
+
+.soa-summary-n {
+  grid-row: span 2;
+  font: var(--text-small);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--color-paper-60);
+}
+
+.soa-summary-name {
+  font-weight: 600;
+}
+
+.soa-summary-role {
+  grid-column: 2;
+  font: var(--text-small);
+  color: var(--color-paper-60);
+}
+
+.soa-summary-message {
+  margin: 0;
+  padding-left: var(--space-4);
+  border-left: 2px solid var(--red);
+  white-space: pre-line;
+}
+
+.soa-summary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* ---------- review, missing, error summary (05) ---------- */
+
+.soa-review {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.soa-profile-head {
+  display: grid;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 2px solid var(--red);
+}
+
+.soa-profile-head > p {
+  margin: 0;
+}
+
+.soa-profile-name {
+  font: var(--text-display);
+  letter-spacing: var(--tracking-display);
+}
+
+.soa-profile-meta {
+  color: var(--color-paper-60);
+}
+
+.soa-profile-section {
+  display: grid;
+  gap: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-paper-20);
+}
+
+.soa-profile-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.soa-profile-h {
+  margin: 0;
+  font: var(--text-heading);
+  letter-spacing: var(--tracking-heading);
+}
+
+/* Generated links and buttons cannot use the Pill component, so they wear its look. */
+.soa-edit,
+.soa-skip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-paper-35);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-paper);
+  font: var(--text-small);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .soa-edit:hover,
+  .soa-skip:hover {
+    border-color: var(--color-paper);
+  }
+}
+
+.soa-qa {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.soa-qa-row {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.soa-qa dt {
+  font: var(--text-small);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-paper-60);
+}
+
+.soa-qa dd {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.soa-profile-list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.soa-profile-item {
+  position: relative;
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-paper-20);
+}
+
+.soa-profile-item-title {
+  font: var(--text-heading);
+  letter-spacing: var(--tracking-heading);
+}
+
+.soa-missing,
+.soa-errsum {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px solid var(--color-heat);
+  border-left-width: 4px;
+}
+
+.soa-missing-title,
+.soa-errsum-title {
+  font: var(--text-heading);
+  letter-spacing: var(--tracking-heading);
+}
+
+.soa-errsum .soa-skip {
+  justify-self: start;
+}
+
+.soa-notice {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border: 1px solid var(--color-paper-35);
+}
+
+.soa-notice p {
+  margin: 0;
+}
+
+.soa-notice-title {
+  margin: 0;
+  font: var(--text-heading);
+  letter-spacing: var(--tracking-heading);
+}
+
+.soa [data-soa-turnstile] {
+  min-height: 4rem;
+}
+
+.soa-submit-hint,
+.soa-submit-status {
+  margin: 0;
+}
+
+/* ---------- received (06) ---------- */
+
+.soa-received {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding-block: var(--space-8);
+  text-align: center;
+}
+
+.soa-received > :is(.soa-blot, .soa-received-word) {
+  grid-area: 1 / 1;
+}
+
+.soa-blot {
+  width: min(100%, 22rem);
+  height: auto;
+  overflow: visible;
+}
+
+.soa-blot-rim {
+  fill: var(--red);
+  transform: scale(1.05) rotate(4deg);
+}
+
+.soa-blot-ink {
+  fill: var(--swatch-ink);
+}
+
+.soa-received-word {
+  align-self: center;
+  margin: 0;
+  font: var(--text-hero);
+  letter-spacing: var(--tracking-hero);
+  color: var(--swatch-paper);
+  transform: rotate(-8deg);
+}
+
+.soa-received-ref,
+.soa-received-at {
+  grid-area: auto;
+  margin: 0;
+  color: var(--color-paper-60);
+}
+
+.soa-received > .soa-received-ref {
+  margin-top: var(--space-6);
+}
+
+.soa-preview-label {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  justify-self: start;
+  border: 1px dashed var(--color-paper-35);
+}
+
+.soa-done-lines {
+  display: grid;
+  gap: var(--space-3);
+  max-width: var(--measure-prose);
+}
+
+.soa-done-lines p,
+.soa-thanks,
+.soa-contact {
+  margin: 0;
+}
+
+.soa-thanks {
+  font: var(--text-heading);
+  letter-spacing: var(--tracking-heading);
+}
+
+.soa-next-title {
+  margin: 0;
+  font: var(--text-heading);
+  letter-spacing: var(--tracking-heading);
+}
+
+.soa-next {
+  display: grid;
+  max-width: var(--measure-prose);
+  counter-reset: soa-next;
+  border-top: 1px solid var(--color-paper-20);
+}
+
+.soa-next li {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-paper-20);
+  counter-increment: soa-next;
+}
+
+.soa-next li::before {
+  content: counter(soa-next, decimal-leading-zero);
+  font: var(--text-small);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.08em;
+  color: var(--color-paper-60);
+}
+
+/* ---------- conflict bar, save dialog, worksheet ---------- */
+
+.soa-conflict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--soa-pad);
+  background: var(--color-bg);
+  color: var(--color-paper);
+  border-top: 2px solid var(--red);
+}
+
+.soa-conflict p {
+  margin: 0;
+  flex: 1 1 16rem;
+  font-weight: 600;
+}
+
+.soa-dialog {
+  width: min(34rem, calc(100% - 2rem));
+  max-height: calc(100svh - 2rem);
+  padding: var(--space-6);
+  border: 1px solid var(--color-paper-20);
+  border-radius: var(--radius-panel);
+  background: var(--color-backstage);
+  color: var(--color-paper);
+}
+
+.soa-dialog[open] {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.soa-dialog::backdrop {
+  background: rgb(14 9 11 / 70%);
+}
+
+.soa-dialog p {
+  margin: 0;
+}
+
+.soa-dialog-title {
+  font: var(--text-heading);
+  letter-spacing: var(--tracking-heading);
+}
+
+.soa-dialog-link {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.soa-dialog-link > .soa-label {
+  margin: 0;
+}
+
+.soa-worksheet {
+  display: none;
+}
+
+/* ---------- motion ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .soa.soa-js .soa-curtain {
+    animation: soa-curtain 700ms var(--ease-out-expo) 120ms backwards;
+  }
+
+  .soa.soa-js .soa-step.is-entering > * {
+    animation: soa-rise var(--duration-slow) var(--ease-out-expo) backwards;
+    animation-delay: calc(var(--i, 0) * 60ms);
+  }
+
+  .soa.soa-js[data-soa-dir='back'] .soa-step.is-entering > * {
+    animation-name: soa-drop;
+  }
+
+  .soa.soa-js .soa-step.is-entering > :nth-child(1) {
+    --i: 0;
+  }
+  .soa.soa-js .soa-step.is-entering > :nth-child(2) {
+    --i: 1;
+  }
+  .soa.soa-js .soa-step.is-entering > :nth-child(3) {
+    --i: 2;
+  }
+  .soa.soa-js .soa-step.is-entering > :nth-child(4) {
+    --i: 3;
+  }
+  .soa.soa-js .soa-step.is-entering > :nth-child(n + 5) {
+    --i: 4;
+  }
+
+  .soa .soa-cover::after {
+    animation: soa-lock 900ms var(--ease-out-expo) 300ms backwards;
+  }
+
+  .soa .soa-cover.is-turning {
+    transition: transform 800ms var(--ease-out-expo);
+  }
+
+  .soa .soa-step.is-entering .soa-received > :is(.soa-blot, .soa-received-word) {
+    animation: soa-slam 300ms var(--ease-spring) 250ms backwards;
+  }
+
+  .soa .soa-stamp.is-stamped {
+    animation: soa-stamp 250ms var(--ease-spring) backwards;
+  }
+
+  .soa.soa-js .soa-rail {
+    transition:
+      transform var(--duration-base) var(--ease-out-expo),
+      visibility 0s linear var(--duration-base);
+  }
+
+  .soa.soa-js .soa-rail.is-open {
+    transition:
+      transform var(--duration-base) var(--ease-out-expo),
+      visibility 0s;
+  }
+
+  .soa :is(a, button).pill.soa-pill-red::before {
+    transition: transform var(--duration-base) var(--ease-out-expo);
+  }
+
+  .soa-board-count::after {
+    transition: transform var(--duration-slow) var(--ease-out-expo);
+  }
+
+  .soa-chip span,
+  .soa-check-box,
+  .soa-pick,
+  .soa-edit,
+  .soa-skip,
+  .soa-field::before {
+    transition:
+      background-color var(--duration-fast) ease,
+      border-color var(--duration-fast) ease,
+      color var(--duration-fast) ease,
+      opacity var(--duration-fast) ease;
+  }
+
+  @keyframes soa-curtain {
+    from {
+      transform: scaleY(1);
+    }
+    to {
+      transform: scaleY(0);
+    }
+  }
+
+  @keyframes soa-rise {
+    from {
+      opacity: 0;
+      transform: translateY(1rem);
+      clip-path: inset(-1rem -1rem 100% -1rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      clip-path: inset(-1rem);
+    }
+  }
+
+  @keyframes soa-drop {
+    from {
+      opacity: 0;
+      transform: translateY(-1rem);
+      clip-path: inset(100% -1rem -1rem -1rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      clip-path: inset(-1rem);
+    }
+  }
+
+  @keyframes soa-lock {
+    from {
+      opacity: 0;
+      transform: scale(1.04);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes soa-slam {
+    from {
+      opacity: 0;
+      transform: scale(1.6) rotate(-8deg);
+    }
+  }
+
+  @keyframes soa-stamp {
+    from {
+      opacity: 0;
+      transform: rotate(-6deg) scale(1.4);
+    }
+  }
+}
+
+/* ---------- forced colours ---------- */
+
+@media (forced-colors: active) {
+  .soa :is(a, button).pill,
+  .soa-edit,
+  .soa-skip {
+    border: 1px solid ButtonText;
+  }
+  .soa-item,
+  .soa-offer,
+  .soa-notice,
+  .soa-summary,
+  .soa-profile-item,
+  .soa-move-context,
+  .soa-dialog,
+  .soa-check-box,
+  .soa-chip span,
+  .soa-pick {
+    border: 1px solid CanvasText;
+  }
+  .soa-stamp {
+    border: 2px dashed CanvasText;
+    color: CanvasText;
+  }
+  .soa-stamp.is-stamped {
+    border-style: solid;
+  }
+  .soa-chip input:checked + span,
+  .soa-pick:has(input:checked) {
+    forced-color-adjust: none;
+    background: Highlight;
+    border-color: Highlight;
+    color: HighlightText;
+  }
+  .soa-check input:checked + .soa-check-box {
+    forced-color-adjust: none;
+    background: Highlight;
+    border-color: Highlight;
+  }
+  .soa-check input:checked + .soa-check-box::after {
+    border-color: HighlightText;
+  }
+  .soa-slot {
+    text-decoration: underline;
+  }
+  .soa-slot.is-empty {
+    text-decoration: underline dashed;
+  }
+  .soa-item.is-picked {
+    border-width: 3px;
+  }
+  .soa-field.is-invalid :is(input, textarea) {
+    border-bottom-width: 3px;
+  }
+  .soa-rail a[aria-current='step'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .soa-blot-rim {
+    fill: Highlight;
+  }
+  .soa-blot-ink {
+    fill: Canvas;
+  }
+  .soa-received-word {
+    color: CanvasText;
+  }
+  .soa-curtain {
+    display: none;
+  }
+}
+
+/* ---------- print: the worksheet and nothing else ---------- */
+
+@page {
+  margin: 18mm;
+}
+
+@media print {
+  .soa > :not(.soa-worksheet) {
+    display: none !important;
+  }
+  .soa {
+    display: block;
+    background: Canvas;
+    color: CanvasText;
+  }
+  .soa .soa-worksheet {
+    display: block;
+  }
+  .soa-worksheet > * {
+    break-inside: avoid;
+  }
+  .soa-worksheet [data-section] + [data-section] {
+    break-before: page;
+  }
+}

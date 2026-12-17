@@ -25,6 +25,11 @@ interface Props {
   // once its handler is attached (ContactForm, WorkEnquiryForm). A disabled
   // default button also blocks Enter-to-submit, so nothing submits natively.
   disabled?: boolean;
+  // Script hooks (`data-*`, `aria-*`) and `hidden` pass straight through to
+  // the element. The School of ODD application binds to `data-soa-action`.
+  hidden?: boolean;
+  [attr: `data-${string}`]: string | boolean | undefined;
+  [attr: `aria-${string}`]: string | boolean | undefined;
 }
 const {
   href,
@@ -37,6 +42,7 @@ const {
   target,
   ariaDisabled = false,
   disabled = false,
+  ...rest
 } = Astro.props;
 const classes = ['pill', `pill-${variant}`, magnetic && 'magnetic', className]
   .filter(Boolean)
@@ -55,6 +61,7 @@ const Tag = href ? 'a' : 'button';
   aria-disabled={ariaDisabled ? 'true' : undefined}
   tabindex={ariaDisabled ? '-1' : undefined}
   disabled={!href && disabled ? true : undefined}
+  {...rest}
 >
   <slot />
 </Tag>

@@ -1,0 +1,790 @@
+---
+/*
+  /school-of-odd/apply/ — Assignment Zero, the School of ODD application
+  (2026-12-17). Live but hidden like the school's own page: `noindex`, out of
+  the nav, shared by link.
+
+  Every step is rendered here, in order, so the page reads top to bottom with
+  no script. src/scripts/school-of-odd-apply.ts hides the inactive steps, binds
+  the fields and saves. The markup is the contract that script and
+  src/styles/school-of-odd-apply.css bind to: class `soa-*`, hooks `data-soa-*`.
+  Copy lives in src/content/pages/school-of-odd-apply.json; the part the script
+  needs travels in the `#soa-copy` JSON below.
+*/
+import { getEntry } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Pill from '../../components/primitives/Pill.astro';
+import SoaField from '../../components/sections/SoaField.astro';
+import SoaGroup from '../../components/sections/SoaGroup.astro';
+import SoaOffer from '../../components/sections/SoaOffer.astro';
+import SoaRepeat from '../../components/sections/SoaRepeat.astro';
+import SoaStep from '../../components/sections/SoaStep.astro';
+import { deepFill, fill } from '../../components/sections/soa-fill';
+import { MAX_ITEMS, MIN_ITEMS } from '../../scripts/school-of-odd-application-schema';
+import '../../styles/school-of-odd-apply.css';
+
+const entry = await getEntry('pages', 'school-of-odd-apply');
+if (!entry || entry.data._template !== 'school-of-odd-apply')
+  throw new Error('school-of-odd-apply.json content entry missing or malformed');
+const page = entry.data;
+const { seo, facts, chrome, cover, chapters, steps, groups, fields, options, welcome, offerCard } =
+  page;
+const { move, summaryView, consent, dialog, done, preview } = page;
+const client = page.client as Record<string, unknown>;
+
+// Tokens known at build time. {firstName}, {n}, {limit} and the like stay for the script.
+const vars = {
+  batch: facts.batch,
+  deadline: facts.deadline,
+  cohortSize: facts.cohortSize,
+  others: facts.cohortSize - 1,
+  schedule: facts.schedule,
+  language: facts.language,
+  place: facts.place,
+  season: facts.season,
+  selection: facts.selection,
+  hearBackBy: facts.hearBackBy,
+  contactEmail: facts.contactEmail,
+  time: facts.time,
+  price: facts.price,
+};
+const V = <T,>(value: T, extra: Record<string, string | number> = {}): T =>
+  deepFill(value, { ...vars, ...extra });
+
+const S = (id: string) => {
+  const step = steps[id];
+  if (!step) throw new Error(`school-of-odd-apply.json: no steps.${id}`);
+  return step;
+};
+const G = (name: string) => {
+  const group = groups[name];
+  if (!group) throw new Error(`school-of-odd-apply.json: no groups.${name}`);
+  return V(group);
+};
+const O = (name: string): Record<string, string> => {
+  const set = options[name];
+  if (!set) throw new Error(`school-of-odd-apply.json: no options.${name}`);
+  return set;
+};
+
+// Questions that carry the "Optional" tag. Everything else is required, or
+// required once its condition shows it.
+const OPTIONAL = new Set([
+  'personal.website',
+  'personal.linkedin',
+  'personal.instagram',
+  'personal.otherLinks',
+  'personal.press',
+  'personal.otherDisciplines',
+  'business.businessModelOther',
+  'business.previousProgrammes',
+  'business.revenue',
+  'business.companyWebsite',
+  'assignment.actions.evidence',
+  'consent.marketing',
+]);
+
+type FieldType = Parameters<typeof SoaField>[0]['type'];
+type FieldExtra = {
+  options?: string;
+  autocomplete?: string;
+  rows?: number;
+  showIf?: string;
+  hideIf?: string;
+  vars?: Record<string, string | number>;
+};
+// Props for one <SoaField>: the copy filled, the Optional tag decided.
+const f = (path: string, type: FieldType, extra: FieldExtra = {}) => {
+  const key = path.replace(/\.\$(?=\.)/g, '');
+  const copy = fields[key];
+  if (!copy) throw new Error(`school-of-odd-apply.json: no fields["${key}"]`);
+  const { options: optionSet, vars: more, ...rest } = extra;
+  return {
+    path,
+    type,
+    meta: V({ label: copy.label, hint: copy.hint, placeholder: copy.placeholder }, more),
+    optional: OPTIONAL.has(key) ? chrome.optional : undefined,
+    options: optionSet ? O(optionSet) : undefined,
+    ...rest,
+  };
+};
+
+const repeatLabels = {
+  edit: chrome.editLabel,
+  remove: chrome.removeLabel,
+  up: chrome.upLabel,
+  down: chrome.downLabel,
+  done: chrome.doneLabel,
+  pick: chrome.pickLabel,
+};
+// Props for one <SoaRepeat>. `item` is the schema's key for the list's limits.
+const r = (list: string, item: string, extra: { board?: boolean; showIf?: string } = {}) => {
+  const copy = fields[list];
+  if (!copy) throw new Error(`school-of-odd-apply.json: no fields["${list}"]`);
+  const max = (MAX_ITEMS as Record<string, number>)[item] ?? 1;
+  const min = (MIN_ITEMS as Record<string, number>)[item] ?? 1;
+  const filled = V(copy, { min, max });
+  return {
+    list,
+    min,
+    max,
+    label: filled.label,
+    hint: filled.hint,
+    add: filled.add ?? '',
+    emptyLabel: filled.emptyLabel ?? '',
+    labels: repeatLabels,
+    ...extra,
+  };
+};
+// The grey text a summary slot shows while its field is empty.
+const empty = (path: string) => {
+  const copy = fields[path];
+  return copy ? (copy.placeholder ?? copy.label) : '';
+};
+
+// Props for one <SoaStep>.
+const total = String(chapters.length - 1).padStart(2, '0');
+const step = (
+  id: string,
+  ground: 'ink' | 'paper' | 'grid',
+  o: { prev?: boolean; next?: string | false } = {},
+) => {
+  const s = S(id);
+  const chap = chapters.find((c) => c.first === id);
+  const opener =
+    chap && chap.num !== '00'
+      ? {
+          kicker: fill(chrome.chapterLabel, { num: chap.num, total }),
+          num: chap.num,
+          title: chap.title !== s.heading ? chap.title : undefined,
+          minutes: fill(chrome.minutesLabel, { minutes: chap.minutes }),
+        }
+      : undefined;
+  return {
+    id,
+    chapter: id.slice(0, 2),
+    ground,
+    heading: V(s.heading),
+    headingTemplate: s.personal,
+    intro: V(s.intro ?? []),
+    exercise: s.exercise,
+    opener,
+    prev: o.prev === false ? undefined : chrome.prev,
+    next: o.next === false ? undefined : (o.next ?? s.next ?? chrome.next),
+  };
+};
+
+// Copy the script reads. Same shape as spec §6, built from the page JSON.
+const clientCopy = V({
+  facts,
+  steps: Object.fromEntries(
+    Object.entries(steps).map(([id, s]) => [id, { label: s.label, chapter: s.chapter }]),
+  ),
+  progress: page.progress,
+  boardCount: page.boardCount,
+  options,
+  fieldLabels: Object.fromEntries(
+    Object.entries(fields).map(([path, copy]) => [path, copy.short ?? copy.label]),
+  ),
+  ...client,
+});
+// `<` escaped so nothing inside the copy can close the script tag.
+const clientJson = JSON.stringify(clientCopy).replaceAll('<', '\\u003c');
+
+const text = (name: string, key: string): string =>
+  String((client[name] as Record<string, unknown> | undefined)?.[key] ?? '');
+const welcomeBack = {
+  title: text('welcomeBack', 'title'),
+  titleNoName: text('welcomeBack', 'titleNoName'),
+  resume: text('welcomeBack', 'resume'),
+};
+const summaryCopy = {
+  title: text('summary', 'title'),
+  customerNameEmpty: text('summary', 'customerNameEmpty'),
+  customerRoleEmpty: text('summary', 'customerRoleEmpty'),
+};
+
+const card = V(offerCard);
+const mailto = `mailto:${facts.contactEmail}`;
+
+// The stain behind RECEIVED: the landing's blob, same seed and construction.
+let seed = 11;
+const rnd = () => {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+};
+const f1 = (n: number) => n.toFixed(1);
+const rim = Array.from({ length: 44 }, (_, i) => {
+  const a = (i / 44) * Math.PI * 2;
+  const rad = 52 + rnd() * 11 + (i % 9 === 4 ? 22 + rnd() * 14 : 0);
+  return { x: Math.cos(a) * rad, y: Math.sin(a) * rad };
+});
+const blot =
+  rim
+    .map((p, i) => {
+      const n = rim[(i + 1) % rim.length] ?? p;
+      const to = `Q${f1(p.x)} ${f1(p.y)} ${f1((p.x + n.x) / 2)} ${f1((p.y + n.y) / 2)}`;
+      if (i > 0) return to;
+      const l = rim.at(-1) ?? p;
+      return `M${f1((l.x + p.x) / 2)} ${f1((l.y + p.y) / 2)}${to}`;
+    })
+    .join('') + 'Z';
+const drops = Array.from({ length: 10 }, () => {
+  const a = rnd() * Math.PI * 2;
+  const d = 74 + rnd() * 22;
+  return { cx: f1(Math.cos(a) * d), cy: f1(Math.sin(a) * d), r: f1(0.8 + rnd() * 2.6) };
+});
+
+const conditions = ['english', 'inPerson', 'schedule', 'approachCustomers', 'onePerson'].map(
+  (key) => V(fields[`eligibility.${key}`]?.label ?? ''),
+);
+---
+
+<Layout title={seo.title} description={seo.description} ogImage={seo.ogImage} noindex bare>
+  <div class="soa" data-soa>
+    <div class="soa-curtain" aria-hidden="true"></div>
+
+    <header class="soa-bar">
+      <a class="soa-back" href={chrome.back.href}>
+        <span aria-hidden="true">←</span>
+        {chrome.back.label}
+      </a>
+      <p class="soa-title">{chrome.titleLead} <span class="soa-zero">{chrome.titleAccent}</span></p>
+      <div class="soa-bar-step">
+        <p class="soa-mono soa-step-label" data-soa-step-label>{S('cover').label}</p>
+        <p class="soa-mono soa-progress" data-soa-progress></p>
+      </div>
+      <p class="soa-mono soa-save-status" data-soa-save-status role="status"></p>
+      <Pill
+        variant="outline"
+        class="soa-contents-btn"
+        data-soa-action="contents"
+        aria-controls="soa-rail"
+        aria-expanded="false"
+        hidden>{chrome.contentsLabel}</Pill
+      >
+      <Pill variant="outline" class="soa-save-btn" data-soa-action="save-online"
+        >{chrome.saveLabel}</Pill
+      >
+    </header>
+
+    <noscript>
+      <div class="soa-noscript">
+        <p class="soa-label">{chrome.noscript.title}</p>
+        <p>{fill(chrome.noscript.body, vars)}</p>
+        <a href={mailto}>{fill(chrome.noscript.mailLabel, vars)}</a>
+      </div>
+    </noscript>
+
+    <nav class="soa-rail" id="soa-rail" aria-label={chrome.railLabel}>
+      <ol>
+        {
+          chapters.map((c) => (
+            <li data-state="empty">
+              <a href={`#step-${c.first}`} data-soa-goto={c.first}>
+                <span class="soa-mono soa-rail-num">{c.num}</span>
+                <span class="soa-rail-title">{c.title}</span>
+                <span class="soa-mono soa-rail-min">
+                  {fill(chrome.minutesShort, { minutes: c.minutes })}
+                </span>
+                <span class="soa-mono soa-rail-state" data-soa-chapter-state />
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+
+    <div class="soa-main">
+      <div class="soa-conflict" data-soa-view="conflict" role="alert" hidden>
+        <p>{String(client.conflict ?? '')}</p>
+        <Pill variant="solid" data-soa-action="use-server">{chrome.useServer}</Pill>
+        <Pill variant="outline" data-soa-action="keep-local">{chrome.keepLocal}</Pill>
+      </div>
+
+      <!-- Cover -->
+      <section
+        class="soa-step soa-cover"
+        id="step-cover"
+        data-soa-step="cover"
+        data-soa-chapter="cover"
+        data-soa-ground="ink"
+        aria-labelledby="h-cover"
+      >
+        <div class="soa-exam">
+          <p class="soa-cell">
+            <span class="soa-mono">{cover.school}</span>
+            <span class="soa-mono">{facts.batch}</span>
+          </p>
+          <p class="soa-cell">
+            <span class="soa-mono">{cover.deadlineLabel}</span>
+            <time class="soa-mono" datetime={facts.deadlineIso}>{facts.deadline}</time>
+          </p>
+          <p class="soa-cell">
+            <span class="soa-mono">{cover.nameLabel}</span>
+            <span class="soa-blank" aria-hidden="true"></span>
+          </p>
+        </div>
+        <h1 class="soa-h soa-cover-title" id="h-cover" tabindex="-1">
+          {chrome.titleLead}
+          <span class="soa-zero">{chrome.titleAccent}</span>
+        </h1>
+        <p class="soa-lead">{cover.lead}</p>
+        <Pill variant="solid" class="soa-pill-red" data-soa-action="start">{cover.turnOver}</Pill>
+        <div class="soa-welcome-back" data-soa-view="welcome-back" hidden>
+          <p class="soa-welcome-title" data-soa-template={welcomeBack.title}>
+            {welcomeBack.titleNoName}
+          </p>
+          <div class="soa-welcome-actions">
+            <Pill variant="solid" data-soa-action="resume" data-soa-template={welcomeBack.resume}>
+              {cover.resumeFallback}
+            </Pill>
+            <Pill variant="outline" data-soa-action="start-over">{cover.startOver}</Pill>
+          </div>
+        </div>
+      </section>
+
+      <!-- 00: before you start -->
+      <SoaStep {...step('00', 'paper', { prev: false })}>
+        <div class="soa-welcome">
+          <p class="soa-mono soa-welcome-label">{welcome.label}</p>
+          <dl class="soa-explain">
+            {
+              welcome.rows.map((row) => (
+                <div class="soa-explain-row">
+                  <dt>{row.term}</dt>
+                  <dd>{fill(row.text, vars)}</dd>
+                </div>
+              ))
+            }
+          </dl>
+          <p class="soa-mono soa-welcome-label">{welcome.journeyLabel}</p>
+          <ol class="soa-journey">
+            {
+              chapters.map((c) => (
+                <li>
+                  <span class="soa-mono">{c.num}</span>
+                  <span>{c.title}</span>
+                  <span class="soa-mono">{fill(chrome.minutesShort, { minutes: c.minutes })}</span>
+                </li>
+              ))
+            }
+          </ol>
+          <p class="soa-mono soa-welcome-label">{welcome.conditionsLabel}</p>
+          <p class="soa-hint">{welcome.conditionsIntro}</p>
+          <ol class="soa-conditions">
+            {conditions.map((line) => <li>{line}</li>)}
+          </ol>
+          <p class="soa-welcome-privacy">
+            <a href={chrome.privacyHref}>{chrome.privacyLabel}</a>
+          </p>
+        </div>
+      </SoaStep>
+
+      <form class="soa-form" id="soa-form" novalidate aria-label={chrome.formLabel}>
+        <!-- 01: who's applying -->
+        <SoaStep {...step('01', 'ink')}>
+          <SoaGroup {...G('eligibility')} whyLabel={chrome.whyLabel} name="eligibility">
+            <SoaField {...f('eligibility.english', 'boolean')} />
+            <SoaField {...f('eligibility.inPerson', 'boolean')} />
+            <SoaField {...f('eligibility.schedule', 'boolean')} />
+            <SoaField {...f('eligibility.approachCustomers', 'boolean')} />
+            <SoaField {...f('eligibility.onePerson', 'boolean')} />
+          </SoaGroup>
+
+          <SoaGroup {...G('personal')} whyLabel={chrome.whyLabel} name="personal">
+            <SoaField {...f('personal.fullName', 'text', { autocomplete: 'name' })} />
+            <SoaField {...f('personal.email', 'email', { autocomplete: 'email' })} />
+            <SoaField {...f('personal.phone', 'tel', { autocomplete: 'tel' })} />
+            <SoaField {...f('personal.city', 'text', { autocomplete: 'address-level2' })} />
+            <SoaField {...f('personal.primaryDiscipline', 'radio', { options: 'disciplines' })} />
+            <SoaField
+              {...f('personal.primaryDisciplineOther', 'text', {
+                showIf: 'personal.primaryDiscipline=other',
+              })}
+            />
+            <SoaField
+              {...f('personal.otherDisciplines', 'list', {
+                options: 'disciplines',
+                vars: { max: MAX_ITEMS.otherDisciplines ?? 5 },
+              })}
+            />
+            <SoaField {...f('personal.website', 'url', { autocomplete: 'url' })} />
+            <SoaField {...f('personal.linkedin', 'url')} />
+            <SoaField {...f('personal.instagram', 'text')} />
+            <SoaField {...f('personal.otherLinks', 'textarea', { rows: 3 })} />
+            <SoaField {...f('personal.press', 'textarea', { rows: 3 })} />
+          </SoaGroup>
+
+          <SoaGroup {...G('business')} whyLabel={chrome.whyLabel} name="business">
+            <SoaField {...f('business.applyingAs', 'radio', { options: 'applyingAs' })} />
+            <SoaField {...f('business.name', 'text', { autocomplete: 'organization' })} />
+            <SoaField {...f('business.status', 'radio', { options: 'businessStatus' })} />
+            <SoaField
+              {...f('business.businessId', 'text', { hideIf: 'business.status=|not-registered' })}
+            />
+            <SoaField
+              {...f('business.yearEstablished', 'year', {
+                hideIf: 'business.status=|not-registered',
+              })}
+            />
+            <SoaField
+              {...f('business.companyWebsite', 'url', {
+                hideIf: 'business.status=|not-registered',
+              })}
+            />
+            <SoaField {...f('business.teamSize', 'radio', { options: 'teamSize' })} />
+            <SoaRepeat
+              {...r('business.teamMembers', 'teamMembers', { showIf: 'business.applyingAs=team' })}
+            >
+              <Fragment slot="summary">
+                <span
+                  class="soa-item-title"
+                  data-soa-slot="name"
+                  data-empty={empty('business.teamMembers.name')}></span>
+                <span
+                  class="soa-mono soa-item-meta"
+                  data-soa-slot="role"
+                  data-empty={empty('business.teamMembers.role')}></span>
+              </Fragment>
+              <SoaField {...f('business.teamMembers.$.name', 'text', { autocomplete: 'off' })} />
+              <SoaField {...f('business.teamMembers.$.role', 'text')} />
+            </SoaRepeat>
+          </SoaGroup>
+
+          <SoaGroup {...G('model')} whyLabel={chrome.whyLabel} name="model">
+            <SoaField {...f('business.businessModel', 'list', { options: 'businessModel' })} />
+            <SoaField {...f('business.businessModelOther', 'textarea', { rows: 2 })} />
+            <SoaField {...f('business.stage', 'radio', { options: 'stage' })} />
+            <SoaField {...f('business.revenue', 'radio', { options: 'revenue' })} />
+            <SoaField {...f('business.payingCustomers', 'radio', { options: 'payingCustomers' })} />
+            <SoaField {...f('business.previousProgrammes', 'textarea', { rows: 3 })} />
+          </SoaGroup>
+        </SoaStep>
+
+        <!-- 02: your work -->
+        <SoaStep {...step('02-work', 'ink')}>
+          <SoaGroup {...G('oneLiner')} whyLabel={chrome.whyLabel} name="oneLiner">
+            <SoaField {...f('work.whatYouDo', 'textarea', { rows: 3 })} />
+          </SoaGroup>
+          <SoaGroup {...G('wall')} whyLabel={chrome.whyLabel} name="wall">
+            <SoaRepeat {...r('work.samples', 'samples')}>
+              <Fragment slot="summary">
+                <span
+                  class="soa-item-title"
+                  data-soa-slot="title"
+                  data-empty={empty('work.samples.title')}></span>
+                <span
+                  class="soa-mono soa-item-meta"
+                  data-soa-slot="domain"
+                  data-empty={empty('work.samples.link')}></span>
+                <span
+                  class="soa-item-what"
+                  data-soa-slot="what"
+                  data-empty={empty('work.samples.what')}></span>
+              </Fragment>
+              <SoaField {...f('work.samples.$.title', 'text')} />
+              <SoaField {...f('work.samples.$.link', 'url')} />
+              <SoaField {...f('work.samples.$.what', 'textarea', { rows: 3 })} />
+              <SoaField {...f('work.samples.$.contribution', 'textarea', { rows: 3 })} />
+              <SoaField {...f('work.samples.$.result', 'textarea', { rows: 3 })} />
+              <SoaField {...f('work.samples.$.whyItMatters', 'textarea', { rows: 3 })} />
+            </SoaRepeat>
+          </SoaGroup>
+        </SoaStep>
+
+        <SoaStep {...step('02-stories', 'ink')}>
+          <SoaGroup {...G('stories')} whyLabel={chrome.whyLabel} name="stories">
+            <SoaField {...f('work.madeItHappen', 'textarea', { rows: 6 })} />
+            <SoaField {...f('work.unusuallyGood', 'textarea', { rows: 5 })} />
+          </SoaGroup>
+          <SoaGroup {...G('changeMind')} whyLabel={chrome.whyLabel} name="changeMind">
+            <SoaField {...f('work.changedMind', 'textarea', { rows: 5 })} />
+            <SoaField {...f('work.changedMindWhy', 'textarea', { rows: 4 })} />
+            <SoaField {...f('work.changedMindAfter', 'textarea', { rows: 4 })} />
+          </SoaGroup>
+        </SoaStep>
+
+        <!-- 03: Assignment Zero -->
+        <SoaStep {...step('03-offer', 'grid')}>
+          <div class="soa-split">
+            <div class="soa-split-fields">
+              <SoaGroup {...G('offer')} whyLabel={chrome.whyLabel} name="offer">
+                <SoaField {...f('assignment.offer.what', 'textarea', { rows: 3 })} />
+                <SoaField {...f('assignment.offer.value', 'textarea', { rows: 3 })} />
+                <SoaField {...f('assignment.offer.who', 'textarea', { rows: 3 })} />
+                <SoaField {...f('assignment.offer.price', 'textarea', { rows: 2 })} />
+                <SoaField {...f('assignment.offer.whyYou', 'textarea', { rows: 3 })} />
+              </SoaGroup>
+            </div>
+            <div class="soa-split-card">
+              <SoaOffer card={card} />
+            </div>
+          </div>
+        </SoaStep>
+
+        <SoaStep {...step('03-customers', 'grid')}>
+          <SoaGroup {...G('board')} whyLabel={chrome.whyLabel} name="board">
+            <SoaRepeat {...r('assignment.customers', 'customers', { board: true })}>
+              <Fragment slot="summary">
+                <span
+                  class="soa-item-title"
+                  data-soa-slot="name"
+                  data-empty={summaryCopy.customerNameEmpty}></span>
+                <span
+                  class="soa-mono soa-item-meta"
+                  data-soa-slot="domain"
+                  data-empty={empty('assignment.customers.website')}></span>
+                <span
+                  class="soa-item-what"
+                  data-soa-slot="role"
+                  data-empty={summaryCopy.customerRoleEmpty}></span>
+              </Fragment>
+              <SoaField {...f('assignment.customers.$.name', 'text')} />
+              <SoaField {...f('assignment.customers.$.website', 'url')} />
+              <SoaField {...f('assignment.customers.$.whyGood', 'textarea', { rows: 3 })} />
+              <SoaField {...f('assignment.customers.$.offer', 'textarea', { rows: 3 })} />
+              <SoaField {...f('assignment.customers.$.role', 'text')} />
+              <SoaField {...f('assignment.customers.$.whyNow', 'textarea', { rows: 3 })} />
+            </SoaRepeat>
+            <div class="soa-field soa-pick-field" data-soa-field="assignment.pickedCustomerId">
+              <p class="soa-label" id="lbl-assignment-pickedCustomerId">
+                {groups.board?.pickTitle}
+              </p>
+              <p class="soa-hint" id="hint-assignment-pickedCustomerId">{groups.board?.pickHint}</p>
+              <p
+                class="field-error"
+                id="err-assignment-pickedCustomerId"
+                data-soa-error="assignment.pickedCustomerId"
+                hidden
+              >
+              </p>
+            </div>
+          </SoaGroup>
+        </SoaStep>
+
+        <SoaStep {...step('03-move', 'grid')}>
+          <div class="soa-move">
+            <div class="soa-move-context" data-soa-view="move-context">
+              <p class="soa-mono soa-move-label">{move.pickedLabel}</p>
+              <p class="soa-move-name">
+                <span data-soa-slot="picked.name" data-empty={move.nameEmpty}>{move.nameEmpty}</span
+                >
+              </p>
+              <p class="soa-mono soa-move-domain">
+                <span data-soa-slot="picked.domain" data-empty={move.domainEmpty}
+                  >{move.domainEmpty}</span
+                >
+              </p>
+              <p class="soa-move-role">
+                <span data-soa-slot="picked.role" data-empty={move.roleEmpty}>{move.roleEmpty}</span
+                >
+              </p>
+              <p class="soa-move-why">
+                <span data-soa-slot="picked.whyNow" data-empty={move.whyNowEmpty}
+                  >{move.whyNowEmpty}</span
+                >
+              </p>
+              <p class="soa-mono soa-move-label">{move.offerLabel}</p>
+              <SoaOffer card={card} mini />
+            </div>
+            <p class="soa-no-pick" data-soa-view="no-pick" hidden>
+              {move.noPick}
+              <a href="#step-03-customers" data-soa-goto="03-customers">{move.noPickLink}</a>
+            </p>
+            <div class="soa-letter">
+              <SoaGroup {...G('letter')} whyLabel={chrome.whyLabel} name="letter">
+                <div class="soa-letter-head">
+                  <p class="soa-mono">
+                    {move.to}:
+                    <span data-soa-slot="picked.role" data-empty={move.roleEmpty}
+                      >{move.roleEmpty}</span
+                    >,
+                    <span data-soa-slot="picked.name" data-empty={move.nameEmpty}
+                      >{move.nameEmpty}</span
+                    >
+                  </p>
+                  <p class="soa-mono">
+                    {move.from}:
+                    <span data-soa-slot="personal.fullName" data-empty={move.nameFromEmpty}
+                      >{move.nameFromEmpty}</span
+                    >
+                  </p>
+                  <p class="soa-mono">
+                    {move.about}:
+                    <span data-soa-slot="assignment.offer.what" data-empty={move.offerEmpty}
+                      >{move.offerEmpty}</span
+                    >
+                  </p>
+                </div>
+                <SoaField {...f('assignment.message', 'textarea', { rows: 9 })} />
+                <Pill variant="outline" data-soa-action="copy-message" hidden>{move.copy}</Pill>
+                <p class="soa-hint soa-copy-note">{move.copyNote}</p>
+                <p class="soa-mono soa-copy-status" data-soa-copy-status role="status"></p>
+              </SoaGroup>
+            </div>
+          </div>
+          <SoaGroup {...G('log')} whyLabel={chrome.whyLabel} name="log">
+            <SoaRepeat {...r('assignment.actions', 'actions')}>
+              <Fragment slot="summary">
+                <span
+                  class="soa-item-title"
+                  data-soa-slot="type"
+                  data-empty={empty('assignment.actions.type')}></span>
+                <span
+                  class="soa-mono soa-item-meta"
+                  data-soa-slot="when"
+                  data-empty={empty('assignment.actions.when')}></span>
+              </Fragment>
+              <SoaField {...f('assignment.actions.$.type', 'radio', { options: 'actionTypes' })} />
+              <SoaField {...f('assignment.actions.$.when', 'date')} />
+              <SoaField {...f('assignment.actions.$.what', 'textarea', { rows: 3 })} />
+              <SoaField {...f('assignment.actions.$.result', 'textarea', { rows: 3 })} />
+              <SoaField {...f('assignment.actions.$.evidence', 'textarea', { rows: 2 })} />
+            </SoaRepeat>
+          </SoaGroup>
+        </SoaStep>
+
+        <SoaStep {...step('03-learn', 'grid')}>
+          <SoaGroup {...G('learn')} whyLabel={chrome.whyLabel} name="learn">
+            <SoaField {...f('assignment.learned', 'textarea', { rows: 5 })} />
+            <SoaField {...f('assignment.assumption', 'textarea', { rows: 3 })} />
+            <SoaField {...f('assignment.nextTest', 'textarea', { rows: 3 })} />
+          </SoaGroup>
+          <div class="soa-summary" data-soa-view="summary">
+            <h3 class="soa-summary-title">{summaryCopy.title}</h3>
+            <SoaOffer card={card} mini />
+            <p class="soa-mono soa-summary-label">{summaryView.customersLabel}</p>
+            <ol class="soa-summary-customers" data-soa-summary-customers></ol>
+            <p class="soa-mono soa-summary-label">{summaryView.messageLabel}</p>
+            <p
+              class="soa-summary-message"
+              data-soa-slot="summary.message"
+              data-empty={summaryView.messageEmpty}
+            >
+              {summaryView.messageEmpty}
+            </p>
+            <p class="soa-mono soa-summary-label">{summaryView.actionsLabel}</p>
+            <p
+              class="soa-summary-actions"
+              data-soa-slot="summary.actions"
+              data-empty={summaryView.actionsEmpty}
+            >
+              {summaryView.actionsEmpty}
+            </p>
+          </div>
+        </SoaStep>
+
+        <!-- 04: why School of ODD -->
+        <SoaStep {...step('04', 'ink')}>
+          <SoaGroup {...G('why04')} whyLabel={chrome.whyLabel} name="why">
+            <SoaField {...f('why.holdingBack', 'textarea', { rows: 4 })} />
+            <SoaField {...f('why.worthIt', 'textarea', { rows: 4 })} />
+            <SoaField {...f('why.tried', 'textarea', { rows: 4 })} />
+            <SoaField {...f('why.willingToChange', 'textarea', { rows: 4 })} />
+            <SoaField {...f('why.teachOthers', 'textarea', { rows: 4 })} />
+            <SoaField {...f('why.giveUp', 'textarea', { rows: 4 })} />
+          </SoaGroup>
+        </SoaStep>
+
+        <!-- 05: hand it in -->
+        <SoaStep {...step('05', 'paper')}>
+          <div class="soa-missing" data-soa-view="missing" hidden></div>
+          <div class="soa-review" data-soa-view="review"></div>
+          <SoaGroup {...G('confirm')} whyLabel={chrome.whyLabel} name="confirm">
+            <SoaField {...f('consent.accurate', 'boolean')} />
+            <SoaField {...f('consent.commitment', 'boolean')} />
+            <div class="soa-notice">
+              <h3 class="soa-notice-title">{consent.privacyTitle}</h3>
+              <p>{fill(consent.privacy ?? '', vars)}</p>
+              <p><a href={chrome.privacyHref}>{chrome.privacyLabel}</a></p>
+            </div>
+            <div class="soa-notice">
+              <h3 class="soa-notice-title">{consent.aiTitle}</h3>
+              <p>{consent.ai}</p>
+            </div>
+          </SoaGroup>
+          <SoaGroup {...G('marketing')} whyLabel={chrome.whyLabel} name="marketing">
+            <SoaField {...f('consent.marketing', 'boolean')} />
+          </SoaGroup>
+          <div data-soa-turnstile></div>
+          <p class="soa-hint soa-submit-hint">{consent.submitHint}</p>
+          <p class="soa-mono soa-submit-status" data-soa-submit-status role="status"></p>
+          <Fragment slot="nav">
+            <div class="soa-nav">
+              <Pill variant="outline" data-soa-action="prev">{chrome.prev}</Pill>
+              <Pill variant="outline" data-soa-action="preview-finish" hidden>{preview.finish}</Pill
+              >
+              <Pill variant="solid" class="soa-pill-red" data-soa-action="submit"
+                >{S('05').next}</Pill
+              >
+            </div>
+          </Fragment>
+        </SoaStep>
+      </form>
+
+      <!-- 06: class dismissed -->
+      <SoaStep {...step('06', 'ink', { prev: false, next: false })}>
+        <div class="soa-received" data-soa-stamp>
+          <svg class="soa-blot" viewBox="-100 -100 200 200" aria-hidden="true">
+            <g class="soa-blot-rim"><path d={blot}></path></g>
+            <g class="soa-blot-ink">
+              <path d={blot}></path>
+              {drops.map((o) => <circle cx={o.cx} cy={o.cy} r={o.r} />)}
+            </g>
+          </svg>
+          <p class="soa-received-word">{done.stamp}</p>
+          <p class="soa-mono soa-received-ref">
+            {done.refLabel}
+            <span data-soa-slot="ref" data-empty=""></span>
+          </p>
+          <p class="soa-mono soa-received-at">
+            <span data-soa-slot="submittedAt" data-empty=""></span>
+          </p>
+        </div>
+        <p class="soa-mono soa-preview-label" data-soa-preview-label hidden>{done.previewLabel}</p>
+        <div class="soa-done-lines">
+          {done.lines.map((line) => <p>{line}</p>)}
+        </div>
+        <p class="soa-thanks">
+          {done.thanks}
+          <span data-soa-slot="firstName" data-empty={done.thanksEmpty}>{done.thanksEmpty}</span>{
+            done.thanksEnd
+          }
+        </p>
+        <h3 class="soa-next-title">{done.nextTitle}</h3>
+        <ol class="soa-next">
+          {done.next.map((line) => <li>{fill(line, vars)}</li>)}
+        </ol>
+        <p class="soa-contact"><a href={mailto}>{fill(done.contactLabel, vars)}</a></p>
+        <div class="soa-nav">
+          <Pill variant="outline" data-soa-action="print">{done.print}</Pill>
+          <Pill variant="outline" data-soa-action="download-text">{done.download}</Pill>
+          <Pill variant="outline" data-soa-action="start-over">{done.startOver}</Pill>
+          <Pill variant="solid" href={chrome.back.href}>{done.back}</Pill>
+        </div>
+      </SoaStep>
+    </div>
+
+    <div class="soa-worksheet" data-soa-view="worksheet" aria-hidden="true"></div>
+
+    <dialog class="soa-dialog" id="soa-save-dialog" aria-labelledby="soa-dialog-title">
+      <h2 class="soa-dialog-title" id="soa-dialog-title">{dialog.title}</h2>
+      <p>{fill(dialog.body ?? '', vars)}</p>
+      <p class="soa-hint">{dialog.privacy}</p>
+      <Pill variant="solid" data-soa-action="create-link">{dialog.create}</Pill>
+      <div class="soa-dialog-link">
+        <label class="soa-label" for="soa-resume-link">{dialog.linkLabel}</label>
+        <input id="soa-resume-link" type="text" readonly data-soa-resume-link />
+        <Pill variant="outline" data-soa-action="copy-link">{dialog.copy}</Pill>
+        <a class="soa-dialog-mail" href="mailto:" data-soa-mail-link>{dialog.mail}</a>
+      </div>
+      <p class="soa-mono soa-dialog-status" data-soa-dialog-status role="status"></p>
+      <Pill variant="outline" data-soa-action="close-dialog">{dialog.close}</Pill>
+    </dialog>
+
+    <script is:inline type="application/json" id="soa-copy" set:html={clientJson} />
+  </div>
+</Layout>
+
+<script src="../../scripts/school-of-odd-apply.ts"></script>

@@ -1,0 +1,90 @@
+---
+// A repeating list on the School of ODD application (team members, work
+// samples, customers, actions). The script renders the items from the
+// <template>: `$` in a name or id is the item's index. The server renders the
+// shell only. Styles: school-of-odd-apply.css.
+import Pill from '../primitives/Pill.astro';
+
+interface Props {
+  list: string;
+  min: number;
+  max: number;
+  label: string;
+  hint?: string;
+  add: string;
+  emptyLabel: string;
+  labels: {
+    edit: string;
+    remove: string;
+    up: string;
+    down: string;
+    done: string;
+    pick: string;
+  };
+  // Customers only: a hidden id per item, the "most promising" pick, and the board count.
+  board?: boolean;
+  showIf?: string;
+}
+const { list, min, max, label, hint, add, emptyLabel, labels, board = false, showIf } = Astro.props;
+const slug = list.replaceAll('.', '-');
+const hintId = hint ? `hint-${slug}` : undefined;
+---
+
+<div
+  class="soa-repeat"
+  role="group"
+  aria-labelledby={`lbl-${slug}`}
+  aria-describedby={[hintId, `err-${slug}`].filter(Boolean).join(' ')}
+  data-soa-repeat={list}
+  data-soa-field={list}
+  data-soa-min={min}
+  data-soa-max={max}
+  data-soa-empty-label={emptyLabel}
+  data-soa-show-if={showIf}
+>
+  <p class="soa-label" id={`lbl-${slug}`}>{label}</p>
+  {
+    hintId && (
+      <p class="soa-hint" id={hintId}>
+        {hint}
+      </p>
+    )
+  }
+  {board && <p class="soa-mono soa-board-count" data-soa-board-count aria-hidden="true" />}
+  <ol class="soa-items" data-soa-items></ol>
+  <template data-soa-template>
+    <li class="soa-item" data-soa-item data-state="open">
+      <div class="soa-item-summary">
+        <span class="soa-mono soa-item-n" data-soa-slot="n"></span>
+        <div class="soa-item-text">
+          <slot name="summary" />
+        </div>
+        <div class="soa-item-actions">
+          {
+            board && (
+              <label class="soa-pick">
+                <input type="radio" name="assignment.pickedCustomerId" data-soa-pick />
+                <span aria-hidden="true">★</span>
+                <span>{labels.pick}</span>
+              </label>
+            )
+          }
+          <Pill variant="outline" data-soa-action="edit">{labels.edit}</Pill>
+          <Pill variant="outline" data-soa-action="up">{labels.up}</Pill>
+          <Pill variant="outline" data-soa-action="down">{labels.down}</Pill>
+          <Pill variant="outline" data-soa-action="remove">{labels.remove}</Pill>
+        </div>
+      </div>
+      <div class="soa-item-fields">
+        {board && <input type="hidden" name="assignment.customers.$.id" />}
+        <slot />
+        <div class="soa-item-foot">
+          <Pill variant="solid" data-soa-action="close">{labels.done}</Pill>
+          <Pill variant="outline" data-soa-action="remove">{labels.remove}</Pill>
+        </div>
+      </div>
+    </li>
+  </template>
+  <Pill variant="outline" data-soa-action="add">{add}</Pill>
+  <p class="field-error" id={`err-${slug}`} data-soa-error={list} hidden></p>
+</div>

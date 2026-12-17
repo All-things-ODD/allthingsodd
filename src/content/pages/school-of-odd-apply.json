@@ -1,0 +1,942 @@
+{
+  "_template": "school-of-odd-apply",
+  "seo": {
+    "title": "Assignment Zero | School of ODD",
+    "description": "Your first School of ODD assignment. Tell us about your work, then make something happen. Batch 1.",
+    "ogImage": "/og/oddspace.jpg"
+  },
+  "facts": {
+    "batch": "Batch 1",
+    "deadline": "31 January 2027",
+    "deadlineIso": "2027-01-31",
+    "cohortSize": 25,
+    "schedule": "Tuesdays and Thursdays, 15:00–17:00",
+    "language": "English",
+    "place": "ODDspace, Vallila, Helsinki",
+    "season": "March to May 2027",
+    "selection": "February 2027",
+    "hearBackBy": "by the end of February 2027",
+    "contactEmail": "hello@oddfest.co",
+    "time": "90–150 minutes",
+    "price": "Free. No equity."
+  },
+  "chrome": {
+    "back": {
+      "label": "School of ODD",
+      "href": "/school-of-odd/"
+    },
+    "titleLead": "Assignment",
+    "titleAccent": "Zero",
+    "saveLabel": "Save & get link",
+    "contentsLabel": "Contents",
+    "railLabel": "Chapters",
+    "formLabel": "Assignment Zero, the School of ODD application",
+    "chapterLabel": "Chapter {num} / {total}",
+    "minutesLabel": "About {minutes} minutes",
+    "minutesShort": "{minutes} min",
+    "optional": "Optional",
+    "prev": "Back",
+    "next": "Continue",
+    "privacyHref": "/privacy/",
+    "privacyLabel": "Read the privacy notice",
+    "useServer": "Use the online version",
+    "keepLocal": "Keep the version on this device",
+    "doneLabel": "Done",
+    "editLabel": "Edit",
+    "removeLabel": "Remove",
+    "upLabel": "Move up",
+    "downLabel": "Move down",
+    "pickLabel": "Most promising",
+    "noscript": {
+      "title": "This application needs JavaScript.",
+      "body": "It saves your answers as you go, and that only works with JavaScript switched on. Switch it on and reload, or write to us at {contactEmail} and we'll find another way.",
+      "mailLabel": "Write to {contactEmail}"
+    },
+    "whyLabel": "Why we ask"
+  },
+  "cover": {
+    "school": "School of ODD",
+    "deadlineLabel": "Deadline",
+    "nameLabel": "Name",
+    "lead": "Your first assignment starts here.",
+    "turnOver": "Turn over",
+    "resumeFallback": "Pick up where you left off",
+    "startOver": "Start again"
+  },
+  "chapters": [
+    {
+      "num": "00",
+      "title": "Before you start",
+      "minutes": "2",
+      "first": "00"
+    },
+    {
+      "num": "01",
+      "title": "Who's applying",
+      "minutes": "10",
+      "first": "01"
+    },
+    {
+      "num": "02",
+      "title": "Your work",
+      "minutes": "25",
+      "first": "02-work"
+    },
+    {
+      "num": "03",
+      "title": "Assignment Zero",
+      "minutes": "60–90",
+      "first": "03-offer"
+    },
+    {
+      "num": "04",
+      "title": "Why School of ODD",
+      "minutes": "15",
+      "first": "04"
+    },
+    {
+      "num": "05",
+      "title": "Hand it in",
+      "minutes": "5",
+      "first": "05"
+    }
+  ],
+  "steps": {
+    "cover": {
+      "label": "Assignment Zero",
+      "chapter": "Assignment Zero",
+      "heading": "Assignment Zero"
+    },
+    "00": {
+      "label": "Before you start",
+      "chapter": "00 Before you start",
+      "heading": "Before you start",
+      "intro": [
+        "Over the next couple of hours, we'll ask you to think about what you create, who might need it and what you're ready to do about it.",
+        "By the time you finish, you should be a little closer to building the business you want."
+      ],
+      "next": "Start chapter 01"
+    },
+    "01": {
+      "label": "Who's applying",
+      "chapter": "01 Who's applying",
+      "heading": "Who's applying",
+      "intro": [
+        "Five statements first, so nobody wastes an evening. Then you. Then the business, if there is one."
+      ]
+    },
+    "02-work": {
+      "label": "Your work",
+      "chapter": "02 Your work",
+      "heading": "Show us your work",
+      "intro": ["Think of it as curating a small exhibition of one."]
+    },
+    "02-stories": {
+      "label": "Your stories",
+      "chapter": "02 Your work",
+      "heading": "Tell us a few stories",
+      "intro": ["A real example beats a big claim. Pick moments you can describe in a few lines."]
+    },
+    "03-offer": {
+      "label": "Your offer",
+      "chapter": "03 Assignment Zero",
+      "heading": "Let's make something happen.",
+      "personal": "Right, {firstName}. Let's make something happen.",
+      "intro": [
+        "Pick one commercial opportunity you'd genuinely like to pursue. It can be an existing service, a new product or a new way of applying your creative expertise.",
+        "You're welcome to use AI. We're interested in your thinking, decisions and actions."
+      ],
+      "exercise": "Exercise 1: What are you selling?"
+    },
+    "03-customers": {
+      "label": "Your customers",
+      "chapter": "03 Assignment Zero",
+      "heading": "Find five potential customers",
+      "intro": [
+        "Five real organisations that could plausibly pay for what you just described. Build the board one card at a time, then pick the one you'd most like to win."
+      ],
+      "exercise": "Exercise 2: Find five potential customers"
+    },
+    "03-move": {
+      "label": "Your move",
+      "chapter": "03 Assignment Zero",
+      "heading": "Make your move",
+      "intro": ["The company you picked on one side, your offer on the other. Now write to them."],
+      "exercise": "Exercise 3: Make your move"
+    },
+    "03-learn": {
+      "label": "What you learned",
+      "chapter": "03 Assignment Zero",
+      "heading": "What did you learn?",
+      "intro": ["Three questions, then a look at everything you've made in the last hour or so."],
+      "exercise": "Exercise 4: What did you learn?"
+    },
+    "04": {
+      "label": "Why School of ODD",
+      "chapter": "04 Why School of ODD",
+      "heading": "Why School of ODD?",
+      "intro": ["Six questions with no right answers. Write the way you'd talk across a table."]
+    },
+    "05": {
+      "label": "Hand it in",
+      "chapter": "05 Hand it in",
+      "heading": "Hand it in",
+      "intro": ["This is the profile we'll read. Edit anything, then hand it in."],
+      "next": "Hand it in"
+    },
+    "06": {
+      "label": "Class dismissed",
+      "chapter": "06 Class dismissed",
+      "heading": "Class dismissed. For now."
+    }
+  },
+  "progress": "Exercise {n} of {total}",
+  "boardCount": "{n} of {total}",
+  "groups": {
+    "eligibility": {
+      "legend": "Five things to check first",
+      "why": "Sessions are in person, in English, twice a week. If one of these is a no, this batch won't work, and it's better to know now than in March."
+    },
+    "personal": {
+      "legend": "You",
+      "why": "Email and phone are how we reach you about this application. Every link is optional. Your work samples in chapter 02 can speak for you."
+    },
+    "business": {
+      "legend": "Your business",
+      "why": "No company yet? Choose that and the company questions step aside."
+    },
+    "model": {
+      "legend": "How it works today"
+    },
+    "oneLiner": {
+      "legend": "In your own words",
+      "why": "Someone outside your field reads this first. Plain words win."
+    },
+    "wall": {
+      "legend": "The wall",
+      "why": "Two or three pieces tell us more than ten. Choose the ones you'd defend in a pub."
+    },
+    "stories": {
+      "legend": "Four short stories"
+    },
+    "changeMind": {
+      "legend": "A time you changed your mind"
+    },
+    "offer": {
+      "legend": "What are you selling?",
+      "why": "Guesses are how every business starts. We want to see you commit to one."
+    },
+    "board": {
+      "legend": "Your board",
+      "why": "Real organisations only. Don't add details about people there, only the role or department you'd approach.",
+      "pickTitle": "Which one is the most promising?",
+      "pickHint": "Choose with the star on a card. This is the company you'll write to next."
+    },
+    "letter": {
+      "legend": "The message",
+      "why": "Write the message as if you were going to press send tonight. Nothing is sent for you, ever. Copy it and use it if you like."
+    },
+    "log": {
+      "legend": "The log"
+    },
+    "learn": {
+      "legend": "Looking back"
+    },
+    "why04": {
+      "legend": "Six honest answers",
+      "why": "Honest beats impressive. It helps us build Batch 1 around who is actually in the room."
+    },
+    "confirm": {
+      "legend": "Before you hand it in"
+    },
+    "marketing": {
+      "legend": "One more thing, entirely up to you"
+    }
+  },
+  "fields": {
+    "eligibility.english": {
+      "label": "I can take part in English."
+    },
+    "eligibility.inPerson": {
+      "label": "I can come to {place} in person."
+    },
+    "eligibility.schedule": {
+      "label": "I can make {schedule}, {season}."
+    },
+    "eligibility.approachCustomers": {
+      "label": "I'm willing to approach potential customers myself."
+    },
+    "eligibility.onePerson": {
+      "label": "One person will represent the business throughout the programme."
+    },
+    "personal.fullName": {
+      "label": "Full name",
+      "short": "Name",
+      "placeholder": "First and last name"
+    },
+    "personal.email": {
+      "label": "Email",
+      "hint": "We'll tell you the outcome here, {hearBackBy}.",
+      "placeholder": "you@example.com"
+    },
+    "personal.phone": {
+      "label": "Phone",
+      "hint": "For a quick call if something is unclear. Add the country code if it isn't Finland.",
+      "placeholder": "+358 50 123 4567"
+    },
+    "personal.city": {
+      "label": "City of residence",
+      "short": "City",
+      "placeholder": "Helsinki"
+    },
+    "personal.primaryDiscipline": {
+      "label": "Main creative discipline",
+      "short": "Main discipline",
+      "hint": "Choose the one that describes you best."
+    },
+    "personal.primaryDisciplineOther": {
+      "label": "Which one?",
+      "short": "Other discipline",
+      "placeholder": "Tell us in a word or two"
+    },
+    "personal.otherDisciplines": {
+      "label": "Anything else you work in?",
+      "short": "Other disciplines",
+      "hint": "Up to {max}."
+    },
+    "personal.website": {
+      "label": "Website or portfolio",
+      "placeholder": "yourname.com"
+    },
+    "personal.linkedin": {
+      "label": "LinkedIn",
+      "placeholder": "linkedin.com/in/…"
+    },
+    "personal.instagram": {
+      "label": "Instagram",
+      "hint": "A profile link or an @handle.",
+      "placeholder": "@yourhandle"
+    },
+    "personal.otherLinks": {
+      "label": "Other links worth a look",
+      "short": "Other links",
+      "hint": "One per line.",
+      "placeholder": "A showreel, a Bandcamp page, a shop"
+    },
+    "personal.press": {
+      "label": "Press, publications or interviews",
+      "short": "Press",
+      "hint": "Features, awards, talks, exhibitions. A line or two is plenty."
+    },
+    "business.applyingAs": {
+      "label": "You're applying",
+      "short": "Applying as"
+    },
+    "business.name": {
+      "label": "Name of your company, studio, project or brand",
+      "short": "Business name",
+      "hint": "If you work under your own name, use that."
+    },
+    "business.status": {
+      "label": "Registered status",
+      "short": "Status"
+    },
+    "business.businessId": {
+      "label": "Business ID",
+      "hint": "The Y-tunnus, or the equivalent where you're registered.",
+      "placeholder": "1234567-8"
+    },
+    "business.companyWebsite": {
+      "label": "Company website",
+      "short": "Company site",
+      "placeholder": "company.com"
+    },
+    "business.yearEstablished": {
+      "label": "Year established",
+      "short": "Year established",
+      "placeholder": "2021"
+    },
+    "business.teamSize": {
+      "label": "Team size",
+      "hint": "Including you."
+    },
+    "business.teamMembers": {
+      "label": "Who's on the team?",
+      "short": "Team members",
+      "hint": "Names and roles. Up to {max}.",
+      "add": "Add a team member",
+      "emptyLabel": "Member {n}"
+    },
+    "business.teamMembers.name": {
+      "label": "Name",
+      "short": "Team member name"
+    },
+    "business.teamMembers.role": {
+      "label": "Role",
+      "short": "Team member role",
+      "placeholder": "Sound designer"
+    },
+    "business.businessModel": {
+      "label": "How do you earn money today?",
+      "short": "Business model",
+      "hint": "Tick everything that applies."
+    },
+    "business.businessModelOther": {
+      "label": "Anything we missed?",
+      "short": "Other business model"
+    },
+    "business.stage": {
+      "label": "Where is it right now?",
+      "short": "Stage"
+    },
+    "business.revenue": {
+      "label": "Yearly revenue",
+      "short": "Revenue",
+      "hint": "A range is enough."
+    },
+    "business.payingCustomers": {
+      "label": "Paying customers so far",
+      "short": "Paying customers",
+      "hint": "Across your whole career, an honest range."
+    },
+    "business.previousProgrammes": {
+      "label": "Earlier programmes or accelerators",
+      "short": "Earlier programmes",
+      "hint": "Anything you've done that's relevant."
+    },
+    "work.whatYouDo": {
+      "label": "What do you do?",
+      "short": "What you do",
+      "hint": "Explain what you do to someone who knows nothing about your field.",
+      "placeholder": "I make…"
+    },
+    "work.samples": {
+      "label": "Show us what you're proud of.",
+      "short": "Work samples",
+      "add": "Add a piece",
+      "emptyLabel": "Frame {n}",
+      "hint": "Up to {max} pieces, at least {min}. Unfinished, personal and unpaid work is all welcome. A film, a track, an identity, an article, a spatial idea: show it whatever it is."
+    },
+    "work.samples.title": {
+      "label": "Project title",
+      "short": "Sample title"
+    },
+    "work.samples.link": {
+      "label": "A link to see it",
+      "short": "Sample link",
+      "hint": "Anywhere we can look or listen: your site, YouTube, Bandcamp, Drive, Behance.",
+      "placeholder": "link to the work"
+    },
+    "work.samples.what": {
+      "label": "What was it?",
+      "short": "Sample, what it was"
+    },
+    "work.samples.contribution": {
+      "label": "What was your personal contribution?",
+      "short": "Sample, your part"
+    },
+    "work.samples.result": {
+      "label": "What happened as a result?",
+      "short": "Sample, result"
+    },
+    "work.samples.whyItMatters": {
+      "label": "Why does this work matter to you?",
+      "short": "Sample, why it matters"
+    },
+    "work.madeItHappen": {
+      "label": "Tell us about something you made happen that probably wouldn't have happened without you.",
+      "short": "Made it happen",
+      "hint": "Give us a specific example."
+    },
+    "work.unusuallyGood": {
+      "label": "What makes you unusually good at what you do?",
+      "short": "Unusually good at",
+      "hint": "Your perspective, experience, personality, process, network or something else entirely. Give us an example."
+    },
+    "work.changedMind": {
+      "label": "Tell us about a time you changed your mind about something you were building.",
+      "short": "Changed your mind",
+      "hint": "What was it, and what were you building?"
+    },
+    "work.changedMindWhy": {
+      "label": "What made you change it?",
+      "short": "What changed your mind"
+    },
+    "work.changedMindAfter": {
+      "label": "What happened afterwards?",
+      "short": "What happened afterwards"
+    },
+    "assignment.offer.what": {
+      "label": "What would you like to sell?",
+      "short": "What you'd sell",
+      "hint": "One service, product or offer. The more specific, the better.",
+      "placeholder": "Sound design for exhibitions"
+    },
+    "assignment.offer.value": {
+      "label": "What problem does it solve, or what value does it create?",
+      "short": "Value",
+      "hint": "For the person paying."
+    },
+    "assignment.offer.who": {
+      "label": "Who would pay for it?",
+      "short": "Who pays",
+      "placeholder": "Museums planning a new show"
+    },
+    "assignment.offer.price": {
+      "label": "What would you charge for it today?",
+      "short": "Price",
+      "hint": "A real number or range. It can change.",
+      "placeholder": "From 2,500 euros a project"
+    },
+    "assignment.offer.whyYou": {
+      "label": "Why would someone choose you over the alternatives?",
+      "short": "Why you"
+    },
+    "assignment.customers": {
+      "label": "Your five potential customers",
+      "short": "Potential customers",
+      "add": "Add a company",
+      "emptyLabel": "Slot {n}"
+    },
+    "assignment.customers.name": {
+      "label": "Company name",
+      "short": "Company name"
+    },
+    "assignment.customers.website": {
+      "label": "Company website",
+      "short": "Company website",
+      "placeholder": "company.com"
+    },
+    "assignment.customers.whyGood": {
+      "label": "Why could this company be a good customer?",
+      "short": "Why a good customer"
+    },
+    "assignment.customers.offer": {
+      "label": "What specifically could you offer them?",
+      "short": "What you'd offer them"
+    },
+    "assignment.customers.role": {
+      "label": "Which role or department would you approach?",
+      "short": "Who you'd approach",
+      "hint": "A role, not a person's name.",
+      "placeholder": "Head of marketing"
+    },
+    "assignment.customers.whyNow": {
+      "label": "Why might this be relevant to them right now?",
+      "short": "Why now"
+    },
+    "assignment.pickedCustomerId": {
+      "label": "Most promising company",
+      "short": "Most promising company"
+    },
+    "assignment.message": {
+      "label": "Write the message you would actually send them.",
+      "short": "Your message",
+      "placeholder": "Hi…"
+    },
+    "assignment.actions": {
+      "label": "What have you actually done to test this opportunity?",
+      "short": "Real steps taken",
+      "add": "Add another action",
+      "emptyLabel": "Action {n}",
+      "hint": "At least {min} real step outside this form, before or during the application. A no, a maybe or silence all count. We look at what you did, not how it went."
+    },
+    "assignment.actions.type": {
+      "label": "What kind of step was it?",
+      "short": "Action type"
+    },
+    "assignment.actions.when": {
+      "label": "When did it happen?",
+      "short": "Action date",
+      "hint": "Before the application counts too, if it's about this opportunity."
+    },
+    "assignment.actions.what": {
+      "label": "What did you do?",
+      "short": "What you did"
+    },
+    "assignment.actions.result": {
+      "label": "What happened as a result?",
+      "short": "What happened",
+      "hint": "Silence is a result."
+    },
+    "assignment.actions.evidence": {
+      "label": "Anything that shows it",
+      "short": "Evidence",
+      "hint": "Paste a line from the reply or the numbers. Remove names first."
+    },
+    "assignment.learned": {
+      "label": "What did you learn from completing this assignment?",
+      "short": "What you learned"
+    },
+    "assignment.assumption": {
+      "label": "What is the biggest assumption you're making about your business?",
+      "short": "Biggest assumption"
+    },
+    "assignment.nextTest": {
+      "label": "What would you do next to find out if you're wrong?",
+      "short": "Next test"
+    },
+    "why.holdingBack": {
+      "label": "What is the biggest thing holding you back commercially right now?",
+      "short": "Holding you back"
+    },
+    "why.worthIt": {
+      "label": "What would need to happen by the end of May for this programme to have been worth your time?",
+      "short": "Worth your time"
+    },
+    "why.tried": {
+      "label": "What have you already tried to overcome this challenge?",
+      "short": "Already tried"
+    },
+    "why.willingToChange": {
+      "label": "What are you willing to change about how you currently work?",
+      "short": "Willing to change"
+    },
+    "why.teachOthers": {
+      "label": "What could the other {others} participants learn from you?",
+      "short": "What you could teach"
+    },
+    "why.giveUp": {
+      "label": "What will you have to make time for or give up to fully participate?",
+      "short": "Time and trade-offs"
+    },
+    "consent.accurate": {
+      "label": "What I've written is true and mine."
+    },
+    "consent.commitment": {
+      "label": "If I'm offered a place, I'll commit to {schedule}, {season}, at {place}."
+    },
+    "consent.marketing": {
+      "label": "Keep me posted about School of ODD and other ODD news by email.",
+      "hint": "Unticked unless you tick it. It has nothing to do with your application, and you can stop it any time."
+    }
+  },
+  "options": {
+    "disciplines": {
+      "music": "Music",
+      "sound": "Sound",
+      "film-video": "Film and video",
+      "photography": "Photography",
+      "graphic-design": "Graphic design",
+      "product-design": "Product design",
+      "digital-design": "Digital design",
+      "architecture-spatial": "Architecture and spatial design",
+      "fashion-textiles": "Fashion and textiles",
+      "illustration-art": "Illustration and art",
+      "writing": "Writing",
+      "performing-arts": "Performance and live art",
+      "games-interactive": "Games and interactive",
+      "crafts-materials": "Crafts and materials",
+      "events-experiences": "Events and experiences",
+      "other": "Something else"
+    },
+    "applyingAs": {
+      "individual": "On my own",
+      "team": "As a team"
+    },
+    "businessStatus": {
+      "limited-company": "Limited company (Oy)",
+      "sole-trader": "Sole trader (toiminimi)",
+      "other-registered": "Another registered form",
+      "not-registered": "Not registered yet"
+    },
+    "teamSize": {
+      "1": "Just me",
+      "2-3": "2 to 3",
+      "4-10": "4 to 10",
+      "11-plus": "11 or more"
+    },
+    "businessModel": {
+      "client-projects": "Client projects",
+      "products": "Products",
+      "licensing-royalties": "Licensing and royalties",
+      "retainers": "Retainers",
+      "workshops-teaching": "Workshops and teaching",
+      "grants": "Grants",
+      "not-yet": "Not earning from it yet"
+    },
+    "stage": {
+      "exploring": "Exploring an idea",
+      "first-customers": "Finding first customers",
+      "steady": "Steady, with regular customers",
+      "established-new-b2b": "Established, new to selling to businesses"
+    },
+    "revenue": {
+      "none": "None yet",
+      "under-10k": "Under €10,000",
+      "10k-50k": "€10,000 to €50,000",
+      "50k-150k": "€50,000 to €150,000",
+      "150k-500k": "€150,000 to €500,000",
+      "over-500k": "Over €500,000",
+      "prefer-not": "I'd rather not say"
+    },
+    "payingCustomers": {
+      "0": "None yet",
+      "1-5": "1 to 5",
+      "6-20": "6 to 20",
+      "21-50": "21 to 50",
+      "over-50": "More than 50"
+    },
+    "actionTypes": {
+      "contacted": "I contacted a potential customer",
+      "conversation": "I had a customer conversation",
+      "price-test": "I tested a price",
+      "feedback": "I asked a potential buyer for feedback",
+      "demo": "I showed a demo",
+      "previous-experiment": "An earlier commercial experiment that's relevant",
+      "other": "Something else"
+    }
+  },
+  "welcome": {
+    "label": "What to know",
+    "rows": [
+      {
+        "term": "What it involves",
+        "text": "Six short chapters. You tell us about you and your work, then do one small piece of real work: Assignment Zero."
+      },
+      {
+        "term": "Time",
+        "text": "Reserve {time}. The customer exercise takes the longest."
+      },
+      {
+        "term": "Have ready",
+        "text": "Links to one to three pieces of your work, and a few organisations you could sell to."
+      },
+      {
+        "term": "Save and return",
+        "text": "Your answers save on this device as you go. To carry on somewhere else, use Save & get link at the top."
+      },
+      {
+        "term": "The practical part",
+        "text": "You'll find five real organisations and write a real message to one. We never send anything for you."
+      },
+      {
+        "term": "AI",
+        "text": "Use AI if it helps you think. We read for your decisions and what you actually did."
+      },
+      {
+        "term": "Experience",
+        "text": "You don't need business experience. You need something you make and some curiosity about who might pay for it."
+      },
+      {
+        "term": "Who reads it",
+        "text": "The School of ODD team reads every application."
+      },
+      {
+        "term": "Your information",
+        "text": "We use your answers to choose Batch 1 and to shape the programme. The privacy notice has the detail, including how AI is involved."
+      },
+      {
+        "term": "The programme",
+        "text": "{season}. {schedule}. In {language}, at {place}. {price}"
+      },
+      {
+        "term": "Deadline",
+        "text": "Applications close {deadline}. We'll tell you the outcome {hearBackBy}."
+      }
+    ],
+    "journeyLabel": "The journey",
+    "conditionsLabel": "Five conditions",
+    "conditionsIntro": "Check these before you start. If one is a no, this batch won't work, and it's better to know now."
+  },
+  "offerCard": {
+    "label": "Your offer, so far",
+    "sell": "I sell",
+    "to": "to",
+    "for": "for",
+    "because": "They choose me because",
+    "stamp": "Hypothesis",
+    "note": "Everything on this card is allowed to be wrong.",
+    "empty": {
+      "what": "what you sell",
+      "who": "who pays",
+      "price": "your price",
+      "value": "the value it creates",
+      "whyYou": "why you"
+    }
+  },
+  "move": {
+    "pickedLabel": "Writing to",
+    "offerLabel": "Your offer",
+    "roleEmpty": "the person you'd approach",
+    "nameEmpty": "your company",
+    "nameFromEmpty": "you",
+    "offerEmpty": "your offer",
+    "whyNowEmpty": "why now",
+    "domainEmpty": "company website",
+    "noPick": "You haven't picked a company yet.",
+    "noPickLink": "Go back and pick one",
+    "to": "To",
+    "from": "From",
+    "about": "About",
+    "copy": "Copy message",
+    "copyNote": "Nothing is sent for you. Copy it and use it if you like."
+  },
+  "summaryView": {
+    "customersLabel": "Your five",
+    "messageLabel": "Your message",
+    "messageEmpty": "You haven't written the message yet.",
+    "actionsLabel": "What you did",
+    "actionsEmpty": "No steps logged yet."
+  },
+  "consent": {
+    "privacyTitle": "How we use this",
+    "privacy": "We use what you've written to choose Batch 1 and to shape the programme. The School of ODD team reads it. Unfinished drafts are deleted 30 days after the deadline. The privacy notice has the rest.",
+    "aiTitle": "AI and your application",
+    "ai": "AI tools help us organise and check applications. People read every one and people make every decision. Nothing is scored, ranked or decided automatically.",
+    "submitHint": "Once you hand it in, the application is final. You'll get a copy on screen to keep."
+  },
+  "dialog": {
+    "title": "Save and get a link",
+    "body": "Your answers already save on this device. To carry on from another one, make a private link. We keep a copy of your draft online until 30 days after the deadline.",
+    "privacy": "Anyone with the link can open the draft, so keep it to yourself.",
+    "create": "Make my link",
+    "linkLabel": "Your private link",
+    "copy": "Copy link",
+    "mail": "Email it to myself",
+    "close": "Close"
+  },
+  "done": {
+    "lines": [
+      "You've just completed your first School of ODD assignment.",
+      "You have an offer, five potential customers and a first step towards finding out whether your idea works.",
+      "Whatever happens next, don't wait for us. Keep going."
+    ],
+    "stamp": "Received",
+    "refLabel": "Reference",
+    "thanks": "That was a lot of thinking,",
+    "thanksEmpty": "you",
+    "thanksEnd": ".",
+    "previewLabel": "Preview: nothing was sent",
+    "nextTitle": "What happens next",
+    "next": [
+      "The School of ODD team reads every application.",
+      "We choose the {cohortSize} people for Batch 1 in {selection}.",
+      "You hear from us {hearBackBy}, whether it's a yes or not yet."
+    ],
+    "contactLabel": "Write to {contactEmail}",
+    "print": "Print your worksheet",
+    "download": "Download your answers (.txt)",
+    "startOver": "Start a new application",
+    "back": "Back to School of ODD"
+  },
+  "preview": {
+    "finish": "Show the finish (preview only)"
+  },
+  "client": {
+    "errors": {
+      "required": "This one needs an answer.",
+      "too_long_words": "{limit} words at most. Trim it a little.",
+      "too_long_chars": "{limit} characters at most.",
+      "invalid_email": "That doesn't look like an email address.",
+      "invalid_phone": "Use digits, spaces and a country code if you like.",
+      "invalid_url": "That link doesn't look right. Try something like example.com.",
+      "invalid_year": "Use a four-digit year, no later than this year.",
+      "invalid_date": "Pick a date that has already happened. Today counts.",
+      "min_items": "Add at least {limit}.",
+      "not_confirmed": "Tick this to carry on.",
+      "summary": "Still to do on this page: {n}",
+      "skip": "Skip for now"
+    },
+    "status": {
+      "savedLocal": "Saved on this device",
+      "savedOnline": "Saved online",
+      "saving": "Saving…",
+      "notSaved": "Not saved. Your browser is blocking storage.",
+      "offline": "Offline. We'll sync when you're back.",
+      "onlineMissing": "The online copy is gone. Your answers are safe on this device."
+    },
+    "conflict": "This draft was changed somewhere else.",
+    "counter": "{n} / {limit} words",
+    "submit": {
+      "sending": "Sending…",
+      "network": "We couldn't reach the server. Your answers are safe on this device. Try again in a moment, or write to {contactEmail}.",
+      "invalid": "A few answers still need attention. They're listed above.",
+      "duplicate": "There's already an application with this email address. If that wasn't you, write to {contactEmail}.",
+      "tooMany": "Too many tries from this connection. Wait a little, then try again.",
+      "previewNote": "This is a preview build. Nothing can be sent from here.",
+      "previewStamp": "Preview: nothing was sent"
+    },
+    "review": {
+      "sections": {
+        "who": "Who you are",
+        "work": "Your work",
+        "assignment": "Assignment Zero",
+        "why": "Why School of ODD"
+      },
+      "edit": "Edit",
+      "empty": "Nothing here yet",
+      "missingTitle": "{n} things left",
+      "picked": "Most promising"
+    },
+    "worksheet": {
+      "title": "Your Assignment Zero worksheet",
+      "intro": "Everything you wrote, on one page, whether or not you join Batch 1. It's yours. Keep using it.",
+      "nextTitle": "What to do with it",
+      "next": [
+        "Send the message you wrote to the company you picked.",
+        "Run the next test you named, and write down what happens.",
+        "Write to a second company from your five."
+      ],
+      "notesTitle": "Your notes"
+    },
+    "copyStatus": {
+      "copied": "Copied",
+      "failed": "Couldn't copy. Select the text and copy it by hand."
+    },
+    "dialog": {
+      "creating": "Making your link…",
+      "created": "Your link is ready. Keep it to yourself: anyone with it can open this draft.",
+      "failed": "We couldn't make a link right now. Your answers are still saved on this device.",
+      "copied": "Link copied",
+      "mailSubject": "My School of ODD application link",
+      "mailBody": "Pick up my School of ODD application where I left off:\n\n{link}\n\nAnyone with this link can open the draft, so keep it to yourself."
+    },
+    "welcomeBack": {
+      "title": "Welcome back, {firstName}.",
+      "titleNoName": "Welcome back.",
+      "resume": "Pick up at {step}"
+    },
+    "confirm": {
+      "startOver": "Start over? This clears everything you've written on this device.",
+      "replaceDraft": "This link holds a different draft from the one on this device. Replace the one on this device?",
+      "removeItem": "Remove this one? What you wrote in it will be lost."
+    },
+    "summary": {
+      "title": "Look what you made",
+      "actions": "{n} real steps taken",
+      "customerNameEmpty": "Unnamed company",
+      "customerRoleEmpty": "role not set"
+    },
+    "railStates": {
+      "done": "Done",
+      "progress": "In progress",
+      "empty": "Not started"
+    },
+    "offerExamples": {
+      "music": "Custom scores for brand films",
+      "sound": "Sound design for exhibitions and shops",
+      "film-video": "Short films that tell a company's story",
+      "photography": "Photo series for hotels and restaurants",
+      "graphic-design": "Visual identities for young companies",
+      "product-design": "A small run of objects for restaurants",
+      "digital-design": "Interactive pieces for trade stands",
+      "architecture-spatial": "Pop-up spaces for brands",
+      "fashion-textiles": "Uniforms for hospitality teams",
+      "illustration-art": "Illustrated reports and books",
+      "writing": "Storytelling workshops for teams",
+      "performing-arts": "Performances for company events",
+      "games-interactive": "Playable onboarding for software teams",
+      "crafts-materials": "Handmade gifts for companies",
+      "events-experiences": "Away days designed from scratch",
+      "other": "Something only you can sell"
+    }
+  },
+  "notes": [
+    "⚑ Programme facts (batch, deadline, cohort size, schedule, language, place, season, selection month, hear-back date, price) come from Ronny's brief of 17.12.2026 and are not confirmed against the wiki or the City of Helsinki application. Edit them once, in `facts`.",
+    "⚑ Draft copy Ronny must approve: every line in this file that is not quoted from the brief, including the microcopy, the 'why we ask' notes, the privacy and AI paragraphs in `consent`, the save dialog text and the confirmation steps in `done.next`.",
+    "⚑ `consent.privacy` says unfinished drafts are deleted 30 days after the deadline. That is a proposal until the privacy page is approved.",
+    "⚑ Reviewers are not decided. Copy says 'the School of ODD team' and names no one.",
+    "⚑ Currency symbols in `options.revenue` assume euros."
+  ]
+}

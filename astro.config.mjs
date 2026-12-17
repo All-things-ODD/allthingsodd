@@ -53,6 +53,7 @@ export default defineConfig({
           '/school-of-odd/',
           '/school-of-odd/companies/',
           '/school-of-odd/welcome/',
+          '/school-of-odd/apply/',
         ].includes(new URL(page).pathname),
     }),
   ],

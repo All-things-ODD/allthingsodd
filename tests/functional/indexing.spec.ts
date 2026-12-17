@@ -40,6 +40,7 @@ test('/membership/ redirects without noindex', async ({ page, request }) => {
 const HIDDEN = [
   '/oddtheatre/',
   '/school-of-odd/',
+  '/school-of-odd/apply/',
   '/school-of-odd/companies/',
   '/school-of-odd/welcome/',
 ];

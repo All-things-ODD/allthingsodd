@@ -901,6 +901,22 @@ generate or review a Linux baseline, making it dead weight that goes stale
 silently. Run `npm test` locally before pushing, same as this project always
 has; see docs/deployment.md#ci-history for how this was discovered.
 
+## School of ODD application
+
+`/school-of-odd/apply/` (2026-12-17) is a long form with state, so it is the
+one page with a real client module: `src/scripts/school-of-odd-apply.ts`. The
+server renders every question, step and view (`apply.astro` and the `Soa*`
+components); the script only binds them through `data-soa-*` hooks and adds
+`soa-js` to the root, so without JS every step stays readable. Copy, including
+the script's messages, reaches it as JSON in `#soa-copy`, built from
+`school-of-odd-apply.json`; no wording lives in the script. The data contract
+is `school-of-odd-application-schema.ts`, shared by the form, the draft store
+and the tests, with a matching copy in the Worker. Answers sit in localStorage
+(`odd_soo_application_v1`, declared in `consent-config.ts`) and go to
+`/api/school-of-odd/*` only when the person saves a resume link or hands in.
+Preview builds (`PUBLIC_API_BASE` set) can finish without a Worker; production
+cannot.
+
 ## Old site relationship
 
 `../ODD NEW WEBPAGE/index.html` (the single-file build) was the site's

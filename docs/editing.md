@@ -103,8 +103,7 @@ high-level notes:
   application the City of Helsinki approved on 9.12.2026; change a number only
   when the plan itself changes. The page has its own header and footer, no
   site nav (rebuilt 2026-12-16 after labs.griflan.com). Top to bottom: `bar`
-  is the header (`bar.apply` is an email link until there is an application
-  form); `film` the hero film; `ticker` the strip under it, where `{deadline}`
+  is the header (`bar.apply` links to the application, `/school-of-odd/apply/`); `film` the hero film; `ticker` the strip under it, where `{deadline}`
   becomes `deadline` (so does the one in `steps.cta.line`), and `deadlineIso`
   is the date the "days left" count runs to (`hud.dayLeft`/`hud.daysLeft`; `hud.tilt` is the pill
   that asks iPhones to use the tilt sensor, shown only there);
@@ -116,6 +115,25 @@ high-level notes:
   alt text and address); `foot` the footer. `notes` are the open questions,
   each starting with "⚑": not shown on the page, delete one when it is
   answered.
+- **School of ODD application** (`school-of-odd-apply.json`, added 2026-12-17)
+  at `/school-of-odd/apply/`: "Assignment Zero", the form behind Apply now.
+  Live but hidden like the page it belongs to (noindex, not in the sitemap).
+  Every fact (`facts`: batch, deadline, places, schedule, season, selection,
+  contact address) is written once there and filled into the page, the notices
+  and the script's messages, so a changed date is one edit. `fields` holds each
+  question (`label`, optional `short` for lists and error summaries, `hint`,
+  `placeholder`); `options` the choices; `steps` each step's heading and
+  intro; `client` everything the script says (errors, save status, submit
+  messages, dialogs, the review and print views). Keep `{n}`, `{limit}`,
+  `{firstName}` and the like in a line that has them. A new question needs the
+  schema (`src/scripts/school-of-odd-application-schema.ts`) and the Worker's
+  copy of it changed together, backend first; reword freely, but do not add or
+  drop a field here alone. The Worker routes under `/api/school-of-odd/` must be
+  live before this merges, or Save online and Hand in show the network message.
+  Answers live in the browser's localStorage until the person hands in or saves
+  a resume link (declared in `consent-config.ts`; `privacy.json` has the
+  applications paragraph and its retention lines, a draft until Ronny OKs it).
+  `notes` are the open questions, not shown on the page.
 - **ODDtheatre** (`oddtheatre.json`, added 2026-12-02) at `/oddtheatre/`:
   ODDfest 2027's closing night, live but hidden (noindex, not in the nav or
   sitemap), shared by link. The copy is a draft: every "⚑" in the JSON is

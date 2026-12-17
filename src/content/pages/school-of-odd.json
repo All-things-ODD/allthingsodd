@@ -27,7 +27,7 @@
     "right": "12 weeks · Free · Helsinki",
     "apply": {
       "label": "Apply",
-      "href": "mailto:hello@oddfest.co?subject=School%20of%20ODD%2C%20batch%201"
+      "href": "/school-of-odd/apply/"
     }
   },
   "film": {
@@ -189,7 +189,7 @@
     ]
   },
   "notes": [
-    "⚑ Apply opens an email until the application form is built (ten questions drafted in build/apply.md).",
+    "⚑ Apply opens the application at /school-of-odd/apply/ (draft copy in school-of-odd-apply.json, not yet approved).",
     "⚑ Film: a silent reel cut from four Prelinger Archives films on archive.org (1940 to 1953). archive.org marks them Public Domain; the rights text on each film’s own page is not checked yet. The first reel (intro.mp4) is still in the repo.",
     "⚑ Claim wording (“Make companies pay for what you make.”) is a proposal: pick it or rewrite it.",
     "⚑ Powered by: Aki and Upi have no portrait yet, so their tiles are type. Peter Vesterbacka is held back until he says yes. The photographer of Ronny’s portrait is not known.",

@@ -20,6 +20,7 @@
 */
 
 import { askTilt, canAskTilt, lean, startLean } from './school-of-odd-lean';
+import './school-of-odd-door';
 
 const root = document.documentElement;
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
