@@ -239,6 +239,48 @@ test.describe('reveal system (normal motion)', () => {
     await expect.poll(leant, { message: 'a flip threw the lean' }).toBeLessThanOrEqual(leaning);
   });
 
+  test('/school-of-odd — a finger leans the page and lets go', async ({ page }) => {
+    await page.goto('/school-of-odd/');
+    await page.waitForLoadState('load');
+    const scrubbed = await page.evaluate(() =>
+      document.documentElement.classList.contains('sod-js'),
+    );
+    test.skip(!scrubbed, 'the plain page has no lean');
+
+    // Plain events, not TouchEvent: WebKit will not construct one from a
+    // script. The page reads only touches and clientX/clientY.
+    const touch = (type: string, at: [number, number][]) =>
+      page.evaluate(
+        ([kind, points]) => {
+          const list = (points as [number, number][]).map(([x, y]) => ({
+            clientX: x * innerWidth,
+            clientY: y * innerHeight,
+          }));
+          const e = new Event(kind as string);
+          Object.defineProperty(e, 'touches', { value: list });
+          Object.defineProperty(e, 'changedTouches', { value: list });
+          window.dispatchEvent(e);
+        },
+        [type, at] as const,
+      );
+    const lx = () =>
+      page.evaluate(() =>
+        Number(
+          document
+            .querySelector<HTMLElement>('[data-sod-lean]')!
+            .style.getPropertyValue('--sod-lx'),
+        ),
+      );
+
+    // Down in the middle, then across: only the move can pass.
+    await touch('touchstart', [[0.5, 0.5]]);
+    expect(Math.abs(await lx())).toBeLessThan(0.1);
+    await touch('touchmove', [[0.95, 0.5]]);
+    await expect.poll(lx, { message: 'a finger does not lean the page' }).toBeGreaterThan(0.5);
+    await touch('touchend', []);
+    await expect.poll(lx, { message: 'letting go did not let the lean go' }).toBe(0);
+  });
+
   test('/school-of-odd — turned on its side, it starts again plain', async ({ page }) => {
     // A pinned screen needs height, so public/school-of-odd/boot.js loads the
     // page again as plain sections when a phone is turned. It has to land at

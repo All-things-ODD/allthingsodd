@@ -12,10 +12,11 @@
     data-scrub="view"  progress across the viewport: 0 as the element's top
                        reaches the bottom edge, 1 as its bottom leaves the top
 
-  All of it runs only under `html.sod-js`, which the inline script at the top
-  of the page adds when motion is allowed. That script removes the class again
-  if this module has not set `data-sod-ready` once the page has loaded, so a
-  failed bundle leaves a plain, readable page (design-system rule 5).
+  All of it runs only under `html.sod-js`, which public/school-of-odd/boot.js
+  adds when motion is allowed. That script removes the class again if this
+  module has not set `data-sod-ready` by DOMContentLoaded plus a short grace
+  (window load or 4 seconds, whichever is first), so a failed bundle leaves a
+  plain, readable page (design-system rule 5).
 */
 
 import { askTilt, canAskTilt, lean, startLean } from './school-of-odd-lean';

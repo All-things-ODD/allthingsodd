@@ -890,10 +890,15 @@ const drops = Array.from({ length: 10 }, () => {
     animation: sod-iris 1.9s var(--ease-out-expo) 2.35s backwards;
   }
   /* On a phone the film slides against the tilt: the engine writes the lean
-     (-1 to 1) on it. Its own 1.04 scale leaves 2% each side; the 1.6% fits. */
+     (-1 to 1) on it. Its own 1.04 scale leaves 2% each side; the 1.6% fits.
+     The transition smooths both the finger's release (a glide back instead
+     of a jump) and the tilt readings, about 60 a second on Android. */
   @media (hover: none) and (pointer: coarse) {
     :global(html.sod-js) .sod-hero > video {
       translate: calc(var(--sod-lx, 0) * -1.6%) calc(var(--sod-ly, 0) * -1.6%);
+      transition:
+        opacity var(--duration-slow) ease,
+        translate var(--duration-base) var(--ease-out-expo);
     }
   }
   @media (prefers-reduced-motion: reduce) {

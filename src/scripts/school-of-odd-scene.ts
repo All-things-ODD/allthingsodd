@@ -409,6 +409,18 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
   let sx = 0;
   let sy = 0;
 
+  // A finger swings the building round: degrees, and degrees per second.
+  // Kicked by the flick, it peaks at ~0.1 x the kick (400 deg/s at half a
+  // screen gives ~40 degrees) and is back within two seconds.
+  let orbit = 0;
+  let orbitV = 0;
+  let seenS = lean.s;
+  let prev = 0;
+  const ORBIT_KICK = 800;
+  const ORBIT_STIFF = 16;
+  const ORBIT_DAMP = 6.8;
+  const ORBIT_MAX = 70;
+
   const target = new Vector3();
   const projected = new Vector3();
   let visible = false;
@@ -428,6 +440,11 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
   const draw = (time: number) => {
     if (lost) return;
     raf = visible ? requestAnimationFrame(draw) : 0;
+    const dt = Math.max(0, Math.min(0.033, (time - prev) / 1000 || 0.016));
+    prev = time;
+    orbitV += (lean.s - seenS) * ORBIT_KICK - (orbit * ORBIT_STIFF + orbitV * ORBIT_DAMP) * dt;
+    seenS = lean.s;
+    orbit = MathUtils.clamp(orbit + orbitV * dt, -ORBIT_MAX, ORBIT_MAX);
     const p = progress();
     const q = Math.min(1, p / FLIGHT_END);
     // 0 on the flight, 1 at the doorway.
@@ -450,7 +467,8 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
       sx += (lean.x - sx) * 0.05;
       sy += (lean.y - sy) * 0.05;
       const az = MathUtils.degToRad(
-        along(q, 'az') + (Math.sin(time / 4200) * 1.4 + sx * 4) * loose,
+        // Dragging right brings the face round to the right: the camera goes left.
+        along(q, 'az') + (Math.sin(time / 4200) * 1.4 + sx * 4 - orbit) * loose,
       );
       const tilt = MathUtils.degToRad(
         Math.min(
@@ -530,6 +548,8 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
 
   new IntersectionObserver((entries) => {
     visible = entries.some((e) => e.isIntersecting);
+    // Flicks made while it was off screen are not kicks for when it returns.
+    if (visible && !raf) seenS = lean.s;
     if (visible && !raf) raf = requestAnimationFrame(draw);
   }).observe(host);
 

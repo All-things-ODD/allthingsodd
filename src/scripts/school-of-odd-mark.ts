@@ -126,6 +126,19 @@ interface Pose {
 }
 const CHANNELS = ['x', 'y', 'z', 'rx', 'ry', 'rz', 'deep'] as const;
 
+// What a finger does to the letters: a kick to the spring speeds. The springs
+// (below) peak at about 0.069 x the kick and settle in under a second.
+// Radians per second added to ry per viewport width of flick: half a screen turns a letter ~75 degrees.
+const FLICK = 38;
+// How much less the last letter turns than the first, so the flick ripples.
+const RIPPLE = 0.35;
+// A tap: towards the camera in letter heights per second (~0.5 high) and a tip on rx in radians per second (~30 degrees).
+const TAP_JUMP = 7.3;
+const TAP_TIP = 7.6;
+const CH_Z = CHANNELS.indexOf('z');
+const CH_RX = CHANNELS.indexOf('rx');
+const CH_RY = CHANNELS.indexOf('ry');
+
 interface Look {
   /** Seconds it holds. */
   hold: number;
@@ -388,11 +401,18 @@ export function mountMark(host: HTMLElement, progress: () => number) {
   let last = 0;
   let began = 0;
   let shown = false;
+  // The lean's finger totals as last seen: the difference is this frame's.
+  let seenS = lean.s;
+  let seenP = lean.p;
   const draw = (time: number) => {
     if (lost) return;
     requestAnimationFrame(draw);
     const dt = Math.min(0.033, (time - last) / 1000 || 0.016);
     last = time;
+    const flick = lean.s - seenS;
+    const tapped = lean.p !== seenP;
+    seenS = lean.s;
+    seenP = lean.p;
     if (time < ASSEMBLE_AT) return;
     began ||= time;
     const T = (time - began) / 1000;
@@ -439,6 +459,15 @@ export function mountMark(host: HTMLElement, progress: () => number) {
       // In the bar the name is always one line.
       want.x += MathUtils.lerp(piece.bx, piece.lx, d);
       want.y += piece.by * (1 - d);
+      // A finger kicks the springs; seated in the bar the name stays readable.
+      const kick = (k: number, dv: number) => (piece.v[k] = (piece.v[k] ?? 0) + dv * loose);
+      if (flick) kick(CH_RY, flick * FLICK * (1 - (RIPPLE * i) / Math.max(1, n - 1)));
+      if (tapped) {
+        // Letters a touch staggered in size (golden-ratio steps, 0.8 to 1.2).
+        const size = 0.8 + 0.4 * ((i * 0.618) % 1);
+        kick(CH_Z, TAP_JUMP * size);
+        kick(CH_RX, TAP_TIP * size);
+      }
       CHANNELS.forEach((c, k) => {
         const v = (piece.v[k] ?? 0) + ((want[c] - piece[c]) * 42 - (piece.v[k] ?? 0) * 9.5) * dt;
         piece.v[k] = v;
