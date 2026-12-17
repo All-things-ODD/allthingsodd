@@ -28,12 +28,20 @@
         location.reload();
       };
       tall.addEventListener('change', turn);
-      setTimeout(function () {
+      // Module scripts are deferred: they have run by DOMContentLoaded, and
+      // start() sets data-sod-ready synchronously. A timer gave up on slow
+      // phones that were only still downloading.
+      var check = function () {
         if (d.hasAttribute('data-sod-ready')) return;
         // The scripts never came up: the page is plain now, so it stays put.
         d.classList.remove('sod-js');
         tall.removeEventListener('change', turn);
-      }, 4000);
+      };
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () {
+          setTimeout(check, 0);
+        });
+      } else check();
     }
   } catch (e) {
     d.classList.remove('sod-js');

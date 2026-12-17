@@ -203,6 +203,7 @@
     "scroll": "Scroll",
     "clock": "Helsinki",
     "dayLeft": "{n} day left",
-    "daysLeft": "{n} days left"
+    "daysLeft": "{n} days left",
+    "tilt": "Tilt me"
   }
 }

@@ -127,8 +127,14 @@ const drops = Array.from({ length: 10 }, () => {
     <div class="sod-open" data-scrub="pin">
       <section class="sod-hero" aria-label={nav.name} data-video-stage>
         <img data-video-poster src={film.poster} alt={film.alt} width="1280" height="720" />
-        <video data-autoplay-video muted loop playsinline preload="none" data-src={film.src}
-        ></video>
+        <video
+          data-autoplay-video
+          data-sod-lean
+          muted
+          loop
+          playsinline
+          preload="none"
+          data-src={film.src}></video>
         <div class="sod-hero-in">
           <p class="sod-mono sod-hero-top">
             <span>{bar.right}</span>
@@ -163,6 +169,7 @@ const drops = Array.from({ length: 10 }, () => {
             </p>
             {ticker.slice(1).map((t) => <span class="sod-dead-cell">{t}</span>)}
             <span class="sod-dead-cell sod-scrollhint" aria-hidden="true">{hud.scroll}</span>
+            <button type="button" class="sod-mono sod-tilt" data-sod-tilt hidden>{hud.tilt}</button>
           </div>
         </div>
       </section>
@@ -788,6 +795,37 @@ const drops = Array.from({ length: 10 }, () => {
       background-position: bottom;
     }
   }
+  /* iPhones only, and only until it is tapped: Safari asks for the tilt sensor
+     from a tap, never from the page. The script un-hides it. */
+  .sod-tilt {
+    flex: none;
+    align-self: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    margin-left: auto;
+    padding: var(--space-3) var(--space-6);
+    border: 1px solid var(--color-paper);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--color-paper);
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast),
+      color var(--duration-fast);
+  }
+  .sod-tilt:hover,
+  .sod-tilt:focus-visible {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .sod-tilt[hidden] {
+    display: none;
+  }
+  /* The bar is one row and cuts off its last cells. While the pill is there
+     the ticker cells give way, so an iPad never clips the pill. */
+  .sod-deadbar:has(.sod-tilt:not([hidden])) .sod-dead-cell:not(.sod-scrollhint) {
+    display: none;
+  }
 
   /* ---------- Brief: what lies under the film ---------- */
   .sod-brief {
@@ -818,9 +856,22 @@ const drops = Array.from({ length: 10 }, () => {
   /* The curtain: film and brief share one cell of a tall wrapper. The film
      scrolls away as it would anyway; the brief stays pinned underneath it,
      and its words light up with the scroll that follows. */
+  /* When a phone's toolbar slides away, the screen grows past the pinned
+     brief and a strip of this wrapper shows under it. The strip follows what
+     sits above it: ink under the film at the very top (p under 0.002, about
+     4px of scroll), paper once the film starts lifting off the brief, and ink
+     again once the stain has reached the brief's bottom edge (p 0.53 on a
+     phone, a little later on wider screens). Each ink layer's height is 0% or
+     100%, so every switch is a step, not a fade. */
   :global(html.sod-js) .sod-open {
     display: grid;
     height: 340svh;
+    background:
+      linear-gradient(var(--swatch-ink) 0 0) 0 0 / 100%
+        calc(clamp(0, (0.002 - var(--p, 0)) * 1000, 1) * 100%) no-repeat,
+      linear-gradient(var(--swatch-ink) 0 0) 0 0 / 100%
+        calc(clamp(0, (var(--p, 0) - 0.53) * 1000, 1) * 100%) no-repeat,
+      var(--swatch-paper);
   }
   :global(html.sod-js) .sod-hero,
   :global(html.sod-js) .sod-brief {
@@ -837,6 +888,18 @@ const drops = Array.from({ length: 10 }, () => {
     transform: translateY(calc(var(--p, 0) * 55svh)) scale(1.04);
     /* The name lands in the dark; then the film opens behind it. */
     animation: sod-iris 1.9s var(--ease-out-expo) 2.35s backwards;
+  }
+  /* On a phone the film slides against the tilt: the engine writes the lean
+     (-1 to 1) on it. Its own 1.04 scale leaves 2% each side; the 1.6% fits. */
+  @media (hover: none) and (pointer: coarse) {
+    :global(html.sod-js) .sod-hero > video {
+      translate: calc(var(--sod-lx, 0) * -1.6%) calc(var(--sod-ly, 0) * -1.6%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.sod-js) .sod-hero > video {
+      translate: none;
+    }
   }
   @keyframes sod-iris {
     from {
@@ -1193,6 +1256,27 @@ const drops = Array.from({ length: 10 }, () => {
   .sod-face:hover .sod-face-pic img {
     filter: none;
     transform: scale(1.03);
+  }
+  /* A touch screen has no hover: each portrait is grey until it rises into
+     view, then takes its colour, after its own rise. */
+  @media (hover: none) {
+    .sod-face-pic img {
+      filter: none;
+    }
+    :global(html.sod-js) .sod-face-pic img {
+      filter: grayscale(1) contrast(1.08);
+    }
+    :global(html.sod-js) .sod-face.is-in .sod-face-pic img {
+      filter: none;
+      transition:
+        filter var(--duration-slow) calc(var(--d) + 0.9s),
+        transform var(--duration-slow) var(--ease-out-expo);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.sod-js) .sod-face.is-in .sod-face-pic img {
+      transition: none;
+    }
   }
   .sod-face-pic span {
     font: 400 var(--sod-big) / 1 var(--font-display);

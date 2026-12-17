@@ -14,9 +14,11 @@
 
   All of it runs only under `html.sod-js`, which the inline script at the top
   of the page adds when motion is allowed. That script removes the class again
-  if this module has not set `data-sod-ready` within four seconds, so a failed
-  bundle leaves a plain, readable page (design-system rule 5).
+  if this module has not set `data-sod-ready` once the page has loaded, so a
+  failed bundle leaves a plain, readable page (design-system rule 5).
 */
+
+import { askTilt, canAskTilt, lean, startLean } from './school-of-odd-lean';
 
 const root = document.documentElement;
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
@@ -30,6 +32,18 @@ interface Scrub {
 
 function start() {
   root.setAttribute('data-sod-ready', '');
+  startLean();
+
+  // iOS keeps the tilt sensor behind a tap: the pill asks, then goes, whatever
+  // the answer. Android and desktop never see it.
+  const tiltPill = document.querySelector<HTMLButtonElement>('[data-sod-tilt]');
+  if (tiltPill && canAskTilt()) {
+    tiltPill.hidden = false;
+    const done = () => {
+      tiltPill.hidden = true;
+    };
+    tiltPill.addEventListener('click', () => void askTilt().then(done, done));
+  }
 
   const bar = document.querySelector<HTMLElement>('.sod-bar');
   const scrubs: Scrub[] = [...document.querySelectorAll<HTMLElement>('[data-scrub]')].map((el) => ({
@@ -48,7 +62,9 @@ function start() {
   // page glides to it, the way the reference pages scroll. Touch scrolls natively.
   // ponytail: the page is the only scroller; a nested scrolling box would need a pass-through.
   const fine = window.matchMedia('(pointer: fine)').matches;
-  const ease = fine ? 0.2 : 0.12;
+  // Each frame closes a fifth of the gap at 60 Hz, and the same share per
+  // second at any other rate.
+  let prev = 0;
   let pos = window.scrollY;
   let goal = pos;
   let gliding = 0;
@@ -111,8 +127,15 @@ function start() {
     requestAnimationFrame(land);
   };
 
-  const frame = () => {
+  const frame = (now = performance.now()) => {
     raf = 0;
+    // A direct call (after again()) or a restart after a pause has no real
+    // frame time to measure.
+    let dt = now - prev;
+    prev = now;
+    if (dt < 4 || dt > 50) dt = 16.67;
+    // A mouse keeps its per-frame 0.2; a finger's is the same pull at any refresh rate.
+    const ease = fine ? 0.2 : 1 - Math.pow(1 - 0.2, dt / 16.67);
     const vh = window.innerHeight;
     const barH = bar?.offsetHeight ?? 0;
     let moving = false;
@@ -147,9 +170,12 @@ function start() {
     if (readout) readout.textContent = String(Math.round(page * 100)).padStart(3, '0');
     speed += (((window.scrollY - lastY) / vh) * 9 - speed) * 0.14;
     lastY = window.scrollY;
-    const lean = Math.abs(speed) < 0.002 ? 0 : Math.max(-1, Math.min(1, speed));
-    root.style.setProperty('--sod-v', lean.toFixed(3));
-    if (lean !== 0) moving = true;
+    // The loop runs on until this is back at 0, so the pitch it feeds the
+    // scenes does not stay stuck after the scrolling stops.
+    const pitch = Math.abs(speed) < 0.002 ? 0 : Math.max(-1, Math.min(1, speed));
+    lean.v = pitch;
+    root.style.setProperty('--sod-v', pitch.toFixed(3));
+    if (pitch !== 0) moving = true;
     if (moving) raf = requestAnimationFrame(frame);
   };
   const kick = () => {

@@ -1295,6 +1295,8 @@ const pages = defineCollection({
           // `{n}` is the number of days to the deadline.
           dayLeft: z.string(),
           daysLeft: z.string(),
+          // The pill on iPhones that asks to use the tilt sensor; it appears only there.
+          tilt: z.string(),
         }),
         foot: z.object({ name: z.string(), links: z.array(linkCta) }),
         notes: z.array(z.string()),

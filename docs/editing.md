@@ -106,7 +106,8 @@ high-level notes:
   is the header (`bar.apply` is an email link until there is an application
   form); `film` the hero film; `ticker` the strip under it, where `{deadline}`
   becomes `deadline` (so does the one in `steps.cta.line`), and `deadlineIso`
-  is the date the "days left" count runs to (`hud.dayLeft`/`hud.daysLeft`);
+  is the date the "days left" count runs to (`hud.dayLeft`/`hud.daysLeft`; `hud.tilt` is the pill
+  that asks iPhones to use the tilt sensor, shown only there);
   `brief` the sentence that appears as you scroll; `backers` the funders, the
   host and the people (`backers.people`: add a face only once that person has
   said yes, and a portrait needs its credit entry); `steps` the numbered

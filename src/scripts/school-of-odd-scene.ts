@@ -50,6 +50,7 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { lean, touch } from './school-of-odd-lean';
 import { setLine } from './school-of-odd-type';
 
 const INK = 0x0e090b;
@@ -313,7 +314,7 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
   const small = window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
   const renderer = new WebGLRenderer({
     canvas,
-    antialias: !small,
+    antialias: true,
     powerPreference: 'high-performance',
   });
   // 1.5 is where the scan stops looking sharper and the frame rate still holds.
@@ -404,21 +405,9 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
   // The lines at the foot are set in the display face: measured again once it is in.
   void document.fonts.ready.then(resize);
 
-  // Pointer leans the camera a few degrees (mouse only).
-  let px = 0;
-  let py = 0;
+  // The lean (a mouse, or a phone's tilt) turns the camera a few degrees.
   let sx = 0;
   let sy = 0;
-  if (!small) {
-    window.addEventListener(
-      'pointermove',
-      (e) => {
-        px = (e.clientX / window.innerWidth) * 2 - 1;
-        py = (e.clientY / window.innerHeight) * 2 - 1;
-      },
-      { passive: true },
-    );
-  }
 
   const target = new Vector3();
   const projected = new Vector3();
@@ -427,7 +416,17 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
   let shownAlt = '';
   let rolling = false;
 
+  // A lost context cannot be drawn to: the poster shows, and the loop stops.
+  let lost = false;
+  renderer.domElement.addEventListener('webglcontextlost', () => {
+    lost = true;
+    cancelAnimationFrame(raf);
+    raf = 0;
+    host.setAttribute('data-scene-state', 'poster');
+  });
+
   const draw = (time: number) => {
+    if (lost) return;
     raf = visible ? requestAnimationFrame(draw) : 0;
     const p = progress();
     const q = Math.min(1, p / FLIGHT_END);
@@ -448,12 +447,17 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
     if (walk <= 0) {
       // The sway and the lean settle as the camera lines up with the door.
       const loose = 1 - MathUtils.smoothstep(q, 0.8, 1);
-      sx += (px - sx) * 0.05;
-      sy += (py - sy) * 0.05;
+      sx += (lean.x - sx) * 0.05;
+      sy += (lean.y - sy) * 0.05;
       const az = MathUtils.degToRad(
         along(q, 'az') + (Math.sin(time / 4200) * 1.4 + sx * 4) * loose,
       );
-      const tilt = MathUtils.degToRad(Math.min(88, Math.max(4, along(q, 'el') - sy * 2 * loose)));
+      const tilt = MathUtils.degToRad(
+        Math.min(
+          88,
+          Math.max(4, along(q, 'el') - sy * 2 * loose - (touch ? lean.v : 0) * 3 * loose),
+        ),
+      );
       dist = along(q, 'dist');
       target.set(along(q, 'x'), along(q, 'y'), along(q, 'z'));
       camera.position.set(

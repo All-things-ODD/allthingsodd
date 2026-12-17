@@ -35,6 +35,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { lean, touch } from './school-of-odd-lean';
 import { setLine } from './school-of-odd-type';
 
 const PAPER = 0xe2dfde;
@@ -332,8 +333,16 @@ export function mountMark(host: HTMLElement, progress: () => number) {
   let rise = line.width * 0.2;
   let fit = '';
   const layout = () => {
-    fullW = document.documentElement.clientWidth || 1;
-    fullH = window.innerHeight || 1;
+    const w = document.documentElement.clientWidth || 1;
+    const h = window.innerHeight || 1;
+    // On a phone the toolbar sliding in or out changes only the height, and by a
+    // little: the canvas keeps the size it has (it is see-through, so a strip
+    // it no longer covers shows just the film) and nothing is reallocated.
+    // A new width, or a big change of height (turning, the keyboard), lays out
+    // again.
+    if (touch && w === fullW && Math.abs(h - fullH) < fullH * 0.25) return;
+    fullW = w;
+    fullH = h;
     camera.aspect = fullW / fullH;
     const stack = camera.aspect < 0.9;
     for (const p of pieces) {
@@ -357,17 +366,12 @@ export function mountMark(host: HTMLElement, progress: () => number) {
   window.addEventListener('resize', layout);
   layout();
 
-  let px = 0;
-  let py = 0;
-  window.addEventListener(
-    'pointermove',
-    (e) => {
-      if (e.pointerType !== 'mouse') return;
-      px = (e.clientX / window.innerWidth) * 2 - 1;
-      py = (e.clientY / window.innerHeight) * 2 - 1;
-    },
-    { passive: true },
-  );
+  // A lost context cannot be drawn to: the heading shows again, and the loop stops.
+  let lost = false;
+  canvas.addEventListener('webglcontextlost', () => {
+    lost = true;
+    host.setAttribute('data-mark-state', 'fallback');
+  });
 
   // Which look a moment falls in, and how far into it.
   const at = (seconds: number) => {
@@ -385,6 +389,7 @@ export function mountMark(host: HTMLElement, progress: () => number) {
   let began = 0;
   let shown = false;
   const draw = (time: number) => {
+    if (lost) return;
     requestAnimationFrame(draw);
     const dt = Math.min(0.033, (time - last) / 1000 || 0.016);
     last = time;
@@ -405,7 +410,9 @@ export function mountMark(host: HTMLElement, progress: () => number) {
         renderer.setSize(box.width, box.height, false);
         camera.setViewOffset(fullW, fullH, box.left, box.top, box.width, box.height);
       } else {
-        canvas.style.cssText = '';
+        // Its CSS box is the size of its drawing buffer and its projection,
+        // not the window's: they stay one thing when the toolbar moves.
+        canvas.style.cssText = `width:${fullW}px;height:${fullH}px`;
         renderer.setSize(fullW, fullH, false);
         camera.clearViewOffset();
       }
@@ -457,8 +464,10 @@ export function mountMark(host: HTMLElement, progress: () => number) {
     for (const m of edges) m.opacity += (look.line - m.opacity) * k;
     // Seated, it turns less: it has to stay readable at the size of a label.
     const calm = 1 - 0.85 * d;
-    const tx = (look.tilt[0] + Math.sin(T * 0.23) * 0.06 + py * 0.16) * calm;
-    const ty = (look.tilt[1] + Math.sin(T * 0.31) * 0.12 + px * 0.3) * calm;
+    const tx =
+      (look.tilt[0] + Math.sin(T * 0.23) * 0.06 + lean.y * 0.16 + (touch ? lean.v : 0) * 0.18) *
+      calm;
+    const ty = (look.tilt[1] + Math.sin(T * 0.31) * 0.12 + lean.x * 0.3) * calm;
     group.rotation.x += (tx - group.rotation.x) * k;
     group.rotation.y += (ty - group.rotation.y) * k;
 

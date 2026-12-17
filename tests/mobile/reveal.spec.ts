@@ -104,12 +104,18 @@ test.describe('reveal system (normal motion)', () => {
         [selector, share] as const,
       );
 
+    // CI's WebKit draws WebGL in software, so the first frames after the mark
+    // mounts can block the page for seconds: the polls get room for that.
     await expect
-      .poll(() => dimmest('.sod-brief .sod-w', 0.9), { message: 'the brief stays dark in view' })
+      .poll(() => dimmest('.sod-brief .sod-w', 0.9), {
+        message: 'the brief stays dark in view',
+        timeout: 30_000,
+      })
       .toBeGreaterThan(0.99);
     await expect
       .poll(() => dimmest('.sod-space-top, .sod-space-foot, .sod-beat-h', 0.03), {
         message: 'the closing frame stays empty',
+        timeout: 30_000,
       })
       .toBeGreaterThan(0.99);
 
@@ -180,6 +186,57 @@ test.describe('reveal system (normal motion)', () => {
     expect(await spare(), 'the apply line is wider than its card at 320px').toBeGreaterThanOrEqual(
       0,
     );
+  });
+
+  test('/school-of-odd — a tilt leans the page, and a flip does not throw it', async ({ page }) => {
+    await page.goto('/school-of-odd/');
+    await page.waitForLoadState('load');
+    const scrubbed = await page.evaluate(() =>
+      document.documentElement.classList.contains('sod-js'),
+    );
+    test.skip(!scrubbed, 'the plain page has no lean');
+    // Where tilt needs a tap (iOS), or the browser has no sensor, there is
+    // nothing to dispatch to.
+    const listens = await page.evaluate(
+      () =>
+        typeof DeviceOrientationEvent === 'function' &&
+        typeof (DeviceOrientationEvent as unknown as { requestPermission?: unknown })
+          .requestPermission !== 'function' &&
+        matchMedia('(hover: none) and (pointer: coarse)').matches,
+    );
+    test.skip(!listens, 'no tilt sensor that answers without a tap');
+
+    // WebKit will not construct a DeviceOrientationEvent from a script, so the
+    // reading rides on a plain event: the page reads only beta and gamma.
+    // Each reading moves both angles by the same amount, because which of
+    // them is "sideways" depends on the screen's angle, and an emulated phone
+    // in desktop WebKit can report its screen as turned.
+    const tilt = (deg: number) =>
+      page.evaluate(
+        (d) =>
+          window.dispatchEvent(
+            Object.assign(new Event('deviceorientation'), { alpha: 0, beta: 45 + d, gamma: d }),
+          ),
+        deg,
+      );
+    // How far the page leans, whichever way.
+    const leant = () =>
+      page.evaluate(() => {
+        const el = document.querySelector<HTMLElement>('[data-sod-lean]')!;
+        const read = (name: string) => Number(el.style.getPropertyValue(name)) || 0;
+        return Math.hypot(read('--sod-lx'), read('--sod-ly'));
+      });
+
+    // The first reading is "level"; the second leans from it.
+    await tilt(0);
+    await tilt(15);
+    await expect.poll(leant, { message: 'a tilt does not move the lean' }).toBeGreaterThan(0.1);
+    const leaning = await leant();
+
+    // A jump of seventy degrees is the phone flipping, not a lean: it is the
+    // new "level", so the lean eases back and never past where it was.
+    await tilt(85);
+    await expect.poll(leant, { message: 'a flip threw the lean' }).toBeLessThanOrEqual(leaning);
   });
 
   test('/school-of-odd — turned on its side, it starts again plain', async ({ page }) => {
