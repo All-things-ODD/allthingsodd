@@ -14,8 +14,8 @@ const { social } = site.data;
 ---
 
 <Layout
-  title="Order confirmation — ODDference 2027"
-  description="Your ODDference 2027 order confirmation."
+  title="Order confirmation — ODDference"
+  description="Your ODDference order confirmation."
   noindex
 >
   <section class="tixf-page">
@@ -28,7 +28,7 @@ const { social } = site.data;
            (tests/visual/pages.spec.ts) the same way a real duplicate would —
            and there's only ever one real heading role on this page regardless
            of state, so one element is the more accurate markup anyway. -->
-      <span class="eyebrow">ODDference · 2027</span>
+      <span class="eyebrow">ODDference</span>
       {
         /* Not empty. This h1 shipped with no content at all, so a reader
            whose JavaScript failed — or a screen reader arriving before
@@ -55,8 +55,8 @@ const { social } = site.data;
           >. We've emailed you a confirmation with your receipt.
         </p>
         <p>
-          Your official event ticket and event info will arrive by email no later than one month
-          before the event, by 22 March 2027.
+          ODDference moves to spring 2028. Date and venue to be announced. Questions about your
+          ticket: <a href="mailto:hello@oddfest.co">hello@oddfest.co</a>.
         </p>
         <p>
           In the meantime, <a href="#newsletter">sign up to our newsletter</a> and follow us on {
@@ -74,7 +74,7 @@ const { social } = site.data;
 
       <div id="tixfFailed" class="tixf-state" hidden>
         <p id="tixfFailedMessage"></p>
-        <Pill href="/tickets/">Back to tickets</Pill>
+        <Pill href="/oddference/">Back to ODDference</Pill>
       </div>
 
       <div id="tixfTimeout" class="tixf-state" hidden>
@@ -89,7 +89,7 @@ const { social } = site.data;
           We could not find this order. If you just completed a purchase, your confirmation is in
           your email. Not there? <a href="mailto:hello@oddfest.co">Contact us</a>.
         </p>
-        <Pill href="/tickets/">Back to tickets</Pill>
+        <Pill href="/oddference/">Back to ODDference</Pill>
       </div>
     </div>
   </section>
@@ -124,7 +124,7 @@ const { social } = site.data;
   .tixf-state a:not(.pill) {
     color: var(--color-paper);
   }
-  /* "Back to tickets" sat flush under its paragraph. inline-block so the
+  /* "Back to ODDference" sat flush under its paragraph. inline-block so the
      top margin applies to the bare link. */
   /* :global — Pill renders in its own scope, not this page's. */
   .tixf-state :global(.pill) {

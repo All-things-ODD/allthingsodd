@@ -1123,11 +1123,9 @@ const pages = defineCollection({
             items: z.array(z.object({ name: z.string(), logo: image() })),
           })
           .optional(),
-        ticketsHeading: z.string(),
-        // The 2027 speaker cloud's words (2026-12-02). The names are not here:
-        // they are `lineup.speakers` in oddference-speakers.json, the one list
-        // of speakers who have said yes, so the two pages cannot disagree.
-        lineupIntro: z.object({ eyebrow: z.string(), headline: z.string(), more: z.string() }),
+        // The page's one ask since 2026-12-15 (ODDference moved to 2028):
+        // the words above the sign-up form.
+        interest: z.object({ eyebrow: z.string(), headline: z.string(), body: z.string() }),
         // Kept for a real future 2027 programme (ProgrammeList is exactly
         // what it'll need) — ships empty, same "don't invent it" rule as
         // oddfest.examples. Not rendered while empty.
@@ -1158,12 +1156,6 @@ const pages = defineCollection({
             }),
           )
           .optional(),
-        // The active Blind Bird ticket only — ships with exactly one tier.
-        // No invented checkout URL (see oddference.json's own comment on
-        // each tier's href); the future Early Bird/Standard/Late ladder
-        // stays out of both the content and this array until it's live.
-        tickets: z.array(pricingTier).optional(),
-        partnershipCta: cta,
         // The page's FAQ (2026-09-11), same `faqItem` shape and same
         // FAQList component ODDfest and ODDspace use. Answers are held to
         // the same standard as the rest of this file: only what is actually
@@ -1215,98 +1207,6 @@ const pages = defineCollection({
       // extend (not worth forking the base type over); they're no longer
       // rendered on this specific page — don't be surprised editing one of
       // them has no visible effect here.
-      // /oddference/speakers/ — the speakers' own home page (2026-11-25):
-      // welcome, the speaker form, the brief, who else is coming, the venue,
-      // what will appear here later and the team. Shared by link, noindex.
-      // The hero video, rails and the brief itself are read from
-      // oddference.json, so they never drift from the public page.
-      z.object({
-        _template: z.literal('oddference-speakers'),
-        seo,
-        hero: z.object({
-          sub: z.string(),
-          meta: z.string(),
-          primaryCta: linkCta,
-          secondaryCta: linkCta,
-        }),
-        welcome: sectionIntro,
-        form: z.object({
-          eyebrow: z.string(),
-          headline: z.string(),
-          body: z.string(),
-          cta: linkCta,
-        }),
-        brief: z.object({
-          eyebrow: z.string(),
-          questionsHeadline: z.string(),
-          questionsNote: z.string(),
-        }),
-        lineup: z.object({
-          eyebrow: z.string(),
-          headline: z.string(),
-          note: z.string(),
-          speakers: z.array(
-            featureCard.extend({
-              link: z.object({ label: z.string(), href: z.string().url() }).optional(),
-              // The front of the speaker's card on /oddference: their most
-              // telling title. `body` is the back. Both come from the speaker
-              // form (Aki's "ODDference 2027 Speaker … Assets Form") where
-              // the speaker filled it in.
-              // Speaker roles must read like natural language, never as
-              // dot-separated keyword stacks. This is a build-time contract:
-              // a future content edit with these glyphs fails validation.
-              tag: z.string().refine((value) => !/[\u00b7\u2022\u2219\u22c5]/u.test(value), {
-                message: 'Speaker roles must use words, commas or "and", not separator dots',
-              }),
-              // Public sales-page editorial framing, not confirmed session titles.
-              // Four of the six speakers (Tim, Ida, Ada, Elsa) have submitted
-              // first-person source information in the official responses
-              // sheet as of 2026-12-03. Henry and Ferdinando have not yet
-              // responded there; preserve only separately published facts.
-              publicHook: z.string().optional(),
-              publicBio: z.string().optional(),
-              // Their own headshot from the speaker form. No photo yet = a
-              // typographic card.
-              image: image().optional(),
-            }),
-          ),
-        }),
-        pastStage: z.object({ eyebrow: z.string(), headline: z.string() }),
-        photos: z.object({ eyebrow: z.string(), headline: z.string(), items: z.array(plainPhoto) }),
-        venuePhotos: z.object({
-          eyebrow: z.string(),
-          headline: z.string(),
-          credit: z.string(),
-          items: z.array(plainPhoto),
-        }),
-        venue: z.object({
-          eyebrow: z.string(),
-          headline: z.string(),
-          body: z.string(),
-          cards: z.array(featureCard),
-          cta: linkCta,
-        }),
-        coming: z.object({
-          eyebrow: z.string(),
-          headline: z.string(),
-          body: z.string(),
-          cards: z.array(featureCard),
-        }),
-        team: z.object({
-          eyebrow: z.string(),
-          headline: z.string(),
-          body: z.string(),
-          people: z.array(
-            z.object({
-              name: z.string(),
-              role: z.string(),
-              email: z.string(),
-              linkedin: z.string().url().optional(),
-            }),
-          ),
-          general: z.object({ label: z.string(), email: z.string() }),
-        }),
-      }),
       // /oddtheatre/ — ODDfest 2027's closing night, a hidden draft page
       // (2026-12-02): `noindex`, out of the nav and out of the sitemap, shared
       // by link. Copy is the 2.12 brief verbatim; every "⚑" in it is a draft

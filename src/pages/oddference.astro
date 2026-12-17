@@ -1,4 +1,9 @@
 ---
+// 2026-12-15 (Ronny): ODDference 2027 is not held; it returns in 2028. The
+// page now has one ask, sign up your interest (POST /api/interest, own source
+// tag; the newsletter is an optional, unticked box beside it). The 2027 lineup cards, ticket ladder, partner band, programme slot
+// and Event JSON-LD were removed; they are in git history.
+//
 // Restructured 2026-09-11 at Ronny's direct request, to the sections he
 // specified — the same treatment /oddspace got the same day — and cut down
 // on 2026-09-17 ("fewer things, shown better"):
@@ -44,15 +49,12 @@
 import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
-import { oddference2027 } from '../components/media/structured-data';
 import SubpageFrame from '../components/sections/SubpageFrame.astro';
 import AftermovieFeature from '../components/sections/AftermovieFeature.astro';
 import FullbleedVideoHero from '../components/sections/FullbleedVideoHero.astro';
 import SectionIntro from '../components/sections/SectionIntro.astro';
-import FeatureGrid from '../components/sections/FeatureGrid.astro';
-import PricingGrid from '../components/sections/PricingGrid.astro';
 import FAQList from '../components/sections/FAQList.astro';
-import Pill from '../components/primitives/Pill.astro';
+import NewsletterForm from '../components/primitives/NewsletterForm.astro';
 import oddferenceWordmark from '../assets/logos/oddference-wordmark.svg';
 import experienceDance from '../assets/oddfest-2026/aerial-duo.jpg';
 import experienceFormat from '../assets/oddference/experience-debate-in-dark.webp';
@@ -65,46 +67,17 @@ const page = entry.data;
 if (!page.heroMedia.video || !page.heroMedia.poster)
   throw new Error('oddference.json is missing required fullbleed-video hero fields');
 
-// One list of speakers who have said yes: the speakers' page owns it.
-const hub = await getEntry('pages', 'oddference-speakers');
-if (!hub || hub.data._template !== 'oddference-speakers')
-  throw new Error('oddference-speakers.json content entry missing or malformed');
-const lineup = hub.data.lineup.speakers;
-// Explicit per-portrait framing. Unlike the earlier card-level CSS variables,
-// each image now receives its crop directly, which is straightforward to
-// verify in the rendered markup. These values refer to the current source
-// images and should be rechecked whenever a speaker supplies a new portrait.
-const speakerPortraits: Record<string, { focus: string; zoom: number }> = {
-  // Art direction based on the actual source portraits, not a shared centre crop.
-  // Henry uses the wider supplied original, with a little extra headroom.
-  'Henry De Sio': { focus: '55% 0%', zoom: 1 },
-  // Wider stage portrait: centre Tim's face, preserving space above his head.
-  'Tim Leberecht': { focus: '37% 35%', zoom: 1.08 },
-  'Ada Parris': { focus: '49% 0%', zoom: 1 },
-  'Petteri Masalin': { focus: '56% 20%', zoom: 1.10 },
-  // Keep the little figure beside Ferdinando's head in the composition.
-  'Ferdinando Buscema': { focus: '44% 80%', zoom: 1.18 },
-  'Ida Faldbakken': { focus: '37% 25%', zoom: 1.12 },
-  'Sam Bompas': { focus: '54% 40%', zoom: 1.15 },
-  'Elsa Saisio': { focus: '20% 0%', zoom: 1 },
-};
 const pastSpeakers = page.speakers ?? [];
 
-// Page-level JSON-LD (2026-12-02); see components/media/structured-data.ts.
-const siteUrl = Astro.site?.toString().replace(/\/$/, '') ?? '';
-const structuredData = [oddference2027(siteUrl, page.seo.description, page.seo.ogImage)];
+// The newsletter link the footer uses, so the no-JS fallback goes to the same place.
+const site = await getEntry('site', 'global');
+const newsletterHref = site?.data.newsletterHref ?? '/';
 ---
 
-<Layout
-  title={page.seo.title}
-  description={page.seo.description}
-  ogImage={page.seo.ogImage}
-  structuredData={structuredData}
->
+<Layout title={page.seo.title} description={page.seo.description} ogImage={page.seo.ogImage}>
   <SubpageFrame slug={page._slug} railLeft={page.railLeft} railRight={page.railRight}>
     <!-- 1. Hero: ODDference mark + a short positioning line (the page's one
-         h1), and Get your ticket / Partner with ODDference right in the
-         hero. `frame="space"` matches ODDspace's hero proportions — see the
+         h1), and one button: Sign up your interest. `frame="space"` matches ODDspace's hero proportions — see the
          file header and FullbleedVideoHero.astro's `frame` prop. -->
     {
       /* `page.eyebrow` ("ODDference · 2027") is deliberately not passed:
@@ -118,12 +91,11 @@ const structuredData = [oddference2027(siteUrl, page.seo.description, page.seo.o
       video={page.heroMedia.video}
       poster={page.heroMedia.poster}
       sub={page.title}
-      support="A two-day conference exploring what business and society can learn from art, culture and the creative industries."
+      support={page.heroSupport}
       meta={page.meta}
       logo={oddferenceWordmark}
       logoAlt="ODDference"
       primaryCta={page.primaryCta}
-      secondaryCta={page.secondaryCta}
       accent="signal"
       frame="space"
     />
@@ -145,10 +117,13 @@ const structuredData = [oddference2027(siteUrl, page.seo.description, page.seo.o
       <div class="wrap">
         <header class="oddc-experience-heading">
           <span class="eyebrow">The experience</span>
-          <h2 id="oddc-experience-title">What happens when a conference meets a creative festival?</h2>
+          <h2 id="oddc-experience-title">
+            What happens when a conference meets a creative festival?
+          </h2>
           <p>
             Big ideas are only the beginning. Over two days, talks and discussions meet artistic
-            experiences, unexpected formats and conversations between people whose worlds rarely meet.
+            experiences, unexpected formats and conversations between people whose worlds rarely
+            meet.
           </p>
         </header>
         <div class="oddc-experience-grid">
@@ -163,8 +138,8 @@ const structuredData = [oddference2027(siteUrl, page.seo.description, page.seo.o
             <div class="oddc-experience-card-copy">
               <h3>Learn by experiencing</h3>
               <p>
-                You can't understand creative practice from slides alone. Encounter artistic ways
-                of thinking and making through experiences that bring ideas to life.
+                You can't understand creative practice from slides alone. Encounter artistic ways of
+                thinking and making through experiences that bring ideas to life.
               </p>
             </div>
           </article>
@@ -179,8 +154,8 @@ const structuredData = [oddference2027(siteUrl, page.seo.description, page.seo.o
             <div class="oddc-experience-card-copy">
               <h3>Break the usual script</h3>
               <p>
-                More than a succession of keynotes and panels. We're creating room for
-                unexpected formats, creative interventions and moments of discovery.
+                More than a succession of keynotes and panels. We're creating room for unexpected
+                formats, creative interventions and moments of discovery.
               </p>
             </div>
           </article>
@@ -195,80 +170,15 @@ const structuredData = [oddference2027(siteUrl, page.seo.description, page.seo.o
             <div class="oddc-experience-card-copy">
               <h3>Meet outside your bubble</h3>
               <p>
-                Meet artists, entrepreneurs, cultural thinkers and leaders from across business and society.
-                The people you encounter are as much a part of ODDference as the people on stage.
+                Meet artists, entrepreneurs, cultural thinkers and leaders from across business and
+                society. The people you encounter are as much a part of ODDference as the people on
+                stage.
               </p>
             </div>
           </article>
         </div>
       </div>
     </section>
-
-    {
-      /* 2b. ODDference 2027, confirmed so far, as cards (2026-12-02, Ronny):
-         the front shows the speaker's photo, name and role only.
-         The back holds the editorial question, short introduction and link.
-         Desktop cards turn on hover or focus; mobile cards reveal their
-         back on tap without 3D mirroring. Speaker-facing biographies in
-         the hub remain separate from this public editorial text. */
-      lineup.length > 0 && (
-        <section class="oddc-sub">
-          <div class="wrap flow">
-            <div class="section-head">
-              <span class="eyebrow">{page.lineupIntro.eyebrow}</span>
-              <h2>{page.lineupIntro.headline}</h2>
-            </div>
-            <ul class="spk-cards">
-              {lineup.map((s) => (
-                <li class="spk-card" tabindex="-1">
-                  <div class="spk-flip">
-                    <div class={`spk-face spk-front ${s.image ? 'has-photo' : 'no-photo'}`}>
-                      {s.image && (
-                        <div
-                          class:list={['spk-photo', { 'spk-photo--henry': s.title === 'Henry De Sio' }]}
-                          style={`--speaker-focus: ${speakerPortraits[s.title]?.focus ?? '50% 50%'}; --speaker-zoom: ${speakerPortraits[s.title]?.zoom ?? 1};`}
-                        >
-                          <Image src={s.image} alt="" width={720} />
-                        </div>
-                      )}
-                      <div class="spk-front-text">
-                        <h3 class="spk-name">{s.title.split(' ').map((word, index) => <>{index > 0 && ' '}<span>{word}</span></>)}</h3>
-                        <p class="spk-tag">{s.tag}</p>
-                      </div>
-                      <button
-                        type="button"
-                        class="spk-open"
-                        aria-label={`Read about ${s.title}`}
-                        aria-controls={`spk-details-${s.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
-                        aria-expanded="false"
-                      ></button>
-                    </div>
-                    <div
-                      class="spk-face spk-back"
-                      id={`spk-details-${s.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
-                    >
-                      <p class="spk-back-name" aria-hidden="true">
-                        {s.title}
-                      </p>
-                      {s.publicHook && <p class="spk-hook">{s.publicHook}</p>}
-                      <p class="spk-bio">{s.publicBio ?? s.body}</p>
-                      {s.link && (
-                        <a class="spk-link" href={s.link.href} target="_blank" rel="noreferrer">
-                          {s.link.label} ↗
-                        </a>
-                      )}
-                      <button type="button" class="spk-close" aria-label={`Back to ${s.title} photo`}>
-                        Back to photo
-                      </button>
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      )
-    }
 
     <!-- 3. The three selling points — major editorial blocks, not FeatureGrid
          cards: each gets real width and, where a real archive photo fits, its
@@ -335,13 +245,24 @@ const structuredData = [oddference2027(siteUrl, page.seo.description, page.seo.o
             </div>
           </div>
           {page.speakerOrganisations && page.speakerOrganisations.items.length > 0 && (
-            <div class="oddc-past-logos" role="region" aria-label="Organisations represented by ODDference 2026 speakers" tabindex="0">
+            <div
+              class="oddc-past-logos"
+              role="region"
+              aria-label="Organisations represented by ODDference 2026 speakers"
+              tabindex="0"
+            >
               <div class="oddc-past-logo-track">
                 {[false, true].map((copy) => (
                   <ul class="oddc-past-logo-list" aria-hidden={copy ? 'true' : undefined}>
                     {page.speakerOrganisations!.items.map((item) => (
                       <li>
-                        <img src={item.logo.src} alt={copy ? '' : item.name} width={item.logo.width} height={item.logo.height} loading="lazy" />
+                        <img
+                          src={item.logo.src}
+                          alt={copy ? '' : item.name}
+                          width={item.logo.width}
+                          height={item.logo.height}
+                          loading="lazy"
+                        />
                       </li>
                     ))}
                   </ul>
@@ -353,57 +274,31 @@ const structuredData = [oddference2027(siteUrl, page.seo.description, page.seo.o
       )
     }
 
-    {
-      /* The real 2027 programme, once one exists — renders nothing while
-         empty, same "don't invent it" rule as the aftermovie and partner
-         blocks below. Sits below the three themes and past-speaker banner;
-         when confirmed sessions are added, they become the key invitation
-         ahead of the tickets. */
-      page.programme && page.programme.length > 0 && (
-        <section class="oddc-sub">
-          <div class="wrap flow">
-            <div class="section-head">
-              <span class="eyebrow">Schedule</span>
-              <h2>Programme</h2>
-            </div>
-            <FeatureGrid
-              cards={page.programme.map((p, i) => ({
-                number: String(i + 1).padStart(2, '0'),
-                title: p.title,
-                body: p.description,
-              }))}
-            />
-          </div>
-        </section>
-      )
-    }
-
-    <!-- 6. Conversion: tickets + partnerships, side by side. -->
-    <section class="oddc-sub" id="tickets">
+    <!-- 5. The one ask: sign up your interest for 2028 (2026-12-15, Ronny).
+         Reuses the newsletter form component, but posts to /api/interest;
+         the newsletter is only joined if the visitor ticks the box. -->
+    <section class="oddc-sub" id="interest">
       <div class="wrap">
-        <div class="oddc-convert reveal">
-          <div class="oddc-convert-tickets flow">
-            <div class="section-head">
-              <span class="eyebrow">ODDference 2027</span>
-              <h2>{page.ticketsHeading}</h2>
-            </div>
-            {page.tickets && page.tickets.length > 0 && <PricingGrid items={page.tickets} />}
+        <div class="oddc-interest flow">
+          <div class="section-head">
+            <span class="eyebrow">{page.interest.eyebrow}</span>
+            <h2>{page.interest.headline}</h2>
           </div>
-          <div class="oddc-convert-partner">
-            <span class="eyebrow">{page.partnershipCta.eyebrow}</span>
-            <h2>{page.partnershipCta.title}</h2>
-            {page.partnershipCta.body && <p>{page.partnershipCta.body}</p>}
-            <Pill href={page.partnershipCta.href} variant="outline" magnetic>
-              {page.partnershipCta.linkLabel}
-            </Pill>
-          </div>
+          <p>{page.interest.body}</p>
+          <NewsletterForm
+            id="oddferenceInterestForm"
+            source="oddference_2028_interest"
+            newsletterHref={newsletterHref}
+            endpoint="/api/interest"
+            buttonLabel="Sign up your interest"
+            optInLabel="Also send me the ODD newsletter"
+          />
         </div>
       </div>
     </section>
 
     {
-      /* 7. The 2026 aftermovie follows the ticket and partnership conversion,
-         so it backs up the invitation rather than interrupting it. */
+      /* 6. The 2026 aftermovie, under the sign-up. */
       page.aftermovie && <AftermovieFeature {...page.aftermovie} />
     }
 
@@ -443,31 +338,6 @@ const structuredData = [oddference2027(siteUrl, page.seo.description, page.seo.o
       )
     }
   </SubpageFrame>
-  {
-    /* Re-reads price/status/benefits/CTA for the ticket cards above from the
-      ticket backend's catalog, so this marketing page cannot advertise a
-      price the storefront will not honour — see
-      src/scripts/oddference-tickets.ts. */
-  }
-  <script src="../scripts/oddference-tickets.ts"></script>
-  <script>
-    // Touch cards reveal the back on tap with no 3D transformations.
-    // The accessible open/close controls remain hidden on desktop.
-    document.querySelectorAll<HTMLElement>('.spk-card').forEach((card) => {
-      const open = card.querySelector<HTMLButtonElement>('.spk-open');
-      const close = card.querySelector<HTMLButtonElement>('.spk-close');
-      open?.addEventListener('click', () => {
-        card.classList.add('is-open');
-        open.setAttribute('aria-expanded', 'true');
-        close?.focus();
-      });
-      close?.addEventListener('click', () => {
-        card.classList.remove('is-open');
-        open?.setAttribute('aria-expanded', 'false');
-        open?.focus();
-      });
-    });
-  </script>
 </Layout>
 
 <style>
@@ -582,10 +452,22 @@ const structuredData = [oddference2027(siteUrl, page.seo.description, page.seo.o
   /* The debate photograph is genuinely dark; preserve its stage projection
      while keeping the white copy legible at the bottom of the card. */
   .oddc-experience-card--format .oddc-experience-photo::after {
-    background: linear-gradient(180deg, rgb(14 9 11 / 26%) 0%, rgb(14 9 11 / 49%) 38%, rgb(14 9 11 / 78%) 68%, rgb(14 9 11 / 95%) 100%);
+    background: linear-gradient(
+      180deg,
+      rgb(14 9 11 / 26%) 0%,
+      rgb(14 9 11 / 49%) 38%,
+      rgb(14 9 11 / 78%) 68%,
+      rgb(14 9 11 / 95%) 100%
+    );
   }
   .oddc-experience-card--connections .oddc-experience-photo::after {
-    background: linear-gradient(180deg, rgb(14 9 11 / 40%) 0%, rgb(14 9 11 / 57%) 38%, rgb(14 9 11 / 80%) 68%, rgb(14 9 11 / 94%) 100%);
+    background: linear-gradient(
+      180deg,
+      rgb(14 9 11 / 40%) 0%,
+      rgb(14 9 11 / 57%) 38%,
+      rgb(14 9 11 / 80%) 68%,
+      rgb(14 9 11 / 94%) 100%
+    );
   }
   /* Fixed-height top row keeps all three headings aligned under the
      numbers, independent of paragraph length. Previously space-between
@@ -749,346 +631,6 @@ const structuredData = [oddference2027(siteUrl, page.seo.description, page.seo.o
     }
   }
 
-  /* Speaker cards: optional hover/focus reveal on desktop; ordinary stacked
-     cards on touch devices and narrow screens, with bios always readable. */
-  .spk-cards {
-    list-style: none;
-    margin-block-end: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-grid);
-  }
-  @media (max-width: 1199px) {
-    .spk-cards {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (max-width: 640px) {
-    .spk-cards {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-  .spk-card {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    min-width: 0;
-    container-type: inline-size;
-    overflow: clip;
-  }
-  /* Both faces occupy one grid cell. The portrait ratio is the minimum
-     height, but the biography can make the row taller instead of scrolling.
-     Rotate the faces independently: a transformed scroll container inside
-     a preserve-3d parent can paint correctly yet intercept link clicks. */
-  .spk-flip {
-    position: relative;
-    display: grid;
-    /* An implicit auto column can grow to the biography's intrinsic width,
-       beyond the clipped outer card. Both faces must use the actual card width. */
-    grid-template-columns: minmax(0, 1fr);
-    width: 100%;
-    min-width: 0;
-    perspective: 1600px;
-  }
-  .spk-flip::before {
-    content: '';
-    grid-area: 1 / 1;
-    align-self: start;
-    width: 100%;
-    /* Reserve the portrait's minimum height from the column width, without
-       transferring an aspect-ratio minimum width back into the grid. */
-    padding-top: 150%;
-    pointer-events: none;
-  }
-  .spk-face {
-    grid-area: 1 / 1;
-    position: relative;
-    box-sizing: border-box;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-  .spk-front {
-    overflow: hidden;
-    transform: rotateY(0deg);
-    pointer-events: auto;
-    z-index: 1;
-    visibility: visible;
-  }
-  .spk-card:hover .spk-front,
-  .spk-card:focus-within .spk-front {
-    transform: rotateY(-180deg);
-    pointer-events: none;
-    z-index: 0;
-    visibility: hidden;
-    transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s 0.35s;
-  }
-  .spk-card:hover .spk-back,
-  .spk-card:focus-within .spk-back {
-    transform: rotateY(0deg);
-    pointer-events: auto;
-    z-index: 2;
-  }
-  /* WebKit can hit a composited image on the reverse of a rotated face.
-     Decorative photo layers must never receive pointer events. */
-  .spk-photo,
-  .spk-photo :global(img) {
-    pointer-events: none;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .spk-face,
-    .spk-card:hover .spk-front,
-    .spk-card:focus-within .spk-front {
-      transition: none;
-    }
-  }
-  /* The reverse determines the row height, but must not determine how far
-     a face is enlarged. Cap the portrait window at the original 2:3 ratio.
-     Longer cards blend the bottom of the photograph into the same ink
-     background as the rest of the front, keeping the name at the foot. */
-  .spk-front.has-photo {
-    background: var(--color-ink);
-  }
-  .spk-photo {
-    position: absolute;
-    inset: 0 0 auto;
-    height: min(100%, 150cqi);
-    overflow: hidden;
-  }
-  .spk-photo :global(img) {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: var(--speaker-focus, 50% 50%);
-    transform: scale(var(--speaker-zoom, 1));
-    transform-origin: var(--speaker-focus, 50% 50%);
-    filter: contrast(1.05) saturate(1.05);
-  }
-  /* Henry's wider original keeps the whole head and shoulders. The
-     additional 4% uses a neutral backdrop matching the source's top edge;
-     no pixels of the portrait itself are retouched or enlarged. */
-  .spk-photo--henry {
-    background: linear-gradient(90deg, #565656, #5f5f5f 48%, #4b4b4b);
-  }
-  .spk-photo--henry :global(img) {
-    position: absolute;
-    top: 4%;
-    left: 0;
-    height: 96%;
-    mask-image: linear-gradient(to bottom, transparent, black 1.5%);
-  }
-  .spk-photo::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to bottom, transparent 48%, var(--color-ink) 100%);
-    pointer-events: none;
-  }
-  .spk-front.no-photo {
-    background: var(--color-signal-deep);
-    justify-content: flex-end;
-  }
-  .spk-front-text {
-    position: relative;
-    z-index: 1;
-    min-width: 0;
-    padding: min(var(--space-6), 7.5cqi);
-  }
-  /* Names may wrap between words, never inside them. Scale against the
-     actual card width rather than the viewport (four columns on desktop). */
-  .spk-name {
-    margin: 0;
-    font: var(--text-heading);
-    font-size: min(2.15rem, 9cqi);
-    letter-spacing: var(--tracking-heading);
-    color: var(--color-paper);
-    overflow-wrap: normal;
-    word-break: normal;
-    hyphens: none;
-    text-wrap: balance;
-  }
-  .spk-name > span {
-    display: inline-block;
-    white-space: nowrap;
-  }
-  /* Editorial question belongs on the back of the card, alongside the bio.
-     The first impression remains a portrait, name and role only. */
-  .spk-hook {
-    margin: var(--space-3) 0 0;
-    font: var(--text-small);
-    font-weight: 700;
-    color: var(--color-paper);
-    text-wrap: balance;
-  }
-  /* Speaker roles are readable sentences, not all-caps eyebrow labels.
-     Do not introduce middle-dot role separators; the content schema rejects them. */
-  .spk-tag {
-    margin: var(--space-2) 0 0;
-    font: var(--text-small);
-    letter-spacing: normal;
-    text-transform: none;
-    color: var(--color-paper-80);
-  }
-  .spk-back {
-    transform: rotateY(180deg);
-    pointer-events: none;
-    overflow: visible;
-    overflow-wrap: anywhere;
-    justify-content: flex-start;
-    gap: var(--space-4);
-    padding: var(--space-6);
-    background: var(--color-ink);
-    border: 1px solid var(--color-paper-12);
-  }
-  .spk-back > * {
-    min-width: 0;
-    max-width: 100%;
-    overflow-wrap: anywhere;
-  }
-  .spk-back-name {
-    margin: 0;
-    font: var(--text-heading);
-    font-size: var(--font-size-body);
-    letter-spacing: var(--tracking-heading);
-    color: var(--color-paper);
-  }
-  .spk-bio {
-    margin: 0;
-    font: var(--text-body);
-    color: var(--color-paper);
-  }
-  /* Narrow cards (2-up tablets, small phones, laptops): the bio steps down to
-     Small so the back never clips. */
-  @container (max-width: 22.5rem) {
-    .spk-bio {
-      font: var(--text-small);
-    }
-    .spk-back {
-      gap: var(--space-3);
-      padding: var(--space-5);
-    }
-  }
-  .spk-link {
-    margin-top: auto;
-    font: var(--text-small);
-    color: var(--color-paper);
-    text-underline-offset: 0.2em;
-  }
-  /* Mobile touch controls are hidden for hover-capable desktop cards. */
-  .spk-open,
-  .spk-close {
-    display: none;
-  }
-  .spk-more {
-    margin-block-end: 0;
-    text-align: center;
-    font: var(--text-heading);
-    letter-spacing: var(--tracking-heading);
-    color: var(--color-signal-bright);
-  }
-
-  /* Touch/narrow layouts exchange the two faces on tap instead of using
-     3D transforms, which rendered mirrored text on mobile Safari. The
-     question and bio are hidden until the reader opens the card. */
-  @media (hover: none), (max-width: 640px) {
-    .spk-card {
-      display: block;
-    }
-    .spk-flip {
-      display: flex;
-      flex-direction: column;
-      height: auto;
-      perspective: none;
-    }
-    .spk-flip::before {
-      display: none;
-    }
-    .spk-face,
-    .spk-card:hover .spk-front,
-    .spk-card:focus-within .spk-front,
-    .spk-card:hover .spk-back,
-    .spk-card:focus-within .spk-back {
-      position: relative;
-      overflow: visible;
-      backface-visibility: visible;
-      -webkit-backface-visibility: visible;
-      transform: none;
-      pointer-events: auto;
-      visibility: visible;
-      transition: none;
-    }
-    .spk-front {
-      aspect-ratio: 4 / 5;
-      display: flex;
-    }
-    .spk-back {
-      display: none;
-      overflow-y: visible;
-      transform: none;
-      border: 1px solid var(--color-paper-12);
-      padding: var(--space-5);
-      gap: var(--space-3);
-    }
-    .spk-card.is-open .spk-front {
-      display: none;
-    }
-    .spk-card.is-open .spk-back {
-      display: flex;
-    }
-    .spk-back-name {
-      display: block;
-      padding-right: var(--space-6);
-    }
-    .spk-link {
-      margin-top: 0;
-    }
-    .spk-open {
-      display: block;
-      position: absolute;
-      inset: 0;
-      z-index: 3;
-      width: 100%;
-      height: 100%;
-      border: 0;
-      background: transparent;
-      cursor: pointer;
-    }
-    .spk-open::after {
-      content: '+';
-      display: grid;
-      place-items: center;
-      position: absolute;
-      top: var(--space-3);
-      right: var(--space-3);
-      width: 2.75rem;
-      height: 2.75rem;
-      border-radius: 50%;
-      background: rgb(0 0 0 / 65%);
-      color: var(--color-paper);
-      font-size: 1.7rem;
-      line-height: 1;
-    }
-    .spk-close {
-      display: inline-flex;
-      align-self: flex-start;
-      padding: var(--space-2) 0;
-      border: 0;
-      background: none;
-      color: var(--color-paper);
-      font: var(--text-small);
-      text-decoration: underline;
-      text-underline-offset: 0.25em;
-      cursor: pointer;
-    }
-  }
-
   /* 4. The 2026 banner. Each copy of the list carries its own trailing gap,
      so moving the track by -50% (one copy) loops without a seam. Edges fade
      out rather than cut. */
@@ -1230,135 +772,15 @@ const structuredData = [oddference2027(siteUrl, page.seo.description, page.seo.o
     }
   }
 
-  /* 6. Conversion — tickets, then partnerships.
-
-     Stacked as of 2026-09-11; this was `1.4fr 1fr` side by side. The reason
-     is the ticket ladder itself, not taste: side by side, the tickets column
-     measured 628px at 1440px wide, and PricingGrid's `minmax(260px, 1fr)`
-     auto-fit can only fit two 260px tracks in that (3 × 260 + 2 × 20 gap =
-     820px), so the third tier always wrapped onto a row of its own. That was
-     survivable while the three cards looked alike. It is not now that two of
-     them are dimmed: a lone, greyed-out "Regular Ticket" hanging under a row
-     of two reads as a rendering fault rather than as the third rung of a
-     ladder.
-
-     Full width, the same grid fits all three in one row (~385px each inside
-     the 1200px wrap) and the price progression — €250 now, €350, €450 — is
-     legible left to right, which is the whole point of showing the locked
-     tiers at all. Narrowing PricingGrid's track floor instead was the other
-     option and was rejected: at three-across inside 628px each card gets
-     ~196px, ~126px of it content after padding, which wraps "Regular Ticket"
-     onto two lines and would have degraded Membership's grid too.
-
-     The ticket ladder and the partnership band are two groups in one
-     section, so the stack's gap is --space-group. */
-  .oddc-convert {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-group);
-    align-items: start;
-  }
-  /* Grid items default to min-width:auto (content-based). Below ~375px the
-     actual floor turns out to be .oddc-convert-partner's own CTA — Pill's
-     white-space:nowrap keeps "Talk to us about partnering →" on one line,
-     and that unbreakable string's min-content is wider than the track
-     .oddc-convert has to give it. Both items share that one track, so it
-     floors .oddc-convert-tickets right along with it — the ticket card
-     itself has nothing unbreakable that wide (confirmed via a per-child
-     scrollWidth probe: every one of its children matched its own already-
-     allocated width, none were fighting it for space). Real page-level
-     horizontal overflow below ~375px, gone at 390px+. min-width:0 on both
-     items is necessary so the grid can size the track from real available
-     space instead of either item's content floor; letting the CTA wrap
-     (below) is what keeps that content-width fix from just clipping the
-     button text instead. Still load-bearing after the 2026-09-11 stack —
-     the two items share a single track at every width now, not only narrow
-     ones. */
-  .oddc-convert-tickets,
-  .oddc-convert-partner {
-    min-width: 0;
-  }
-  /* Now a full-width band rather than a tall card in a side column (see
-     above). Laid out as text-then-CTA on one row so the block stays the
-     height of its own copy instead of stretching an empty box across the
-     page, and so the partnership ask still reads as a distinct offer next to
-     the ticket ladder rather than as a fourth price card. */
-  .oddc-convert-partner {
-    background: var(--color-backstage);
-    border: 1px solid var(--color-paper-12);
-    padding: 2.2rem;
-    display: grid;
-    grid-template-columns: 1fr auto;
-    grid-template-areas:
-      'eyebrow cta'
-      'title   cta'
-      'body    cta';
-    align-items: center;
-    column-gap: 3rem;
-  }
-  .oddc-convert-partner .eyebrow {
-    grid-area: eyebrow;
-    align-self: end;
-  }
-  .oddc-convert-partner h2 {
-    grid-area: title;
-    font: var(--text-heading);
-    letter-spacing: var(--tracking-heading);
-    color: var(--color-paper);
-    margin: var(--space-3) 0 0;
-    max-width: 28ch;
-  }
-  .oddc-convert-partner p {
-    grid-area: body;
-    align-self: start;
-    margin: var(--space-3) 0 0;
+  /* Sign up your interest (2026-12-15): ODDference moved to 2028; the
+     ticket ladder and partner band are gone, one email field is the only ask. */
+  .oddc-interest {
     max-width: var(--measure-prose);
+  }
+  .oddc-interest p {
+    margin: var(--space-3) 0 var(--space-6);
     font: var(--text-body);
     color: var(--color-paper-60);
-  }
-  .oddc-convert-partner :global(.pill) {
-    grid-area: cta;
-  }
-  /* Back to a single column below 760px — `1fr auto` with Pill's
-     white-space:nowrap keeps "Talk to us about partnering →" on one line,
-     and below this width that unbreakable string starts taking the space the
-     copy beside it needs. */
-  @media (max-width: 760px) {
-    .oddc-convert-partner {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-areas:
-        'eyebrow'
-        'title'
-        'body'
-        'cta';
-      align-items: start;
-    }
-    .oddc-convert-partner :global(.pill) {
-      justify-self: start;
-      margin-top: var(--space-6);
-    }
-  }
-  @media (max-width: 480px) {
-    /* 1.5rem, not 2.2rem, so "organisation" in the Heading-size title fits
-       a 320px phone's card. */
-    .oddc-convert-partner {
-      padding: 1.5rem;
-    }
-    .oddc-convert-partner h2 {
-      overflow-wrap: break-word;
-    }
-  }
-  /* The narrowest phones: inside SubpageFrame's column the card is only
-     206px wide at 320px, and "organisation" needs 180px at the Heading
-     role's floor, so the inline padding gives way first. */
-  @media (max-width: 360px) {
-    .oddc-convert-partner {
-      padding-inline: 0.75rem;
-    }
-    .oddc-convert-partner :global(.pill) {
-      white-space: normal;
-      text-align: center;
-    }
   }
 
   /* Partners */

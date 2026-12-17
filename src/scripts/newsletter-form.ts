@@ -17,9 +17,19 @@ import { trackEvent } from './analytics';
 import { postJson } from './post-json';
 import { turnstileHeaders } from './turnstile';
 
+// A form with data-endpoint (see NewsletterForm.astro) is not a newsletter
+// signup: it posts there, and only subscribes to the newsletter as well when
+// its optional box is ticked. Footer and popup have neither and behave as before.
+
 document.querySelectorAll<HTMLFormElement>('[data-newsletter-form]').forEach((form) => {
   const status = form.parentElement?.querySelector<HTMLElement>('.nl-status');
   const source = form.dataset.source || 'newsletter';
+  const endpoint = form.dataset.endpoint;
+  const optIn = endpoint
+    ? document.querySelector<HTMLInputElement>(
+        `input[data-newsletter-optin][form="${form.id}"]`,
+      )
+    : null;
 
   const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
   let sending = false;
@@ -35,20 +45,32 @@ document.querySelectorAll<HTMLFormElement>('[data-newsletter-form]').forEach((fo
     status.textContent = 'Signing up…';
 
     const payload = { ...Object.fromEntries(new FormData(form)), source };
-    const result = await postJson(
-      `${API_BASE}/api/newsletter`,
-      { ...payload, ...captureSubmitSource() },
-      await turnstileHeaders(form),
-    );
+    const send = async (path: string) =>
+      postJson(
+        `${API_BASE}${path}`,
+        { ...payload, ...captureSubmitSource() },
+        await turnstileHeaders(form),
+      );
+    const result = await send(endpoint || '/api/newsletter');
     if (result.kind === 'ok') {
       status.textContent = result.message;
-      trackEvent('newsletter_signup', { signup_source: source });
+      let subscribed = !endpoint;
+      if (endpoint && optIn?.checked) {
+        const nl = await send('/api/newsletter');
+        subscribed = nl.kind === 'ok';
+        if (!subscribed) {
+          status.textContent += " We couldn't add you to the newsletter, though. You can sign up in the footer.";
+        }
+      }
+      if (subscribed) trackEvent('newsletter_signup', { signup_source: source });
       // Subscribed: the timed popup has nothing left to ask
       // (newsletter-popup.ts's SEEN_KEY).
-      try {
-        localStorage.setItem('oddNewsletterPopupSeen', '1');
-      } catch {
-        // Storage blocked — the popup may show once more, nothing breaks.
+      if (subscribed) {
+        try {
+          localStorage.setItem('oddNewsletterPopupSeen', '1');
+        } catch {
+          // Storage blocked — the popup may show once more, nothing breaks.
+        }
       }
       form.reset();
     } else {

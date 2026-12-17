@@ -97,15 +97,6 @@ high-level notes:
   section was removed on 2026-09-14. One rule on this page in particular:
   the deleted "shared platform" block must not come back until there is a
   platform to describe.
-- **ODDference for speakers** (`oddference-speakers.json`, added 2026-11-25)
-  at `/oddference/speakers/`: the home page for confirmed 2027 speakers,
-  shared by link (noindex, not in the nav or sitemap). Welcome, the speaker
-  form link, the confirmed line-up (`lineup.speakers`, each with an optional
-  `link`; add a name only once
-  the speaker has said yes), photos, the venue and its photos (`venuePhotos`),
-  what is coming to the page and
-  the team's contacts. The hero video, the premise, the three questions and
-  the 2026 speakers are read from `oddference.json`, so edit those there.
 - **ODDtheatre** (`oddtheatre.json`, added 2026-12-02) at `/oddtheatre/`:
   ODDfest 2027's closing night, live but hidden (noindex, not in the nav or
   sitemap), shared by link. The copy is a draft: every "⚑" in the JSON is

@@ -826,6 +826,8 @@ as six empty squares.
 
 ## ODDference ticket sync
 
+**ODDference 2027 sales are closed (D1 event `closed`, 15.12.2026); the sync script and the shop it fed are removed, and `/tickets/` redirects to `/oddference/#interest`. The text below is history.**
+
 `/oddference` sells tickets; `/tickets` sells them. Until 2026-09-03 both
 described the same three ticket types independently, and they had drifted:
 the marketing page advertised Blind Bird at €300 while

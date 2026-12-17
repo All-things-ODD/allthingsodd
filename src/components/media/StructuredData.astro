@@ -2,10 +2,9 @@
 // JSON-LD structured data — Organization + WebSite on every page, plus any
 // page-level blocks a page passes in through Layout's `structuredData` prop.
 // The rule from 2026-09-04 still holds: no Event markup with unconfirmed
-// dates — fake structured data hurts more than it helps. Since 2026-12-02 two
-// pages do carry human-confirmed facts (ODDference 2027's dates and venue,
-// ODDspace's address); see ./structured-data.ts for those builders and why
-// each value is what it is.
+// dates — fake structured data hurts more than it helps. Since 2026-12-02 the
+// ODDspace page carries a human-confirmed address; see ./structured-data.ts
+// for that builder and why each value is what it is.
 import { getEntry } from 'astro:content';
 
 interface Props {

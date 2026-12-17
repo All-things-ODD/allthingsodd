@@ -235,32 +235,3 @@ test('refusing statistics stores nothing for analytics, even on a paid order', a
   ).toBeNull();
   expect((await gtagCommands(page)).filter((c) => c[1] === 'purchase')).toHaveLength(0);
 });
-
-test('withdrawing consent stops events within the same page view', async ({ page }) => {
-  // gtag.js cannot be unloaded once fetched, so window.gtag stays a function
-  // for the life of the page. Without a per-event check, a visitor who
-  // accepted and then withdrew via the footer kept sending events until they
-  // navigated.
-  await captureGtag(page, true);
-  await page.route(`${API_BASE}/api/tickets/catalog*`, (route) =>
-    route.fulfill({ contentType: 'application/json', body: JSON.stringify(CATALOG) }),
-  );
-  await page.goto('/tickets/');
-  await page.waitForLoadState('load');
-
-  await page.locator('[data-action="increase"]').first().click();
-  await expect
-    .poll(async () => (await gtagCommands(page)).filter((c) => c[1] === 'add_to_cart').length)
-    .toBe(1);
-
-  // Withdraw the way the footer's "Cookie settings" button does: clear the
-  // stored decision.
-  await page.evaluate(() => localStorage.removeItem('odd_consent_v3'));
-  await page.locator('[data-action="increase"]').first().click();
-  await page.waitForTimeout(300);
-
-  expect(
-    (await gtagCommands(page)).filter((c) => c[1] === 'add_to_cart'),
-    'no further events after the stored decision was cleared',
-  ).toHaveLength(1);
-});
