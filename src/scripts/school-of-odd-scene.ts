@@ -325,6 +325,8 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
     canvas,
     antialias: true,
     powerPreference: 'high-performance',
+    // Software WebGL (no GPU) throws here, and the caller keeps the poster.
+    failIfMajorPerformanceCaveat: true,
   });
   // 1.5 is where the scan stops looking sharper and the frame rate still holds.
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
