@@ -43,7 +43,7 @@ async function open(page: Page, hash = '') {
   await page.addStyleTag({ content: 'html { scroll-behavior: auto !important; }' });
   const banner = page.locator('[data-consent-banner]');
   if (await banner.evaluate((el) => el.classList.contains('is-visible')).catch(() => false)) {
-    await page.getByRole('button', { name: 'Reject all' }).click();
+    await page.locator('#consentReject').click();
     await expect(banner).not.toHaveClass(/is-visible/);
     // It fades out; until then it still sits over the form and takes the clicks.
     await expect(banner).toBeHidden();
