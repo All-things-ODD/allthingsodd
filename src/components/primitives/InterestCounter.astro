@@ -1,20 +1,23 @@
 ---
 // "102 / 500 people have signed up" (2026-12-17, Ronny) — above the ODDference
-// sign-up form. The number is hand-kept in content
-// (`interest.counter`); the page renders it as text, so it is right with no JS.
-// With JS it counts up when it scrolls into view (not under reduced motion),
-// and a successful signup on the page adds one (newsletter-form.ts fires
-// `odd:interest-signed`).
+// sign-up form. `signed` in content (`interest.counter`) is the hand-kept base:
+// people counted before the form existed. The page renders it as text, so it
+// is right with no JS. With JS the figure is base + the rows the Worker holds
+// for `source` (GET /api/interest/count, odd-growth-os), fetched on load, after
+// a signup here (newsletter-form.ts fires `odd:interest-signed`) and every 30 s
+// while the tab is visible. It counts up when it scrolls into view (not under
+// reduced motion).
 interface Props {
   signed: number;
   goal: number;
   label: string;
+  source: string;
 }
-const { signed, goal, label } = Astro.props;
+const { signed, goal, label, source } = Astro.props;
 const pct = Math.min(100, (signed / goal) * 100);
 ---
 
-<div class="ic" data-interest-counter data-signed={signed} data-goal={goal}>
+<div class="ic" data-interest-counter data-signed={signed} data-base={signed} data-goal={goal} data-source={source}>
   <p class="ic-line">
     <strong class="ic-n" data-ic-n>{signed}</strong><span class="ic-goal"> / {goal}</span>
     <span class="ic-label">{label}</span>
@@ -32,6 +35,8 @@ const pct = Math.min(100, (signed / goal) * 100);
 </div>
 
 <script>
+  import { API_BASE } from '../../scripts/api-base';
+
   const counters = [...document.querySelectorAll<HTMLElement>('[data-interest-counter]')];
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -47,13 +52,39 @@ const pct = Math.min(100, (signed / goal) * 100);
     bar.setAttribute('aria-label', bar.getAttribute('aria-label')!.replace(/^\d+/, String(n)));
   }
 
+  const animating = new Set<HTMLElement>();
+
+  function setSigned(el: HTMLElement, n: number) {
+    el.dataset.signed = String(n);
+    if (!animating.has(el)) show(el, n);
+  }
+
+  async function refresh() {
+    for (const el of counters) {
+      try {
+        const res = await fetch(
+          `${API_BASE}/api/interest/count?source=${encodeURIComponent(el.dataset.source!)}`,
+          { cache: 'no-store' },
+        );
+        const body = await res.json();
+        if (res.ok && typeof body.count === 'number') {
+          setSigned(el, Number(el.dataset.base) + body.count);
+        }
+      } catch {
+        // Worker unreachable: keep the figure we have.
+      }
+    }
+  }
+
   function countUp(el: HTMLElement) {
+    animating.add(el);
     const t0 = performance.now();
     // Reads the live target each frame, so a signup mid-animation is kept.
     const step = (t: number) => {
       const k = Math.min(1, (t - t0) / 1200);
       show(el, Math.round(Number(el.dataset.signed) * (1 - (1 - k) ** 3)));
       if (k < 1) requestAnimationFrame(step);
+      else animating.delete(el);
     };
     requestAnimationFrame(step);
   }
@@ -69,12 +100,19 @@ const pct = Math.min(100, (signed / goal) * 100);
     counters.forEach((el) => io.observe(el));
   }
 
+  // A signup here shows +1 at once, then the Worker's count settles it
+  // (an address already on the list is not counted twice).
   document.addEventListener('odd:interest-signed', () => {
-    for (const el of counters) {
-      el.dataset.signed = String(Number(el.dataset.signed) + 1);
-      show(el, Number(el.dataset.signed));
-    }
+    for (const el of counters) setSigned(el, Number(el.dataset.signed) + 1);
+    refresh();
   });
+
+  if (counters.length) {
+    refresh();
+    setInterval(() => {
+      if (!document.hidden) refresh();
+    }, 30_000);
+  }
 </script>
 
 <style>
