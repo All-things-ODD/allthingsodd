@@ -1,5 +1,20 @@
 import { test, expect, type Page } from '@playwright/test';
 
+// The ODDference interest counter (InterestCounter.astro) asks the Worker for
+// its live count. Stubbed so no route depends on which Worker the build points
+// at (staging may not have the route) and the figure never moves under a
+// screenshot.
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/interest/count*', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify({ ok: true, count: 0 }),
+    }),
+  );
+});
+
 // Every real route in the rebuilt site. Screenshots are checked into
 // tests/visual/pages.spec.ts-snapshots/ as the visual-regression baseline —
 // see docs/architecture.md#visual-regression for how to update them
@@ -182,7 +197,9 @@ for (const route of ROUTES) {
           // ODDagency — regardless of any real layout change. The text
           // content itself still has its own coverage (the h1-count
           // assertion above, functional nav/heading tests).
-          '.mosaic, .news-panel img, .four-card-bg, .vp-media, .video-toggle, .oddfest-hero video, .oddfest-hero img, .oddf-hero-video video, .oddf-hero-video img, .photo-break img, .odds-calendar-embed, .warping-text',
+          // [data-interest-counter]: live signup count from the Worker
+          // (InterestCounter.astro), changes with every signup.
+          '.mosaic, .news-panel img, .four-card-bg, .vp-media, .video-toggle, .oddfest-hero video, .oddfest-hero img, .oddf-hero-video video, .oddf-hero-video img, .photo-break img, .odds-calendar-embed, .warping-text, [data-interest-counter]',
         ),
       ],
     });

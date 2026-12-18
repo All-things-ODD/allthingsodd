@@ -326,6 +326,18 @@ test('ODDference interest form posts to /api/interest, and to the newsletter onl
   page,
 }) => {
   const posted: string[] = [];
+  // The Worker's live count: one per stored signup.
+  await page.route('**/api/interest/count*', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify({
+        ok: true,
+        count: posted.filter((p) => p === '/api/interest').length,
+      }),
+    }),
+  );
   await page.route('**/api/{interest,newsletter}', async (route) => {
     posted.push(new URL(route.request().url()).pathname);
     await route.fulfill({
@@ -345,10 +357,13 @@ test('ODDference interest form posts to /api/interest, and to the newsletter onl
   };
   await submit(false);
   expect(posted).toEqual(['/api/interest']);
-  // A signup adds one to the counter.
-  await expect(page.locator('[data-ic-n]')).toHaveText(
-    String(oddference.interest.counter.signed + 1),
-  );
+  // A signup adds one to the counter, and a reload keeps it (the count is
+  // the Worker's, not this tab's).
+  const plusOne = String(oddference.interest.counter.signed + 1);
+  await expect(page.locator('[data-ic-n]')).toHaveText(plusOne);
+  await page.reload();
+  await page.locator('[data-interest-counter]').scrollIntoViewIfNeeded();
+  await expect(page.locator('[data-ic-n]')).toHaveText(plusOne);
   posted.length = 0;
   await submit(true);
   await expect.poll(() => posted).toEqual(['/api/interest', '/api/newsletter']);
