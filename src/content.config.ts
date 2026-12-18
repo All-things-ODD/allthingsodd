@@ -1271,10 +1271,19 @@ const pages = defineCollection({
             photos: z.array(z.object({ image: image(), alt: z.string() })),
           }),
           // Who runs it. A person without a portrait gets a tile set in type.
+          // A person with a `bio` is a button that opens their card (a dialog).
           people: z.object({
             label: z.string(),
+            close: z.string(),
+            more: z.string(),
             items: z.array(
-              z.object({ name: z.string(), role: z.string(), image: image().optional() }),
+              z.object({
+                name: z.string(),
+                role: z.string(),
+                image: image().optional(),
+                bio: z.array(z.string()).optional(),
+                credit: z.string().optional(),
+              }),
             ),
           }),
         }),

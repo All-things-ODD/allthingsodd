@@ -127,4 +127,21 @@ test.describe('/school-of-odd/ moves', () => {
       )
       .not.toBe('0.0000');
   });
+
+  test('a face with a story opens its card, and Escape and the dark page close it', async ({
+    page,
+  }) => {
+    await settle(page);
+    const face = page.locator('[data-person]').first();
+    const card = page.locator(`dialog#${await face.getAttribute('data-person')}`);
+    await face.scrollIntoViewIfNeeded();
+    await face.click();
+    await expect(card).toHaveAttribute('open', '');
+    await page.keyboard.press('Escape');
+    await expect(card).not.toHaveAttribute('open', /.*/);
+    await face.click();
+    await expect(card).toHaveAttribute('open', '');
+    await page.mouse.click(2, 2);
+    await expect(card).not.toHaveAttribute('open', /.*/);
+  });
 });
