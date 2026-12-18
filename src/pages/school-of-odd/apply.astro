@@ -824,10 +824,9 @@ const helloGreeting = V(hello.greeting);
           {done.lines.map((line) => <p>{line}</p>)}
         </div>
         <p class="soa-thanks">
-          {done.thanks}
-          <span data-soa-slot="firstName" data-empty={done.thanksEmpty}>{done.thanksEmpty}</span>{
-            done.thanksEnd
-          }
+          {done.thanks}{' '}<span data-soa-slot="firstName" data-empty={done.thanksEmpty}
+            >{done.thanksEmpty}</span
+          >{done.thanksEnd}
         </p>
         <h3 class="soa-next-title">{done.nextTitle}</h3>
         <ol class="soa-next">
