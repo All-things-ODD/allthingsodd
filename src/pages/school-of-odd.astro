@@ -291,23 +291,69 @@ const drops = Array.from({ length: 10 }, () => {
 
       <div class="sod-people">
         <p class="sod-mono sod-label"><i>{two(3)}</i> {backers.people.label}</p>
-        <ul class="sod-faces" role="list">
+        <ul class="sod-faces" role="list" style={`--n:${backers.people.items.length}`}>
           {
-            backers.people.items.map((m, i) => (
-              <li class="sod-face" data-sod-in style={`--d:${i * 110}ms`}>
-                <div class="sod-face-pic">
-                  {m.image ? (
-                    <Image src={m.image} alt="" width={640} />
+            backers.people.items.map((m, i) => {
+              const face = (
+                <>
+                  <span class="sod-face-pic">
+                    {m.image ? (
+                      <Image src={m.image} alt="" width={640} />
+                    ) : (
+                      <span aria-hidden="true">{initials(m.name)}</span>
+                    )}
+                  </span>
+                  <strong>{m.name}</strong>
+                  <span class="sod-mono">{m.role}</span>
+                </>
+              );
+              return (
+                <li class="sod-face" data-sod-in style={`--d:${i * 110}ms`}>
+                  {m.bio ? (
+                    <button
+                      type="button"
+                      class="sod-face-open"
+                      data-person={`sod-person-${i}`}
+                      aria-haspopup="dialog"
+                    >
+                      {face}
+                      <span class="sod-mono sod-face-more">{backers.people.more} +</span>
+                    </button>
                   ) : (
-                    <span aria-hidden="true">{initials(m.name)}</span>
+                    face
                   )}
-                </div>
-                <strong>{m.name}</strong>
-                <span class="sod-mono">{m.role}</span>
-              </li>
-            ))
+                </li>
+              );
+            })
           }
         </ul>
+        {
+          backers.people.items.map(
+            (m, i) =>
+              m.bio && (
+                <dialog
+                  class="sod-person"
+                  id={`sod-person-${i}`}
+                  aria-labelledby={`sod-person-${i}-h`}
+                >
+                  <form method="dialog">
+                    <button class="sod-person-close" aria-label={backers.people.close}>
+                      <span aria-hidden="true">×</span>
+                    </button>
+                  </form>
+                  {m.image && <Image class="sod-person-pic" src={m.image} alt="" width={720} />}
+                  <div class="sod-person-text">
+                    <h3 id={`sod-person-${i}-h`}>{m.name}</h3>
+                    <p class="sod-mono">{m.role}</p>
+                    {m.bio.map((p) => (
+                      <p>{p}</p>
+                    ))}
+                    {m.credit && <p class="sod-mono sod-person-credit">{m.credit}</p>}
+                  </div>
+                </dialog>
+              ),
+          )
+        }
       </div>
     </section>
 
@@ -442,6 +488,15 @@ const drops = Array.from({ length: 10 }, () => {
 
 <script src="../scripts/autoplay-video.ts"></script>
 <script src="../scripts/school-of-odd.ts"></script>
+<script>
+  // A face with a story opens its card; a click on the darkened page closes it.
+  document.querySelectorAll<HTMLElement>('[data-person]').forEach((b) => {
+    const d = document.getElementById(b.dataset.person ?? '');
+    if (!(d instanceof HTMLDialogElement)) return;
+    b.addEventListener('click', () => d.showModal());
+    d.addEventListener('click', (e) => e.target === d && d.close());
+  });
+</script>
 
 <style>
   .sod {
@@ -1274,7 +1329,7 @@ const drops = Array.from({ length: 10 }, () => {
   }
   .sod-faces {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(var(--n), 1fr);
     gap: var(--space-10) var(--space-6);
     margin-top: var(--space-12);
   }
@@ -1330,6 +1385,107 @@ const drops = Array.from({ length: 10 }, () => {
     font: 400 var(--sod-big) / 1 var(--font-display);
     letter-spacing: -0.03em;
     color: var(--red);
+  }
+  /* A face with a card to open: the whole tile is the button. */
+  .sod-face-open {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .sod-face-open:focus-visible .sod-face-pic img {
+    filter: none;
+    transform: scale(1.03);
+  }
+  .sod-face-more {
+    color: var(--red);
+  }
+  /* The card: the page behind goes dark, the person comes forward. */
+  :global(html:has(.sod-person[open])) {
+    overflow: hidden;
+  }
+  .sod-person {
+    width: min(100vw - 2 * var(--space-4), 56rem);
+    max-height: calc(100dvh - 2 * var(--space-4));
+    padding: 0;
+    border: 1px solid var(--line);
+    background: var(--color-ink);
+    color: var(--color-paper);
+    overflow: auto;
+  }
+  .sod-person[open] {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+  }
+  .sod-person::backdrop {
+    background: var(--color-ink-80);
+  }
+  .sod-person form {
+    position: absolute;
+    top: var(--space-2);
+    right: var(--space-2);
+    z-index: 1;
+  }
+  .sod-person-close {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: var(--color-ink);
+    color: inherit;
+    font: inherit;
+    font-size: var(--font-size-heading);
+    cursor: pointer;
+  }
+  .sod-person-pic {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 20%;
+  }
+  .sod-person-text {
+    display: grid;
+    align-content: start;
+    gap: var(--space-4);
+    padding: var(--space-10) var(--space-8) var(--space-8);
+  }
+  /* The grid gap spaces the card; no paragraph margins on top of it. */
+  .sod-person-text > * {
+    margin: 0;
+  }
+  .sod-person h3 {
+    font: 400 var(--font-size-heading) / 1.1 var(--font-display);
+  }
+  .sod-person-credit {
+    color: var(--color-paper-80);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sod-person[open] {
+      animation: sod-person-in var(--duration-slow) var(--ease-out-expo);
+    }
+    .sod-person[open]::backdrop {
+      animation: sod-person-fade var(--duration-slow);
+    }
+  }
+  @keyframes sod-person-in {
+    from {
+      opacity: 0;
+      transform: translateY(2rem);
+    }
+  }
+  @keyframes sod-person-fade {
+    from {
+      opacity: 0;
+    }
   }
   .sod-face strong {
     font: 400 var(--font-size-heading) / 1.1 var(--font-display);
@@ -1970,6 +2126,12 @@ const drops = Array.from({ length: 10 }, () => {
     .sod-faces {
       grid-template-columns: 1fr 1fr;
     }
+    .sod-person[open] {
+      grid-template-columns: 1fr;
+    }
+    .sod-person-pic {
+      aspect-ratio: 4 / 3;
+    }
     .sod-panel-foot {
       grid-template-columns: 1fr;
       gap: var(--space-6);
@@ -2032,8 +2194,14 @@ const drops = Array.from({ length: 10 }, () => {
        and role take the other half of the row. */
     .sod-face:last-child:nth-child(odd) {
       grid-column: 1 / -1;
+    }
+    .sod-face:last-child:nth-child(odd),
+    .sod-face:last-child:nth-child(odd) .sod-face-open {
       grid-template: 1fr auto / repeat(2, 1fr);
       column-gap: var(--space-6);
+    }
+    .sod-face:last-child:nth-child(odd) .sod-face-open {
+      grid-column: 1 / -1;
     }
     .sod-face:last-child:nth-child(odd) .sod-face-pic {
       grid-row: 1 / -1;

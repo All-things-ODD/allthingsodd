@@ -97,7 +97,20 @@
     },
     "people": {
       "label": "Powered by",
+      "close": "Close",
+      "more": "Read more",
       "items": [
+        {
+          "name": "Peter Vesterbacka",
+          "role": "Firestarter of Slush and Mighty Eagle of Angry Birds",
+          "image": "../../assets/school-of-odd/peter-vesterbacka.jpg",
+          "bio": [
+            "Peter helped start Slush in Helsinki in 2008, with about a hundred people in the room. Today Slush calls itself the world’s leading startup event, and more than 13,000 people came in 2025.",
+            "Then he spent six years as Rovio’s Mighty Eagle, turning Angry Birds from a phone game into a brand the whole world knew. On his watch the birds launched from the International Space Station with NASA, drew 10,000 people to Red Square in Moscow and teamed up with Shakira.",
+            "At School of ODD he shows you how to build a brand people love: one that sells, and one that travels."
+          ],
+          "credit": "Photo: Mikko Saari, CC BY-SA 3.0, via Wikimedia Commons"
+        },
         {
           "name": "Ronny Eriksson",
           "role": "Founder, ODD",
@@ -192,7 +205,7 @@
     "⚑ Apply opens the application at /school-of-odd/apply/ (draft copy in school-of-odd-apply.json, not yet approved).",
     "⚑ Film: a silent reel cut from four Prelinger Archives films on archive.org (1940 to 1953). archive.org marks them Public Domain; the rights text on each film’s own page is not checked yet. The first reel (intro.mp4) is still in the repo.",
     "⚑ Claim wording (“Make companies pay for what you make.”) is a proposal: pick it or rewrite it.",
-    "⚑ Powered by: Aki and Upi have no portrait yet, so their tiles are type. Peter Vesterbacka is held back until he says yes. The photographer of Ronny’s portrait is not known.",
+    "⚑ Powered by: Aki and Upi have no portrait yet, so their tiles are type. Peter Vesterbacka confirmed by Ronny 18.12.2026; his 2012 portrait is Mikko Saari’s, CC BY-SA 3.0 from Wikimedia Commons, credited in his card. Not confirmed by any source: that he named Slush (left out). The photographer of Ronny’s portrait is not known.",
     "⚑ City of Helsinki: its logo rules forbid 3D, rotation and effects, so the City is set in type on its slab, not as a logo. Grant recipients use the “Tukijana Helsinki” logo; the file is still needed.",
     "⚑ Yksityisyrittäjäin Säätiö: its logo rules are not checked, and what the foundation funds is left unsaid.",
     "⚑ Batch 1 start date (March per P0, kick-off 26.2 in the run book) and group size (25 or 30) left off on purpose.",
