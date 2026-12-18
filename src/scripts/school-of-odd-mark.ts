@@ -404,6 +404,8 @@ export function mountMark(host: HTMLElement, progress: () => number) {
   // The lean's finger totals as last seen: the difference is this frame's.
   let seenS = lean.s;
   let seenP = lean.p;
+  let homeX = 0;
+  let homeY = 0;
   const draw = (time: number) => {
     if (lost) return;
     requestAnimationFrame(draw);
@@ -426,9 +428,13 @@ export function mountMark(host: HTMLElement, progress: () => number) {
     if (key !== fit) {
       fit = key;
       if (box) {
-        canvas.style.cssText = `inset:auto;left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px`;
+        // Moved by transform, not left/top: the browser counts a moved box as a
+        // layout shift (0.4 twice a visit), and a see-through canvas shifts nothing.
+        const left = Math.round(box.left);
+        const top = Math.round(box.top);
+        canvas.style.cssText = `inset:0 auto auto 0;width:${box.width}px;height:${box.height}px;transform:translate(${left}px,${top}px)`;
         renderer.setSize(box.width, box.height, false);
-        camera.setViewOffset(fullW, fullH, box.left, box.top, box.width, box.height);
+        camera.setViewOffset(fullW, fullH, left, top, box.width, box.height);
       } else {
         // Its CSS box is the size of its drawing buffer and its projection,
         // not the window's: they stay one thing when the toolbar moves.
@@ -502,10 +508,15 @@ export function mountMark(host: HTMLElement, progress: () => number) {
 
     // From the middle of the film to the seat in the bar, both read off the page.
     const unit = (2 * dist * HALF_TAN) / fullH;
-    const from = home.getBoundingClientRect();
+    // Seated, the film's middle is not needed: nothing at home is drawn.
+    const from = d < 1 ? home.getBoundingClientRect() : null;
     const to = slot.getBoundingClientRect();
-    const hx = (from.left + from.width / 2 - fullW / 2) * unit;
-    const hy = (fullH / 2 - from.top - from.height / 2) * unit;
+    if (from) {
+      homeX = (from.left + from.width / 2 - fullW / 2) * unit;
+      homeY = (fullH / 2 - from.top - from.height / 2) * unit;
+    }
+    const hx = homeX;
+    const hy = homeY;
     const sx = (to.left + to.width / 2 - fullW / 2) * unit;
     const sy = (fullH / 2 - to.top - to.height / 2) * unit;
     group.position.set(MathUtils.lerp(hx, sx, d), MathUtils.lerp(hy, sy, d), 0);
