@@ -6,11 +6,7 @@
 // it for the item's number in names, ids and error ids.
 //
 // Styles live in src/styles/school-of-odd-apply.css, every selector under `.soa`.
-import {
-  CHAR_LIMITS,
-  MAX_FIELD_CHARS,
-  WORD_LIMITS,
-} from '../../scripts/school-of-odd-application-schema';
+import { WORD_LIMITS } from '../../scripts/school-of-odd-application-schema';
 
 interface Props {
   path: string;
@@ -44,9 +40,6 @@ const hintId = meta.hint ? `hint-${slug}` : undefined;
 const errId = `err-${slug}`;
 const describedBy = [hintId, errId].filter(Boolean).join(' ');
 const maxWords = WORD_LIMITS[key];
-const maxChars =
-  CHAR_LIMITS[key] ??
-  (type === 'url' ? CHAR_LIMITS.url : type === 'textarea' ? MAX_FIELD_CHARS : undefined);
 const grouped = type === 'radio' || type === 'list';
 const Wrap = grouped ? 'fieldset' : 'div';
 ---
@@ -129,7 +122,6 @@ const Wrap = grouped ? 'fieldset' : 'div';
         id={id}
         name={path}
         rows={rows}
-        maxlength={maxChars}
         placeholder={meta.placeholder}
         aria-describedby={describedBy}
         data-max-words={maxWords}
@@ -148,7 +140,6 @@ const Wrap = grouped ? 'fieldset' : 'div';
         name={path}
         type={type === 'email' ? 'email' : type === 'tel' ? 'tel' : 'text'}
         inputmode={type === 'url' ? 'url' : type === 'year' ? 'numeric' : undefined}
-        maxlength={type === 'year' ? 4 : maxChars}
         placeholder={meta.placeholder}
         autocomplete={autocomplete ?? 'off'}
         autocapitalize={type === 'text' || type === 'year' ? undefined : 'none'}
