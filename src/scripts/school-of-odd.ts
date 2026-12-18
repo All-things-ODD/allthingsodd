@@ -92,7 +92,19 @@ function start() {
 
   // A mouse wheel moves the page in steps; here each step sets a goal and the
   // page glides to it, the way the reference pages scroll. Touch scrolls natively.
-  // ponytail: the page is the only scroller; a nested scrolling box would need a pass-through.
+  // A box inside the page that can still scroll the way the wheel turned (the
+  // cookie panel, a dialog) keeps the wheel for itself.
+  const inner = (from: EventTarget | null, dy: number) => {
+    for (let n = from instanceof Element ? from : null; n && n !== root; n = n.parentElement) {
+      if (n.matches('dialog, [role="dialog"], [data-consent-banner]')) return true;
+      const oy = getComputedStyle(n).overflowY;
+      if ((oy === 'auto' || oy === 'scroll') && n.scrollHeight > n.clientHeight) {
+        if (dy < 0 ? n.scrollTop > 0 : n.scrollTop + n.clientHeight < n.scrollHeight - 1)
+          return true;
+      }
+    }
+    return false;
+  };
   const fine = window.matchMedia('(pointer: fine)').matches;
   // Each frame closes a fifth of the gap at 60 Hz, and the same share per
   // second at any other rate.
@@ -113,7 +125,7 @@ function start() {
       window.addEventListener(
         'wheel',
         (e) => {
-          if (e.ctrlKey) return;
+          if (e.ctrlKey || inner(e.target, e.deltaY)) return;
           e.preventDefault();
           if (performance.now() < quiet) return;
           if (!gliding) pos = goal = window.scrollY;
