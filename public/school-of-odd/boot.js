@@ -21,9 +21,12 @@
 
   try {
     // A phone on its side has no room for a pinned screen: it gets the page
-    // as plain flowing sections. Only that: a portrait phone with Display
+    // as plain flowing sections. Only that (a short desktop window is not a
+    // phone: it is `pointer: coarse` that says touch): a portrait phone with Display
     // Zoom or tall toolbars is short too, and must still move.
-    var side = window.matchMedia('(orientation: landscape) and (max-height: 519px)');
+    var side = window.matchMedia(
+      '(orientation: landscape) and (max-height: 519px) and (pointer: coarse)',
+    );
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var modern =
       'IntersectionObserver' in window &&
@@ -60,6 +63,14 @@
       scrollTo(0, 0);
       location.reload();
     };
+    // Reduce Motion switched on while the page is open: the note shows, and a
+    // page that was moving loads again as the plain one.
+    var wish = window.matchMedia('(prefers-reduced-motion: reduce)');
+    wish.addEventListener('change', function () {
+      if (!wish.matches || asked) return;
+      d.classList.add('sod-calm');
+      if (d.classList.contains('sod-js')) turn();
+    });
     if (reduce && !asked) {
       d.classList.add('sod-calm');
       stay('reduce motion is on');
