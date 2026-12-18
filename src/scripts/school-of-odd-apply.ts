@@ -243,6 +243,7 @@ function boot(root: HTMLElement, copy: Copy): void {
   const stepEl = (id: string): HTMLElement | null =>
     stepEls.find((s) => s.dataset.soaStep === id) ?? null;
   const statusEl = $('[data-soa-save-status]');
+  const alertEl = $('[data-soa-save-alert]');
   const EMPTY_JSON = JSON.stringify(emptyApplication());
 
   // ---- state ---------------------------------------------------------------
@@ -305,6 +306,9 @@ function boot(root: HTMLElement, copy: Copy): void {
     }
     statusEl.dataset.state = kind;
     statusEl.textContent = text ?? '';
+    // Read out only when the save is failing, not at every pause in typing.
+    const said = kind === 'error' || kind === 'offline' ? (text ?? '') : '';
+    if (alertEl && alertEl.textContent !== said) alertEl.textContent = said;
   }
 
   function persistNow(): void {
@@ -313,7 +317,21 @@ function boot(root: HTMLElement, copy: Copy): void {
     if (resetting) return;
     state.updatedAt = Date.now();
     // A preview receipt is never kept: nothing was sent.
-    const out = state.submitted?.ref === 'PREVIEW' ? { ...state, submitted: undefined } : state;
+    // A handed-in application leaves only its receipt behind: no answers and no
+    // token stay in the browser (this visit's Received screen is still whole).
+    const blank = emptyApplication();
+    const out: Saved =
+      state.submitted?.ref === 'PREVIEW'
+        ? { ...state, submitted: undefined }
+        : state.submitted
+          ? {
+              v: 1,
+              app: blank,
+              step: '06',
+              submitted: { ...state.submitted, app: blank },
+              updatedAt: state.updatedAt,
+            }
+          : state;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(out));
       storageOk = true;
@@ -332,7 +350,6 @@ function boot(root: HTMLElement, copy: Copy): void {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') flush();
   });
-  window.addEventListener('pagehide', flush);
 
   // ---- API ------------------------------------------------------------------
 
@@ -970,6 +987,12 @@ function boot(root: HTMLElement, copy: Copy): void {
       window.requestAnimationFrame(() => received.classList.add('is-stamped'));
     const label = $('[data-soa-preview-label]');
     if (label) label.hidden = state.submitted?.ref !== 'PREVIEW';
+    // After a reload only the receipt is left: nothing to print or download.
+    const bare =
+      state.submitted && JSON.stringify(normalizeApplication(state.submitted.app)) === EMPTY_JSON;
+    $$('[data-soa-action="print"], [data-soa-action="download-text"]').forEach((b) => {
+      b.hidden = Boolean(bare);
+    });
   }
   let refreshFrame = 0;
   function refreshSoon(): void {
@@ -1589,9 +1612,36 @@ function boot(root: HTMLElement, copy: Copy): void {
       syncState = 'offline';
     }
     updateStatus();
+    if (syncState === 'offline') {
+      // Offline, a 5xx or a 429: try again in a minute (the browser's own
+      // 'online' event brings it forward).
+      window.clearTimeout(syncTimer);
+      syncTimer = window.setTimeout(() => void syncNow(), RETRY_MS);
+    }
     if (syncDirty && syncState === 'ok') syncSoon();
   }
 
+  // Closing the tab with unsent answers: the browser finishes this request
+  // after the page is gone (keepalive; 64 KB is its ceiling). The save in
+  // localStorage stays the first copy. The server counts one more revision
+  // for it, and so does the copy here, or the next visit would meet a conflict.
+  window.addEventListener('pagehide', () => {
+    flush();
+    const server = state.server;
+    if (!server || state.submitted || conflict || syncing || !navigator.onLine) return;
+    const application = normalizeApplication(state.app);
+    if (JSON.stringify([application, current]) === lastSaved) return;
+    const body = JSON.stringify({ application, rev: server.rev, step: current });
+    if (body.length > 60_000) return;
+    void fetch(`${API}/drafts/${server.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', ...bearer(server.token) },
+      body,
+      keepalive: true,
+    }).catch(() => {});
+    server.rev += 1;
+    persistNow();
+  });
   window.addEventListener('online', () => syncSoon(500));
   window.addEventListener('offline', () => {
     if (state.server) {
@@ -1641,6 +1691,19 @@ function boot(root: HTMLElement, copy: Copy): void {
     )
       return;
     const same = state.server?.id === id;
+    // The same draft with newer answers here than on the server: the link is
+    // an older copy. Keep these and send them.
+    if (
+      same &&
+      differs &&
+      state.server &&
+      r.data.status !== 'submitted' &&
+      state.updatedAt > Date.parse(r.data.savedAt ?? '')
+    ) {
+      state.server.rev = Number(r.data.rev) || state.server.rev;
+      syncSoon(0);
+      return;
+    }
     state = {
       v: 1,
       app: incoming,
