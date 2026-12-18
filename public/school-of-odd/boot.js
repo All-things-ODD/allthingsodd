@@ -149,7 +149,8 @@
     s.overflowWrap = 'anywhere';
     s.background = 'rgb(14 9 11 / 88%)';
     s.color = '#e2dfde';
-    s.font = '11px/1.4 ui-monospace, Menlo, Consolas, monospace';
+    s.font = '11px/1.4 var(--font-body)';
+    s.fontVariantNumeric = 'tabular-nums';
     s.pointerEvents = 'none';
     s.zIndex = '2147483647';
     document.body.appendChild(box);
