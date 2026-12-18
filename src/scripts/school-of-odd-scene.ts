@@ -317,6 +317,9 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
   const footLines = Array.from(host.querySelectorAll<HTMLElement>('.sod-beat'), (el) => ({
     el,
     top: 0,
+    // Its opacity is the scrub's (a function of `p`): read again only when `p` moved.
+    p: -1,
+    opacity: 0,
   }));
   const name = host.getAttribute('data-sod-name') ?? '';
 
@@ -327,6 +330,16 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
     powerPreference: 'high-performance',
     // Software WebGL (no GPU) throws here, and the caller keeps the poster.
     failIfMajorPerformanceCaveat: true,
+  });
+  // A lost context cannot be drawn to: the poster shows, and the loop stops.
+  // Listened for from the start: the build below takes a while to finish.
+  let lost = false;
+  let raf = 0;
+  renderer.domElement.addEventListener('webglcontextlost', () => {
+    lost = true;
+    cancelAnimationFrame(raf);
+    raf = 0;
+    host.setAttribute('data-scene-state', 'poster');
   });
   // 1.5 is where the scan stops looking sharper and the frame rate still holds.
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
@@ -439,18 +452,8 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
   const target = new Vector3();
   const projected = new Vector3();
   let visible = false;
-  let raf = 0;
   let shownAlt = '';
   let rolling = false;
-
-  // A lost context cannot be drawn to: the poster shows, and the loop stops.
-  let lost = false;
-  renderer.domElement.addEventListener('webglcontextlost', () => {
-    lost = true;
-    cancelAnimationFrame(raf);
-    raf = 0;
-    host.setAttribute('data-scene-state', 'poster');
-  });
 
   const draw = (time: number) => {
     if (lost) return;
@@ -553,7 +556,13 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
       if (on > 0 && x < lineRight) {
         for (const line of footLines) {
           const under = MathUtils.smoothstep(y, line.top - 24, line.top);
-          if (under > 0) free *= 1 - Number(getComputedStyle(line.el).opacity) * under;
+          if (under > 0) {
+            if (line.p !== p) {
+              line.p = p;
+              line.opacity = Number(getComputedStyle(line.el).opacity);
+            }
+            free *= 1 - line.opacity * under;
+          }
         }
       }
       label.style.opacity = (on * free).toFixed(3);
@@ -578,6 +587,7 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
     if (visible && !raf) raf = requestAnimationFrame(draw);
   }).observe(host);
 
+  if (lost) return;
   draw(0);
   host.setAttribute('data-scene-state', 'ready');
   // The loading row is gone now: the lines are measured again where they rest,
