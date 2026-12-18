@@ -1,0 +1,54 @@
+---
+// The live offer card of the School of ODD application. The script fills every
+// `data-soa-slot` it finds (this card appears on 03-offer, 03-move and in the
+// 03-learn summary); the `data-empty` text is the placeholder it falls back to.
+// The full card carries the HYPOTHESIS stamp and its note; the mini does not.
+interface Props {
+  card: {
+    label: string;
+    sell: string;
+    to: string;
+    for: string;
+    because: string;
+    stamp: string;
+    note: string;
+    empty: Record<string, string>;
+  };
+  mini?: boolean;
+}
+const { card, mini = false } = Astro.props;
+const slot = (name: string, empty: string) => ({
+  'data-soa-slot': `assignment.offer.${name}`,
+  'data-empty': empty,
+  class: 'soa-slot is-empty',
+});
+const e = card.empty;
+---
+
+<div
+  class:list={['soa-offer', { 'soa-offer-mini': mini }]}
+  data-soa-view={mini ? undefined : 'offer-card'}
+>
+  <p class="soa-mono soa-offer-label">{card.label}</p>
+  <p class="soa-offer-sentence">
+    {card.sell}
+    <span {...slot('what', e.what ?? '')}>{e.what}</span>
+    {card.to}
+    <span {...slot('who', e.who ?? '')}>{e.who}</span>
+    {card.for}
+    <span {...slot('price', e.price ?? '')}>{e.price}</span>.
+    <span {...slot('value', e.value ?? '')}>{e.value}</span>.
+    {card.because}
+    <span {...slot('whyYou', e.whyYou ?? '')}>{e.whyYou}</span>.
+  </p>
+  {
+    !mini && (
+      <div class="soa-offer-foot">
+        <span class="soa-stamp" data-soa-stamp>
+          {card.stamp}
+        </span>
+        <p class="soa-offer-note">{card.note}</p>
+      </div>
+    )
+  }
+</div>

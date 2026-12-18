@@ -28,6 +28,17 @@ test('puts the hashes in script-src and frames nowhere', () => {
   assert.match(file, /Strict-Transport-Security: max-age=31536000/);
 });
 
+test('lets WebAssembly and blob: textures run on /school-of-odd/ only', () => {
+  const lines = headersFile([sha('a()')]).split('\n');
+  const at = lines.indexOf('/school-of-odd/*');
+  const [site, school] = [lines.find((l) => l.includes('Content-Security-Policy')), lines[at + 2]];
+  assert.equal(lines[at + 1], '  ! Content-Security-Policy');
+  assert.doesNotMatch(site, /wasm-unsafe-eval|connect-src [^;]*blob:/);
+  assert.match(school, /script-src 'self' [^;]*'wasm-unsafe-eval'[^;]*'sha256-/);
+  assert.match(school, /connect-src [^;]*blob:/);
+  assert.doesNotMatch(school, /stripe|behold/);
+});
+
 test('refuses a policy longer than Cloudflare accepts', () => {
   assert.throws(() => headersFile(Array(40).fill(sha('x'))), /over 2000/);
 });

@@ -1,0 +1,26 @@
+---
+// /school-of-odd/companies/ — live but hidden (2026-12-10), like the school's own
+// page: `noindex`, out of the nav and the sitemap, shared by link. Copy in
+// src/content/pages/school-of-odd-companies.json; the shape is SchoolSubpage.
+import { getEntry } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import SchoolSubpage from '../../components/sections/SchoolSubpage.astro';
+
+const entry = await getEntry('pages', 'school-of-odd-companies');
+if (!entry || entry.data._template !== 'school-of-odd-sub')
+  throw new Error('school-of-odd-companies.json content entry missing or malformed');
+const page = entry.data;
+
+const school = await getEntry('pages', 'school-of-odd');
+if (!school || school.data._template !== 'school-of-odd')
+  throw new Error('school-of-odd.json content entry missing or malformed');
+---
+
+<Layout
+  title={page.seo.title}
+  description={page.seo.description}
+  ogImage={page.seo.ogImage}
+  noindex
+>
+  <SchoolSubpage nav={school.data.nav} current="/school-of-odd/companies/" page={page} />
+</Layout>

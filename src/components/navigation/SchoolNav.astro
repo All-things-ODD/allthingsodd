@@ -1,0 +1,84 @@
+---
+// The school's own navigation (2026-12-10): one slim row under the site nav,
+// shared by /school-of-odd/ and the pages beside it, so the three read as one
+// place. It carries the name, which is why none of those pages has an eyebrow.
+interface Link {
+  label: string;
+  href: string;
+}
+interface Props {
+  nav: { name: string; links: Link[] };
+  current: string;
+}
+const { nav, current } = Astro.props;
+const HOME = '/school-of-odd/';
+---
+
+<nav class="snav" aria-label={nav.name}>
+  <div class="wrap snav-row">
+    <a class="snav-name" href={HOME} aria-current={current === HOME ? 'page' : undefined}>
+      {nav.name}
+    </a>
+    <ul class="snav-links" role="list">
+      {
+        nav.links.map((link) => (
+          <li>
+            <a href={link.href} aria-current={current === link.href ? 'page' : undefined}>
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</nav>
+
+<style>
+  .snav {
+    border-bottom: 1px solid var(--color-paper-12);
+  }
+  .snav-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 var(--space-8);
+  }
+  .snav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--color-paper-80);
+    text-decoration: none;
+    transition: color var(--duration-fast) ease;
+  }
+  .snav-name {
+    font: var(--text-heading);
+    letter-spacing: var(--tracking-heading);
+  }
+  .snav .snav-name {
+    color: var(--color-paper);
+  }
+  .snav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font: var(--text-small);
+  }
+  .snav a[aria-current='page'] {
+    color: var(--color-heat);
+  }
+  @media (hover: hover) {
+    .snav a:hover {
+      color: var(--color-heat);
+    }
+  }
+  /* The school's pages select in heat. */
+  :global(::selection) {
+    background: var(--color-heat);
+    color: var(--color-ink);
+  }
+</style>

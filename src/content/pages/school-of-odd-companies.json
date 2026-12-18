@@ -1,0 +1,90 @@
+{
+  "_template": "school-of-odd-sub",
+  "seo": {
+    "title": "School of ODD for companies — be a customer | All Things ODD",
+    "description": "About thirty creative professionals are each building something a company could buy. Give half an hour, get an early look, and stop at any step. No commitment to buy.",
+    "ogImage": "/og/oddspace.jpg"
+  },
+  "poster": "be a customer.",
+  "lead": [
+    "about thirty creative professionals are each building something a company could buy.",
+    "you get an early look before any purchase, and a say in what gets built. no obligation."
+  ],
+  "sections": [
+    {
+      "heading": "the ladder.",
+      "lines": ["every ask is small, dated and names a participant. start at the bottom."],
+      "steps": [
+        {
+          "title": "a 30-minute interview.",
+          "body": "costs you half an hour. you get a first look at an offer being built, and they hear what you'd really need."
+        },
+        {
+          "title": "feedback on an offer or a price.",
+          "body": "you react. they change it."
+        },
+        {
+          "title": "a test: a price, a demo or a taster.",
+          "body": "you try it with them."
+        },
+        {
+          "title": "a seat at demo day.",
+          "body": "about three hours, with buyer tables booked ahead. you meet the ones who finished with evidence."
+        },
+        {
+          "title": "a pilot, paid if possible.",
+          "body": "if something's good, you take it further."
+        }
+      ],
+      "after": ["each rung is a yes you can stop at."]
+    },
+    {
+      "heading": "what you get back.",
+      "lines": [
+        "an early look, before you buy anything.",
+        "booked meetings at demo day.",
+        "a short, anonymised note on what the participants learnt about your sector.",
+        "public thanks only if you want them."
+      ]
+    },
+    {
+      "heading": "what it is not.",
+      "lines": [
+        "no commitment to buy.",
+        "no deal handed over: participants find most of their own customers, and we promise them none.",
+        "your name stays off anything public unless you say so."
+      ]
+    },
+    {
+      "heading": "what companies have bought from creatives.",
+      "rows": [
+        {
+          "label": "Kalevala",
+          "text": "the interior of its helsinki flagship store, from the studio Yatofu. 2025."
+        },
+        {
+          "label": "Fiskars",
+          "text": "its first clothing line, eleven pieces of garden-wear, from Maria Korkeila. 2020."
+        },
+        {
+          "label": "Restaurant Ask",
+          "text": "the plates its menu is served on, from Studio Kaksikko."
+        }
+      ]
+    }
+  ],
+  "ask": {
+    "body": "write to us. we come back with one small, dated ask that names a participant.",
+    "cta": {
+      "label": "Be a customer",
+      "href": "mailto:hello@oddfest.co?subject=School%20of%20ODD%2C%20from%20a%20company"
+    }
+  },
+  "notes": [
+    "⚑ The ladder, the half hour and the three hours are the run book's proposal, not yet decided.",
+    "⚑ Time needed for feedback, a test and a pilot is not set. Pilot terms are not set.",
+    "⚑ The three companies named here have not been asked.",
+    "⚑ Who answers a company, and how fast, is undecided. The buying side has no named owner yet."
+  ],
+  "notesLabel": "draft notes"
+}

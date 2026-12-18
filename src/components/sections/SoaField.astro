@@ -1,0 +1,163 @@
+---
+// One question of the School of ODD application (/school-of-odd/apply/), in the
+// markup the script binds to (DOM contract: `.soa-field[data-soa-field]`, label,
+// hint, control, counter, error). Copy arrives already filled from the content
+// JSON. A `$` in `path` is the repeater's index placeholder: the script swaps
+// it for the item's number in names, ids and error ids.
+//
+// Styles live in src/styles/school-of-odd-apply.css, every selector under `.soa`.
+import { WORD_LIMITS } from '../../scripts/school-of-odd-application-schema';
+
+interface Props {
+  path: string;
+  type:
+    'text' | 'email' | 'tel' | 'url' | 'textarea' | 'date' | 'year' | 'radio' | 'list' | 'boolean';
+  meta: { label: string; hint?: string; placeholder?: string };
+  options?: Record<string, string>;
+  autocomplete?: string;
+  rows?: number;
+  // Label for the "Optional" tag; leave out for a required question.
+  optional?: string;
+  showIf?: string;
+  hideIf?: string;
+}
+const {
+  path,
+  type,
+  meta,
+  options = {},
+  autocomplete,
+  rows = 4,
+  optional,
+  showIf,
+  hideIf,
+} = Astro.props;
+
+const slug = path.replaceAll('.', '-');
+const key = path.replace(/\.\$(?=\.)/g, '');
+const id = `f-${slug}`;
+const hintId = meta.hint ? `hint-${slug}` : undefined;
+const errId = `err-${slug}`;
+const describedBy = [hintId, errId].filter(Boolean).join(' ');
+const maxWords = WORD_LIMITS[key];
+const grouped = type === 'radio' || type === 'list';
+const Wrap = grouped ? 'fieldset' : 'div';
+---
+
+<Wrap
+  class:list={['soa-field', { 'soa-fieldset': grouped, 'soa-statement': type === 'boolean' }]}
+  data-soa-field={path}
+  data-soa-show-if={showIf}
+  data-soa-hide-if={hideIf}
+  id={grouped ? id : undefined}
+  aria-describedby={grouped ? describedBy : undefined}
+>
+  {
+    type === 'boolean' ? (
+      <label class="soa-check" for={id}>
+        <input
+          type="checkbox"
+          id={id}
+          name={path}
+          value="true"
+          data-soa-type="boolean"
+          aria-describedby={describedBy}
+        />
+        <span class="soa-check-box" aria-hidden="true" />
+        <span class="soa-check-text">{meta.label}</span>
+        {optional && <span class="soa-opt">{optional}</span>}
+      </label>
+    ) : grouped ? (
+      <legend class="soa-label">
+        {meta.label}
+        {optional && <span class="soa-opt">{optional}</span>}
+      </legend>
+    ) : (
+      <label class="soa-label" for={id}>
+        {meta.label}
+        {optional && <span class="soa-opt">{optional}</span>}
+      </label>
+    )
+  }
+  {
+    hintId && (
+      <p class="soa-hint" id={hintId}>
+        {meta.hint}
+      </p>
+    )
+  }
+  {
+    type === 'radio' && (
+      <div class="soa-choices">
+        {Object.entries(options).map(([value, label]) => (
+          <label class="soa-chip" for={`${id}-${value}`}>
+            <input type="radio" id={`${id}-${value}`} name={path} value={value} />
+            <span>{label}</span>
+          </label>
+        ))}
+      </div>
+    )
+  }
+  {
+    type === 'list' && (
+      <div class="soa-choices">
+        {Object.entries(options).map(([value, label]) => (
+          <label class="soa-chip" for={`${id}-${value}`}>
+            <input
+              type="checkbox"
+              id={`${id}-${value}`}
+              name={path}
+              value={value}
+              data-soa-type="list"
+            />
+            <span>{label}</span>
+          </label>
+        ))}
+      </div>
+    )
+  }
+  {
+    type === 'textarea' && (
+      <textarea
+        id={id}
+        name={path}
+        rows={rows}
+        placeholder={meta.placeholder}
+        aria-describedby={describedBy}
+        data-max-words={maxWords}
+        autocomplete={autocomplete ?? 'off'}
+      />
+    )
+  }
+  {
+    (type === 'text' ||
+      type === 'email' ||
+      type === 'tel' ||
+      type === 'url' ||
+      type === 'year') && (
+      <input
+        id={id}
+        name={path}
+        type={type === 'email' ? 'email' : type === 'tel' ? 'tel' : 'text'}
+        inputmode={type === 'url' ? 'url' : type === 'year' ? 'numeric' : undefined}
+        placeholder={meta.placeholder}
+        autocomplete={autocomplete ?? 'off'}
+        autocapitalize={type === 'text' || type === 'year' ? undefined : 'none'}
+        spellcheck={type === 'text' ? undefined : 'false'}
+        aria-describedby={describedBy}
+        data-max-words={maxWords}
+      />
+    )
+  }
+  {
+    type === 'date' && (
+      <input id={id} name={path} type="date" aria-describedby={describedBy} autocomplete="off" />
+    )
+  }
+  {
+    maxWords !== undefined && type === 'textarea' && (
+      <p class="soa-count" data-soa-count={path} aria-hidden="true" />
+    )
+  }
+  <p class="field-error" id={errId} data-soa-error={path} hidden></p>
+</Wrap>

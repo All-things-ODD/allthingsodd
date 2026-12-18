@@ -1,0 +1,292 @@
+---
+// One shape for the pages that sit beside /school-of-odd/ (2026-12-10): the
+// page for companies and the welcome pack. A poster word, a lead, an optional
+// letter (the object an accepted person keeps, set on Paper like the report
+// card), then sections of lines, numbered steps or labelled rows, the one ask
+// and the open questions as draft notes. Same voice and same narrow column as
+// the letter on the school's own page.
+import SchoolNav from '../navigation/SchoolNav.astro';
+import PosterWord from '../primitives/PosterWord.astro';
+import DraftNote from '../primitives/DraftNote.astro';
+import Pill from '../primitives/Pill.astro';
+
+interface Link {
+  label: string;
+  href: string;
+}
+interface Props {
+  // The school's own navigation, read from the school page's content.
+  nav: { name: string; links: Link[] };
+  current: string;
+  page: {
+    poster: string;
+    lead: string[];
+    letter?: { title: string; date: string; lines: string[]; signature: string };
+    sections: {
+      heading: string;
+      lines?: string[];
+      steps?: { title: string; body: string }[];
+      rows?: { label: string; text: string }[];
+      after?: string[];
+    }[];
+    ask: { body: string; cta: Link };
+    notesLabel: string;
+    notes: string[];
+  };
+}
+const { nav, current, page } = Astro.props;
+const two = (n: number) => String(n).padStart(2, '0');
+---
+
+<SchoolNav nav={nav} current={current} />
+
+<header class="ssp-hero">
+  <div class="wrap ssp-stack">
+    <h1 class="ssp-poster" style={`--pw-chars:${page.poster.length}`}>
+      <PosterWord text={page.poster} label={page.poster} />
+    </h1>
+    <div class="ssp-lead">
+      {page.lead.map((line) => <p>{line}</p>)}
+    </div>
+  </div>
+</header>
+
+{
+  page.letter && (
+    <section>
+      <div class="wrap">
+        <div class="ssp-letter theme-light">
+          <div class="ssp-letter-top">
+            <span class="ssp-letter-title">{page.letter.title}</span>
+            <span class="ssp-letter-date">{page.letter.date}</span>
+          </div>
+          {page.letter.lines.map((line) => (
+            <p>{line}</p>
+          ))}
+          <p class="ssp-letter-sign">{page.letter.signature}</p>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+{
+  page.sections.map((section) => (
+    <section>
+      <div class="wrap">
+        <div class="ssp-column">
+          <h2>{section.heading}</h2>
+          {section.lines?.map((line) => (
+            <p>{line}</p>
+          ))}
+          {section.steps && (
+            <ol class="ssp-steps" role="list">
+              {section.steps.map((step, i) => (
+                <li>
+                  <span class="ssp-step-n" aria-hidden="true">
+                    {two(i + 1)}
+                  </span>
+                  <div>
+                    <p class="ssp-step-title">{step.title}</p>
+                    <p>{step.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          )}
+          {section.rows && (
+            <dl class="ssp-rows">
+              {section.rows.map((row) => (
+                <div>
+                  <dt>{row.label}</dt>
+                  <dd>{row.text}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {section.after?.map((line) => (
+            <p>{line}</p>
+          ))}
+        </div>
+      </div>
+    </section>
+  ))
+}
+
+<section>
+  <div class="wrap">
+    <div class="ssp-column">
+      <p>{page.ask.body}</p>
+      <div class="ssp-cta">
+        <Pill href={page.ask.cta.href} variant="solid" magnetic>{page.ask.cta.label}</Pill>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <details class="ssp-notes">
+      <summary>{page.notesLabel} ({page.notes.length})</summary>
+      <div class="ssp-column">
+        {page.notes.map((note) => <DraftNote align="start" text={note} />)}
+      </div>
+    </details>
+  </div>
+</section>
+
+<style>
+  .ssp-hero {
+    padding-block: var(--space-10) var(--space-6);
+  }
+  .ssp-stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: var(--space-5);
+  }
+  /* The poster word, tall and narrow as on the school's own page. */
+  .ssp-poster {
+    --pw-h: clamp(4.5rem, 16vw, 12rem);
+    width: min(100%, calc(var(--pw-chars) * 0.42 * var(--pw-h)));
+    margin: 0;
+    color: var(--color-heat);
+  }
+  .ssp-lead {
+    display: grid;
+    gap: var(--space-3);
+    max-width: 30ch;
+  }
+  .ssp-lead p {
+    margin: 0;
+    font: var(--text-heading);
+    letter-spacing: var(--tracking-heading);
+    color: var(--color-paper);
+    text-wrap: balance;
+  }
+
+  /* The letter: an object on Paper, a little off square, like the report card. */
+  .ssp-letter {
+    display: grid;
+    gap: var(--space-4);
+    max-width: 36rem;
+    margin-inline: auto;
+    padding: var(--space-8);
+    border-radius: var(--radius-panel);
+    background: var(--color-bg);
+    color: var(--color-paper);
+    transform: rotate(-1deg);
+  }
+  .ssp-letter-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-6);
+    padding-block-end: var(--space-4);
+    border-bottom: 1px solid var(--color-paper-20);
+  }
+  .ssp-letter-title,
+  .ssp-letter-sign {
+    font: var(--text-heading);
+    letter-spacing: var(--tracking-heading);
+  }
+  .ssp-letter-date {
+    font: var(--text-small);
+    color: var(--color-paper-60);
+  }
+  .ssp-letter p {
+    margin: 0;
+    font: var(--text-body);
+    color: var(--color-paper-80);
+  }
+  .ssp-letter p.ssp-letter-sign {
+    padding-block-start: var(--space-4);
+    font: var(--text-heading);
+    color: var(--color-paper);
+  }
+
+  .ssp-column {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-3);
+    max-width: 36rem;
+    margin-inline: auto;
+  }
+  .ssp-column h2 {
+    margin: 0;
+    padding-block-end: var(--space-2);
+    font: var(--text-heading);
+    letter-spacing: var(--tracking-heading);
+    color: var(--color-paper);
+  }
+  .ssp-column p {
+    margin: 0;
+    font: var(--text-body);
+    color: var(--color-paper-80);
+  }
+  .ssp-steps,
+  .ssp-rows {
+    display: grid;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--color-paper-20);
+  }
+  .ssp-steps li,
+  .ssp-rows > div {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: baseline;
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--color-paper-12);
+  }
+  .ssp-rows > div {
+    grid-template-columns: 8rem minmax(0, 1fr);
+  }
+  .ssp-step-n {
+    font: var(--text-heading);
+    letter-spacing: var(--tracking-heading);
+    color: var(--color-heat);
+  }
+  .ssp-steps li > div {
+    display: grid;
+    gap: var(--space-1);
+  }
+  .ssp-column .ssp-step-title {
+    font: var(--text-heading);
+    letter-spacing: var(--tracking-heading);
+    color: var(--color-paper);
+  }
+  .ssp-rows dt {
+    font: var(--text-small);
+    font-weight: 600;
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--color-heat);
+  }
+  .ssp-rows dd {
+    margin: 0;
+    font: var(--text-body);
+    color: var(--color-paper-80);
+  }
+  .ssp-cta {
+    padding-block-start: var(--space-3);
+  }
+  .ssp-notes {
+    max-width: 36rem;
+    margin-inline: auto;
+    padding-block-start: var(--space-6);
+    border-top: 1px solid var(--color-paper-12);
+  }
+  .ssp-notes summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font: var(--text-small);
+    color: var(--color-paper-60);
+    cursor: pointer;
+  }
+</style>

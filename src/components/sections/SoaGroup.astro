@@ -1,0 +1,26 @@
+---
+// A group of questions on the School of ODD application: a fieldset with a
+// mono legend (visually hidden when it only repeats the step's heading) and an
+// optional "Why we ask" disclosure, closed until asked for. Styles: school-of-odd-apply.css.
+interface Props {
+  legend: string;
+  why?: string;
+  whyLabel: string;
+  name?: string;
+  hideLegend?: boolean;
+}
+const { legend, why, whyLabel, name, hideLegend } = Astro.props;
+---
+
+<fieldset class="soa-group" data-group={name}>
+  <legend class:list={['soa-legend', { 'soa-legend-hidden': hideLegend }]}>{legend}</legend>
+  {
+    why && (
+      <details class="soa-why">
+        <summary>{whyLabel}</summary>
+        <p>{why}</p>
+      </details>
+    )
+  }
+  <slot />
+</fieldset>

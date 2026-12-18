@@ -1,0 +1,212 @@
+{
+  "_template": "school-of-odd",
+  "seo": {
+    "title": "School of ODD — twelve weeks to sell your creative work to companies",
+    "description": "A free twelve-week programme in Helsinki for creatives who sell to companies. Applications for batch 1 close 31 January 2027.",
+    "ogImage": "/og/oddspace.jpg"
+  },
+  "nav": {
+    "name": "school of ODD",
+    "links": [
+      {
+        "label": "how it works",
+        "href": "/school-of-odd/#how"
+      },
+      {
+        "label": "for companies",
+        "href": "/school-of-odd/companies/"
+      }
+    ]
+  },
+  "bar": {
+    "home": {
+      "label": "All Things ODD",
+      "href": "/"
+    },
+    "left": "B2B for creatives",
+    "right": "12 weeks · Free · Helsinki",
+    "apply": {
+      "label": "Apply",
+      "href": "/school-of-odd/apply/"
+    }
+  },
+  "film": {
+    "src": "/school-of-odd/intro-v2.mp4",
+    "poster": "/school-of-odd/intro-v2-poster.jpg",
+    "alt": "Old classroom films in a box on black: pupils in rows, a teacher at the blackboard, hands on a typewriter."
+  },
+  "deadline": "31 January 2027",
+  "deadlineIso": "2027-01-31",
+  "ticker": [
+    "Applications for batch 1 close {deadline}",
+    "Free",
+    "Twelve weeks",
+    "ODDspace, Vallila, Helsinki"
+  ],
+  "brief": {
+    "lines": ["Make companies", "pay for", "what you make."],
+    "accent": 1,
+    "sub": "School of ODD is a free twelve-week programme in Helsinki for designers, makers, artists and musicians who already make something companies need. You come in with the work. You leave selling it."
+  },
+  "backers": {
+    "heading": "Supported, hosted and powered by the brightest minds",
+    "funders": {
+      "label": "Supported by",
+      "items": [
+        {
+          "name": "City of Helsinki",
+          "line": "The programme is funded by the City."
+        },
+        {
+          "name": "Yksityisyrittäjäin Säätiö",
+          "logo": "../../assets/partners/logo-yksityisyrittajansaatio.svg"
+        }
+      ]
+    },
+    "host": {
+      "label": "Hosted by",
+      "name": "ODDspace",
+      "href": "/oddspace/",
+      "line": "Teollisuuskatu 9D, Vallila. Your classroom for twelve weeks.",
+      "photos": [
+        {
+          "image": "../../assets/oddspace/gallery-floor.jpg",
+          "alt": "The raised, curved gallery and event floor at ODDspace"
+        },
+        {
+          "image": "../../assets/oddspace/auditorium.jpg",
+          "alt": "The ODDspace auditorium with tiered seating for talks and screenings"
+        },
+        {
+          "image": "../../assets/oddspace/gallery-circle.jpg",
+          "alt": "A large circle of people seated on sofas and chairs in the Gallery"
+        },
+        {
+          "image": "../../assets/oddspace/lounge.jpg",
+          "alt": "A co-working lounge area at ODDspace with seating and local art on the walls"
+        },
+        {
+          "image": "../../assets/oddspace/podcast-studio.jpg",
+          "alt": "The audio and podcast studio at ODDspace, with recording equipment and a blue curtain backdrop"
+        },
+        {
+          "image": "../../assets/oddspace/coworking-desks.jpg",
+          "alt": "Standing desks and workstations in the ODDspace co-working area"
+        }
+      ]
+    },
+    "people": {
+      "label": "Powered by",
+      "items": [
+        {
+          "name": "Ronny Eriksson",
+          "role": "Founder, ODD",
+          "image": "../../assets/school-of-odd/ronny-eriksson.jpg"
+        },
+        {
+          "name": "Aki Pöntinen",
+          "role": "COO, ODD"
+        },
+        {
+          "name": "Ukko-Pekka “Upi” Itäpelto",
+          "role": "Chief ODDness Officer"
+        }
+      ]
+    }
+  },
+  "steps": {
+    "heading": "How it works",
+    "items": [
+      {
+        "big": ["One result", "a week"],
+        "label": "Twelve weeks",
+        "line": "Every week ends with something done and shown to the room. Not a plan. A result."
+      },
+      {
+        "big": ["Talk to", "buyers"],
+        "label": "Six conversations",
+        "line": "You sit down with at least six companies that could pay for what you make. Real ones, not friends."
+      },
+      {
+        "big": ["Put a price", "on it"],
+        "label": "One offer, one test",
+        "line": "You leave with a B2B offer, a price on it, and one test with a company outside the room."
+      },
+      {
+        "big": ["Show up", "or ship out"],
+        "label": "Free, with gates",
+        "line": "It costs nothing. Miss a gate and your seat goes to someone who wanted it more."
+      }
+    ],
+    "cta": {
+      "line": "Batch 1 applications close {deadline}."
+    }
+  },
+  "space": {
+    "tag": {
+      "label": "ODDspace",
+      "href": "/oddspace/"
+    },
+    "heading": "Your classroom has a front door.",
+    "signup": {
+      "label": "Sign up",
+      "href": "/oddspace/membership/"
+    },
+    "beats": [
+      "ODDspace is ODD’s workspace, event space and studio at Teollisuuskatu 9D in Vallila. School of ODD lives here.",
+      "So do the makers, studios and companies who work under the same roof every day.",
+      "Want a desk among them? Sign up."
+    ],
+    "scene": {
+      "alt": "Teollisuuskatu 9D from the air: a red-brick block around a courtyard with white sawtooth roofs, in Vallila, Helsinki.",
+      "address": "Teollisuuskatu 9D",
+      "coords": "60.1931° N, 24.9514° E",
+      "altitude": "Alt",
+      "loading": "Loading Vallila",
+      "credit": {
+        "label": "3D model: City of Helsinki, CC BY 4.0",
+        "href": "https://creativecommons.org/licenses/by/4.0/",
+        "external": true
+      }
+    }
+  },
+  "foot": {
+    "name": "School of ODD, by New Nordic Way rf",
+    "links": [
+      {
+        "label": "allthingsodd.co",
+        "href": "/"
+      },
+      {
+        "label": "Instagram",
+        "href": "https://www.instagram.com/allthingsodd.co",
+        "external": true
+      },
+      {
+        "label": "Privacy",
+        "href": "/privacy/"
+      }
+    ]
+  },
+  "notes": [
+    "⚑ Apply opens the application at /school-of-odd/apply/ (draft copy in school-of-odd-apply.json, not yet approved).",
+    "⚑ Film: a silent reel cut from four Prelinger Archives films on archive.org (1940 to 1953). archive.org marks them Public Domain; the rights text on each film’s own page is not checked yet. The first reel (intro.mp4) is still in the repo.",
+    "⚑ Claim wording (“Make companies pay for what you make.”) is a proposal: pick it or rewrite it.",
+    "⚑ Powered by: Aki and Upi have no portrait yet, so their tiles are type. Peter Vesterbacka is held back until he says yes. The photographer of Ronny’s portrait is not known.",
+    "⚑ City of Helsinki: its logo rules forbid 3D, rotation and effects, so the City is set in type on its slab, not as a logo. Grant recipients use the “Tukijana Helsinki” logo; the file is still needed.",
+    "⚑ Yksityisyrittäjäin Säätiö: its logo rules are not checked, and what the foundation funds is left unsaid.",
+    "⚑ Batch 1 start date (March per P0, kick-off 26.2 in the run book) and group size (25 or 30) left off on purpose.",
+    "⚑ The red is page-only (#e5341b), not a site token: the site accent, heat, is a muted ember.",
+    "⚑ The building is the City of Helsinki 2024 3D city model (CC BY 4.0), cropped to the block and served from this site. The door and its sign are drawn on top of the scan. The credit wording is ours, not an official line from the City: check before launch."
+  ],
+  "hud": {
+    "scroll": "Scroll",
+    "clock": "Helsinki",
+    "dayLeft": "{n} day left",
+    "daysLeft": "{n} days left",
+    "tilt": "Tilt me",
+    "calmNote": "Your phone asks for less motion, so this page holds still.",
+    "move": "Let it move",
+    "hold": "Hold still"
+  }
+}

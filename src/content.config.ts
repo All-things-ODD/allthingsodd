@@ -1218,6 +1218,287 @@ const pages = defineCollection({
       // extend (not worth forking the base type over); they're no longer
       // rendered on this specific page — don't be surprised editing one of
       // them has no visible effect here.
+      // /school-of-odd/ — v5 (2026-12-16), its own page with no site nav or
+      // footer, after labs.griflan.com (header bar, ticker) and
+      // founders-house.com (the brief, the numbered principles). Still a
+      // hidden draft: noindex, out of the nav and sitemap. Programme facts come
+      // from the application the City of Helsinki approved on 9.12.2026
+      // (HEL 2026-018391). `notes` are the open questions ("⚑"), kept here for
+      // the team: the page no longer shows them. `nav` now only feeds
+      // /companies/ and /welcome/.
+      z.object({
+        _template: z.literal('school-of-odd'),
+        seo,
+        nav: z.object({ name: z.string(), links: z.array(linkCta) }),
+        bar: z.object({
+          home: linkCta,
+          left: z.string(),
+          right: z.string(),
+          apply: linkCta,
+        }),
+        film: z.object({ src: z.string(), poster: z.string(), alt: z.string() }),
+        // The deadline is said once, in `deadline`; `{deadline}` in any
+        // ticker item or the CTA line is replaced with it.
+        deadline: z.string(),
+        // The same day for the days-left count, end of day in Helsinki.
+        deadlineIso: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+        ticker: z.array(z.string()),
+        brief: z.object({
+          // Three lines; `accent` is the index of the red one.
+          lines: z.array(z.string()).length(3),
+          accent: z.number().int().min(0).max(2),
+          sub: z.string(),
+        }),
+        backers: z.object({
+          heading: z.string(),
+          // Who pays: a name on a slab, with its logo when the logo may be used.
+          funders: z.object({
+            label: z.string(),
+            items: z.array(
+              z.object({
+                name: z.string(),
+                logo: image().optional(),
+                line: z.string().optional(),
+              }),
+            ),
+          }),
+          // Where it happens: a strip of real photos of the house.
+          host: z.object({
+            label: z.string(),
+            name: z.string(),
+            href: z.string(),
+            line: z.string(),
+            photos: z.array(z.object({ image: image(), alt: z.string() })),
+          }),
+          // Who runs it. A person without a portrait gets a tile set in type.
+          people: z.object({
+            label: z.string(),
+            items: z.array(
+              z.object({ name: z.string(), role: z.string(), image: image().optional() }),
+            ),
+          }),
+        }),
+        steps: z.object({
+          heading: z.string(),
+          items: z.array(
+            z.object({ big: z.array(z.string()).length(2), label: z.string(), line: z.string() }),
+          ),
+          cta: z.object({ line: z.string() }),
+        }),
+        space: z.object({
+          tag: linkCta,
+          heading: z.string(),
+          // One beat of text per stop of the camera flight over the building.
+          beats: z.array(z.string()).length(3),
+          signup: linkCta,
+          scene: z.object({
+            alt: z.string(),
+            address: z.string(),
+            coords: z.string(),
+            altitude: z.string(),
+            loading: z.string(),
+            credit: linkCta,
+          }),
+        }),
+        hud: z.object({
+          scroll: z.string(),
+          clock: z.string(),
+          // `{n}` is the number of days to the deadline.
+          dayLeft: z.string(),
+          daysLeft: z.string(),
+          // The pill on iPhones that asks to use the tilt sensor; it appears only there.
+          tilt: z.string(),
+          // Under Reduce Motion the page holds still: the note says so, the
+          // pill ("?motion") asks to move it, and once moving, "hold" goes back.
+          calmNote: z.string(),
+          move: z.string(),
+          hold: z.string(),
+        }),
+        foot: z.object({ name: z.string(), links: z.array(linkCta) }),
+        notes: z.array(z.string()),
+      }),
+      // /school-of-odd/companies/ and /school-of-odd/welcome/ (2026-12-10):
+      // two hidden draft pages beside the school's own, on one shape
+      // (SchoolSubpage.astro): a poster word, a lead, an optional letter,
+      // then sections of lines, numbered steps or labelled rows.
+      z.object({
+        _template: z.literal('school-of-odd-sub'),
+        seo,
+        poster: z.string(),
+        lead: z.array(z.string()),
+        letter: z
+          .object({
+            title: z.string(),
+            date: z.string(),
+            lines: z.array(z.string()),
+            signature: z.string(),
+          })
+          .optional(),
+        sections: z.array(
+          z.object({
+            heading: z.string(),
+            lines: z.array(z.string()).optional(),
+            steps: z.array(z.object({ title: z.string(), body: z.string() })).optional(),
+            rows: z.array(z.object({ label: z.string(), text: z.string() })).optional(),
+            after: z.array(z.string()).optional(),
+          }),
+        ),
+        ask: z.object({ body: z.string(), cta: linkCta }),
+        notesLabel: z.string(),
+        notes: z.array(z.string()),
+      }),
+      // /school-of-odd/apply/ (2026-12-17): "Assignment Zero", the School of ODD
+      // application. Every word the page and its script show lives here: the
+      // questions, hints, options, errors and states. `facts` is the one place
+      // a date or number is held. `client` is handed to the script as JSON.
+      z.object({
+        _template: z.literal('school-of-odd-apply'),
+        seo,
+        facts: z.object({
+          batch: z.string(),
+          deadline: z.string(),
+          deadlineIso: z.string(),
+          cohortSize: z.number(),
+          schedule: z.string(),
+          language: z.string(),
+          place: z.string(),
+          selection: z.string(),
+          hearBackBy: z.string(),
+          contactEmail: z.string(),
+          time: z.string(),
+          price: z.string(),
+          length: z.string(),
+        }),
+        // The greeting block at the top of step 00. `video` stays null until the
+        // greeting is shot; then it is a self-hosted file and its captions.
+        hello: z.object({
+          video: z.object({ src: z.string(), captions: z.string() }).nullable(),
+          photoAlt: z.string(),
+          transcriptLabel: z.string(),
+          captionsLabel: z.string(),
+          greeting: z.array(z.string()),
+          facts: z.array(z.string()),
+          gateDone: z.string(),
+        }),
+        chrome: z.object({
+          back: linkCta,
+          titleLead: z.string(),
+          titleAccent: z.string(),
+          saveLabel: z.string(),
+          contentsLabel: z.string(),
+          railLabel: z.string(),
+          formLabel: z.string(),
+          chapterLabel: z.string(),
+          whyLabel: z.string(),
+          progressLabel: z.string(),
+          minutesLabel: z.string(),
+          minutesShort: z.string(),
+          optional: z.string(),
+          prev: z.string(),
+          next: z.string(),
+          privacyHref: z.string(),
+          privacyLabel: z.string(),
+          useServer: z.string(),
+          keepLocal: z.string(),
+          doneLabel: z.string(),
+          editLabel: z.string(),
+          removeLabel: z.string(),
+          upLabel: z.string(),
+          downLabel: z.string(),
+          pickLabel: z.string(),
+          noscript: z.object({ title: z.string(), body: z.string(), mailLabel: z.string() }),
+        }),
+        cover: z.object({
+          school: z.string(),
+          deadlineLabel: z.string(),
+          nameLabel: z.string(),
+          lead: z.string(),
+          turnOver: z.string(),
+          resumeFallback: z.string(),
+          startOver: z.string(),
+        }),
+        chapters: z.array(
+          z.object({ num: z.string(), title: z.string(), minutes: z.string(), first: z.string() }),
+        ),
+        steps: z.record(
+          z.string(),
+          z.object({
+            label: z.string(),
+            chapter: z.string(),
+            heading: z.string(),
+            personal: z.string().optional(),
+            intro: z.array(z.string()).optional(),
+            exercise: z.string().optional(),
+            // A line under the step's questions (the start step's privacy sentence).
+            note: z.string().optional(),
+            next: z.string().optional(),
+          }),
+        ),
+        boardCount: z.string(),
+        groups: z.record(
+          z.string(),
+          z.object({
+            legend: z.string(),
+            title: z.string().optional(),
+            hint: z.string().optional(),
+            why: z.string().optional(),
+            pickTitle: z.string().optional(),
+            pickHint: z.string().optional(),
+          }),
+        ),
+        fields: z.record(
+          z.string(),
+          z.object({
+            label: z.string(),
+            short: z.string().optional(),
+            hint: z.string().optional(),
+            placeholder: z.string().optional(),
+            add: z.string().optional(),
+            emptyLabel: z.string().optional(),
+          }),
+        ),
+        options: z.record(z.string(), z.record(z.string(), z.string())),
+        welcome: z.object({
+          label: z.string(),
+          rows: z.array(z.object({ term: z.string(), text: z.string() })),
+          journeyLabel: z.string(),
+        }),
+        offerCard: z.object({
+          label: z.string(),
+          sell: z.string(),
+          to: z.string(),
+          for: z.string(),
+          because: z.string(),
+          stamp: z.string(),
+          note: z.string(),
+          empty: z.record(z.string(), z.string()),
+        }),
+        move: z.record(z.string(), z.string()),
+        summaryView: z.record(z.string(), z.string()),
+        consent: z.record(z.string(), z.string()),
+        dialog: z.record(z.string(), z.string()),
+        done: z.object({
+          lines: z.array(z.string()),
+          stamp: z.string(),
+          refLabel: z.string(),
+          thanks: z.string(),
+          thanksEmpty: z.string(),
+          thanksEnd: z.string(),
+          previewLabel: z.string(),
+          nextTitle: z.string(),
+          next: z.array(z.string()),
+          contactLabel: z.string(),
+          print: z.string(),
+          download: z.string(),
+          startOver: z.string(),
+          back: z.string(),
+        }),
+        preview: z.object({ finish: z.string() }),
+        // Handed to the script as JSON (#soa-copy), next to facts, step
+        // labels, options and short field labels.
+        client: z.record(z.string(), z.unknown()),
+        notes: z.array(z.string()),
+      }),
       // /oddtheatre/ — ODDfest 2027's closing night, a hidden draft page
       // (2026-12-02): `noindex`, out of the nav and out of the sitemap, shared
       // by link. Copy is the 2.12 brief verbatim; every "⚑" in it is a draft

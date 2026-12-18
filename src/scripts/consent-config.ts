@@ -126,6 +126,15 @@ export function buildDeclaration(
           scope: 'Only when you submit a form',
         },
         {
+          name: 'odd_soo_application_v1',
+          provider: 'ODD (this site)',
+          purpose:
+            'Keeps your School of ODD application on this device while you work on it, so nothing is lost if you close the page.',
+          retention: 'Until you start over or clear your browser storage.',
+          kind: 'localStorage',
+          scope: 'Only on the School of ODD application',
+        },
+        {
           name: '__stripe_mid, __stripe_sid',
           provider: 'Stripe Payments Europe, Ltd.',
           purpose:

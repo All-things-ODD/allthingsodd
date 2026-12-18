@@ -58,6 +58,9 @@ interface Props {
    * Organization + WebSite pair. Build it with the helpers in
    * components/media/structured-data.ts, from facts the page publishes. */
   structuredData?: Record<string, unknown>[];
+  /** A page that carries its own header and footer (School of ODD): drops
+   * the site's Nav, Footer, MobileMenu and newsletter popup. */
+  bare?: boolean;
 }
 const {
   title,
@@ -69,6 +72,7 @@ const {
   theme,
   noindex,
   structuredData,
+  bare,
 } = Astro.props;
 
 // The site-wide social card, used by any page that does not name its own.
@@ -231,13 +235,13 @@ const revealOptIn = `(function(){var d=document.documentElement;try{if(!window.m
     <a class="skip-link" href="#main-content">Skip to content</a>
     <div class="grain" aria-hidden="true"></div>
     <SteamFilters />
-    <Nav />
+    {!bare && <Nav />}
     <main id="main-content">
       <slot />
     </main>
-    <Footer />
-    <MobileMenu />
-    <NewsletterPopup />
+    {!bare && <Footer />}
+    {!bare && <MobileMenu />}
+    {!bare && <NewsletterPopup />}
     <ConsentBanner />
     <Cursor />
     <script src="../scripts/reveal.ts"></script>
