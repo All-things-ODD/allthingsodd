@@ -3,7 +3,7 @@
   "seo": {
     "title": "School of ODD — twelve weeks to sell your creative work to companies",
     "description": "A twelve-week programme in Helsinki for creatives who sell to companies. Applications for batch 1 close 31 January 2027.",
-    "ogImage": "/og/oddspace.jpg"
+    "ogImage": "/og/school-of-odd.jpg"
   },
   "nav": {
     "name": "school of ODD",
@@ -155,6 +155,59 @@
       "line": "Applications close {deadline}."
     }
   },
+  "faq": {
+    "label": "Questions",
+    "heading": "Before you apply.",
+    "items": [
+      {
+        "q": "Who is it for?",
+        "a": "Creative professionals and small creative teams whose work companies could buy: designers, musicians, filmmakers, artists, architects, photographers, studios and more. You should already be taking an offer to market, even if nobody has paid for it yet."
+      },
+      {
+        "q": "Do I need a company?",
+        "a": "No. You need professional work to show and something you want to sell to companies. If you do have a company, one person applies and takes part for it."
+      },
+      {
+        "q": "Does it cost anything?",
+        "a": "No. The City of Helsinki funds the programme. There’s no fee, we take no equity and what you build stays yours."
+      },
+      {
+        "q": "What does a week look like?",
+        "a": "Two sessions at ODDspace, Tuesdays and Thursdays 15:00–17:00: one masterclass and one hands-on workshop. The rest of the week you work on your own business, as much as your goals need. Your ODDspace membership covers the whole programme, so you can do that work here."
+      },
+      {
+        "q": "When does it run?",
+        "a": "March to May 2027: an intro week, twelve weeks in four three-week blocks, then a wrap-up week. In person at ODDspace in Vallila, Helsinki, in English."
+      },
+      {
+        "q": "What do I get?",
+        "a": "Masterclasses with people who’ve built brands and businesses, hands-on workshops, feedback from the ODD team and guest experts, practical AI workflows for the business side of your work, ODDspace membership for the whole programme and 24 other creatives working on the same thing."
+      },
+      {
+        "q": "I already have clients. Is this for me?",
+        "a": "Yes, if you want to sell something new or reach a new kind of customer. That’s what you’d work on for the twelve weeks."
+      },
+      {
+        "q": "Will you find customers for me?",
+        "a": "No. You find them, and we help you get better at it. Expect conversations with companies from week one, an offer you’ve tested and a plan to keep selling."
+      },
+      {
+        "q": "How do I apply?",
+        "a": "The application is your first assignment. It takes about two hours, and you can save it and come back. You describe what you sell, find five potential customers and write the message you’d send one of them. Applications close {deadline}, and you’ll hear from us by the end of February."
+      },
+      {
+        "q": "Will I end up on Instagram?",
+        "a": "Only if you want to. We document the programme, and we ask before we post anything about you."
+      }
+    ],
+    "more": {
+      "line": "Something else?",
+      "cta": {
+        "label": "hello@oddfest.co",
+        "href": "mailto:hello@oddfest.co?subject=School%20of%20ODD"
+      }
+    }
+  },
   "space": {
     "tag": {
       "label": "ODDspace",
@@ -208,6 +261,7 @@
     "⚑ Powered by: Aki and Upi have no portrait yet, so their tiles are type. Peter Vesterbacka confirmed by Ronny 18.12.2026; his 2012 portrait is Mikko Saari’s, CC BY-SA 3.0 from Wikimedia Commons, credited in his card. Not confirmed by any source: that he named Slush (left out). The photographer of Ronny’s portrait is not known.",
     "⚑ City of Helsinki: its logo rules forbid 3D, rotation and effects, so the City is set in type on its slab, not as a logo. Grant recipients use the “Tukijana Helsinki” logo; the file is still needed.",
     "⚑ Yksityisyrittäjäin Säätiö: its logo rules are not checked, and what the foundation funds is left unsaid.",
+    "⚑ Questions (faq), 19.12.2026: written from Aki’s decisions. Unconfirmed: AI tools are worded as workflows, not licences (the welcome page calls them planned); no personal mentor is promised.",
     "⚑ The ticker says Mar–May 2027, Aki’s schedule (intro week 1–5.3, programme 8.3–28.5, wrap-up 31.5–4.6). The run book’s 26.2 kick-off conflicts with it. Group size 25, decided by Aki 19.12.",
     "⚑ The red is page-only (#e5341b), not a site token: the site accent, heat, is a muted ember.",
     "⚑ The building is the City of Helsinki 2024 3D city model (CC BY 4.0), cropped to the block and served from this site. The door and its sign are drawn on top of the scan. The credit wording is ours, not an official line from the City: check before launch."

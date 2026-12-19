@@ -1294,6 +1294,15 @@ const pages = defineCollection({
           ),
           cta: z.object({ line: z.string() }),
         }),
+        // The questions an applicant asks before applying (2026-12-19), between
+        // the four panels and the call to apply. `{deadline}` in an answer is
+        // filled from `deadline`.
+        faq: z.object({
+          label: z.string(),
+          heading: z.string(),
+          items: z.array(z.object({ q: z.string(), a: z.string() })).min(1),
+          more: z.object({ line: z.string(), cta: linkCta }),
+        }),
         space: z.object({
           tag: linkCta,
           heading: z.string(),

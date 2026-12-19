@@ -168,6 +168,16 @@ function initCtaTracking(): void {
         return;
       }
 
+      // Every Apply button on /school-of-odd/ goes to the application
+      // (2026-12-19), so this counts which page sent someone there.
+      if (/^\/school-of-odd\/apply\/?([?#]|$)/.test(href)) {
+        trackEvent('cta_click', {
+          cta_id: 'school_of_odd_apply',
+          cta_location: window.location.pathname,
+        });
+        return;
+      }
+
       // The commercial deep links: /work-with-odd/?interest=<product>, which
       // is how every partner, ODDnetwork, ODDagency and ODDspace call to
       // action on this site reaches the enquiry form. The product value is an
