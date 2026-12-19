@@ -1302,12 +1302,33 @@ const pages = defineCollection({
               weeks: z.array(z.object({ title: z.string(), task: z.string() })).length(3),
             }),
           ),
-          cta: z.object({ line: z.string() }),
+          cta: z.object({
+            line: z.string(),
+            lead: z.string(),
+            blurb: z.string(),
+            note: z.string(),
+            label: z.string(),
+          }),
         }),
         // Right after the claim (2026-12-19): why this is not another business
         // course, then the first Apply button below the bar's. `{deadline}` in
         // `note` is filled from `deadline`.
         why: z.object({
+          schedule: z.string(),
+          place: z.string(),
+          prompt: z.string(),
+          more: z.string(),
+          routes: z
+            .array(
+              z.object({
+                label: z.string(),
+                headline: z.string(),
+                body: z.string(),
+                image: image(),
+                alt: z.string(),
+              }),
+            )
+            .length(3),
           label: z.string(),
           heading: z.string(),
           lines: z.array(z.string()).min(1),
@@ -1449,7 +1470,7 @@ const pages = defineCollection({
         cover: z.object({
           school: z.string(),
           deadlineLabel: z.string(),
-          nameLabel: z.string(),
+          timeLabel: z.string(),
           lead: z.string(),
           turnOver: z.string(),
           resumeFallback: z.string(),

@@ -3,7 +3,7 @@
   "seo": {
     "title": "Assignment Zero | School of ODD",
     "description": "Your first School of ODD assignment. Tell us about your work, then make something happen. Batch 1.",
-    "ogImage": "/og/oddspace.jpg"
+    "ogImage": "/og/school-of-odd.jpg"
   },
   "facts": {
     "batch": "Batch 1",
@@ -26,10 +26,10 @@
     "transcriptLabel": "Read it instead",
     "captionsLabel": "English",
     "greeting": [
-      "Hi. Aki and Ronny here, from ODDspace in Vallila.",
-      "School of ODD is for people who make things and want customers to pay for them. This is your first assignment.",
-      "It's long. {saveLabel}, top right, lets you stop and come back.",
-      "If you can tick all five boxes below, keep going."
+      "Hi, Aki and Ronny here. Welcome to ODDspace.",
+      "By the time you finish, you’ll have five potential clients and a message you can send to one of them.",
+      "Need a break? Use {saveLabel} to pick up where you left off.",
+      "First, check that the programme works for you."
     ],
     "facts": [
       "{price}",
@@ -37,7 +37,7 @@
       "Closes {deadline}",
       "{time}, in one go or in parts"
     ],
-    "gateDone": "Five ticks. Right place, then."
+    "gateDone": "You’re ready to go."
   },
   "chrome": {
     "back": {
@@ -77,11 +77,11 @@
   "cover": {
     "school": "School of ODD",
     "deadlineLabel": "Deadline",
-    "nameLabel": "Name",
-    "lead": "Your first assignment starts here.",
-    "turnOver": "Turn over",
+    "lead": "Five potential clients. One pitch. Save and return as you go.",
+    "turnOver": "Get started",
     "resumeFallback": "Pick up where you left off",
-    "startOver": "Start again"
+    "startOver": "Start again",
+    "timeLabel": "Time to set aside"
   },
   "chapters": [
     {
@@ -130,10 +130,10 @@
     "start": {
       "label": "Your name and email",
       "chapter": "00 Before you start",
-      "heading": "Start with you",
-      "intro": ["Your name and email first, so nothing you write gets lost."],
-      "note": "We keep your name, email and answers as you go so nothing is lost, and we use them only for this application.",
-      "next": "Start my application"
+      "heading": "Let’s get started",
+      "intro": ["Where should we send your application decision?"],
+      "note": "We save your answers as you go. Your name, email and draft are used only for this application.",
+      "next": "Continue"
     },
     "00": {
       "label": "Before you start",
@@ -238,7 +238,7 @@
     },
     "wall": {
       "legend": "The wall",
-      "why": "Two or three pieces tell us more than ten. Choose the ones you'd defend in a pub."
+      "why": "Choose work you’d like to do more of. One example is enough if it tells us what you contributed."
     },
     "stories": {
       "legend": "Four short stories"
@@ -279,7 +279,7 @@
   },
   "fields": {
     "eligibility.buildBusiness": {
-      "label": "I want to build something customers pay for. Getting more grants isn't the goal."
+      "label": "I want to sell my creative work or services to companies."
     },
     "eligibility.approachCustomers": {
       "label": "I'm willing to approach potential customers myself."

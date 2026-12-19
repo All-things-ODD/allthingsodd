@@ -173,6 +173,7 @@ function initCtaTracking(): void {
       if (/^\/school-of-odd\/apply\/?([?#]|$)/.test(href)) {
         trackEvent('cta_click', {
           cta_id: 'school_of_odd_apply',
+          cta_placement: link.dataset.applyFrom ?? 'other',
           cta_location: window.location.pathname,
         });
         return;

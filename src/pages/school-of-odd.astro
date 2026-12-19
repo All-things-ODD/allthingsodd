@@ -108,7 +108,7 @@ const drops = Array.from({ length: 10 }, () => {
 });
 ---
 
-<Layout title={seo.title} description={seo.description} noindex bare>
+<Layout title={seo.title} description={seo.description} ogImage={seo.ogImage} noindex bare>
   <script is:inline src="/school-of-odd/boot.js"></script>
 
   <div class="sod">
@@ -135,7 +135,7 @@ const drops = Array.from({ length: 10 }, () => {
           <span>{hud.scroll} <b data-sod-scroll>000</b></span>
         </span>
       </span>
-      <a class="sod-cell sod-mono sod-apply" href={bar.apply.href}
+      <a class="sod-cell sod-mono sod-apply" data-apply-from="header" href={bar.apply.href}
         ><span class="sod-roll"><span data-t={bar.apply.label}>{bar.apply.label}</span></span></a
       >
     </header>
@@ -235,15 +235,64 @@ const drops = Array.from({ length: 10 }, () => {
       </section>
     </div>
 
-    <section class="sod-why" aria-labelledby="sod-why-h">
-      <p class="sod-mono sod-why-label">{why.label}</p>
-      <h2 id="sod-why-h" class="sod-why-h">{why.heading}</h2>
+    <section class="sod-why" id="programme" aria-labelledby="sod-why-h">
+      <div class="sod-why-intro">
+        <p class="sod-mono sod-why-label">{why.label}</p>
+        <h2 id="sod-why-h" class="sod-why-h">{why.heading}</h2>
+        {why.lines.map((line) => <p class="sod-intro-copy">{line}</p>)}
+      </div>
+      <div class="sod-try">
+        <fieldset class="sod-choices">
+          <legend class="sod-mono">{why.prompt}</legend>
+          {
+            why.routes.map((route, i) => (
+              <label>
+                <input
+                  type="radio"
+                  name="challenge"
+                  checked={i === 0}
+                  aria-controls={`brief-${i}`}
+                />
+                <span>{route.label}</span>
+              </label>
+            ))
+          }
+        </fieldset>
+        <div class="sod-prints" aria-live="polite" aria-atomic="true">
+          {
+            why.routes.map((route, i) => (
+              <figure id={`brief-${i}`}>
+                <div class="sod-still">
+                  <Image
+                    src={route.image}
+                    alt={route.alt}
+                    widths={[480, 960, 1280]}
+                    sizes="(max-width:760px) 100vw, 46vw"
+                  />
+                  <span class="sod-mono" aria-hidden="true">
+                    {two(i + 1)} / {two(why.routes.length)}
+                  </span>
+                </div>
+                <figcaption>
+                  <>
+                    <h3>{route.headline}</h3>
+                    <p>{route.body}</p>
+                  </>
+                </figcaption>
+              </figure>
+            ))
+          }
+        </div>
+      </div>
       <div class="sod-why-body">
-        {why.lines.map((line) => <p>{line}</p>)}
+        <p class="sod-mono sod-time">{why.schedule}<br />{why.place}</p>
         <p class="sod-why-act">
-          <a class="sod-why-btn" href={why.cta.href} {...ext(why.cta)}>{why.cta.label}</a>
-          <span class="sod-mono">{fill(why.note)}</span>
+          <a class="sod-why-btn" data-apply-from="challenge" href={why.cta.href} {...ext(why.cta)}
+            >{why.cta.label}</a
+          >
+          <a class="sod-mono sod-more" href="#questions">{why.more} ↓</a>
         </p>
+        <span class="sod-mono">{fill(why.note)}</span>
       </div>
     </section>
 
@@ -500,9 +549,16 @@ const drops = Array.from({ length: 10 }, () => {
         <p class="sod-cta-line" data-sod-in>
           {ctaBefore}<strong>{deadline}</strong>{ctaAfter}
         </p>
-        <a class="sod-cta-btn magnetic" href={bar.apply.href}
-          ><span class="sod-roll"><span data-t={bar.apply.label}>{bar.apply.label}</span></span></a
-        >
+        <div class="sod-invite">
+          <div>
+            <p class="sod-mono">{steps.cta.lead}</p>
+            <p class="sod-invite-task">{steps.cta.blurb}</p>
+            <p class="sod-invite-time">{steps.cta.note}</p>
+          </div>
+          <a class="sod-cta-btn magnetic" data-apply-from="assignment" href={bar.apply.href}>
+            <span class="sod-roll"><span data-t={steps.cta.label}>{steps.cta.label}</span></span>
+          </a>
+        </div>
       </div>
     </section>
     <section
@@ -532,7 +588,7 @@ const drops = Array.from({ length: 10 }, () => {
             ><span class="sod-roll"><span data-t={space.tag.label}>{space.tag.label}</span></span
             ></a
           >
-          <a class="sod-mono sod-signup magnetic" href={space.signup.href}
+          <a class="sod-mono sod-signup magnetic" data-apply-from="space" href={space.signup.href}
             ><span class="sod-roll"
               ><span data-t={space.signup.label}>{space.signup.label}</span></span
             ></a
@@ -1915,48 +1971,231 @@ const drops = Array.from({ length: 10 }, () => {
     background-size: calc(clamp(0, calc(var(--t) - var(--i) + 1), 1) * 100%) 100%;
   }
 
-  /* ---------- Why ---------- */
-  /* Straight after the claim: the question the programme answers, why it is
-     not a business course, and the first Apply button below the bar's. */
+  /* A single contact sheet in the existing introduction. Native radios
+     keep the three briefs available without a second scroll controller. */
   .sod .sod-why {
     display: grid;
-    gap: var(--space-10);
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    grid-template-areas: 'intro examples' 'action examples';
+    gap: var(--space-8) 6vw;
+    align-content: center;
     padding: var(--space-24) var(--space-6);
     background: var(--color-ink);
     color: var(--color-paper);
   }
+  .sod-why-intro {
+    grid-area: intro;
+  }
   .sod-why-label {
-    margin: 0;
+    margin: 0 0 var(--space-6);
     color: var(--red);
   }
   .sod-why-h {
-    max-width: 22ch;
     margin: 0;
-    font: 400 var(--font-size-hero) / 1 var(--font-display);
-    letter-spacing: -0.02em;
+    max-width: 16ch;
+    font: 400 clamp(2.5rem, 5.75vw, 6.6rem)/0.95 var(--font-display);
+    letter-spacing: -0.03em;
+    text-wrap: balance;
   }
-  .sod-why-body {
-    display: grid;
-    gap: var(--space-6);
-    width: 100%;
-    max-width: 40rem;
-    margin-left: auto;
-  }
-  .sod-why-body p {
-    margin: 0;
-    font: 400 var(--font-size-heading) / 1.25 var(--font-display);
+  .sod-intro-copy,
+  .sod-prints figcaption p {
+    margin: var(--space-5) 0 0;
+    max-width: 46ch;
+    font: 400 clamp(1.05rem, 1.4vw, 1.35rem)/1.4 var(--font-body);
     color: var(--color-paper-80);
   }
-  .sod-why-body .sod-why-act {
+  .sod-try {
+    grid-area: examples;
+    align-self: center;
+    min-width: 0;
+  }
+  .sod-choices {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-4) var(--space-6);
-    padding-top: var(--space-4);
-    color: var(--color-paper);
+    column-gap: var(--space-5);
   }
-  .sod-why-act .sod-mono {
-    font-size: 0.72rem;
+  .sod-choices legend {
+    padding: 0;
+    margin: 0 0 var(--space-2);
+    color: var(--color-paper-80);
+  }
+  .sod-choices label {
+    position: relative;
+    cursor: pointer;
+  }
+  .sod-choices input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+  .sod-choices span {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font: 500 var(--font-size-body)/1.1 var(--font-body);
+    color: var(--color-paper-80);
+    border-bottom: 3px solid transparent;
+  }
+  .sod-choices input:checked + span,
+  .sod-choices label:hover span {
+    color: var(--color-paper);
+    border-color: var(--red);
+  }
+  .sod-choices input:focus-visible + span {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+  .sod-prints {
+    display: grid;
+  }
+  .sod-prints figure {
+    margin: 0;
+    grid-area: 1/1;
+    visibility: hidden;
+  }
+  .sod-try:has(label:nth-of-type(1) input:checked) figure:nth-child(1),
+  .sod-try:has(label:nth-of-type(2) input:checked) figure:nth-child(2),
+  .sod-try:has(label:nth-of-type(3) input:checked) figure:nth-child(3) {
+    visibility: visible;
+  }
+  @supports not selector(:has(*)) {
+    .sod-choices {
+      display: none;
+    }
+    .sod-prints figure:first-child {
+      visibility: visible;
+    }
+  }
+  .sod-still {
+    position: relative;
+    aspect-ratio: 1.75;
+    overflow: hidden;
+    background: var(--color-ink);
+  }
+  .sod-still img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .sod-still .sod-mono {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    padding: var(--space-2) var(--space-3);
+    background: var(--red);
+    color: var(--color-ink);
+  }
+  .sod-prints h3 {
+    margin: var(--space-5) 0 0;
+    font: 400 var(--font-size-heading)/1.05 var(--font-display);
+  }
+  .sod-prints figcaption p {
+    margin-top: var(--space-2);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sod-still img {
+      transform: scale(1.05);
+      transition: transform 0.55s var(--ease-out-expo);
+    }
+    .sod-try:has(label:nth-of-type(1) input:checked) figure:nth-child(1) img,
+    .sod-try:has(label:nth-of-type(2) input:checked) figure:nth-child(2) img,
+    .sod-try:has(label:nth-of-type(3) input:checked) figure:nth-child(3) img {
+      transform: scale(1);
+    }
+  }
+  .sod-why-body {
+    grid-area: action;
+    align-self: end;
+  }
+  .sod-why-body .sod-time {
+    margin: 0;
+    line-height: 1.6;
+  }
+  .sod-why-act {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    margin: var(--space-4) 0 var(--space-3);
+  }
+  .sod-more {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: inherit;
+    text-underline-offset: 0.35em;
+  }
+  #programme,
+  #questions,
+  #how {
+    scroll-margin-top: var(--bar-h);
+  }
+  @media (max-width: 760px) {
+    .sod .sod-why {
+      grid-template-columns: 1fr;
+      grid-template-areas: 'intro' 'examples' 'action';
+    }
+    .sod-why-h {
+      font-size: clamp(2rem, 10vw, 4.5rem);
+    }
+    .sod-choices {
+      justify-content: space-between;
+      column-gap: var(--space-2);
+    }
+    .sod-choices span {
+      font-size: clamp(0.875rem, 3.8vw, 1rem);
+    }
+    .sod .sod-why-btn {
+      padding-inline: var(--space-5);
+    }
+  }
+  @media (max-width: 760px) {
+    .sod .sod-why .sod-why-intro .sod-intro-copy {
+      font-size: var(--font-size-body);
+    }
+    .sod .sod-why {
+      row-gap: var(--space-6);
+    }
+    .sod .sod-why .sod-still {
+      aspect-ratio: 2;
+    }
+    .sod-prints figcaption p {
+      font-size: var(--font-size-body);
+    }
+  }
+  .sod-invite {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+    flex-wrap: wrap;
+    border-top: 1px solid currentColor;
+    padding-top: var(--space-6);
+  }
+  .sod-invite p {
+    margin: 0;
+  }
+  .sod-invite-task {
+    font: 400 var(--font-size-heading)/1.1 var(--font-display);
+    max-width: 32ch;
+  }
+  .sod-invite .sod-invite-task {
+    margin: var(--space-3) 0;
+  }
+  .sod-invite-time {
+    font: 400 var(--font-size-body)/1.4 var(--font-body);
+  }
+  .sod-invite .sod-cta-btn {
+    font-size: clamp(1.25rem, 3vw, 2.4rem);
+    padding: var(--space-5) var(--space-6);
+    white-space: nowrap;
   }
   .sod-why-btn {
     display: inline-flex;
