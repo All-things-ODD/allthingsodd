@@ -5,7 +5,8 @@
   Its own page, without the site's nav and footer (`bare`), built as one
   scroll: a loader, the film under a ticker, a curtain lift onto the brief
   (words light up as you scroll), a line that runs across the screen, the
-  programme as four panels sliding over each other, the call to apply, and a
+  programme as four panels sliding over each other, the questions an
+  applicant asks (2026-12-19), the call to apply, and a
   camera flight down onto the real building at Teollisuuskatu 9D.
 
   References, both named by Ronny: labs.griflan.com (bar of hairline cells,
@@ -30,7 +31,7 @@ import Layout from '../layouts/Layout.astro';
 const entry = await getEntry('pages', 'school-of-odd');
 if (!entry || entry.data._template !== 'school-of-odd')
   throw new Error('school-of-odd.json content entry missing or malformed');
-const { seo, nav, bar, film, deadline, deadlineIso, hud, brief, backers, steps, space, foot } =
+const { seo, nav, bar, film, deadline, deadlineIso, hud, brief, backers, steps, faq, space, foot } =
   entry.data;
 const fill = (t: string) => t.replace('{deadline}', deadline);
 const ticker = entry.data.ticker.map(fill);
@@ -398,6 +399,31 @@ const drops = Array.from({ length: 10 }, () => {
             ))
           }
         </ol>
+      </div>
+    </section>
+
+    <section class="sod-faq" id="questions" aria-labelledby="sod-faq-h">
+      <div class="sod-faq-head">
+        <p class="sod-mono sod-faq-label">{faq.label}</p>
+        <h2 id="sod-faq-h" class="sod-faq-h">{faq.heading}</h2>
+      </div>
+      <div class="sod-faq-list">
+        {
+          faq.items.map((item, i) => (
+            <details class="sod-q" open={i === 0}>
+              <summary>
+                <span class="sod-mono sod-q-n">{two(i + 1)}</span>
+                <span class="sod-q-t">{item.q}</span>
+                <span class="sod-q-x" aria-hidden="true" />
+              </summary>
+              <p class="sod-q-a">{fill(item.a)}</p>
+            </details>
+          ))
+        }
+        <p class="sod-faq-more">
+          <span>{faq.more.line}</span>
+          <a href={faq.more.cta.href} {...ext(faq.more.cta)}>{faq.more.cta.label}</a>
+        </p>
       </div>
     </section>
 
@@ -1650,6 +1676,145 @@ const drops = Array.from({ length: 10 }, () => {
     background: linear-gradient(currentColor, currentColor) no-repeat left / 0% 100%
       color-mix(in srgb, currentColor 20%, transparent);
     background-size: calc(clamp(0, calc(var(--t) - var(--i) + 1), 1) * 100%) 100%;
+  }
+
+  /* ---------- Questions ---------- */
+  /* Before the call to apply, the answers an applicant looks for: who it is
+     for, cost, time, dates, how to apply. Native <details>, so every answer
+     opens without a script and reads in order with one. Paper, between the
+     last (ink) panel and the red card. Spacing, not hairlines, separates the
+     questions. */
+  /* `.sod .sod-faq` outranks `.sod section`, which zeroes section padding. */
+  .sod .sod-faq {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-12);
+    padding: var(--space-24) var(--space-6);
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .sod-faq-head {
+    align-self: start;
+    position: sticky;
+    top: calc(var(--bar-h) + var(--space-8));
+    display: grid;
+    gap: var(--space-6);
+  }
+  .sod-faq-label {
+    margin: 0;
+    color: var(--red);
+  }
+  .sod-faq-h {
+    max-width: 7ch;
+    margin: 0;
+    font: 400 var(--sod-big) / 0.92 var(--font-display);
+    letter-spacing: -0.03em;
+  }
+  .sod-faq-list {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .sod-q summary {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr) 1.25rem;
+    align-items: baseline;
+    gap: var(--space-4);
+    min-height: 2.75rem;
+    padding-block: var(--space-4);
+    cursor: pointer;
+    list-style: none;
+  }
+  .sod-q summary::-webkit-details-marker {
+    display: none;
+  }
+  .sod-q summary:focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: 4px;
+  }
+  .sod-q-n {
+    color: var(--red);
+  }
+  .sod-q-t {
+    font: 400 var(--font-size-display) / 1.05 var(--font-display);
+    letter-spacing: -0.01em;
+    transition: color var(--duration-fast);
+  }
+  .sod-q summary:hover .sod-q-t {
+    color: var(--red);
+  }
+  /* The plus: two bars; open, the upright one turns flat into a minus. */
+  .sod-q-x {
+    position: relative;
+    align-self: center;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .sod-q-x::before,
+  .sod-q-x::after {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 2px;
+    margin-top: -1px;
+    background: currentColor;
+  }
+  .sod-q-x::after {
+    rotate: 90deg;
+  }
+  .sod-q[open] .sod-q-x::after {
+    rotate: 0deg;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sod-q-x::after {
+      transition: rotate var(--duration-base) var(--ease-out-expo);
+    }
+  }
+  .sod-q-a {
+    max-width: 38rem;
+    margin: 0;
+    padding: 0 0 var(--space-8) calc(2.5rem + var(--space-4));
+    font: var(--text-body);
+    color: var(--color-ink-80);
+  }
+  .sod-faq-more {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    padding: var(--space-8) 0 0 calc(2.5rem + var(--space-4));
+    font: var(--text-body);
+  }
+  .sod-faq-more a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .sod-faq-more a:hover {
+    color: var(--red);
+  }
+  @media (max-width: 760px) {
+    .sod .sod-faq {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-10);
+      padding: var(--space-16) var(--space-4);
+    }
+    .sod-faq-head {
+      position: static;
+    }
+    .sod-q summary {
+      grid-template-columns: 2rem minmax(0, 1fr) 1rem;
+      gap: var(--space-3);
+    }
+    .sod-q-t {
+      font-size: var(--font-size-heading);
+    }
+    .sod-q-a,
+    .sod-faq-more {
+      padding-left: calc(2rem + var(--space-3));
+    }
   }
 
   /* ---------- Apply ---------- */
