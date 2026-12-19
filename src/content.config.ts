@@ -1294,6 +1294,16 @@ const pages = defineCollection({
           ),
           cta: z.object({ line: z.string() }),
         }),
+        // Right after the claim (2026-12-19): why this is not another business
+        // course, then the first Apply button below the bar's. `{deadline}` in
+        // `note` is filled from `deadline`.
+        why: z.object({
+          label: z.string(),
+          heading: z.string(),
+          lines: z.array(z.string()).min(1),
+          cta: linkCta,
+          note: z.string(),
+        }),
         // The questions an applicant asks before applying (2026-12-19), between
         // the four panels and the call to apply. `{deadline}` in an answer is
         // filled from `deadline`.

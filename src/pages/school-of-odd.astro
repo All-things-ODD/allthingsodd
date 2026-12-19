@@ -4,10 +4,11 @@
 
   Its own page, without the site's nav and footer (`bare`), built as one
   scroll: a loader, the film under a ticker, a curtain lift onto the brief
-  (words light up as you scroll), a line that runs across the screen, the
-  programme as four panels sliding over each other, the questions an
-  applicant asks (2026-12-19), the call to apply, and a
-  camera flight down onto the real building at Teollisuuskatu 9D.
+  (words light up as you scroll), why it is not a business course, the
+  programme as four panels sliding over each other, a line that runs across
+  the screen into who funds, hosts and runs it, the questions an applicant
+  asks, the call to apply, and a camera flight down onto the real building
+  at Teollisuuskatu 9D. (Why, questions and this order: 2026-12-19, Aki.)
 
   References, both named by Ronny: labs.griflan.com (bar of hairline cells,
   red button, ticker pill, live readouts, loader) and founders-house.com
@@ -31,8 +32,22 @@ import Layout from '../layouts/Layout.astro';
 const entry = await getEntry('pages', 'school-of-odd');
 if (!entry || entry.data._template !== 'school-of-odd')
   throw new Error('school-of-odd.json content entry missing or malformed');
-const { seo, nav, bar, film, deadline, deadlineIso, hud, brief, backers, steps, faq, space, foot } =
-  entry.data;
+const {
+  seo,
+  nav,
+  bar,
+  film,
+  deadline,
+  deadlineIso,
+  hud,
+  brief,
+  why,
+  backers,
+  steps,
+  faq,
+  space,
+  foot,
+} = entry.data;
 const fill = (t: string) => t.replace('{deadline}', deadline);
 const ticker = entry.data.ticker.map(fill);
 const [ctaBefore, ctaAfter = ''] = steps.cta.line.split('{deadline}');
@@ -220,6 +235,62 @@ const drops = Array.from({ length: 10 }, () => {
       </section>
     </div>
 
+    <section class="sod-why" aria-labelledby="sod-why-h">
+      <p class="sod-mono sod-why-label">{why.label}</p>
+      <h2 id="sod-why-h" class="sod-why-h">{why.heading}</h2>
+      <div class="sod-why-body">
+        {why.lines.map((line) => <p>{line}</p>)}
+        <p class="sod-why-act">
+          <a class="sod-why-btn" href={why.cta.href} {...ext(why.cta)}>{why.cta.label}</a>
+          <span class="sod-mono">{fill(why.note)}</span>
+        </p>
+      </div>
+    </section>
+
+    <section
+      class="sod-steps"
+      id="how"
+      aria-labelledby="sod-steps-h"
+      data-scrub="pin"
+      style={`--n:${steps.items.length}`}
+    >
+      <div class="sod-steps-pin">
+        <h2 id="sod-steps-h" class="sod-mono sod-steps-h">{steps.heading}</h2>
+        <ol class="sod-panels" role="list">
+          {
+            steps.items.map((s, i) => (
+              <li class="sod-panel" style={`--i:${i}`}>
+                <span class="sod-ghost" aria-hidden="true">
+                  {two(i + 1)}
+                </span>
+                <p class="sod-mono sod-panel-top">
+                  <span>
+                    {two(i + 1)} / {two(steps.items.length)}
+                  </span>
+                  <span class="sod-panel-h" aria-hidden="true">
+                    {steps.heading}
+                  </span>
+                  <span>{s.label}</span>
+                </p>
+                <div class="sod-panel-foot">
+                  <h3 class="sod-big">
+                    <span>{s.big[0]}</span>
+                    <span>{s.big[1]}</span>
+                  </h3>
+                  <p class="sod-panel-line">{s.line}</p>
+                </div>
+                <div class="sod-rail" aria-hidden="true">
+                  {steps.items.map((_, k) => (
+                    <i style={`--i:${k}`} />
+                  ))}
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+
     <section class="sod-backers" aria-labelledby="sod-backers-h">
       <div class="sod-run" data-scrub="view">
         <h2 id="sod-backers-h" class="sod-run-line">{backers.heading}</h2>
@@ -355,50 +426,6 @@ const drops = Array.from({ length: 10 }, () => {
               ),
           )
         }
-      </div>
-    </section>
-
-    <section
-      class="sod-steps"
-      id="how"
-      aria-labelledby="sod-steps-h"
-      data-scrub="pin"
-      style={`--n:${steps.items.length}`}
-    >
-      <div class="sod-steps-pin">
-        <h2 id="sod-steps-h" class="sod-mono sod-steps-h">{steps.heading}</h2>
-        <ol class="sod-panels" role="list">
-          {
-            steps.items.map((s, i) => (
-              <li class="sod-panel" style={`--i:${i}`}>
-                <span class="sod-ghost" aria-hidden="true">
-                  {two(i + 1)}
-                </span>
-                <p class="sod-mono sod-panel-top">
-                  <span>
-                    {two(i + 1)} / {two(steps.items.length)}
-                  </span>
-                  <span class="sod-panel-h" aria-hidden="true">
-                    {steps.heading}
-                  </span>
-                  <span>{s.label}</span>
-                </p>
-                <div class="sod-panel-foot">
-                  <h3 class="sod-big">
-                    <span>{s.big[0]}</span>
-                    <span>{s.big[1]}</span>
-                  </h3>
-                  <p class="sod-panel-line">{s.line}</p>
-                </div>
-                <div class="sod-rail" aria-hidden="true">
-                  {steps.items.map((_, k) => (
-                    <i style={`--i:${k}`} />
-                  ))}
-                </div>
-              </li>
-            ))
-          }
-        </ol>
       </div>
     </section>
 
@@ -1676,6 +1703,83 @@ const drops = Array.from({ length: 10 }, () => {
     background: linear-gradient(currentColor, currentColor) no-repeat left / 0% 100%
       color-mix(in srgb, currentColor 20%, transparent);
     background-size: calc(clamp(0, calc(var(--t) - var(--i) + 1), 1) * 100%) 100%;
+  }
+
+  /* ---------- Why ---------- */
+  /* Straight after the claim: the question the programme answers, why it is
+     not a business course, and the first Apply button below the bar's. */
+  .sod .sod-why {
+    display: grid;
+    gap: var(--space-10);
+    padding: var(--space-24) var(--space-6);
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .sod-why-label {
+    margin: 0;
+    color: var(--red);
+  }
+  .sod-why-h {
+    max-width: 22ch;
+    margin: 0;
+    font: 400 var(--font-size-hero) / 1 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  .sod-why-body {
+    display: grid;
+    gap: var(--space-6);
+    width: 100%;
+    max-width: 40rem;
+    margin-left: auto;
+  }
+  .sod-why-body p {
+    margin: 0;
+    font: 400 var(--font-size-heading) / 1.25 var(--font-display);
+    color: var(--color-paper-80);
+  }
+  .sod-why-body .sod-why-act {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-6);
+    padding-top: var(--space-4);
+    color: var(--color-paper);
+  }
+  .sod-why-act .sod-mono {
+    font-size: 0.72rem;
+  }
+  .sod-why-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 2.75rem;
+    padding: var(--space-4) var(--space-10);
+    border-radius: var(--radius-pill);
+    background: var(--red);
+    color: var(--color-ink);
+    font: 400 var(--font-size-heading) / 1 var(--font-display);
+    text-decoration: none;
+    transition:
+      background-color var(--duration-fast),
+      color var(--duration-fast);
+  }
+  .sod-why-btn::after {
+    content: '→';
+  }
+  .sod-why-btn:hover,
+  .sod-why-btn:focus-visible {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .sod-why-btn:focus-visible {
+    outline: 2px solid var(--color-paper);
+    outline-offset: 4px;
+  }
+  @media (max-width: 760px) {
+    .sod .sod-why {
+      gap: var(--space-8);
+      padding: var(--space-16) var(--space-4);
+    }
   }
 
   /* ---------- Questions ---------- */

@@ -48,6 +48,19 @@
     "accent": 1,
     "sub": "School of ODD is a 12-week accelerator in Helsinki. Join 24 other creatives to find companies that need your skills and learn how to turn that interest into paid work."
   },
+  "why": {
+    "label": "The idea",
+    "heading": "How do you turn your creative talent into a business without losing what made you love doing it in the first place?",
+    "lines": [
+      "This isn’t another entrepreneurship course. You’ll spend 12 weeks working on your own business, talking to real customers, testing ideas, developing your offering and putting what you learn into practice.",
+      "Alongside experienced entrepreneurs, industry experts and 24 other creatives, you’ll learn to use AI to spend more time doing what you love."
+    ],
+    "cta": {
+      "label": "Apply",
+      "href": "/school-of-odd/apply/"
+    },
+    "note": "Applications close {deadline}."
+  },
   "backers": {
     "heading": "Behind School of ODD",
     "funders": {
