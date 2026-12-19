@@ -146,27 +146,88 @@
       {
         "big": ["Who needs", "this?"],
         "label": "Weeks 1–3",
-        "line": "Ask potential clients about the last time they paid for work like yours."
+        "line": "Ask potential clients about the last time they paid for work like yours.",
+        "weeks": [
+          {
+            "title": "Pick your project",
+            "task": "Bring a piece of work you want to do more of. Which of the five companies you found for your application would you approach first?"
+          },
+          {
+            "title": "Ask the buyer",
+            "task": "Find out how someone commissioned work like yours. Who chose the creative team? What made them say yes?"
+          },
+          {
+            "title": "Choose a market",
+            "task": "Compare notes with someone outside your field. Pick one kind of client and a problem you’d love to solve for them."
+          }
+        ]
       },
       {
         "big": ["Set the", "price"],
         "label": "Weeks 4–6",
-        "line": "Decide what a client gets, what it costs and why it’s worth it. Test it with a buyer."
+        "line": "Decide what a client gets, what it costs and why it’s worth it. Test it with a buyer.",
+        "weeks": [
+          {
+            "title": "Draw the line",
+            "task": "What will you deliver? Decide what’s included, where revisions end and which creative decisions stay yours."
+          },
+          {
+            "title": "Name your price",
+            "task": "Count the hours behind the finished work. Factor in revisions and usage rights, then price a real project."
+          },
+          {
+            "title": "Test the offer",
+            "task": "Show a potential client the offer and the price. Ask what they’d need to know before signing off."
+          }
+        ]
       },
       {
         "big": ["Pitch your", "work"],
         "label": "Weeks 7–9",
-        "line": "Reach out to new clients. Turn a conversation into a proposal and follow up."
+        "line": "Reach out to new clients. Turn a conversation into a proposal and follow up.",
+        "weeks": [
+          {
+            "title": "Show the work",
+            "task": "Turn one project into a short case study. Ask a peer to tell you what they’d hire you for after seeing it."
+          },
+          {
+            "title": "Make contact",
+            "task": "Use AI to research a company, check the facts and write a personal message about a project you could do together."
+          },
+          {
+            "title": "Follow up",
+            "task": "Rehearse a client conversation with a peer. Use the questions that came up to sharpen your proposal."
+          }
+        ]
       },
       {
         "big": ["Make it", "last"],
         "label": "Weeks 10–12",
-        "line": "Build a sales routine. Use AI to cut admin and make more time to create."
+        "line": "Build a sales routine. Use AI to cut admin and make more time to create.",
+        "weeks": [
+          {
+            "title": "Read the room",
+            "task": "Look back at your buyer conversations. What got a second meeting? What would you stop offering?"
+          },
+          {
+            "title": "Keep in touch",
+            "task": "Build a routine for busy weeks. Try using AI to turn your own meeting notes into a list of people to follow up with."
+          },
+          {
+            "title": "What’s next?",
+            "task": "Show the group how your offer changed. Pick the clients you’ll approach next and put the first call in your calendar."
+          }
+        ]
       }
     ],
     "cta": {
       "line": "Applications close {deadline}."
-    }
+    },
+    "week": "Week",
+    "close": "Close",
+    "hint": "Sample assignments",
+    "next": "Next week",
+    "previous": "Previous week"
   },
   "faq": {
     "label": "Questions",

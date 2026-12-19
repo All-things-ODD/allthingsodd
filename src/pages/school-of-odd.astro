@@ -270,7 +270,18 @@ const drops = Array.from({ length: 10 }, () => {
                   <span class="sod-panel-h" aria-hidden="true">
                     {steps.heading}
                   </span>
-                  <span>{s.label}</span>
+                  <span>
+                    <button
+                      type="button"
+                      class="sod-week-open"
+                      disabled
+                      aria-haspopup="dialog"
+                      data-start={i * 3}
+                    >
+                      {s.label}
+                      <b aria-hidden="true">+</b>
+                    </button>
+                  </span>
                 </p>
                 <div class="sod-panel-foot">
                   <h3 class="sod-big">
@@ -291,6 +302,36 @@ const drops = Array.from({ length: 10 }, () => {
       </div>
     </section>
 
+    <dialog class="sod-week" aria-label={steps.heading}>
+      <div class="sod-week-inside">
+        <div class="sod-week-row sod-mono">
+          <span>{steps.hint}</span>
+          <form method="dialog"><button aria-label={steps.close}>×</button></form>
+        </div>
+        <div aria-live="polite" aria-atomic="true">
+          {
+            steps.items.flatMap((m, i) =>
+              m.weeks.map((w, j) => (
+                <article aria-hidden="true">
+                  <p class="sod-mono">
+                    {steps.week} {two(i * 3 + j + 1)} / {two(steps.items.length * 3)}
+                  </p>
+                  <h3>{w.title}</h3>
+                  <p>{w.task}</p>
+                </article>
+              )),
+            )
+          }
+        </div>
+        <div class="sod-week-row">
+          <button type="button" data-shift="-1" aria-label={steps.previous}>←</button>
+          <div class="sod-ticks" aria-hidden="true">
+            {steps.items.flatMap((m) => m.weeks.map(() => <i />))}
+          </div>
+          <button type="button" data-shift="1" aria-label={steps.next}>→</button>
+        </div>
+      </div>
+    </dialog>
     <section class="sod-backers" aria-labelledby="sod-backers-h">
       <div class="sod-run" data-scrub="view">
         <h2 id="sod-backers-h" class="sod-run-line">{backers.heading}</h2>
@@ -542,6 +583,40 @@ const drops = Array.from({ length: 10 }, () => {
 <script src="../scripts/autoplay-video.ts"></script>
 <script src="../scripts/school-of-odd.ts"></script>
 <script>
+  const weekDialog = document.querySelector<HTMLDialogElement>('.sod-week');
+  if (weekDialog) {
+    const cards = weekDialog.querySelectorAll('article');
+    const ticks = weekDialog.querySelectorAll('.sod-ticks i');
+    let index = 0;
+    function show(n: number) {
+      index = (n + cards.length) % cards.length;
+      cards.forEach((card, i) => {
+        card.setAttribute('aria-hidden', String(i !== index));
+      });
+      ticks.forEach((tick, i) => tick.classList.toggle('current', i === index));
+    }
+    const triggers = document.querySelectorAll<HTMLButtonElement>('.sod-week-open');
+    triggers.forEach((button) => {
+      button.disabled = false;
+      button.addEventListener('click', () => {
+        show(Number(button.dataset.start));
+        weekDialog.showModal();
+      });
+    });
+    weekDialog.querySelectorAll<HTMLButtonElement>('[data-shift]').forEach((button) => {
+      button.addEventListener('click', () => show(index + Number(button.dataset.shift)));
+    });
+    weekDialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        show(index + (e.key === 'ArrowRight' ? 1 : -1));
+      }
+    });
+    weekDialog.addEventListener('click', (e) => {
+      if (e.target === weekDialog) weekDialog.close();
+    });
+    document.documentElement.classList.add('sod-week-ready');
+  }
   // A face with a story opens its card; a click on the darkened page closes it.
   document.querySelectorAll<HTMLElement>('[data-person]').forEach((b) => {
     const d = document.getElementById(b.dataset.person ?? '');
@@ -1606,6 +1681,141 @@ const drops = Array.from({ length: 10 }, () => {
     display: flex;
     justify-content: space-between;
     gap: var(--space-6);
+  }
+  .sod-week-open {
+    position: relative;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    padding: 0;
+    color: inherit;
+    background: none;
+    border: 0;
+    pointer-events: none;
+  }
+  .sod-week-open b {
+    display: none;
+  }
+  :global(.sod-week-ready) .sod-week-open {
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  :global(.sod-week-ready) .sod-week-open b {
+    display: inline-grid;
+    place-items: center;
+    width: 1.55em;
+    height: 1.55em;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    margin-left: 0.5em;
+    font-size: 1.1em;
+    line-height: 1;
+  }
+  .sod-week-open::before {
+    content: '';
+    position: absolute;
+    inset: -14px -5px;
+  }
+  .sod-week-open:hover b {
+    transform: rotate(90deg);
+  }
+  .sod-week button:focus-visible,
+  .sod-week-open:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+  :global(html:has(.sod-week[open])) {
+    overflow: hidden;
+  }
+  .sod-week {
+    margin: auto;
+    padding: 0;
+    border: none;
+    width: min(36rem, 92vw);
+    max-height: 90svh;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    overscroll-behavior: contain;
+  }
+  .sod-week::backdrop {
+    background: rgb(14 9 11 / 72%);
+  }
+  .sod-week-inside {
+    padding: 0 var(--space-6);
+  }
+  .sod-week-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-2) 0;
+  }
+  .sod-week-row:first-child {
+    border-bottom: 1px solid currentColor;
+  }
+  .sod-week-row:last-child {
+    border-top: 1px solid currentColor;
+  }
+  .sod-week-row button {
+    font:
+      400 1.8rem/1 var(--font-body),
+      sans-serif;
+    min-height: 44px;
+    min-width: 44px;
+    background: transparent;
+    color: inherit;
+    border: 0;
+    cursor: pointer;
+  }
+  .sod-week-row button:hover {
+    color: var(--red);
+  }
+  .sod-week [aria-live] {
+    display: grid;
+  }
+  .sod-week article {
+    grid-area: 1/1;
+    padding: var(--space-8) 0;
+  }
+  .sod-week article[aria-hidden='true'] {
+    visibility: hidden;
+  }
+  .sod-week article p {
+    margin: 0;
+  }
+  .sod-week h3 {
+    margin: var(--space-4) 0;
+    font: 400 var(--font-size-display)/1 var(--font-display);
+    letter-spacing: -0.03em;
+  }
+  .sod-week article p:last-child {
+    font: 400 1.125rem/1.35 var(--font-body);
+  }
+  .sod-ticks {
+    display: flex;
+    flex: 1;
+    gap: 4px;
+  }
+  .sod-ticks i {
+    height: 12px;
+    flex: 1;
+    background: currentColor;
+    opacity: 0.22;
+  }
+  .sod-ticks i:nth-child(3n):not(:last-child) {
+    margin-right: 5px;
+  }
+  .sod-ticks i.current {
+    opacity: 1;
+    background: var(--red);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sod-week[open] {
+      animation: sod-person-in var(--duration-slow) var(--ease-out-expo);
+    }
+    .sod-week-open b {
+      transition: transform 0.2s;
+    }
   }
   .sod-panel-foot {
     position: relative;

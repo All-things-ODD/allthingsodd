@@ -1288,9 +1288,19 @@ const pages = defineCollection({
           }),
         }),
         steps: z.object({
+          week: z.string(),
+          close: z.string(),
+          hint: z.string(),
+          previous: z.string(),
+          next: z.string(),
           heading: z.string(),
           items: z.array(
-            z.object({ big: z.array(z.string()).length(2), label: z.string(), line: z.string() }),
+            z.object({
+              big: z.array(z.string()).length(2),
+              label: z.string(),
+              line: z.string(),
+              weeks: z.array(z.object({ title: z.string(), task: z.string() })).length(3),
+            }),
           ),
           cta: z.object({ line: z.string() }),
         }),
