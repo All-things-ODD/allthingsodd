@@ -293,7 +293,7 @@ function start() {
     if (!count) return;
     const t0 = performance.now();
     const step = (t: number) => {
-      const k = clamp01((t - t0) / 1400);
+      const k = clamp01((t - t0) / 600);
       count.textContent = String(Math.round(k * k * (3 - 2 * k) * 100)).padStart(3, '0');
       if (k < 1) requestAnimationFrame(step);
     };
@@ -318,11 +318,20 @@ function start() {
   guard('mark', () => {
     if (!sod) return;
     if (saveData) return plain();
+    // Reuse the same context in Three. Skip its bundle when only software
+    // rendering is available, leaving the animated type and film in place.
+    const canvas = sod.querySelector<HTMLCanvasElement>('canvas[data-sod-mark]');
+    const context = canvas?.getContext('webgl2', {
+      alpha: true,
+      antialias: true,
+      failIfMajorPerformanceCaveat: true,
+    });
+    if (!context) return plain();
     const open = scrubs.find((s) => s.el.classList.contains('sod-open'));
     import('./school-of-odd-mark')
       .then((m) => {
         seated = m.DOCK_TO;
-        m.mountMark(sod, () => Math.max(open?.cur ?? 0, hold));
+        m.mountMark(sod, context, () => Math.max(open?.cur ?? 0, hold));
       })
       .catch((e) => {
         record('mark', e);
@@ -343,24 +352,16 @@ function start() {
         .then((m) => m.mountScene(scene, () => Math.max(0, sceneScrub.cur)))
         .catch(() => scene.setAttribute('data-scene-state', 'poster'));
     };
+    // Start several viewports before the final scene. A visitor who only
+    // reads the introduction shouldn't fetch or decode both city models.
+    const lead = /2g|3g/.test(connection?.effectiveType ?? '') ? 3 : 6;
     const near = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) mount();
       },
-      { rootMargin: '200% 0px' },
+      { rootMargin: `${Math.ceil(window.innerHeight * lead)}px 0px` },
     );
     near.observe(scene);
-    // Fetched and built in a quiet moment once the page itself is in, so it
-    // is standing when somebody gets down there. Before, the download began
-    // two screens away and the build landed in the middle of the scroll.
-    // A slow line keeps the old way: the scan is 5 MB on a phone, 16 MB on a desk.
-    if (/2g|3g/.test(connection?.effectiveType ?? '')) return;
-    const idle = () => {
-      if ('requestIdleCallback' in window) requestIdleCallback(mount, { timeout: 4000 });
-      else setTimeout(mount, 1500);
-    };
-    if (document.readyState === 'complete') idle();
-    else window.addEventListener('load', idle, { once: true });
   });
 }
 

@@ -134,7 +134,9 @@ async function load(stage: Stage) {
   if (stage.loading || stage.failed || reduced() || SAVE_DATA) return;
   stage.loading = true;
 
-  const src = stage.video.dataset.src;
+  // Pick once when loading. Rotating a phone must not interrupt playback.
+  const { mobileSrc, src: defaultSrc } = stage.video.dataset;
+  const src = mobileSrc && window.matchMedia('(max-width: 760px)').matches ? mobileSrc : defaultSrc;
   if (!src) {
     markFailed(stage);
     return;

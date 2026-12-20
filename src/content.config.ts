@@ -1236,7 +1236,12 @@ const pages = defineCollection({
           right: z.string(),
           apply: linkCta,
         }),
-        film: z.object({ src: z.string(), poster: z.string(), alt: z.string() }),
+        film: z.object({
+          src: z.string(),
+          mobileSrc: z.string(),
+          poster: z.string(),
+          alt: z.string(),
+        }),
         // The deadline is said once, in `deadline`; `{deadline}` in any
         // ticker item or the CTA line is replaced with it.
         deadline: z.string(),

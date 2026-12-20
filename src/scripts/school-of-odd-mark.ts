@@ -48,7 +48,7 @@ const FILL_STACK = 0.5;
 // From one stacked word to the next, in scene units.
 const LEAD = 1.22;
 // The page's loader has lifted by now (ms since the page began).
-const ASSEMBLE_AT = 1700;
+const ASSEMBLE_AT = 800;
 // The floor: how bright its lines are as the name assembles, and after.
 const FLOOR_PEAK = 0.7;
 const FLOOR_REST = 0.26;
@@ -246,7 +246,11 @@ interface Piece extends Pose {
   look: number;
 }
 
-export function mountMark(host: HTMLElement, progress: () => number) {
+export function mountMark(
+  host: HTMLElement,
+  context: WebGL2RenderingContext,
+  progress: () => number,
+) {
   const canvas = host.querySelector<HTMLCanvasElement>('canvas[data-sod-mark]');
   const home = host.querySelector<HTMLElement>('.sod-hero');
   const slot = host.querySelector<HTMLElement>('[data-sod-slot]');
@@ -254,8 +258,8 @@ export function mountMark(host: HTMLElement, progress: () => number) {
   if (!canvas || !home || !slot || !name) throw new Error('no mark');
   const seat = slot.parentElement ?? slot;
 
-  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, touch ? 1.5 : 2));
   renderer.toneMapping = ACESFilmicToneMapping;
 
   const scene = new Scene();
@@ -409,6 +413,11 @@ export function mountMark(host: HTMLElement, progress: () => number) {
   const draw = (time: number) => {
     if (lost) return;
     requestAnimationFrame(draw);
+    // Keep the full frame rate during the flight. In the small header
+    // the lettering barely moves, so 30 fps is enough.
+    const position = progress();
+    if (position >= DOCK_TO && lean.s === seenS && lean.p === seenP && time - last < 1000 / 30 - 1)
+      return;
     const dt = Math.min(0.033, (time - last) / 1000 || 0.016);
     last = time;
     const flick = lean.s - seenS;
@@ -419,7 +428,7 @@ export function mountMark(host: HTMLElement, progress: () => number) {
     began ||= time;
     const T = (time - began) / 1000;
     // 0 at home in the middle of the film, 1 seated in the bar.
-    const d = MathUtils.smoothstep(progress(), DOCK_FROM, DOCK_TO);
+    const d = MathUtils.smoothstep(position, DOCK_FROM, DOCK_TO);
 
     // Seated, the canvas shrinks to the seat and the camera keeps just that
     // window of its view: the name stays put and the page under it is free.
