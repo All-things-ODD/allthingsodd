@@ -130,7 +130,7 @@ const drops = Array.from({ length: 10 }, () => {
       <span class="sod-cell sod-mono sod-meta">{bar.left}</span>
       <a class="sod-cell sod-mark" href="/school-of-odd/"><span data-sod-slot>{nav.name}</span></a>
       <span class="sod-cell sod-mono sod-meta">
-        <span class="sod-static">{bar.right}</span>
+        <span class="sod-static">{why.schedule}</span>
         <span class="sod-live" aria-hidden="true">
           <span>{hud.clock} <b data-sod-clock></b></span>
           <span>{hud.scroll} <b data-sod-scroll>000</b></span>
@@ -154,7 +154,9 @@ const drops = Array.from({ length: 10 }, () => {
           data-src={film.src}></video>
         <div class="sod-hero-in">
           <p class="sod-mono sod-hero-top">
-            <span>{bar.right}</span>
+            <span class="sod-loc">{bar.right}</span><span class="sod-mobile-type"
+              >{bar.left}<span class="sod-mobile-intake">{ticker[1]} / {ticker[2]}</span></span
+            >
             <span>{space.scene.coords}</span>
           </p>
           <h1 class="sod-title" aria-label={nav.name}>
@@ -236,6 +238,9 @@ const drops = Array.from({ length: 10 }, () => {
       </section>
     </div>
 
+    <div class="sod-fields" data-sod-in>
+      {why.fields.map((field, i) => <span style={`--d:${i * 60}ms`}>{field}</span>)}
+    </div>
     <section class="sod-why" id="examples" aria-labelledby="sod-why-h">
       <div class="sod-why-intro">
         <p class="sod-mono sod-why-label">{why.label}</p>
@@ -345,7 +350,7 @@ const drops = Array.from({ length: 10 }, () => {
       <div class="sod-score-in" id="how">
         <div class="sod-score-head">
           <div>
-            <p class="sod-mono">{timeline.run}</p>
+            <p class="sod-mono">{timeline.run} / {timeline.calendar}</p>
             <h2 id="sod-score-title">{timeline.heading}</h2>
           </div>
           <div>
@@ -355,7 +360,9 @@ const drops = Array.from({ length: 10 }, () => {
         </div>
         <div class="sod-track">
           <div class="sod-stop">
-            <h3 class="sod-mono">{timeline.intro}</h3><p>{timeline.start}</p>
+            <h3 class="sod-mono">{timeline.intro}<span>{timeline.introDate}</span></h3><p>
+              {timeline.start}
+            </p>
           </div>
           <ol role="list">
             {
@@ -363,7 +370,10 @@ const drops = Array.from({ length: 10 }, () => {
                 <li>
                   <h3>
                     <span class="sod-mono">{two(i + 1)}</span>
-                    {m.title}
+                    <span class="sod-phase">
+                      {m.title}
+                      <small class="sod-mono">{m.dates}</small>
+                    </span>
                   </h3>
                   <div class="sod-weeks">
                     {m.weeks.map((week, j) => (
@@ -386,7 +396,9 @@ const drops = Array.from({ length: 10 }, () => {
             }
           </ol>
           <div class="sod-stop">
-            <h3 class="sod-mono">{timeline.outro}</h3><p>{timeline.end}</p>
+            <h3 class="sod-mono">{timeline.outro}<span>{timeline.outroDate}</span></h3><p>
+              {timeline.end}
+            </p>
           </div>
         </div>
       </div>
@@ -427,7 +439,7 @@ const drops = Array.from({ length: 10 }, () => {
       </div>
 
       <div class="sod-fund" data-scrub="view">
-        <p class="sod-mono sod-label"><i>{two(1)}</i> {backers.funders.label}</p>
+        <p class="sod-mono sod-label">{backers.funders.label}</p>
         <ul class="sod-slabs" role="list">
           {
             backers.funders.items.map((f) => (
@@ -468,7 +480,7 @@ const drops = Array.from({ length: 10 }, () => {
 
       <div class="sod-host" data-scrub="view">
         <div class="sod-host-head">
-          <p class="sod-mono sod-label"><i>{two(2)}</i> {backers.host.label}</p>
+          <p class="sod-mono sod-label">{backers.host.label}</p>
           <a class="sod-host-name" href={backers.host.href}>{backers.host.name}</a>
           <p class="sod-gline">{backers.host.line}</p>
         </div>
@@ -492,7 +504,7 @@ const drops = Array.from({ length: 10 }, () => {
       </div>
 
       <div class="sod-people">
-        <p class="sod-mono sod-label"><i>{two(3)}</i> {backers.people.label}</p>
+        <p class="sod-mono sod-label">{backers.people.label}</p>
         <ul class="sod-faces" role="list" style={`--n:${backers.people.items.length}`}>
           {
             backers.people.items.map((m, i) => {
@@ -984,6 +996,18 @@ const drops = Array.from({ length: 10 }, () => {
   .sod[data-mark-state='ready'] .sod-mark {
     color: transparent;
   }
+  .sod-mobile-intake,
+  .sod-mobile-type {
+    display: none;
+  }
+  @media (max-width: 1100px) {
+    .sod-mobile-type {
+      display: inline;
+    }
+    .sod-loc {
+      display: none;
+    }
+  }
   .sod-hero-top {
     display: flex;
     justify-content: space-between;
@@ -1056,13 +1080,18 @@ const drops = Array.from({ length: 10 }, () => {
   :global(html.sod-js) .sod-dead-main::before {
     animation: sod-blink 1.2s steps(2) infinite;
   }
-  /* On wide screens the sentence and the countdown are two cells of the row
-     (the countdown pushed to its end); the wrapper only matters on phones. */
+
   .sod-dead-run {
-    display: contents;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  .sod-left::before {
+    content: '→';
+    padding-right: 0.55rem;
   }
   .sod-left {
-    margin-left: auto;
+    white-space: nowrap;
     color: var(--red);
   }
   .sod-scrollhint {
@@ -1367,12 +1396,10 @@ const drops = Array.from({ length: 10 }, () => {
   .sod-label {
     color: var(--color-paper-80);
   }
-  .sod-label i {
-    font-style: normal;
-    color: var(--red);
-  }
+
   .sod-gline {
-    max-width: 22rem;
+    margin: 0;
+    max-width: 48rem;
     font: var(--text-body);
     color: var(--color-paper-80);
   }
@@ -1553,7 +1580,7 @@ const drops = Array.from({ length: 10 }, () => {
   }
   .sod-faces {
     display: grid;
-    grid-template-columns: repeat(var(--n), 1fr);
+    grid-template-columns: repeat(min(var(--n), 4), minmax(0, 1fr));
     gap: var(--space-10) var(--space-6);
     margin-top: var(--space-12);
   }
@@ -1895,7 +1922,7 @@ const drops = Array.from({ length: 10 }, () => {
     display: flex;
     gap: 1vw;
   }
-  .sod-track li h3 span {
+  .sod-track li h3 > .sod-mono {
     margin-top: 0.22em;
   }
   .sod-weeks {
@@ -2071,7 +2098,9 @@ const drops = Array.from({ length: 10 }, () => {
       animation: sod-person-in var(--duration-slow) var(--ease-out-expo);
     }
     .sod-week-open {
-      transition: background-color 0.2s, color 0.2s;
+      transition:
+        background-color 0.2s,
+        color 0.2s;
     }
   }
   .sod-panel-foot {
@@ -2196,6 +2225,40 @@ const drops = Array.from({ length: 10 }, () => {
     background: var(--color-ink);
     color: var(--color-paper);
   }
+  .sod-fields {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0.3em 0.68em;
+    padding: clamp(1.6rem, 3vw, 3rem) var(--space-4);
+    font: 400 clamp(0.95rem, 1.72vw, 2.15rem)/1.08 var(--font-display);
+    background: var(--red);
+    color: var(--color-ink);
+  }
+  .sod-fields span {
+    white-space: nowrap;
+  }
+  .sod-fields span:nth-child(3n + 2) {
+    color: var(--color-paper);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sod-fields.is-in span {
+      animation: sod-field 0.45s var(--ease-out-expo) var(--d) backwards;
+    }
+  }
+  @keyframes sod-field {
+    from {
+      opacity: 0;
+      transform: translateY(0.6em) rotate(-4deg);
+    }
+  }
+  .sod-stop h3 span,
+  .sod-phase small {
+    display: block;
+    margin-top: 0.4rem;
+    font-weight: 400;
+  }
   .sod-why-intro {
     grid-area: intro;
   }
@@ -2229,7 +2292,7 @@ const drops = Array.from({ length: 10 }, () => {
     border: 0;
     display: flex;
     flex-wrap: wrap;
-    column-gap: var(--space-5);
+    column-gap: clamp(0.5rem, 1.3vw, 1.25rem);
   }
   .sod-choices legend {
     padding: 0;
@@ -2362,7 +2425,7 @@ const drops = Array.from({ length: 10 }, () => {
       column-gap: var(--space-2);
     }
     .sod-choices span {
-      font-size: clamp(0.875rem, 3.8vw, 1rem);
+      font-size: clamp(0.8rem, 3.55vw, 1rem);
     }
     .sod .sod-why-btn {
       padding-inline: var(--space-5);
@@ -2471,9 +2534,9 @@ const drops = Array.from({ length: 10 }, () => {
     color: var(--red);
   }
   .sod-faq-h {
-    max-width: 7ch;
+    max-width: 11ch;
     margin: 0;
-    font: 400 var(--sod-big) / 0.92 var(--font-display);
+    font: 400 clamp(2.4rem, 5.6vw, 6rem) / 0.98 var(--font-display);
     letter-spacing: -0.03em;
   }
   .sod-faq-list {
@@ -2501,7 +2564,7 @@ const drops = Array.from({ length: 10 }, () => {
     color: var(--red);
   }
   .sod-q-t {
-    font: 400 var(--font-size-display) / 1.05 var(--font-display);
+    font: 400 clamp(1.25rem, 2vw, 2rem) / 1.12 var(--font-display);
     letter-spacing: -0.01em;
     transition: color var(--duration-fast);
   }
@@ -2575,7 +2638,7 @@ const drops = Array.from({ length: 10 }, () => {
       gap: var(--space-3);
     }
     .sod-q-t {
-      font-size: var(--font-size-heading);
+      font-size: 1.2rem;
     }
     .sod-q-a,
     .sod-faq-more {
@@ -3033,7 +3096,12 @@ const drops = Array.from({ length: 10 }, () => {
     :global(html.sod-js) .sod-panel-top span:last-child {
       max-width: 8rem;
     }
-    .sod-hero-top span:last-child {
+    .sod-mobile-intake {
+      display: block;
+      margin-top: 0.4rem;
+      color: var(--color-paper-80);
+    }
+    .sod-hero-top > span:last-child {
       display: none;
     }
     :global(html.sod-js) .sod-hero-in::after {
@@ -3144,7 +3212,7 @@ const drops = Array.from({ length: 10 }, () => {
     .sod-dead-run {
       display: block;
       min-width: 0;
-      text-wrap: balance;
+      text-wrap: pretty;
     }
     .sod-left {
       margin-left: 0;

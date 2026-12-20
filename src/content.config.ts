@@ -1288,6 +1288,9 @@ const pages = defineCollection({
           }),
         }),
         timeline: z.object({
+          calendar: z.string(),
+          introDate: z.string(),
+          outroDate: z.string(),
           heading: z.string(),
           intro: z.string(),
           start: z.string(),
@@ -1300,6 +1303,7 @@ const pages = defineCollection({
             .array(
               z.object({
                 title: z.string(),
+                dates: z.string(),
                 weeks: z.array(z.object({ title: z.string(), task: z.string() })).length(3),
               }),
             )
@@ -1331,6 +1335,7 @@ const pages = defineCollection({
         // course, then the first Apply button below the bar's. `{deadline}` in
         // `note` is filled from `deadline`.
         why: z.object({
+          fields: z.array(z.string()),
           schedule: z.string(),
           place: z.string(),
           prompt: z.string(),

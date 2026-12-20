@@ -23,8 +23,8 @@
       "label": "All Things ODD",
       "href": "/"
     },
-    "left": "Spring 2027",
-    "right": "Business accelerator for creatives",
+    "left": "Business accelerator for creatives",
+    "right": "ODDspace / Vallila, Helsinki",
     "apply": {
       "label": "Apply",
       "href": "/school-of-odd/apply/"
@@ -41,18 +41,18 @@
     "Applications close {deadline}",
     "25 participants",
     "Starts March 2027",
-    "ODDspace, Vallila, Helsinki"
+    "In person / In English"
   ],
   "brief": {
     "lines": ["Make a living", "doing", "what you love."],
     "accent": 1,
-    "sub": "Spend 12 weeks finding companies that need your creative skills. Learn how to win work you’d love to do again, on terms that work for you."
+    "sub": "You already know your craft. Spend 12 weeks turning it into a product or service companies will pay for, without losing what you love about the work."
   },
   "why": {
-    "label": "School of ODD / Helsinki",
-    "heading": "What would you love to get paid for next?",
+    "label": "Creative entrepreneurs & studios",
+    "heading": "What’s next for your creative business?",
     "lines": [
-      "Bring a project you’re proud of and an idea of who might need it. You’ll spend the spring testing that idea with real people who commission work like yours."
+      "Bring work you’ve done professionally and an idea of what a company could hire you for. You might be testing a new service, rethinking your prices or taking an existing offer into a new market."
     ],
     "cta": {
       "label": "Apply now",
@@ -61,30 +61,40 @@
     "note": "No fee to participate. You keep all your equity.",
     "schedule": "Tuesdays & Thursdays, 15:00–17:00",
     "place": "ODDspace, Helsinki / In English",
-    "prompt": "Where would you start?",
+    "prompt": "What are you working on?",
     "more": "FAQ",
     "routes": [
       {
-        "label": "My first client",
+        "label": "A new idea",
         "image": "../../assets/oddspace/opening-mural-painting.jpg",
         "alt": "An artist painting a mural at ODDspace",
-        "headline": "Who commissions a mural?",
-        "body": "A hotel is opening nearby. Would you call the architect, the owner or the interior designer? Find out who picks the artist and what they need to see."
+        "headline": "From canvas to hotel walls",
+        "body": "You’ve sold paintings. Could you turn your style into a series of murals for a hotel group? Ask the design director how they commission work across locations."
       },
       {
-        "label": "My pricing",
+        "label": "An existing offer",
         "image": "../../assets/oddspace/mona-reckless-shoot-crew.jpg",
         "alt": "A film crew at work in the ODDspace gallery",
-        "headline": "What’s a day on set worth?",
-        "body": "The shoot takes a day. The edit takes a week. How do you quote for both when the client asks for your day rate?"
+        "headline": "Beyond the day rate",
+        "body": "You shoot campaigns for brands. The shoot takes a day, the edit takes a week. Build a quote that covers production, revisions and usage rights."
       },
       {
         "label": "A new market",
         "image": "../../assets/oddspace/opening-ambient-set.jpg",
         "alt": "A live musician performing against a forest projection at ODDspace",
-        "headline": "From film scores to games?",
-        "body": "You score short films. A game studio needs music that changes as you play. Which piece could you adapt to show them what you can do?"
+        "headline": "From film scores to games",
+        "body": "You compose for film. A game studio needs music that changes as you play. Which piece could you adapt to show the audio director what you can do?"
       }
+    ],
+    "fields": [
+      "Designers",
+      "Filmmakers",
+      "Musicians",
+      "Architects",
+      "Writers",
+      "Artists",
+      "Photographers",
+      "Creative studios"
     ]
   },
   "backers": {
@@ -106,31 +116,31 @@
       "label": "Where we meet",
       "name": "ODDspace",
       "href": "/oddspace/",
-      "line": "Your ODDspace membership covers the whole spring. Come in between sessions to work on a commission, meet other members or try out a pitch over coffee.",
+      "line": "Your spring membership includes a place to work between sessions. Bring your own projects, meet other members and make ODDspace your studio for the day.",
       "photos": [
         {
-          "image": "../../assets/oddspace/gallery-floor.jpg",
-          "alt": "The raised, curved gallery and event floor at ODDspace"
-        },
-        {
-          "image": "../../assets/oddspace/opening-table-conversation.jpg",
-          "alt": "Guests talking around a table at the ODDspace opening"
+          "image": "../../assets/oddspace/auditorium-tiered.jpg",
+          "alt": "The tiered auditorium at ODDspace in Vallila"
         },
         {
           "image": "../../assets/oddspace/gallery-circle.jpg",
           "alt": "A large circle of people seated on sofas and chairs in the Gallery"
         },
         {
-          "image": "../../assets/oddspace/everyday-desk-work.jpg",
-          "alt": "A member working at a desk in ODDspace"
-        },
-        {
           "image": "../../assets/oddspace/podcast-studio.jpg",
           "alt": "The audio and podcast studio at ODDspace, with recording equipment and a blue curtain backdrop"
         },
         {
+          "image": "../../assets/oddspace/opening-table-conversation.jpg",
+          "alt": "Guests talking around a table at the ODDspace opening"
+        },
+        {
           "image": "../../assets/oddspace/coworking-desks.jpg",
           "alt": "Standing desks and workstations in the ODDspace co-working area"
+        },
+        {
+          "image": "../../assets/oddspace/gallery-floor.jpg",
+          "alt": "The raised, curved gallery and event floor at ODDspace"
         }
       ]
     },
@@ -171,13 +181,13 @@
     "items": [
       {
         "big": ["Work on", "your terms"],
-        "label": "Pricing",
-        "line": "Quote with confidence. Decide which rights you’ll sell, how many revisions you’ll do and what costs extra."
+        "label": "Your offer",
+        "line": "Turn your skills into a service a company can buy. Decide what’s included, what to charge and where to draw the line."
       },
       {
         "big": ["Reach new", "clients"],
-        "label": "Sales",
-        "line": "Find out who commissions work like yours. Rehearse your pitch with us, then take it to them."
+        "label": "New markets",
+        "line": "Find the people who commission work like yours. Test your pitch with other creatives before taking it to a new buyer."
       },
       {
         "big": ["More time", "to create"],
@@ -187,7 +197,7 @@
       {
         "big": ["24 new", "peers"],
         "label": "Community",
-        "line": "Trade feedback with people outside your field. Meet the person you might share your next brief with."
+        "line": "Put your toughest client question to a room of people outside your field. Find collaborators you can call long after spring."
       }
     ],
     "cta": {
@@ -209,7 +219,7 @@
     "items": [
       {
         "q": "Am I ready for this?",
-        "a": "You have creative work to show, a sense of who might pay for it and something you’ve already tried. Even an unanswered email to a potential client counts."
+        "a": "You’ve worked professionally in a creative field and can show us your work. Bring an idea for a product or service you could sell to companies. If you only want to sell directly to consumers, this programme won’t be a good fit."
       },
       {
         "q": "I already have clients. Is this for me?",
@@ -217,7 +227,7 @@
       },
       {
         "q": "Can I apply as a freelancer or a team?",
-        "a": "Yes. You can apply before registering a company or making your first sale. If you’re a team, choose one person to apply and attend throughout."
+        "a": "Yes. You can apply before registering a company or signing your first business client. If you’re a team, choose one person to apply and attend throughout."
       },
       {
         "q": "What does it cost?",
@@ -225,7 +235,7 @@
       },
       {
         "q": "When does it run and in what language?",
-        "a": "We start in March 2027 with an introduction week. The 12 core weeks run through May, followed by a wrap-up week in early June. All sessions are in English."
+        "a": "We plan to start with an introduction week on 1–5 March 2027. The 12 core weeks run from 8 March to 28 May, followed by a wrap-up week from 31 May to 4 June. All sessions are in English."
       },
       {
         "q": "How much time do I need?",
@@ -361,7 +371,8 @@
             "title": "Choose a market",
             "task": "Compare notes with someone outside your field. Pick one kind of client and a problem you’d love to solve for them."
           }
-        ]
+        ],
+        "dates": "8–26 March"
       },
       {
         "title": "Price the work",
@@ -378,7 +389,8 @@
             "title": "Test the offer",
             "task": "Show a potential client the offer and the price. Ask what they’d need to know before signing off."
           }
-        ]
+        ],
+        "dates": "29 March – 16 April"
       },
       {
         "title": "Make your pitch",
@@ -395,7 +407,8 @@
             "title": "Talk it through",
             "task": "Rehearse a client conversation with a peer. Use the questions that came up to sharpen your proposal."
           }
-        ]
+        ],
+        "dates": "19 April – 7 May"
       },
       {
         "title": "Follow up",
@@ -412,8 +425,12 @@
             "title": "What’s next?",
             "task": "Show the group how your offer changed. Pick the clients you’ll approach next and put the first call in your calendar."
           }
-        ]
+        ],
+        "dates": "10–28 May"
       }
-    ]
+    ],
+    "calendar": "Provisional dates / 2027",
+    "introDate": "1–5 March",
+    "outroDate": "31 May – 4 June"
   }
 }
