@@ -1,8 +1,8 @@
 {
   "_template": "school-of-odd",
   "seo": {
-    "title": "School of ODD | Free accelerator for creative entrepreneurs in Helsinki",
-    "description": "Meet 24 other creatives and find business clients for your work. A free 12-week accelerator in Helsinki, March–May 2027. Apply by 31 January.",
+    "title": "School of ODD | Creative entrepreneurship in Helsinki",
+    "description": "Find companies that need your creative work, price it and pitch it. Be one of 25 creative entrepreneurs at ODDspace in Helsinki this spring. Apply by 31 January 2027.",
     "ogImage": "/og/school-of-odd.jpg"
   },
   "nav": {
@@ -23,8 +23,8 @@
       "label": "All Things ODD",
       "href": "/"
     },
-    "left": "B2B for creatives",
-    "right": "Free 12-week accelerator, Helsinki",
+    "left": "Spring 2027",
+    "right": "Business accelerator for creatives",
     "apply": {
       "label": "Apply",
       "href": "/school-of-odd/apply/"
@@ -39,29 +39,29 @@
   "deadlineIso": "2027-01-31",
   "ticker": [
     "Applications close {deadline}",
-    "25 places",
-    "Mar–May 2027",
+    "25 participants",
+    "Starts March 2027",
     "ODDspace, Vallila, Helsinki"
   ],
   "brief": {
     "lines": ["Make a living", "doing", "what you love."],
     "accent": 1,
-    "sub": "A free 12-week accelerator for creative entrepreneurs in Helsinki. Find companies that need your skills, test your price and learn to win the kind of work you want to do."
+    "sub": "Spend 12 weeks finding companies that need your creative skills. Learn how to win work you’d love to do again, on terms that work for you."
   },
   "why": {
-    "label": "Your spring at ODDspace",
+    "label": "School of ODD / Helsinki",
     "heading": "What would you love to get paid for next?",
     "lines": [
-      "Bring your work and an idea of who might buy it. By May you’ll have tested a price with real buyers, shaped a pitch and found 24 peers to call on."
+      "Bring a project you’re proud of and an idea of who might need it. You’ll spend the spring testing that idea with real people who commission work like yours."
     ],
     "cta": {
       "label": "Apply now",
       "href": "/school-of-odd/apply/"
     },
-    "note": "Apply by {deadline}",
+    "note": "No fee to participate. You keep all your equity.",
     "schedule": "Tuesdays & Thursdays, 15:00–17:00",
     "place": "ODDspace, Helsinki / In English",
-    "prompt": "Pick a challenge",
+    "prompt": "Where would you start?",
     "more": "FAQ",
     "routes": [
       {
@@ -69,21 +69,21 @@
         "image": "../../assets/oddspace/opening-mural-painting.jpg",
         "alt": "An artist painting a mural at ODDspace",
         "headline": "Who commissions a mural?",
-        "body": "A hotel is opening nearby. Find out who commissions the artwork, which pieces to show them and how to pitch your first paid mural."
+        "body": "A hotel is opening nearby. Would you call the architect, the owner or the interior designer? Find out who picks the artist and what they need to see."
       },
       {
         "label": "My pricing",
         "image": "../../assets/oddspace/mona-reckless-shoot-crew.jpg",
         "alt": "A film crew at work in the ODDspace gallery",
         "headline": "What’s a day on set worth?",
-        "body": "The shoot takes a day. The edit takes a week. Build a quote that covers the whole job, from the first treatment to the final cut."
+        "body": "The shoot takes a day. The edit takes a week. How do you quote for both when the client asks for your day rate?"
       },
       {
         "label": "A new market",
         "image": "../../assets/oddspace/opening-ambient-set.jpg",
         "alt": "A live musician performing against a forest projection at ODDspace",
         "headline": "From film scores to games?",
-        "body": "You already score short films. Ask a game studio how they hire composers, then rework a piece of your music for a playable scene."
+        "body": "You score short films. A game studio needs music that changes as you play. Which piece could you adapt to show them what you can do?"
       }
     ]
   },
@@ -103,10 +103,10 @@
       ]
     },
     "host": {
-      "label": "Hosted by",
+      "label": "Where we meet",
       "name": "ODDspace",
       "href": "/oddspace/",
-      "line": "Your shared workspace for the spring. Membership included.",
+      "line": "Your ODDspace membership covers the whole spring. Come in between sessions to work on a commission, meet other members or try out a pitch over coffee.",
       "photos": [
         {
           "image": "../../assets/oddspace/gallery-floor.jpg",
@@ -135,13 +135,13 @@
       ]
     },
     "people": {
-      "label": "The team & guests",
+      "label": "Meet your hosts & guests",
       "close": "Close",
       "more": "Read more",
       "items": [
         {
           "name": "Peter Vesterbacka",
-          "role": "Firestarter of Slush and Mighty Eagle of Angry Birds",
+          "role": "Helped launch Slush and took Angry Birds around the world",
           "image": "../../assets/school-of-odd/peter-vesterbacka.jpg",
           "bio": [
             "How do you turn a game on a phone into a brand people recognise around the world?",
@@ -167,90 +167,34 @@
     }
   },
   "steps": {
-    "heading": "The 12 weeks",
+    "heading": "What you gain",
     "items": [
       {
-        "big": ["Who needs", "this?"],
-        "label": "Weeks 1–3",
-        "line": "Talk to buyers from week one. Find out who hires people like you and why.",
-        "weeks": [
-          {
-            "title": "Pick your project",
-            "task": "Bring a piece of work you want to do more of. Which of the five companies you found for your application would you approach first?"
-          },
-          {
-            "title": "Ask the buyer",
-            "task": "Find out how someone commissioned work like yours. Who chose the creative team? What made them say yes?"
-          },
-          {
-            "title": "Choose a market",
-            "task": "Compare notes with someone outside your field. Pick one kind of client and a problem you’d love to solve for them."
-          }
-        ]
+        "big": ["Work on", "your terms"],
+        "label": "Pricing",
+        "line": "Quote with confidence. Decide which rights you’ll sell, how many revisions you’ll do and what costs extra."
       },
       {
-        "big": ["Set the", "price"],
-        "label": "Weeks 4–6",
-        "line": "Turn your skills into an offer. Test the scope and price with a potential client.",
-        "weeks": [
-          {
-            "title": "Draw the line",
-            "task": "What will you deliver? Decide what’s included, where revisions end and which creative decisions stay yours."
-          },
-          {
-            "title": "Name your price",
-            "task": "Count the hours behind the finished work. Factor in revisions and usage rights, then price a real project."
-          },
-          {
-            "title": "Test the offer",
-            "task": "Show a potential client the offer and the price. Ask what they’d need to know before signing off."
-          }
-        ]
+        "big": ["Reach new", "clients"],
+        "label": "Sales",
+        "line": "Find out who commissions work like yours. Rehearse your pitch with us, then take it to them."
       },
       {
-        "big": ["Pitch your", "work"],
-        "label": "Weeks 7–9",
-        "line": "Pick a project, build a pitch around it and take it to a new client.",
-        "weeks": [
-          {
-            "title": "Show the work",
-            "task": "Turn one project into a short case study. Ask a peer to tell you what they’d hire you for after seeing it."
-          },
-          {
-            "title": "Make contact",
-            "task": "Use AI to research a company, check the facts and write a personal message about a project you could do together."
-          },
-          {
-            "title": "Follow up",
-            "task": "Rehearse a client conversation with a peer. Use the questions that came up to sharpen your proposal."
-          }
-        ]
+        "big": ["More time", "to create"],
+        "label": "AI tools",
+        "line": "Let AI handle the first draft of a proposal and keep track of follow-ups. Get back to the studio sooner."
       },
       {
-        "big": ["Make it", "last"],
-        "label": "Weeks 10–12",
-        "line": "Use AI to cut admin. Keep finding clients when work gets busy.",
-        "weeks": [
-          {
-            "title": "Read the room",
-            "task": "Look back at your buyer conversations. What got a second meeting? What would you stop offering?"
-          },
-          {
-            "title": "Keep in touch",
-            "task": "Build a routine for busy weeks. Try using AI to turn your own meeting notes into a list of people to follow up with."
-          },
-          {
-            "title": "What’s next?",
-            "task": "Show the group how your offer changed. Pick the clients you’ll approach next and put the first call in your calendar."
-          }
-        ]
+        "big": ["24 new", "peers"],
+        "label": "Community",
+        "line": "Trade feedback with people outside your field. Meet the person you might share your next brief with."
       }
     ],
     "cta": {
-      "line": "Apply by {deadline}.",
-      "lead": "Assignment Zero",
-      "blurb": "Show your work. Pick five companies. Write a pitch for one.",
-      "note": "Allow about two hours. You can save and come back.",
+      "line": "Apply by {deadline}",
+      "lead": "Your application",
+      "blurb": "Which five companies would you love to work with? Pick one and write your opening message.",
+      "note": "Set aside about two hours. You can save your answers and come back.",
       "label": "Apply now"
     },
     "week": "Week",
@@ -264,48 +208,52 @@
     "heading": "Before you apply.",
     "items": [
       {
-        "q": "Who is it for?",
-        "a": "You have creative work to show and an idea of what a company could hire you for. You’ve taken a step towards a client, even if it was one unanswered email. Freelancers, artists and studios are welcome."
-      },
-      {
-        "q": "Do I need a company?",
-        "a": "No. You can apply before registering a business or making your first sale. If you work in a team, choose one person to apply and attend throughout."
-      },
-      {
-        "q": "Does it cost anything?",
-        "a": "No. The City of Helsinki funds the programme. There’s no fee, we take no equity and what you build stays yours."
-      },
-      {
-        "q": "What does a week look like?",
-        "a": "We meet at ODDspace in Vallila on Tuesdays and Thursdays, 15:00–17:00. Both sessions are required. You’ll have one masterclass and one workshop each week, plus time on your own to talk to clients and test ideas."
-      },
-      {
-        "q": "When does it run?",
-        "a": "March to May 2027 in Helsinki. We start with an introduction week, then work through four three-week modules. All sessions are in English."
-      },
-      {
-        "q": "What will I leave with?",
-        "a": "An offer you’ve priced and tested, a pitch you’ve tried on potential clients and a plan for following up. You’ll also have a clearer idea of which jobs are worth pursuing and which to turn down."
+        "q": "Am I ready for this?",
+        "a": "You have creative work to show, a sense of who might pay for it and something you’ve already tried. Even an unanswered email to a potential client counts."
       },
       {
         "q": "I already have clients. Is this for me?",
         "a": "Yes. Bring a new kind of client you want to reach, a service you want to launch or a pricing problem you want to solve. You’ll work on it from the first week."
       },
       {
-        "q": "Will you find customers for me?",
-        "a": "You choose and approach your own prospects. The ODD team, guest experts and your peers help you prepare and make sense of the replies. Aim for six conversations with potential buyers over the spring. Closing a deal may take longer."
+        "q": "Can I apply as a freelancer or a team?",
+        "a": "Yes. You can apply before registering a company or making your first sale. If you’re a team, choose one person to apply and attend throughout."
+      },
+      {
+        "q": "What does it cost?",
+        "a": "There’s no participation fee and ODD takes no equity. The City of Helsinki funds the programme. Your spring membership at ODDspace is included."
+      },
+      {
+        "q": "When does it run and in what language?",
+        "a": "We start in March 2027 with an introduction week. The 12 core weeks run through May, followed by a wrap-up week in early June. All sessions are in English."
+      },
+      {
+        "q": "How much time do I need?",
+        "a": "Four hours in person at ODDspace in Helsinki every week. Both sessions are required, Tuesdays and Thursdays from 15:00 to 17:00. Plan extra time to approach clients and work on your offer."
+      },
+      {
+        "q": "What will I leave with?",
+        "a": "An offer you’ve priced and tested, a pitch you’ve tried on potential clients and a plan for following up. You’ll also have a clearer idea of which jobs are worth pursuing and which to turn down."
+      },
+      {
+        "q": "Will ODD introduce me to clients?",
+        "a": "You choose the companies and get in touch yourself. The ODD team, guest experts and your peers help you decide who to approach, what to say and how to follow up."
       },
       {
         "q": "How will we use AI?",
         "a": "Try using AI to research a potential client, turn your notes into a proposal and keep track of follow-ups. The point is to spend less of your week on admin and more of it making things."
       },
       {
-        "q": "How do I apply?",
-        "a": "Assignment Zero takes about two hours. Bring at least one work sample, five possible clients and an example of a step you’ve taken to test your offer. You can save and return. Apply by {deadline} and expect a decision by the end of February."
+        "q": "What’s in the application?",
+        "a": "We’ll ask for a work sample, what you’ve tried so far and five companies you’d like to work with. Draft a message to one of them. Nothing gets sent to the company. Allow 90–150 minutes. You can save and return."
       },
       {
-        "q": "How do you choose the 25?",
+        "q": "How do you select participants?",
         "a": "We look at the work you’ve made, the opportunity you want to pursue, what you’ve already tried and where we can help most. We bring together people from different creative fields so the group can learn from each other."
+      },
+      {
+        "q": "When will I hear back?",
+        "a": "Apply by {deadline}. We’ll email you with a decision by the end of February 2027."
       },
       {
         "q": "Will I end up on Instagram?",
@@ -331,9 +279,9 @@
       "href": "/school-of-odd/apply/"
     },
     "beats": [
-      "Every week, a masterclass and a workshop. In between, the space is yours to work in.",
-      "Stay after class. Your next collaborator might be at the desk beside you.",
-      "Ready for your first assignment?"
+      "We meet here twice a week, in Vallila, Helsinki.",
+      "Your ODDspace membership lasts all spring. Bring your own work and stay for coffee.",
+      "What will you bring to the room?"
     ],
     "scene": {
       "alt": "Teollisuuskatu 9D from the air: a red-brick block around a courtyard with white sawtooth roofs, in Vallila, Helsinki.",
@@ -387,5 +335,85 @@
     "calmNote": "Your phone asks for less motion, so this page holds still.",
     "move": "Let it move",
     "hold": "Hold still"
+  },
+  "timeline": {
+    "heading": "Your spring at ODDspace",
+    "intro": "Introduction week",
+    "start": "Meet the other 24 participants and choose one thing you want to change about your business.",
+    "outro": "Wrap-up week",
+    "end": "Show what you tried, share what surprised you and celebrate with the people who helped you get here.",
+    "rhythm": "One workshop and one guest masterclass each week. Between sessions, test your ideas with potential clients.",
+    "hint": "Pick a week to see a sample assignment",
+    "run": "12 weeks / 4 phases",
+    "modules": [
+      {
+        "title": "Find your buyers",
+        "weeks": [
+          {
+            "title": "Pick your project",
+            "task": "Pick a project you’d love to do again. Bring it to the group and name one company that could use that kind of work."
+          },
+          {
+            "title": "Ask the buyer",
+            "task": "Find out how someone commissioned work like yours. Who chose the creative team? What made them say yes?"
+          },
+          {
+            "title": "Choose a market",
+            "task": "Compare notes with someone outside your field. Pick one kind of client and a problem you’d love to solve for them."
+          }
+        ]
+      },
+      {
+        "title": "Price the work",
+        "weeks": [
+          {
+            "title": "Draw the line",
+            "task": "What will you deliver? Decide what’s included, where revisions end and which creative decisions stay yours."
+          },
+          {
+            "title": "Name your price",
+            "task": "Count the hours behind the finished work. Factor in revisions and usage rights, then price a real project."
+          },
+          {
+            "title": "Test the offer",
+            "task": "Show a potential client the offer and the price. Ask what they’d need to know before signing off."
+          }
+        ]
+      },
+      {
+        "title": "Make your pitch",
+        "weeks": [
+          {
+            "title": "Show the work",
+            "task": "Turn one project into a short case study. Ask a peer to tell you what they’d hire you for after seeing it."
+          },
+          {
+            "title": "Make contact",
+            "task": "Use AI to research a company, check the facts and write a personal message about a project you could do together."
+          },
+          {
+            "title": "Talk it through",
+            "task": "Rehearse a client conversation with a peer. Use the questions that came up to sharpen your proposal."
+          }
+        ]
+      },
+      {
+        "title": "Follow up",
+        "weeks": [
+          {
+            "title": "Read the room",
+            "task": "Look back at your buyer conversations. What got a second meeting? What would you stop offering?"
+          },
+          {
+            "title": "Keep in touch",
+            "task": "Build a routine for busy weeks. Try using AI to turn your own meeting notes into a list of people to follow up with."
+          },
+          {
+            "title": "What’s next?",
+            "task": "Show the group how your offer changed. Pick the clients you’ll approach next and put the first call in your calendar."
+          }
+        ]
+      }
+    ]
   }
 }
