@@ -206,8 +206,8 @@
     "cta": {
       "line": "Apply by {deadline}",
       "lead": "Your application",
-      "blurb": "Bring one business opportunity. Find five potential clients, draft a pitch and take one real step to test your idea.",
-      "note": "Set aside 90–150 minutes, plus time for a real-world test if needed. Save and return whenever you like.",
+      "blurb": "Bring one business opportunity. Find two potential clients, draft a pitch and take one real step to test your idea.",
+      "note": "Set aside 60–90 minutes, plus time for a real-world test if needed. Save and return whenever you like.",
       "label": "Apply now"
     },
     "week": "Week",
@@ -262,7 +262,7 @@
       },
       {
         "q": "What’s in the application?",
-        "a": "Show us your work, research five organisations that could buy your offer and draft a message to one. Describe at least one real step you’ve taken to test the opportunity, before or during the application. No reply or sale is required, and we won’t send your draft. Set aside 90–150 minutes, plus time for a test if needed. You can save and return."
+        "a": "Show us your work, research two organisations that could buy your offer and draft a message to one. Describe at least one real step you’ve taken to test the opportunity, before or during the application. No reply or sale is required, and we won’t send your draft. One question can be answered with a short phone video instead of in writing, if you prefer. Set aside 60–90 minutes, plus time for a test if needed. You can save and return."
       },
       {
         "q": "How do you select participants?",

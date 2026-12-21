@@ -649,3 +649,88 @@ test('each card says whether it is complete', async ({ page }) => {
   );
   await expect(items.nth(0).locator('.soa-item-actions [data-soa-action="up"]')).toBeDisabled();
 });
+
+// ---- the shorter form, schema version 2 (2026-12-21) ----------------------------
+
+test('a draft from the longer form keeps every answer, moved into the questions asked now', async ({
+  page,
+}) => {
+  const a = musician();
+  a.personal.linkedin = 'https://linkedin.com/in/example';
+  a.business.stage = 'exploring';
+  a.work.changedMindWhy = 'Why it changed.';
+  a.work.changedMindAfter = 'What happened next.';
+  a.assignment.assumption = 'The open question.';
+  a.why.tried = 'What was tried.';
+  a.why.willingToChange = 'What would change.';
+  await seed(page, a, '02-stories');
+  await open(page, '#step-02-stories');
+  await expect(page.locator(control('work.changedMind'))).toHaveValue(
+    `${a.work.changedMind}\n\n${a.work.changedMindWhy}\n\n${a.work.changedMindAfter}`,
+  );
+  const saved = (await stored(page)).app;
+  expect(saved.personal.otherLinks).toContain(a.personal.linkedin);
+  expect(saved.personal.linkedin).toBe('');
+  expect(saved.business.stage).toBe('');
+  expect(saved.assignment.nextTest).toContain(a.assignment.assumption);
+  expect(saved.why.holdingBack).toContain(a.why.tried);
+  expect(saved.why.worthIt).toContain(a.why.willingToChange);
+});
+
+test('two customers are enough, a third can be added, and a draft with five keeps five', async ({
+  page,
+}) => {
+  const a = musician();
+  await seed(page, a, '03-customers');
+  await open(page, '#step-03-customers');
+  const board = page.locator('[data-soa-repeat="assignment.customers"]');
+  await expect(board.locator('[data-soa-item]')).toHaveCount(2);
+  await board.locator(':scope > [data-soa-action="add"]').click();
+  await expect(board.locator('[data-soa-item]')).toHaveCount(3);
+  await expect(board.locator(':scope > [data-soa-action="add"]')).toBeHidden();
+});
+
+test('a draft that already holds five customers keeps all five', async ({ page }) => {
+  await seed(page, studio(), '03-customers');
+  await open(page, '#step-03-customers');
+  await expect(
+    page.locator('[data-soa-repeat="assignment.customers"] [data-soa-item]'),
+  ).toHaveCount(5);
+  expect((await stored(page)).app.assignment.customers).toHaveLength(5);
+});
+
+test('the spring question takes a written answer or a video link', async ({ page }) => {
+  const a = musician();
+  a.why.worthIt = '';
+  a.why.videoLink = 'https://example.com/video';
+  await seed(page, a, '04');
+  const api = await mockApi(page);
+  await open(page, '#step-05');
+  await page.locator('[data-soa-action="submit"]').click();
+  await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '06');
+  const sent = api.drafts.find((d) => d.url.endsWith('/submit'))!;
+  expect(sent.body.application.why.videoLink).toBe(a.why.videoLink);
+});
+
+test('neither a written answer nor a video stops the hand-in at that question', async ({
+  page,
+}) => {
+  const a = musician();
+  a.why.worthIt = '';
+  await seed(page, a, '05');
+  await mockApi(page);
+  await open(page, '#step-05');
+  await page.locator('[data-soa-action="submit"]').click();
+  await expect(page.locator('[data-soa-view="missing"] li')).toHaveCount(1);
+});
+
+test('applying alone does not ask for a team size', async ({ page }) => {
+  await seed(page, studio(), '01');
+  await open(page, '#step-01');
+  await expect(page.locator(field('business.teamSize'))).toBeVisible();
+  await page
+    .locator('input[name="business.applyingAs"][value="individual"]')
+    .check({ force: true });
+  await expect(page.locator(field('business.teamSize'))).toBeHidden();
+  await expect.poll(async () => (await stored(page)).app.business.teamSize).toBe('1');
+});
