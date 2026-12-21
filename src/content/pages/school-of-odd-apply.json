@@ -31,12 +31,7 @@
       "A relevant step you’ve already taken counts, even if nobody replied. AI is welcome, but tell us what you actually know and did. Use {saveLabel} to return later.",
       "First, let’s check that the residency is right for you."
     ],
-    "facts": [
-      "{length} at ODDspace, Helsinki",
-      "{schedule}",
-      "{price}",
-      "Apply by {deadline}"
-    ],
+    "facts": ["{length} at ODDspace, Helsinki", "{schedule}", "{price}", "Apply by {deadline}"],
     "gateDone": "You’re ready to go."
   },
   "chrome": {
@@ -66,6 +61,7 @@
     "upLabel": "Move up",
     "downLabel": "Move down",
     "pickLabel": "Most promising",
+    "editingLabel": "Editing",
     "noscript": {
       "title": "This application needs JavaScript.",
       "body": "It saves your answers as you go, and that only works with JavaScript switched on. Switch it on and reload, or write to us at {contactEmail} and we'll find another way.",
@@ -140,7 +136,9 @@
       "label": "Before you start",
       "chapter": "00 Before you start",
       "heading": "Before you start",
-      "intro": ["Set aside {time} for your application, plus time to test your business idea if needed. You can come back at any time."],
+      "intro": [
+        "Set aside {time} for your application, plus time to test your business idea if needed. You can come back at any time."
+      ],
       "next": "Keep going"
     },
     "01": {
@@ -969,6 +967,11 @@
       "crafts-materials": "Handmade gifts for companies",
       "events-experiences": "Away days designed from scratch",
       "other": "Something only you can sell"
+    },
+    "itemStatus": {
+      "ready": "Complete",
+      "todo": "{n} to fill in",
+      "todoOne": "1 to fill in"
     }
   },
   "notes": [

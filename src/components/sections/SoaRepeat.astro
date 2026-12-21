@@ -20,6 +20,7 @@ interface Props {
     down: string;
     done: string;
     pick: string;
+    editing: string;
   };
   // Customers only: a hidden id per item, the "most promising" pick, and the board count.
   board?: boolean;
@@ -59,6 +60,7 @@ const hintId = hint ? `hint-${slug}` : undefined;
         <div class="soa-item-text">
           <slot name="summary" />
         </div>
+        <p class="soa-mono soa-item-status" data-soa-item-status></p>
         <div class="soa-item-actions">
           {
             board && (
@@ -70,17 +72,37 @@ const hintId = hint ? `hint-${slug}` : undefined;
             )
           }
           <Pill variant="outline" data-soa-action="edit">{labels.edit}</Pill>
-          <Pill variant="outline" data-soa-action="up">{labels.up}</Pill>
-          <Pill variant="outline" data-soa-action="down">{labels.down}</Pill>
-          <Pill variant="outline" data-soa-action="remove">{labels.remove}</Pill>
+          <span class="soa-item-tools">
+            <button type="button" class="soa-tool" data-soa-action="up" data-base={labels.up}
+              ><span aria-hidden="true">↑</span></button
+            >
+            <button type="button" class="soa-tool" data-soa-action="down" data-base={labels.down}
+              ><span aria-hidden="true">↓</span></button
+            >
+            <button
+              type="button"
+              class="soa-tool soa-tool-text"
+              data-soa-action="remove"
+              data-base={labels.remove}>{labels.remove}</button
+            >
+          </span>
         </div>
       </div>
       <div class="soa-item-fields">
+        <p class="soa-mono soa-item-editing">
+          <span data-soa-slot="n"></span>
+          <span>{labels.editing}</span>
+        </p>
         {board && <input type="hidden" name="assignment.customers.$.id" />}
         <slot />
         <div class="soa-item-foot">
           <Pill variant="solid" data-soa-action="close">{labels.done}</Pill>
-          <Pill variant="outline" data-soa-action="remove">{labels.remove}</Pill>
+          <button
+            type="button"
+            class="soa-tool soa-tool-text"
+            data-soa-action="remove"
+            data-base={labels.remove}>{labels.remove}</button
+          >
         </div>
       </div>
     </li>

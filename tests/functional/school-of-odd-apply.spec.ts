@@ -541,3 +541,111 @@ test('the start step comes before the fit gate, and the gate before the chapters
   await page.goto(`${URL}#step-03-offer`);
   await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '00');
 });
+
+// ---- the same draft in two places (2026-12-21) ----------------------------------
+
+/** A browser that last saw this draft at rev 3, with an older answer than the server holds. */
+async function seedSynced(page: Page, app: SooApplication, rev: number, pending = false) {
+  await page.addInitScript(
+    ([key, saved]) => {
+      if (!sessionStorage.getItem('seeded')) {
+        sessionStorage.setItem('seeded', '1');
+        localStorage.setItem(key as string, saved as string);
+      }
+    },
+    [
+      KEY,
+      JSON.stringify({
+        v: 1,
+        app,
+        step: '01',
+        server: { id: 'd1', token: 't1', rev },
+        begun: true,
+        pending,
+        updatedAt: Date.now() - 3_600_000,
+      }),
+    ],
+  );
+}
+
+/** The server holds `app` at `rev`; a PUT with any other rev is stale. */
+async function serverAt(page: Page, app: SooApplication, rev: number) {
+  return mockApi(page, async (route, url, method) => {
+    const json = (status: number, body: unknown) =>
+      route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
+    if (method === 'GET' && url.endsWith('/drafts/d1')) {
+      await json(200, {
+        id: 'd1',
+        rev,
+        status: 'draft',
+        application: app,
+        savedAt: new Date(Date.now() - 600_000).toISOString(),
+      });
+      return true;
+    }
+    if (method === 'PUT') {
+      const body = route.request().postDataJSON();
+      if (body.rev !== rev) await json(409, { error: 'stale', rev });
+      else await json(200, { rev: rev + 1, savedAt: new Date().toISOString() });
+      return true;
+    }
+    return false;
+  });
+}
+
+test('a resume link opened where an older copy waits brings the newer answers here', async ({
+  page,
+}) => {
+  const here = musician();
+  const there = musician();
+  there.personal.city = `${here.personal.city} (later)`;
+  await seedSynced(page, here, 3);
+  const api = await serverAt(page, there, 7);
+  await open(page, '#resume=d1.t1');
+  await expect.poll(async () => (await stored(page)).app.personal.city).toBe(there.personal.city);
+  expect(
+    api.drafts.filter(
+      (d) => d.method === 'PUT' && d.body.application.personal.city === here.personal.city,
+    ),
+  ).toHaveLength(0);
+});
+
+test('a save refused as stale takes the newer copy when nothing new was typed here', async ({
+  page,
+}) => {
+  const here = musician();
+  const there = musician();
+  there.personal.city = `${here.personal.city} (later)`;
+  await seedSynced(page, here, 3);
+  await serverAt(page, there, 7);
+  await open(page, '#step-01');
+  await expect.poll(async () => (await stored(page)).app.personal.city).toBe(there.personal.city);
+  await expect(page.locator(control('personal.city'))).toHaveValue(there.personal.city);
+  await expect(page.locator('[data-soa-view="conflict"]')).toBeHidden();
+});
+
+test('two sets of unsaved answers still ask which one to keep', async ({ page }) => {
+  const here = musician();
+  const there = musician();
+  there.personal.city = `${here.personal.city} (later)`;
+  await seedSynced(page, here, 3, true);
+  await serverAt(page, there, 7);
+  await open(page, '#step-01');
+  await expect(page.locator('[data-soa-view="conflict"]')).toBeVisible();
+  expect((await stored(page)).app.personal.city).toBe(here.personal.city);
+});
+
+test('each card says whether it is complete', async ({ page }) => {
+  const a = studio();
+  a.assignment.customers[2]!.whyGood = '';
+  await seed(page, a, '03-customers');
+  await open(page, '#step-03-customers');
+  const items = page.locator('[data-soa-repeat="assignment.customers"] [data-soa-item]');
+  await expect(items.nth(0)).toHaveAttribute('data-done', 'true');
+  await expect(items.nth(0).locator('[data-soa-item-status]')).toHaveText(client.itemStatus.ready);
+  await expect(items.nth(2)).toHaveAttribute('data-done', 'false');
+  await expect(items.nth(2).locator('[data-soa-item-status]')).toHaveText(
+    client.itemStatus.todoOne,
+  );
+  await expect(items.nth(0).locator('.soa-item-actions [data-soa-action="up"]')).toBeDisabled();
+});
