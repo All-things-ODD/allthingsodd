@@ -81,6 +81,7 @@ if (stage) {
     ticking = false;
     const p = progress();
     const reduced = REDUCED.matches;
+    stage.style.setProperty('--step', `${step()}px`);
 
     layers.forEach((layer, i) => {
       let t = i === 0 ? 1 : clamp(p - (i - 1), 0, 1);
@@ -98,7 +99,7 @@ if (stage) {
 
     caps.forEach((cap, i) => {
       const d = p - i;
-      const a = clamp(1 - Math.abs(d) * 2.4, 0, 1);
+      const a = Math.abs(d) < 1 ? 1 : 0;
       cap.style.setProperty('--d', reduced ? '0' : String(d));
       cap.style.setProperty('--a', String(reduced ? (Math.abs(d) < 0.5 ? 1 : 0) : a));
       cap.style.setProperty('--v', a > 0.01 ? 'visible' : 'hidden');
@@ -139,7 +140,6 @@ if (stage) {
   // scroll can stall or be cancelled), so a jump animates scrollY itself.
   // Any wheel, touch or key from the visitor cancels it.
   let gliding = 0;
-  let lastGlideFrame = 0;
   const stopGlide = () => cancelAnimationFrame(gliding);
   ['wheel', 'touchstart', 'keydown'].forEach((t) =>
     addEventListener(t, stopGlide, { passive: true }),
@@ -157,7 +157,6 @@ if (stage) {
     const t0 = performance.now();
     const frame = (now: number) => {
       const k = Math.min(1, (now - t0) / dur);
-      lastGlideFrame = now;
       scrollTo({ top: from + dist * ease(k), behavior: 'instant' });
       if (k < 1) gliding = requestAnimationFrame(frame);
     };
@@ -170,24 +169,6 @@ if (stage) {
     glide(top);
   };
   jumps.forEach((b, i) => b.addEventListener('click', () => go(i)));
-
-  // Settle on a whole panel after the wheel / swipe stops, so the visitor
-  // always rests on one full picture rather than half of two.
-  let settle = 0;
-  addEventListener(
-    'scroll',
-    () => {
-      clearTimeout(settle);
-      settle = window.setTimeout(() => {
-        if (gliding && performance.now() - lastGlideFrame < 200) return;
-        const r = stage.getBoundingClientRect();
-        if (r.top > navH() + 1 || r.bottom < innerHeight - 1) return; // not on the stage
-        const p = progress();
-        if (Math.abs(p - Math.round(p)) > 0.004) go(Math.round(p));
-      }, 140);
-    },
-    { passive: true },
-  );
 
   // ---- carry the film into the page it opens (cross-document view
   // transition; the receiving hero has the same name, see

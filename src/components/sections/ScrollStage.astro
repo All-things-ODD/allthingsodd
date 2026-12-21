@@ -199,6 +199,9 @@ const { panels } = Astro.props;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
+    /* Start, not the default stretch: a stretched <img> wordmark draws itself
+       centred in a full-width box, off the text's left edge. */
+    align-items: flex-start;
     gap: var(--space-4);
     max-width: 52rem;
     pointer-events: none;
@@ -308,7 +311,9 @@ const { panels } = Astro.props;
     top: 0;
     height: 100%;
     opacity: var(--a, 0);
-    transform: translate3d(0, calc(var(--d, 0) * -22svh), 0);
+    /* Captions travel at scroll speed, like text on any page; only the
+       films stay put and wipe. --step is one panel in px. */
+    transform: translate3d(0, calc(var(--d, 0) * -1 * var(--step, 0px)), 0);
     visibility: var(--v, hidden);
   }
   :global(html.stage-js) .stage-cap .stage-link {
