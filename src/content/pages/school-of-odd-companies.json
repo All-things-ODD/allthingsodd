@@ -2,13 +2,13 @@
   "_template": "school-of-odd-sub",
   "seo": {
     "title": "School of ODD for companies | Meet creative talent",
-    "description": "Help creative professionals explore new commercial opportunities. Share your perspective as a buyer, see new ways to work with creative talent and get involved without any commitment to buy.",
+    "description": "Meet creative and cultural professionals exploring new products and services for companies. Share your perspective as a buyer, with no commitment to buy.",
     "ogImage": "/og/oddspace.jpg"
   },
   "poster": "Meet creative talent.",
   "lead": [
     "What could creative expertise do for your company?",
-    "This spring, 25 creative and cultural professionals are developing new business opportunities at ODDspace. Help them understand what companies actually need."
+    "This spring, 25 creative and cultural professionals will work on their own businesses at ODDspace. Share your perspective on what companies actually need."
   ],
   "sections": [
     {
@@ -19,32 +19,32 @@
       "steps": [
         {
           "title": "Share a buyer’s perspective.",
-          "body": "Tell a creative professional how your company commissions work, what you look for and what gets in the way."
+          "body": "Explain how your company buys creative work, what you look for and what gets in the way."
         },
         {
           "title": "Give feedback on an idea.",
-          "body": "React to a possible offer, a pitch or a price. Help someone see the opportunity from the other side of the table."
+          "body": "Give honest feedback on an offer, a pitch or a price from a potential buyer’s perspective."
         },
         {
           "title": "Explore a collaboration.",
-          "body": "If you see something relevant to your business, take the conversation further. Any collaboration is between you and the creative professional."
+          "body": "If something is relevant to your business, take the conversation further directly with the creative professional."
         }
       ],
       "after": ["Choose what suits your expertise and availability."]
     },
     {
-      "heading": "What you get back.",
+      "heading": "Why get involved?",
       "lines": [
-        "See creative expertise from disciplines you might not usually work with.",
-        "Meet people who are developing new products and services for companies.",
-        "Make your perspective heard before an offer is final."
+        "Discover what creative expertise from different fields could do for your business.",
+        "Meet professionals who are developing new products and services for companies.",
+        "Help shape offers that address what companies actually need."
       ]
     },
     {
       "heading": "No commitment to buy.",
       "lines": [
         "Participants find and approach their own potential clients.",
-        "We’re here to help them learn how companies buy, not to sell their work for them.",
+        "The residency helps participants learn how companies buy; we don’t sell their work for them.",
         "We won’t share your name publicly without asking."
       ]
     },
@@ -67,7 +67,7 @@
     }
   ],
   "ask": {
-    "body": "Interested in sharing your perspective? Tell us a little about your role and what you’d be interested in exploring.",
+    "body": "If you’d like to get involved, tell us about your role and what kind of creative expertise you’d be interested in exploring.",
     "cta": {
       "label": "Get involved",
       "href": "mailto:hello@oddfest.co?subject=School%20of%20ODD%2C%20from%20a%20company"
