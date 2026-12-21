@@ -45,7 +45,11 @@
     "In person / In English"
   ],
   "brief": {
-    "lines": ["Make a living", "doing", "what you love."],
+    "lines": [
+      "Make a living",
+      "doing",
+      "what you love."
+    ],
     "accent": 1,
     "sub": "Turn your creative expertise into products and services companies want to buy. Spend 12 weeks building your business alongside 24 other creative professionals at ODDspace."
   },
@@ -174,30 +178,42 @@
     "heading": "What you gain",
     "items": [
       {
-        "big": ["Work on", "your terms"],
+        "big": [
+          "Work on",
+          "your terms"
+        ],
         "label": "Your offer",
-        "line": "Build an offer companies can buy. Work out what to deliver, what to charge and which creative decisions stay yours."
+        "line": "Shape an offer companies can buy. Set your price and creative terms."
       },
       {
-        "big": ["Reach new", "clients"],
+        "big": [
+          "Reach new",
+          "clients"
+        ],
         "label": "New markets",
-        "line": "Explore new markets for your expertise. Find the people who commission creative work, approach them and learn from real conversations."
+        "line": "Find new markets and reach the people who commission creative work."
       },
       {
-        "big": ["More time", "to create"],
+        "big": [
+          "More time",
+          "to create"
+        ],
         "label": "AI tools",
-        "line": "Use AI for client research, proposals and follow-ups, leaving more time for your craft."
+        "line": "Use AI for research, proposals and follow-ups. Make more time to create."
       },
       {
-        "big": ["Better", "together"],
+        "big": [
+          "Better",
+          "together"
+        ],
         "label": "Community",
-        "line": "Work alongside 24 creative professionals from different fields. Share what you learn, exchange ideas and find new collaborators."
+        "line": "Build alongside 24 creative peers. Exchange ideas and find collaborators."
       }
     ],
     "cta": {
       "line": "Apply by {deadline}",
       "lead": "Your application",
-      "blurb": "Bring one business opportunity. Find five potential clients, draft a pitch and take one real step to test your idea.",
+      "blurb": "Tell us about your creative work and the business opportunity you want to pursue.",
       "note": "Set aside 90–150 minutes, plus time for a real-world test if needed. Save and return whenever you like.",
       "label": "Apply now"
     },
@@ -269,7 +285,7 @@
       },
       {
         "q": "When will I hear back?",
-        "a": "Apply by {deadline}. We’ll email you with a decision by the end of February 2027."
+        "a": "Apply by {deadline}. We’ll email you with a decision during February 2027."
       },
       {
         "q": "Will I end up on Instagram?",
@@ -368,7 +384,7 @@
     "run": "12 weeks / 4 phases",
     "modules": [
       {
-        "title": "Find your buyers",
+        "title": "Find your market",
         "weeks": [
           {
             "title": "Choose your opportunity",
@@ -386,7 +402,7 @@
         "dates": "8–26 March"
       },
       {
-        "title": "Price the work",
+        "title": "Shape your offer",
         "weeks": [
           {
             "title": "Draw the line",
@@ -404,7 +420,7 @@
         "dates": "29 March – 16 April"
       },
       {
-        "title": "Make your pitch",
+        "title": "Go to market",
         "weeks": [
           {
             "title": "Show the work",
@@ -422,7 +438,7 @@
         "dates": "19 April – 7 May"
       },
       {
-        "title": "Follow up",
+        "title": "Build momentum",
         "weeks": [
           {
             "title": "Read the room",
