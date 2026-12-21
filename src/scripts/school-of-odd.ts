@@ -113,6 +113,27 @@ function start() {
   let goal = pos;
   let gliding = 0;
   let quiet = 0;
+  const benefits = document.querySelector<HTMLElement>('.sod-steps');
+  const benefitButtons = [
+    ...(benefits?.querySelectorAll<HTMLButtonElement>('[data-benefit-index]') ?? []),
+  ];
+  let activeBenefit = 0;
+  guard('benefits', () => {
+    if (!benefits || benefitButtons.length < 2) return;
+    benefitButtons.forEach((button, i) => {
+      button.addEventListener('click', () => {
+        cancelAnimationFrame(gliding);
+        gliding = 0;
+        const r = benefits.getBoundingClientRect();
+        const barH = bar?.offsetHeight ?? 0;
+        const fraction = i / ((benefitButtons.length - 1) * 1.1);
+        const travel = Math.max(1, r.height - (window.innerHeight - barH));
+        pos = goal = window.scrollY + r.top - barH + travel * fraction;
+        window.scrollTo({ top: pos, behavior: 'instant' });
+      });
+    });
+    benefits.dataset.benefitsReady = '';
+  });
   const glide = () => {
     pos += (goal - pos) * 0.11;
     const done = Math.abs(goal - pos) < 0.5;
@@ -204,6 +225,18 @@ function start() {
       if (value !== s.cur) {
         s.cur = value;
         s.el.style.setProperty('--p', value.toFixed(4));
+      }
+      if (s.el === benefits && benefitButtons.length) {
+        const index = Math.min(
+          benefitButtons.length - 1,
+          Math.floor(value * (benefitButtons.length - 1) * 1.1 + 0.3),
+        );
+        if (index !== activeBenefit) {
+          activeBenefit = index;
+          benefitButtons.forEach((button, i) =>
+            button.setAttribute('aria-current', i === index ? 'true' : 'false'),
+          );
+        }
       }
       if (!settled) moving = true;
     }

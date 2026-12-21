@@ -44,6 +44,7 @@ const {
   why,
   backers,
   steps,
+  philosophy,
   timeline,
   faq,
   space,
@@ -349,15 +350,33 @@ const drops = Array.from({ length: 10 }, () => {
                   </h3>
                   <p class="sod-panel-line">{s.line}</p>
                 </div>
-                <div class="sod-rail" aria-hidden="true">
-                  {steps.items.map((_, k) => (
-                    <i style={`--i:${k}`} />
-                  ))}
-                </div>
               </li>
             ))
           }
         </ol>
+        <div class="sod-benefits-nav" role="group" aria-label={steps.heading}>
+          {
+            steps.items.map((s, i) => (
+              <button type="button" data-benefit-index={i} aria-current={i === 0 ? 'true' : 'false'}>
+                {s.label}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="sod-method" aria-labelledby="sod-method-h">
+      <h2 id="sod-method-h">{philosophy.heading}</h2>
+      <div class="sod-method-items">
+        {
+          philosophy.items.map((item) => (
+            <div>
+              <h3>{item.title}</h3>
+              <p>{item.line}</p>
+            </div>
+          ))
+        }
       </div>
     </section>
 
@@ -400,8 +419,8 @@ const drops = Array.from({ length: 10 }, () => {
                         aria-label={steps.week + ' ' + (3 * i + j + 1) + ': ' + week.title}
                         data-start={3 * i + j}
                       >
-                        <span class="sod-mono">{steps.week}</span>
-                        <span>{two(3 * i + j + 1)}</span>
+                        <span class="sod-mono">{two(3 * i + j + 1)}</span>
+                        <span class="sod-week-title">{week.title}</span>
                         <b aria-hidden="true">+</b>
                       </button>
                     ))}
@@ -518,72 +537,76 @@ const drops = Array.from({ length: 10 }, () => {
         </ul>
       </div>
 
-      <div class="sod-people">
-        <p class="sod-mono sod-label">{backers.people.label}</p>
-        <ul class="sod-faces" role="list" style={`--n:${backers.people.items.length}`}>
-          {
-            backers.people.items.map((m, i) => {
-              const face = (
-                <>
-                  <span class="sod-face-pic">
-                    {m.image ? (
-                      <Image src={m.image} alt="" width={640} />
-                    ) : (
-                      <span aria-hidden="true">{initials(m.name)}</span>
-                    )}
-                  </span>
-                  <strong>{m.name}</strong>
-                  <span class="sod-mono">{m.role}</span>
-                </>
-              );
-              return (
-                <li class="sod-face" data-sod-in style={`--d:${i * 110}ms`}>
-                  {m.bio ? (
-                    <button
-                      type="button"
-                      class="sod-face-open"
-                      data-person={`sod-person-${i}`}
-                      aria-haspopup="dialog"
+      {
+        backers.people.visible !== false && (
+          <div class="sod-people">
+            <p class="sod-mono sod-label">{backers.people.label}</p>
+            <ul class="sod-faces" role="list" style={`--n:${backers.people.items.length}`}>
+              {
+                backers.people.items.map((m, i) => {
+                  const face = (
+                    <>
+                      <span class="sod-face-pic">
+                        {m.image ? (
+                          <Image src={m.image} alt="" width={640} />
+                        ) : (
+                          <span aria-hidden="true">{initials(m.name)}</span>
+                        )}
+                      </span>
+                      <strong>{m.name}</strong>
+                      <span class="sod-mono">{m.role}</span>
+                    </>
+                  );
+                  return (
+                    <li class="sod-face" data-sod-in style={`--d:${i * 110}ms`}>
+                      {m.bio ? (
+                        <button
+                          type="button"
+                          class="sod-face-open"
+                          data-person={`sod-person-${i}`}
+                          aria-haspopup="dialog"
+                        >
+                          {face}
+                          <span class="sod-mono sod-face-more">{backers.people.more} +</span>
+                        </button>
+                      ) : (
+                        face
+                      )}
+                    </li>
+                  );
+                })
+              }
+            </ul>
+            {
+              backers.people.items.map(
+                (m, i) =>
+                  m.bio && (
+                    <dialog
+                      class="sod-person"
+                      id={`sod-person-${i}`}
+                      aria-labelledby={`sod-person-${i}-h`}
                     >
-                      {face}
-                      <span class="sod-mono sod-face-more">{backers.people.more} +</span>
-                    </button>
-                  ) : (
-                    face
-                  )}
-                </li>
-              );
-            })
-          }
-        </ul>
-        {
-          backers.people.items.map(
-            (m, i) =>
-              m.bio && (
-                <dialog
-                  class="sod-person"
-                  id={`sod-person-${i}`}
-                  aria-labelledby={`sod-person-${i}-h`}
-                >
-                  <form method="dialog">
-                    <button class="sod-person-close" aria-label={backers.people.close}>
-                      <span aria-hidden="true">×</span>
-                    </button>
-                  </form>
-                  {m.image && <Image class="sod-person-pic" src={m.image} alt="" width={720} />}
-                  <div class="sod-person-text">
-                    <h3 id={`sod-person-${i}-h`}>{m.name}</h3>
-                    <p class="sod-mono">{m.role}</p>
-                    {m.bio.map((p) => (
-                      <p>{p}</p>
-                    ))}
-                    {m.credit && <p class="sod-mono sod-person-credit">{m.credit}</p>}
-                  </div>
-                </dialog>
-              ),
-          )
-        }
-      </div>
+                      <form method="dialog">
+                        <button class="sod-person-close" aria-label={backers.people.close}>
+                          <span aria-hidden="true">×</span>
+                        </button>
+                      </form>
+                      {m.image && <Image class="sod-person-pic" src={m.image} alt="" width={720} />}
+                      <div class="sod-person-text">
+                        <h3 id={`sod-person-${i}-h`}>{m.name}</h3>
+                        <p class="sod-mono">{m.role}</p>
+                        {m.bio.map((p) => (
+                          <p>{p}</p>
+                        ))}
+                        {m.credit && <p class="sod-mono sod-person-credit">{m.credit}</p>}
+                      </div>
+                    </dialog>
+                  ),
+              )
+            }
+          </div>
+        )
+      }
     </section>
 
     <section class="sod-faq" id="questions" aria-labelledby="sod-faq-h">
@@ -1820,6 +1843,44 @@ const drops = Array.from({ length: 10 }, () => {
     justify-content: space-between;
     gap: var(--space-6);
   }
+  .sod .sod-method {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 5vw, 6rem);
+    padding: clamp(2.5rem, 5vw, 5rem) var(--space-6);
+    border-top: 1px solid var(--line);
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .sod-method h2 {
+    margin: 0;
+    max-width: 15ch;
+    font: 400 clamp(2.3rem, 4.7vw, 5rem)/0.96 var(--font-display);
+    letter-spacing: -0.03em;
+    align-self: center;
+  }
+  .sod-method-items {
+    display: grid;
+    align-content: center;
+  }
+  .sod-method-items > div {
+    padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .sod-method-items > div:first-child {
+    border-top: 1px solid var(--line);
+  }
+  .sod-method-items h3 {
+    margin: 0 0 var(--space-2);
+    font: 400 var(--font-size-heading)/1.1 var(--font-display);
+    color: var(--red);
+  }
+  .sod-method-items p {
+    margin: 0;
+    max-width: 55ch;
+    font: 400 var(--font-size-body)/1.4 var(--font-body);
+    color: var(--color-paper-80);
+  }
   .sod-score {
     color: var(--color-ink);
     background: var(--color-paper);
@@ -1831,142 +1892,117 @@ const drops = Array.from({ length: 10 }, () => {
   .sod-score-in {
     max-width: 110rem;
     margin: auto;
-    padding: clamp(3rem, 5vw, 7rem) var(--space-6);
+    padding: clamp(1.75rem, 4vh, 3.5rem) var(--space-6);
   }
   .sod-score-head {
     display: grid;
-    grid-template-columns: 3fr 2fr;
+    grid-template-columns: 1.15fr 1fr;
     align-items: end;
-    gap: 2rem;
-    margin-bottom: clamp(1.5rem, 3vw, 4rem);
+    gap: var(--space-8);
+    margin-bottom: var(--space-5);
   }
   .sod-score :is(h2, h3, p) {
     margin: 0;
   }
   .sod-score .sod-score-head h2 {
-    font: 400 clamp(2.4rem, 6.6vw, 7.3rem)/0.91 var(--font-display);
+    font: 400 clamp(2.2rem, 4.3vw, 4.7rem)/0.95 var(--font-display);
     letter-spacing: -0.03em;
-    max-width: 11ch;
-    margin-top: 1rem;
+    max-width: 18ch;
+    margin-top: var(--space-3);
   }
   .sod-score-head > div:last-child {
-    max-width: 36ch;
-    font: 400 clamp(1.05rem, 1.55vw, 1.65rem)/1.35 var(--font-body);
+    max-width: 52ch;
+    font: 400 var(--font-size-body)/1.4 var(--font-body);
   }
   .sod-score .sod-score-hint {
-    margin-top: 1.2rem;
+    margin-top: var(--space-2);
     display: none;
   }
   :global(.sod-week-ready) .sod-score .sod-score-hint {
     display: block;
   }
-  .sod-track {
-    --offset: clamp(1.5rem, 3.8vw, 4rem);
-    padding-left: var(--offset);
-    position: relative;
-  }
-  .sod-track:before {
-    content: '';
-    position: absolute;
-    inset: 0 auto 0 7px;
-    width: 2px;
-    background: linear-gradient(
-      transparent 0 2rem,
-      var(--red) 2rem calc(100% - 2rem),
-      transparent 0
-    );
-  }
   .sod-track ol {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     list-style: none;
     padding: 0;
     margin: 0;
-  }
-  .sod-stop,
-  .sod-track li {
-    position: relative;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-    gap: 1rem;
-    border-top: 1px solid;
-    padding: clamp(0.65rem, 1.1vw, 1.2rem) 0;
+    border-block: 1px solid currentColor;
+    border-top: 3px solid var(--red);
   }
   .sod-stop {
-    min-height: 4rem;
-    padding-block: 1rem;
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-3) 0;
+  }
+  .sod-stop:first-child {
+    border-top: 1px solid currentColor;
   }
   .sod-stop:last-child {
-    border-bottom: 1px solid;
-  }
-  .sod-stop:before,
-  .sod-track li:before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    left: calc(-1 * var(--offset));
-    width: 16px;
-    height: 16px;
-    background: var(--red);
-    border-radius: 50%;
-  }
-  .sod-stop:before {
-    border-radius: 0;
-    background: var(--color-ink);
-  }
-  .sod-stop:first-child:before {
-    box-shadow:
-      0 -1rem var(--color-paper),
-      0 -2rem var(--color-paper);
-  }
-  .sod-stop:last-child:before {
-    box-shadow:
-      0 1rem var(--color-paper),
-      0 2rem var(--color-paper);
+    border-bottom: 1px solid currentColor;
   }
   .sod-stop h3 {
     font-weight: 700;
   }
   .sod-stop p {
-    font: 400 1rem/1.35 var(--font-body);
-    max-width: 51ch;
+    font: 400 var(--font-size-body)/1.35 var(--font-body);
+  }
+  .sod-track li {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-4) var(--space-3);
+    min-width: 0;
+    border-inline-start: 1px solid currentColor;
+  }
+  .sod-track li:first-child {
+    border-inline-start: 0;
+    padding-inline-start: 0;
+  }
+  .sod-track li:last-child {
+    padding-inline-end: 0;
   }
   .sod-track li h3 {
-    font: 400 clamp(1.45rem, 3.75vw, 4rem)/1 var(--font-display);
-    letter-spacing: -0.025em;
     display: flex;
-    gap: 1vw;
+    gap: var(--space-2);
+    flex: 1;
+    margin-bottom: var(--space-4);
+    font: 400 clamp(1.3rem, 2.25vw, 2.5rem)/1.04 var(--font-display);
+    letter-spacing: -0.025em;
   }
   .sod-track li h3 > .sod-mono {
-    margin-top: 0.22em;
+    margin-top: 0.2em;
+    color: var(--red);
   }
   .sod-weeks {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: clamp(0.3rem, 0.8vw, 1rem);
+    grid-template-columns: 1fr;
+    gap: 3px;
   }
   .sod-week-open {
-    position: relative;
-    min-height: 3.4rem;
-    display: flex;
-    align-items: baseline;
-    gap: 0.45rem;
-    padding: 0.7rem;
-    font: 400 clamp(1.5rem, 2.8vw, 3rem)/1 var(--font-display);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    text-align: left;
+    gap: var(--space-2);
+    min-height: 48px;
+    padding: var(--space-2) var(--space-3);
+    font: 400 var(--font-size-body)/1.1 var(--font-body);
     color: var(--color-paper);
     border: 0;
     background: var(--color-ink);
     border-radius: 0;
   }
+  .sod-week-open > .sod-mono {
+    color: var(--color-paper-80);
+  }
   .sod-week-open b {
-    position: absolute;
-    right: 0.4rem;
-    top: 0.2rem;
-    font: 400 1.15rem/1 var(--font-body);
-    display: none;
+    font: 400 1.2rem/1 var(--font-body);
+    visibility: hidden;
   }
   .sod-week-open:enabled b {
-    display: block;
+    visibility: visible;
   }
   .sod-week-open:enabled {
     cursor: pointer;
@@ -1975,47 +2011,48 @@ const drops = Array.from({ length: 10 }, () => {
     background: var(--red);
     color: var(--color-ink);
   }
-  @media (max-width: 68rem) {
-    .sod-week-open {
-      flex-direction: column;
-      gap: 0.15rem;
-      padding: 0.45rem;
+  .sod-week-open:is(:hover, :focus-visible):enabled > .sod-mono {
+    color: inherit;
+  }
+  @media (max-width: 64rem) {
+    .sod-track ol {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .sod-track li:nth-child(odd) {
+      border-inline-start: 0;
+      padding-inline-start: 0;
+    }
+    .sod-track li:nth-child(even) {
+      padding-inline-end: 0;
+    }
+    .sod-track li:nth-child(n + 3) {
+      border-top: 1px solid currentColor;
     }
   }
   @media (max-width: 46rem) {
-    .sod-score-in {
-      padding-inline: 1rem;
-    }
+    .sod .sod-method,
     .sod-score-head,
     .sod-stop,
-    .sod-track li {
+    .sod-track ol {
       grid-template-columns: 1fr;
-      gap: 0.65rem;
+      gap: var(--space-3);
     }
-    .sod-score .sod-score-head h2 {
-      font-size: 10vw;
-      max-width: 14ch;
+    .sod .sod-method,
+    .sod-score-in {
+      padding-inline: var(--space-4);
+    }
+    .sod-method h2 {
+      margin-bottom: var(--space-4);
+    }
+    .sod-track li {
+      padding-inline: 0;
+      border-inline-start: 0;
+    }
+    .sod-track li + li {
+      border-top: 1px solid currentColor;
     }
     .sod-track li h3 {
-      font-size: clamp(1.3rem, 6vw, 2.4rem);
-      gap: 0.6rem;
-    }
-    .sod-track li:before {
-      top: 1.35rem;
-    }
-    .sod-week-open .sod-mono {
-      font-size: 0.625rem;
-    }
-    .sod-score-head > div:last-child {
-      font-size: 1rem;
-    }
-    .sod-stop p {
-      font-size: 0.94rem;
-    }
-    .sod-track:before {
-      background: var(--red);
-      top: 3rem;
-      bottom: 3rem;
+      font-size: clamp(1.4rem, 6vw, 2.4rem);
     }
   }
   .sod-week button:focus-visible,
@@ -2153,11 +2190,11 @@ const drops = Array.from({ length: 10 }, () => {
     font: 400 var(--font-size-heading) / 1.25 var(--font-display);
   }
   .sod-panel-h,
-  .sod-rail {
+  .sod-benefits-nav {
     display: none;
   }
   :global(html.sod-js) .sod-steps {
-    height: calc(var(--n) * 115svh);
+    height: calc(var(--pin-h) + (var(--n) - 1) * 65svh);
   }
   :global(html.sod-js) .sod-steps-pin {
     container: sod-pin / size;
@@ -2199,7 +2236,7 @@ const drops = Array.from({ length: 10 }, () => {
     inset: 0;
     min-height: 0;
     padding-top: var(--space-6);
-    padding-bottom: var(--space-16);
+    padding-bottom: calc(var(--space-16) + var(--space-5));
     border-top: 0;
     transform: translateX(calc(var(--in) * 100%)) scale(calc(1 - var(--out) * 0.1));
     transform-origin: 20% 50%;
@@ -2216,20 +2253,38 @@ const drops = Array.from({ length: 10 }, () => {
   :global(html.sod-js) .sod-panel-foot {
     transform: translateX(calc(var(--in) * 28vw));
   }
-  :global(html.sod-js) .sod-rail {
+  :global(html.sod-js) .sod-steps[data-benefits-ready] .sod-benefits-nav {
     position: absolute;
-    inset: auto var(--space-6) var(--space-6);
-    display: flex;
-    gap: var(--space-2);
+    inset: auto var(--space-6) var(--space-4);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3px;
+    background: var(--color-ink);
+    padding: 3px;
+    z-index: 3;
   }
-  .sod-rail i {
-    flex: 1;
-    height: 2px;
-    /* Without color-mix() the rail keeps its fill and loses only the track. */
-    background: linear-gradient(currentColor, currentColor) no-repeat left / 0% 100%;
-    background: linear-gradient(currentColor, currentColor) no-repeat left / 0% 100%
-      color-mix(in srgb, currentColor 20%, transparent);
-    background-size: calc(clamp(0, calc(var(--t) - var(--i) + 1), 1) * 100%) 100%;
+  .sod-benefits-nav button {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    padding: var(--space-2);
+    border: 0;
+    border-top: 3px solid var(--color-paper-80);
+    border-radius: 0;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    cursor: pointer;
+    font: 400 clamp(0.7rem, 1.2vw, 1.05rem)/1.1 var(--font-body);
+    text-align: center;
+  }
+  .sod-benefits-nav button[aria-current='true'] {
+    border-top-color: var(--red);
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .sod-benefits-nav button:focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: -2px;
   }
 
   /* A single contact sheet in the existing introduction. Native radios
@@ -2523,6 +2578,45 @@ const drops = Array.from({ length: 10 }, () => {
     .sod .sod-why {
       gap: var(--space-8);
       padding: var(--space-16) var(--space-4);
+    }
+  }
+
+  @media (min-width: 761px) {
+    .sod .sod-why {
+      min-height: var(--pin-h);
+      gap: var(--space-4) 5vw;
+      padding-block: clamp(1.75rem, 4vh, 3rem);
+    }
+    .sod-why-label {
+      margin-bottom: var(--space-3);
+    }
+    .sod-why-h {
+      font-size: clamp(2.5rem, 4.7vw, 5.4rem);
+    }
+    .sod-intro-copy {
+      margin-top: var(--space-3);
+      font-size: clamp(1rem, 1.28vw, 1.3rem);
+    }
+    .sod-still {
+      aspect-ratio: 2.25;
+    }
+    .sod-prints h3 {
+      margin-top: var(--space-3);
+    }
+    .sod-why-act {
+      margin: var(--space-3) 0 var(--space-2);
+    }
+    .sod-why-btn {
+      padding: var(--space-3) var(--space-6);
+    }
+  }
+  @media (max-width: 760px) {
+    .sod .sod-why {
+      padding-block: var(--space-10);
+    }
+    :global(html.sod-js) .sod-steps[data-benefits-ready] .sod-benefits-nav {
+      inset-inline: var(--space-4);
+      bottom: var(--space-3);
     }
   }
 

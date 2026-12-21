@@ -53,8 +53,8 @@
     "label": "Creative & cultural professionals",
     "heading": "Who else could you work for?",
     "lines": [
-      "We’re bringing together people from different creative and cultural fields who want to build or grow a business selling to companies.",
-      "You’ve already worked professionally in your field. Bring an example of your work and an idea of what a company could buy from you."
+      "We bring together creative and cultural professionals from different disciplines who want to build or grow a business selling to companies.",
+      "You’ve already worked professionally in your field. Bring a concrete opportunity you’re ready to take to market – a new offering, a better service or a new type of client."
     ],
     "cta": {
       "label": "Apply now",
@@ -67,11 +67,11 @@
     "more": "FAQ",
     "routes": [
       {
-        "label": "A new idea",
+        "label": "A new B2B offer",
         "image": "../../assets/oddspace/opening-mural-painting.jpg",
         "alt": "An artist painting a mural at ODDspace",
         "headline": "From canvas to hotel walls",
-        "body": "You’ve sold paintings. Could your visual style become the identity of a hotel’s interiors? Find out what a hotel group looks for when commissioning art."
+        "body": "You create visual art. Could your style become a hotel group’s signature interiors? Develop an offer and find out what hotel operators would pay for it."
       },
       {
         "label": "An existing offer",
@@ -84,8 +84,8 @@
         "label": "A new market",
         "image": "../../assets/oddspace/opening-ambient-set.jpg",
         "alt": "A live musician performing against a forest projection at ODDspace",
-        "headline": "From film scores to games",
-        "body": "You compose for film. Could you create interactive soundtracks for games? Find out what a game studio needs and show what you can bring to the medium."
+        "headline": "From film scores to brand sound",
+        "body": "You compose for film. Could you help a retailer create a recognisable sound across its shops and campaigns? Find out who owns the customer experience and pitch a pilot."
       }
     ],
     "fields": [
@@ -175,7 +175,8 @@
           "name": "Ukko-Pekka “Upi” Itäpelto",
           "role": "Chief ODDness Officer"
         }
-      ]
+      ],
+      "visible": false
     }
   },
   "steps": {
@@ -225,7 +226,7 @@
       },
       {
         "q": "Am I ready for this?",
-        "a": "You’ve worked professionally in a creative or cultural field and can show us your work. Bring an idea for a product or service companies could buy. This programme is about business-to-business (B2B) opportunities, not selling directly to consumers."
+        "a": "You’ve worked professionally in a creative or cultural field and can show us your work. Bring a concrete B2B product or service opportunity you’re ready to take to market. The goal is to turn creative expertise into revenue, not to start from a blank page or sell directly to consumers."
       },
       {
         "q": "I already have clients. Is this for me?",
@@ -340,7 +341,8 @@
     "⚑ Questions (faq), 19.12.2026: written from Aki’s decisions. Unconfirmed: AI tools are worded as workflows, not licences (the welcome page calls them planned); no personal mentor is promised.",
     "⚑ The ticker says Mar–May 2027, Aki’s schedule (intro week 1–5.3, programme 8.3–28.5, wrap-up 31.5–4.6). The run book’s 26.2 kick-off conflicts with it. Group size 25, decided by Aki 19.12.",
     "⚑ The red is page-only (#e5341b), not a site token: the site accent, heat, is a muted ember.",
-    "⚑ The building is the City of Helsinki 2024 3D city model (CC BY 4.0), cropped to the block and served from this site. The door and its sign are drawn on top of the scan. The credit wording is ours, not an official line from the City: check before launch."
+    "⚑ The building is the City of Helsinki 2024 3D city model (CC BY 4.0), cropped to the block and served from this site. The door and its sign are drawn on top of the scan. The credit wording is ours, not an official line from the City: check before launch.",
+    "⚑ 21.12.2026: the guest and host portraits are hidden pending the full guest lineup. The programme’s four phases are focus areas; actual commercial work starts in week one."
   ],
   "hud": {
     "scroll": "Scroll",
@@ -358,7 +360,7 @@
     "start": "Meet the other 24 participants and set a commercial goal based on where your business is today.",
     "outro": "Wrap-up week",
     "end": "Show what you tried, share what surprised you and celebrate with the people who helped you get here.",
-    "rhythm": "One workshop and one guest masterclass a week. Work on your own business and test ideas with potential clients between sessions.",
+    "rhythm": "One workshop and one guest masterclass each week. Work on your own business, with real customer conversations from week one. The four phases are focus areas, not a rigid path.",
     "hint": "Pick a week to see a sample assignment",
     "run": "12 weeks / 4 phases",
     "modules": [
@@ -366,8 +368,8 @@
         "title": "Find your buyers",
         "weeks": [
           {
-            "title": "Pick your project",
-            "task": "Pick an example of work you’d like to do more of. Name a company that could use that kind of expertise."
+            "title": "Choose your opportunity",
+            "task": "Bring your offer or concept, identify a potential buyer and take a first step to test it."
           },
           {
             "title": "Ask the buyer",
@@ -406,8 +408,8 @@
             "task": "Turn one project into a short case study. Ask a peer what they’d hire you to do after seeing it."
           },
           {
-            "title": "Make contact",
-            "task": "Use AI to research a potential client. Check the facts and write a personal message about how you could work together."
+            "title": "Build your pipeline",
+            "task": "Review what you’ve learned from outreach so far. Use AI to research a new potential client. Check the facts and send a personal message."
           },
           {
             "title": "Talk it through",
@@ -438,5 +440,22 @@
     "calendar": "Provisional dates / 2027",
     "introDate": "1–5 March",
     "outroDate": "31 May – 4 June"
+  },
+  "philosophy": {
+    "heading": "Think like an artist. Build like an entrepreneur.",
+    "items": [
+      {
+        "title": "Learn by doing",
+        "line": "Work on your own business, not case studies. Test ideas with potential clients from the start."
+      },
+      {
+        "title": "Automate while exploring",
+        "line": "Use AI to research, experiment and streamline the commercial work without losing your creative voice."
+      },
+      {
+        "title": "Create across disciplines",
+        "line": "Share experiments and ideas with 24 creative peers who see things differently."
+      }
+    ]
   }
 }

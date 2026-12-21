@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { suppressInterruptions } from './helpers';
+import { page as content } from '../content';
 
 /*
   /school-of-odd/ on a phone, with motion allowed: it has to actually move.
@@ -132,6 +133,10 @@ test.describe('/school-of-odd/ moves', () => {
     page,
   }) => {
     await settle(page);
+    if (content('school-of-odd').backers.people.visible === false) {
+      await expect(page.locator('.sod-people')).toHaveCount(0);
+      return;
+    }
     const face = page.locator('[data-person]').first();
     const card = page.locator(`dialog#${await face.getAttribute('data-person')}`);
     await face.scrollIntoViewIfNeeded();
