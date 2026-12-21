@@ -1278,6 +1278,7 @@ const pages = defineCollection({
           // Who runs it. A person without a portrait gets a tile set in type.
           // A person with a `bio` is a button that opens their card (a dialog).
           people: z.object({
+            visible: z.boolean().optional(),
             label: z.string(),
             close: z.string(),
             more: z.string(),
@@ -1291,6 +1292,10 @@ const pages = defineCollection({
               }),
             ),
           }),
+        }),
+        philosophy: z.object({
+          heading: z.string(),
+          items: z.array(z.object({ title: z.string(), line: z.string() })).length(3),
         }),
         timeline: z.object({
           calendar: z.string(),
