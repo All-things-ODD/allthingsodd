@@ -42,8 +42,9 @@ const photos = images ?? (image ? [image] : []);
   {
     photos.length > 0 && (
       <div class={`hero-centered-media ${photos.length > 1 ? 'is-collage' : ''}`}>
-        {photos.map((p) => (
+        {photos.map((p, i) => (
           <Image
+            style={i === 0 ? 'view-transition-name: hero-media' : undefined}
             src={p}
             alt=""
             width={photos.length > 1 ? 900 : 2200}
@@ -68,7 +69,7 @@ const photos = images ?? (image ? [image] : []);
             align="center"
           />
         ) : (
-          <h1>{title}</h1>
+          <h1 style="view-transition-name: hero-title">{title}</h1>
         )
       }
       <p>{intro}</p>

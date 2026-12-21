@@ -130,6 +130,39 @@ function whenReady(video: HTMLVideoElement): Promise<boolean> {
   });
 }
 
+/**
+ * concept/scroll-home (2026-12-21): a film handed over from a homepage stage
+ * panel (FullbleedVideoHero.astro's inline script set these) continues from
+ * the moment it was clicked, plus the time the navigation took, instead of
+ * starting at 0. Resolves once the seek has landed, or after 1.5s.
+ */
+function resumeHandoff(video: HTMLVideoElement): Promise<void> {
+  const t = Number(video.dataset.handoffT);
+  const at = Number(video.dataset.handoffAt);
+  delete video.dataset.handoffT;
+  delete video.dataset.handoffAt;
+  if (!Number.isFinite(t) || !Number.isFinite(at)) return Promise.resolve();
+  let to = t + (Date.now() - at) / 1000;
+  if (Number.isFinite(video.duration) && video.duration > 0) to %= video.duration;
+  return new Promise((resolve) => {
+    const timer = window.setTimeout(resolve, 1500);
+    video.addEventListener(
+      'seeked',
+      () => {
+        window.clearTimeout(timer);
+        resolve();
+      },
+      { once: true },
+    );
+    try {
+      video.currentTime = to;
+    } catch {
+      window.clearTimeout(timer);
+      resolve();
+    }
+  });
+}
+
 async function load(stage: Stage) {
   if (stage.loading || stage.failed || reduced() || SAVE_DATA) return;
   stage.loading = true;
@@ -151,6 +184,7 @@ async function load(stage: Stage) {
     markFailed(stage);
     return;
   }
+  await resumeHandoff(stage.video);
   stage.ready = true;
   // Not play(): the visitor may have scrolled past or switched tabs while
   // this loaded. sync() asks.

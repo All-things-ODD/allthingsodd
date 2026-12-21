@@ -60,7 +60,8 @@ const stagePanels: StagePanel[] = [
   {
     id: 'oddference',
     name: 'ODDference',
-    href: ferenceCard.href,
+    // The page itself, from its top: the film carries on into its hero.
+    href: ferenceCard.href.split('#')[0],
     eyebrow: ferenceCard.meta,
     statement: firstSentence(ferenceCard.body),
     cta: ferenceCard.goLabel,
@@ -105,6 +106,7 @@ const stagePreload = await mosaicImage(fest.heroMedia.poster ?? firstArchiveImag
 ---
 
 <Layout
+  bare
   title={page.seo.title}
   description={page.seo.description}
   ogImage={page.seo.ogImage}

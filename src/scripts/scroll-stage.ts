@@ -252,14 +252,57 @@ if (stage) {
   // ---- carry the film into the page it opens (cross-document view
   // transition; the receiving hero has the same name, see
   // FullbleedVideoHero.astro). Only the clicked layer carries the name.
+  //
+  // The film does not restart either: the frame on screen and its time are
+  // handed to the next page (sessionStorage 'odd-stage-handoff'), whose hero
+  // paints that frame as its poster and seeks its film to the same moment
+  // (FullbleedVideoHero.astro, autoplay-video.ts). The wordmark and the line
+  // under it fly into the hero's own (hero-logo, hero-title).
+  const NAMED: [string, string][] = [
+    ['[data-media]', 'hero-media'],
+    ['[data-stage-logo]', 'hero-logo'],
+    ['[data-stage-title]', 'hero-title'],
+  ];
+  const handOff = (i: number) => {
+    const v = videos[i];
+    if (!v || !v.src || v.readyState < 2) return;
+    try {
+      const w = Math.min(1600, v.videoWidth);
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = Math.round((v.videoHeight / v.videoWidth) * w);
+      canvas.getContext('2d')?.drawImage(v, 0, 0, canvas.width, canvas.height);
+      sessionStorage.setItem(
+        'odd-stage-handoff',
+        JSON.stringify({
+          src: v.dataset.src,
+          t: v.currentTime,
+          at: Date.now(),
+          frame: canvas.toDataURL('image/jpeg', 0.82),
+        }),
+      );
+    } catch {
+      /* storage full or blocked: the next page simply starts from its poster */
+    }
+  };
   stage.addEventListener('click', (e) => {
     const link = (e.target as Element).closest('[data-stage-link]');
     if (!link) return;
     const i = caps.findIndex((c) => c.contains(link));
-    if (i >= 0 && media[i]) media[i].style.viewTransitionName = 'hero-media';
+    if (i < 0) return;
+    // The copy at the end of the loop hands off as the first panel.
+    const layer = layers[i];
+    const cap = caps[i];
+    for (const [sel, name] of NAMED) {
+      const el = (sel === '[data-media]' ? layer : cap).querySelector<HTMLElement>(sel);
+      if (el) el.style.viewTransitionName = name;
+    }
+    handOff(i);
   });
   addEventListener('pageshow', () => {
-    media.forEach((m) => m && (m.style.viewTransitionName = ''));
+    stage
+      .querySelectorAll<HTMLElement>('[style*="view-transition-name"]')
+      .forEach((el) => (el.style.viewTransitionName = ''));
     request();
   });
 
