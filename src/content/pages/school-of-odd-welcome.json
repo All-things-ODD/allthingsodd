@@ -2,22 +2,20 @@
   "_template": "school-of-odd-sub",
   "seo": {
     "title": "Welcome to School of ODD | All Things ODD",
-    "description": "You're in. Everything we know so far about the twelve weeks, and what we don't.",
+    "description": "Welcome to the creative business residency at ODDspace. Get ready to develop your commercial opportunity alongside 24 other creative professionals.",
     "ogImage": "/og/oddspace.jpg"
   },
   "poster": "you're in.",
-  "lead": ["here's everything we know so far, and what we don't."],
+  "lead": ["Welcome to a spring of working for yourself, together."],
   "letter": {
     "title": "school of ODD",
     "date": "spring 2027",
     "lines": [
-      "you're in.",
-      "you're one of 25.",
-      "we picked you because of the craft and the buyer we saw in your application.",
-      "kick-off is a friday afternoon at ODDspace, Teollisuuskatu 9D. the date is in your email.",
-      "your first homework: twenty organisations that might need what you do.",
-      "we're not promising you customers. we're promising a room, a group of four to six and people who know pricing and contracts when you need them.",
-      "the selling is yours. so is everything you build."
+      "You’re one of 25.",
+      "We picked you because of your craft and the commercial opportunity we saw in your application.",
+      "We’ll meet at ODDspace, Teollisuuskatu 9D, Helsinki. The introductory week is planned for 1–5 March. Confirmed practical details will be shared directly.",
+      "Revisit the five companies you researched in Assignment Zero. Bring your offer, your first test and anything you’ve learnt since applying.",
+      "We’re here to help you build the commercial skills and confidence to find your own clients. The selling is yours. So is everything you build."
     ],
     "signature": "the ODD team"
   },
@@ -26,59 +24,50 @@
       "heading": "three things to do before week one.",
       "steps": [
         {
-          "title": "reply yes.",
-          "body": "so we know the seat is yours."
+          "title": "Confirm your place.",
+          "body": "Reply to your acceptance email so we know you’re coming."
         },
         {
-          "title": "write your twenty.",
-          "body": "week one starts from the list."
+          "title": "Revisit Assignment Zero.",
+          "body": "Choose the commercial opportunity you want to work on. Bring your latest answers to the introduction."
         },
         {
-          "title": "read the participation agreement and choose your consents.",
-          "body": "filming and naming are only ever with your yes."
+          "title": "Read the practical details.",
+          "body": "Check the schedule and any participation information in your acceptance email."
         }
       ]
     },
     {
-      "heading": "the first week.",
+      "heading": "Your weekly rhythm.",
       "rows": [
         {
-          "label": "monday",
-          "text": "a short note with the week's one job."
+          "label": "Tuesday, 15–17",
+          "text": "A practical workshop. Apply what you learn to your own commercial opportunity."
         },
         {
-          "label": "tuesday",
-          "text": "the working session at ODDspace: last week's numbers, your group, then work. this week: one sentence on who pays, for what change, and why you."
+          "label": "Thursday, 15–17",
+          "text": "A guest masterclass and questions."
         },
         {
-          "label": "wednesday",
-          "text": "nothing booked."
-        },
-        {
-          "label": "thursday",
-          "text": "a buyer tells you how companies buy creative work."
-        },
-        {
-          "label": "friday",
-          "text": "your weekly note: what you did, what customers taught you, what's next."
+          "label": "Between sessions",
+          "text": "Work on your business, test ideas with buyers and use ODDspace with the other participants."
         }
       ]
     },
     {
-      "heading": "what you get.",
+      "heading": "What you get.",
       "lines": [
-        "a programme lead, two sessions a week, a group of four to six, experts when you need them, a place at ODDspace, a chance at demo day, and sales material that stays yours.",
-        "the ODD Toolbox is planned, not promised: templates, a shared tracker, an AI assistant seat each. partner perks only once they are signed."
+        "12 core weeks of workshops and guest masterclasses, peer learning, and guidance from the School of ODD team.",
+        "Workspace membership at ODDspace for the spring. There is no participation fee and ODD takes no equity.",
+        "Practical ways to use AI in your research, proposals and business development."
       ]
     },
     {
-      "heading": "what we expect.",
+      "heading": "What we expect.",
       "lines": [
-        "each friday you write a short note.",
-        "three checkpoints follow your progress.",
-        "to pass you need six written-down customer conversations, a defined offer, one test with someone outside and a recorded next commercial step.",
-        "turning up is not enough.",
-        "the strongest present at demo day, picked on evidence, not charm."
+        "Be present in person on Tuesdays and Thursdays.",
+        "Make time between sessions to test your commercial opportunity, share what you learn and help your peers.",
+        "We’ll ask before sharing anything about you publicly."
       ]
     }
   ],
@@ -90,11 +79,9 @@
     }
   },
   "notes": [
-    "⚑ Kick-off date, weekdays and session times are the run book's proposal. Spring dates are undecided.",
-    "⚑ The letter is signed by the team. No programme lead is hired yet.",
-    "⚑ The participation agreement is not written and needs a lawyer's read.",
-    "⚑ The Demo Day date and place are undecided.",
-    "⚑ Who answers questions, and how fast, is undecided."
+    "⚑ Schedule matches the provisional dates on the application landing page.",
+    "⚑ No individual mentor, AI licence, specific buyer or minimum number of buyer meetings is promised here.",
+    "⚑ Acceptance process and participation information remain to be finalised."
   ],
   "notesLabel": "draft notes"
 }
