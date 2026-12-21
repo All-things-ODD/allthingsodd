@@ -102,11 +102,10 @@
   "backers": {
     "heading": "Behind School of ODD",
     "funders": {
-      "label": "Supported by",
+      "label": "Funded by",
       "items": [
         {
-          "name": "City of Helsinki",
-          "line": "Funded by the City of Helsinki."
+          "name": "City of Helsinki"
         },
         {
           "name": "Yksityisyrittäjäin Säätiö",
@@ -121,10 +120,6 @@
       "line": "Make ODDspace your creative home for the spring. Workspace membership is included, so you can work on your own projects and collaborate between sessions.",
       "photos": [
         {
-          "image": "../../assets/oddspace/auditorium-tiered.jpg",
-          "alt": "The tiered auditorium at ODDspace in Vallila"
-        },
-        {
           "image": "../../assets/oddspace/gallery-circle.jpg",
           "alt": "A large circle of people seated on sofas and chairs in the Gallery"
         },
@@ -133,16 +128,12 @@
           "alt": "The audio and podcast studio at ODDspace, with recording equipment and a blue curtain backdrop"
         },
         {
-          "image": "../../assets/oddspace/opening-table-conversation.jpg",
-          "alt": "Guests talking around a table at the ODDspace opening"
+          "image": "../../assets/oddspace/auditorium-tiered.jpg",
+          "alt": "The tiered auditorium at ODDspace in Vallila"
         },
         {
           "image": "../../assets/oddspace/coworking-desks.jpg",
           "alt": "Standing desks and workstations in the ODDspace co-working area"
-        },
-        {
-          "image": "../../assets/oddspace/gallery-floor.jpg",
-          "alt": "The raised, curved gallery and event floor at ODDspace"
         }
       ]
     },
@@ -198,9 +189,9 @@
         "line": "Use AI for client research, proposals and follow-ups, leaving more time for your craft."
       },
       {
-        "big": ["Work for yourself.", "Together."],
+        "big": ["Better", "together"],
         "label": "Community",
-        "line": "Work alongside 24 creative professionals from different fields. Share what you learn, exchange ideas and find people you might work with long after the residency."
+        "line": "Work alongside 24 creative professionals from different fields. Share what you learn, exchange ideas and find new collaborators."
       }
     ],
     "cta": {
@@ -238,7 +229,7 @@
       },
       {
         "q": "What does it cost?",
-        "a": "There’s no participation fee and ODD takes no equity. The programme is funded by the City of Helsinki, and your workspace membership at ODDspace is included for the spring."
+        "a": "There’s no participation fee and ODD takes no equity. The programme is funded by the City of Helsinki and Yksityisyrittäjäin Säätiö. Your ODDspace membership for the spring is included."
       },
       {
         "q": "When does it run and in what language?",
@@ -246,7 +237,11 @@
       },
       {
         "q": "How much time do I need?",
-        "a": "Four hours of in-person sessions per week, on Tuesdays and Thursdays from 15:00 to 17:00. Both sessions are required. How much time you spend between sessions depends on your business goals."
+        "a": "Four hours of in-person sessions per week, on Tuesdays and Thursdays from 15:00 to 17:00. Both sessions are required. You’ll also work on your own business between sessions, at a pace that supports your goals."
+      },
+      {
+        "q": "Where does the programme take place?",
+        "a": "At ODDspace in Vallila, Helsinki. You need to be able to attend in person. Your workspace membership is included for the spring, so you can also use ODDspace to work on your business between sessions."
       },
       {
         "q": "What will I leave with?",
@@ -269,12 +264,20 @@
         "a": "Our team reads every application. We look at your creative work, the potential of your business idea, what you’ve already tried and where the residency could help. We also want a mix of people from different creative fields who can learn from each other."
       },
       {
+        "q": "Can I use AI in my application?",
+        "a": "Yes. Use it to help research, think or write. We’re interested in your actual work, ideas and decisions. Our team reads every application and makes the selection."
+      },
+      {
         "q": "When will I hear back?",
         "a": "Apply by {deadline}. We’ll email you with a decision by the end of February 2027."
       },
       {
         "q": "Will I end up on Instagram?",
         "a": "Only with your permission. We document the programme and ask before sharing anything about you publicly."
+      },
+      {
+        "q": "What if I need help applying?",
+        "a": "If you have questions about eligibility, accessibility or how to complete the application, email us at hello@oddfest.co."
       }
     ],
     "more": {
@@ -357,11 +360,11 @@
   "timeline": {
     "heading": "Your spring at ODDspace",
     "intro": "Introduction week",
-    "start": "Meet the other 24 participants and set a commercial goal based on where your business is today.",
+    "start": "Meet your cohort and set your own commercial goal.",
     "outro": "Wrap-up week",
-    "end": "Show what you tried, share what surprised you and celebrate with the people who helped you get here.",
-    "rhythm": "One workshop and one guest masterclass each week. Work on your own business, with real customer conversations from week one. The four phases are focus areas, not a rigid path.",
-    "hint": "Pick a week to see a sample assignment",
+    "end": "Share what you’ve learnt, celebrate and plan your next steps.",
+    "rhythm": "One workshop and one guest masterclass each week. Work on your own business and talk to potential clients from week one.",
+    "hint": "Explore each phase for sample assignments.",
     "run": "12 weeks / 4 phases",
     "modules": [
       {
