@@ -5,8 +5,8 @@
   Its own page, without the site's nav and footer (`bare`), built as one
   scroll: a loader, the film under a ticker, a curtain lift onto the brief
   (words light up as you scroll), why it is not a business course, the
-  programme as four panels sliding over each other, a line that runs across
-  the screen into who funds, hosts and runs it, the questions an applicant
+  benefits as four panels sliding over each other, the programme timeline,
+  the host venue, then a line that runs across into who funds and runs it, the questions an applicant
   asks, the call to apply, and a camera flight down onto the real building
   at Teollisuuskatu 9D. (Why, questions and this order: 2026-12-19, Aki.)
 
@@ -467,6 +467,33 @@ const drops = Array.from({ length: 10 }, () => {
         </div>
       </div>
     </dialog>
+    <section class="sod-host" data-scrub="view" aria-labelledby="sod-host-title">
+      <div class="sod-host-head">
+        <p class="sod-mono sod-label">{backers.host.label}</p>
+        <h2 id="sod-host-title">
+          <a class="sod-host-name" href={backers.host.href}>{backers.host.name}</a>
+        </h2>
+        <p class="sod-gline">{backers.host.line}</p>
+      </div>
+      <ul class="sod-strip" role="list">
+        {
+          backers.host.photos.map((ph, i) => (
+            <li class="sod-frame">
+              <Image
+                src={ph.image}
+                alt={ph.alt}
+                widths={[480, 960]}
+                sizes="(max-width: 760px) 72vw, 34vw"
+              />
+              <span class="sod-mono" aria-hidden="true">
+                {two(i + 1)}A
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
     <section class="sod-backers" aria-labelledby="sod-backers-h">
       <div class="sod-run" data-scrub="view">
         <h2 id="sod-backers-h" class="sod-run-line">{backers.heading}</h2>
@@ -506,31 +533,6 @@ const drops = Array.from({ length: 10 }, () => {
                     {f.line && <span class="sod-mono">{f.line}</span>}
                   </p>
                 )}
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-
-      <div class="sod-host" data-scrub="view">
-        <div class="sod-host-head">
-          <p class="sod-mono sod-label">{backers.host.label}</p>
-          <a class="sod-host-name" href={backers.host.href}>{backers.host.name}</a>
-          <p class="sod-gline">{backers.host.line}</p>
-        </div>
-        <ul class="sod-strip" role="list">
-          {
-            backers.host.photos.map((ph, i) => (
-              <li class="sod-frame">
-                <Image
-                  src={ph.image}
-                  alt={ph.alt}
-                  widths={[480, 960]}
-                  sizes="(max-width: 760px) 72vw, 34vw"
-                />
-                <span class="sod-mono" aria-hidden="true">
-                  {two(i + 1)}A
-                </span>
               </li>
             ))
           }
@@ -1410,7 +1412,7 @@ const drops = Array.from({ length: 10 }, () => {
     color: color-mix(in srgb, var(--red) calc(var(--k) * 100%), var(--swatch-paper));
   }
 
-  /* ---------- Backers: a line that runs across, then who pays, where, who ---------- */
+  /* ---------- Backers: a line that runs across, then who pays and who runs it ---------- */
   .sod-backers {
     overflow: clip;
     border-top: 1px solid var(--line);
@@ -1493,7 +1495,8 @@ const drops = Array.from({ length: 10 }, () => {
   }
   :global(html.sod-js) .sod-slab {
     --dir: 1;
-    perspective: 1100px;
+    perspective: clamp(900px, 85vw, 2600px);
+    perspective-origin: center 42%;
   }
   :global(html.sod-js) .sod-slab:nth-child(even) {
     --dir: -1;
@@ -1501,8 +1504,10 @@ const drops = Array.from({ length: 10 }, () => {
   :global(html.sod-js) .sod-slab-body {
     --a: calc(var(--p, 0.5) - 0.5);
     transform-style: preserve-3d;
-    transform: rotateX(calc(8deg - var(--a) * 50deg))
-      rotateY(calc(var(--dir) * (-16deg + var(--a) * 80deg)));
+    /* Both slabs face the reader at the midpoint. A restrained turn and
+       viewport-relative perspective keep each face inside its own column. */
+    transform: scale(0.94) rotateX(calc(var(--a) * -34deg))
+      rotateY(calc(var(--dir) * var(--a) * 56deg));
   }
   :global(html.sod-js) .sod-slab-face {
     transform: translateZ(calc(var(--t) / 2));
@@ -1549,7 +1554,8 @@ const drops = Array.from({ length: 10 }, () => {
   }
 
   /* Where: a strip of film of the real rooms, pulled across by the scroll. */
-  .sod-host {
+  .sod .sod-host {
+    overflow: clip;
     padding-block: var(--space-12) var(--space-20);
     border-top: 1px solid var(--line);
   }
@@ -1558,6 +1564,9 @@ const drops = Array.from({ length: 10 }, () => {
     justify-items: start;
     gap: var(--space-4);
     padding-inline: var(--space-6);
+  }
+  .sod-host-head h2 {
+    margin: 0;
   }
   .sod-host-name {
     font: 400 var(--sod-big) / 0.95 var(--font-display);
