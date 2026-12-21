@@ -106,15 +106,21 @@ const visibleCount = (page: Page) =>
 async function startGate(page: Page, api?: Api) {
   api ??= await mockApi(page);
   await open(page);
+  await expect(page.locator('.soa-rail')).toBeHidden();
+  await expect(page.locator('.soa-contents-btn')).toBeHidden();
   await page.locator('[data-soa-action="start"]').click();
   await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', 'start');
   await settled(page);
+  await expect(page.locator('.soa-rail')).toBeHidden();
+  await expect(page.locator('.soa-contents-btn')).toBeHidden();
   const who = musician().personal;
   await page.locator(control('personal.fullName')).fill(who.fullName);
   await page.locator(control('personal.email')).fill(who.email);
   await next(page, 'start');
   await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '00');
   await settled(page);
+  await expect(page.locator('.soa-rail')).toBeHidden();
+  await expect(page.locator('.soa-contents-btn')).toBeHidden();
   return api;
 }
 
@@ -288,6 +294,7 @@ test('a reload offers the way back in and lands on the saved step', async ({ pag
   await seed(page, soloTrader(), '03-offer');
   await open(page);
   await expect(page.locator('[data-soa-view="welcome-back"]')).toBeVisible();
+  await expect(page.locator('[data-soa-action="start"]')).toBeHidden();
   await page.locator('[data-soa-action="resume"]').click();
   await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '03-offer');
   await page.reload();
