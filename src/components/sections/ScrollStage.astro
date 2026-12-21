@@ -1,0 +1,392 @@
+---
+/*
+  ScrollStage — the homepage as a stack of the site's own heroes
+  (concept/scroll-home, 2026-12-21, Aki).
+
+  One sticky full-screen stage holds every panel's moving image as a layer.
+  Scrolling one screen wipes the next layer up over the current one, while
+  the outgoing film drifts up and the captions trade places. Clicking a panel
+  goes to its page; on ODDfest and ODDference the same film carries over into
+  that page's hero (a cross-document view transition, see global.css and
+  FullbleedVideoHero.astro).
+
+  Motion contract, same as the rest of the site (CLAUDE.md, design rules 4–5):
+  - every poster is a real <img> and stays the truth until a film is proven to
+    be playing (scroll-stage.ts uses the autoplay-video.ts rule);
+  - reduced motion never loads a film and turns the wipe into a plain cut;
+  - every caption is visible without JS: the stacked, scroll-driven version is
+    gated on html.stage-js, which scroll-stage.ts adds itself.
+*/
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+export interface StagePanel {
+  id: string;
+  href: string;
+  eyebrow: string;
+  statement: string;
+  cta: string;
+  name: string;
+  logo?: ImageMetadata;
+  poster: ImageMetadata | string;
+  posterAlt?: string;
+  video?: string;
+  videoMobile?: string;
+  accent?: 'amber' | 'signal' | 'paper';
+}
+
+interface Props {
+  panels: StagePanel[];
+}
+const { panels } = Astro.props;
+---
+
+<section class="stage" data-stage style={`--n: ${panels.length}`} aria-label="What ODD does">
+  <div class="stage-sticky">
+    <div class="stage-layers" aria-hidden="true">
+      {
+        panels.map((p, i) => (
+          <div class="stage-layer" data-layer style={`--i: ${i}`}>
+            <div class={`stage-media${p.video ? '' : ' stage-media--still'}`} data-media>
+              {typeof p.poster === 'string' ? (
+                <img
+                  class="stage-poster"
+                  src={p.poster}
+                  alt=""
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  decoding="async"
+                />
+              ) : (
+                <Image
+                  class="stage-poster"
+                  src={p.poster}
+                  alt=""
+                  widths={[800, 1200, 1920]}
+                  sizes="100vw"
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  fetchpriority={i === 0 ? 'high' : 'auto'}
+                />
+              )}
+              {p.video && (
+                <video
+                  class="stage-video"
+                  muted
+                  loop
+                  playsinline
+                  preload="none"
+                  data-src={p.video}
+                  data-src-mobile={p.videoMobile}
+                />
+              )}
+            </div>
+            <div class="stage-scrim" />
+          </div>
+        ))
+      }
+    </div>
+
+    <ol class="stage-caps">
+      {
+        panels.map((p, i) => (
+          <li
+            class={`stage-cap stage-cap--${p.accent ?? 'paper'}`}
+            data-cap
+            id={`stage-${p.id}`}
+            style={`--i: ${i}`}
+          >
+            <span class="eyebrow stage-eyebrow">{p.eyebrow}</span>
+            {p.logo ? (
+              <Image
+                class="stage-logo"
+                src={p.logo}
+                alt={p.name}
+                width={960}
+                loading={i === 0 ? 'eager' : 'lazy'}
+              />
+            ) : (
+              <span class="stage-name">{p.name}</span>
+            )}
+            <p class="stage-statement">{p.statement}</p>
+            <a class="stage-link" href={p.href} data-stage-link>
+              <span class="stage-cta">{p.cta}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+
+    <nav class="stage-index" aria-label="Jump to">
+      {
+        panels.map((p, i) => (
+          <button type="button" data-jump={i}>
+            {p.name}
+          </button>
+        ))
+      }
+    </nav>
+    <p class="stage-count" aria-hidden="true" data-count></p>
+  </div>
+</section>
+
+<script src="../../scripts/scroll-stage.ts"></script>
+
+<style>
+  /* ---- Without JS (and before it runs): a plain stack of full-screen
+     panels, each caption over its own poster. Nothing waits for a script. */
+  .stage {
+    position: relative;
+    padding: 0;
+  }
+  .stage-sticky {
+    position: relative;
+  }
+  .stage-layers {
+    display: contents;
+  }
+  .stage-layer {
+    position: relative;
+    height: calc(100svh - var(--nav-h, 4.5rem));
+    overflow: hidden;
+    background: var(--color-ink);
+  }
+  .stage-media {
+    position: absolute;
+    inset: 0;
+    will-change: transform;
+  }
+  .stage-poster,
+  .stage-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .stage-video {
+    opacity: 0;
+    transition: opacity var(--duration-slow) ease;
+  }
+  .stage-video.is-playing {
+    opacity: 1;
+  }
+  /* Ink scrim only (brand: the one gradient allowed), heavier where the text
+     sits and at the right where the index sits. */
+  .stage-scrim {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(270deg, rgb(14 9 11 / 65%) 0, rgb(14 9 11 / 30%) 18%, rgb(14 9 11 / 0%) 34%),
+      linear-gradient(
+        180deg,
+        rgb(14 9 11 / 20%) 0,
+        rgb(14 9 11 / 0%) 30%,
+        rgb(14 9 11 / 0%) 45%,
+        rgb(14 9 11 / 85%) 100%
+      );
+  }
+  .stage-caps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .stage-cap {
+    position: absolute;
+    left: var(--gutter-wide);
+    right: var(--gutter-wide);
+    top: calc(var(--i, 0) * (100svh - var(--nav-h, 4.5rem)));
+    height: calc(100svh - var(--nav-h, 4.5rem));
+    padding-block-end: clamp(2.5rem, 8svh, 5.5rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: var(--space-4);
+    max-width: 52rem;
+    pointer-events: none;
+  }
+  .stage-eyebrow {
+    color: var(--color-paper-80);
+  }
+  .stage-logo {
+    display: block;
+    height: clamp(2.75rem, 7vw, 5.5rem);
+    width: auto;
+    max-width: 100%;
+  }
+  .stage-name {
+    font-family: var(--font-display);
+    font-size: var(--font-size-hero);
+    line-height: var(--line-height-hero);
+    letter-spacing: var(--tracking-hero);
+  }
+  .stage-statement {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--font-size-heading);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--tracking-heading);
+    max-width: 26ch;
+  }
+  /* The whole stage is the link: the anchor's ::after covers it. */
+  .stage-link {
+    pointer-events: auto;
+    align-self: flex-start;
+    color: var(--color-paper);
+    text-decoration: none;
+    margin-top: var(--space-2);
+  }
+  .stage-link::after {
+    content: '';
+    position: absolute;
+    inset: -100vh -100vw;
+  }
+  .stage-cta {
+    font: var(--text-small);
+    font-weight: 600;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    display: inline-block;
+    padding: 0.85rem 1.4rem;
+    border: 1px solid var(--color-paper-35);
+    border-radius: var(--radius-pill);
+    transition:
+      background var(--duration-base) ease,
+      color var(--duration-base) ease,
+      border-color var(--duration-base) ease;
+  }
+  .stage-link:hover .stage-cta,
+  .stage-link:focus-visible .stage-cta {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    border-color: var(--color-paper);
+  }
+  .stage-cap--amber .stage-link:hover .stage-cta,
+  .stage-cap--amber .stage-link:focus-visible .stage-cta {
+    background: var(--color-amber);
+    border-color: var(--color-amber);
+    color: var(--color-paper);
+  }
+  .stage-cap--signal .stage-link:hover .stage-cta,
+  .stage-cap--signal .stage-link:focus-visible .stage-cta {
+    background: var(--color-signal-deep);
+    border-color: var(--color-signal-deep);
+    color: var(--color-paper);
+  }
+  .stage-link:focus-visible {
+    outline: none;
+  }
+  .stage-link:focus-visible .stage-cta {
+    outline: 2px solid var(--color-paper);
+    outline-offset: 4px;
+  }
+  .stage-index,
+  .stage-count {
+    display: none;
+  }
+
+  /* ---- With JS: one sticky stage, layers stacked, scroll drives --t. */
+  :global(html.stage-js) .stage {
+    height: calc(var(--n) * (100svh - var(--nav-h, 4.5rem)));
+  }
+  :global(html.stage-js) .stage-sticky {
+    position: sticky;
+    top: var(--nav-h, 4.5rem);
+    height: calc(100svh - var(--nav-h, 4.5rem));
+    overflow: hidden;
+  }
+  :global(html.stage-js) .stage-layer {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    /* --t: 0 hidden below, 1 fully in. --o: how far the next layer has
+       covered this one. Both written by scroll-stage.ts. */
+    clip-path: inset(calc((1 - var(--t, 0)) * 100%) 0 0 0);
+  }
+  :global(html.stage-js) .stage-media {
+    transform: translate3d(0, calc(var(--o, 0) * -18%), 0) scale(calc(1.14 - 0.14 * var(--t, 0)));
+  }
+  :global(html.stage-js) .stage-cap {
+    top: 0;
+    height: 100%;
+    opacity: var(--a, 0);
+    transform: translate3d(0, calc(var(--d, 0) * -22svh), 0);
+    visibility: var(--v, hidden);
+  }
+  :global(html.stage-js) .stage-cap .stage-link {
+    pointer-events: var(--pe, none);
+  }
+  :global(html.stage-js) .stage-index {
+    position: absolute;
+    right: var(--gutter-wide);
+    top: 50%;
+    transform: translateY(-50%);
+    display: grid;
+    justify-items: end;
+    gap: var(--space-1);
+    z-index: 2;
+  }
+  .stage-index button {
+    background: none;
+    border: 0;
+    color: var(--color-paper-60);
+    font-family: var(--font-display);
+    font-size: var(--font-size-small);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    min-height: 44px;
+    padding: 0;
+    cursor: pointer;
+    transition: color var(--duration-base) ease;
+  }
+  .stage-index button:hover {
+    color: var(--color-paper);
+  }
+  .stage-index button[aria-current='true'] {
+    color: var(--color-paper);
+    text-decoration: line-through;
+    text-decoration-thickness: 2.5px;
+  }
+  .stage-index button:focus-visible {
+    outline: 2px solid var(--color-paper);
+    outline-offset: 4px;
+  }
+  .stage-count {
+    position: absolute;
+    right: var(--gutter);
+    bottom: var(--space-6);
+    margin: 0;
+    font: var(--text-small);
+    font-weight: 600;
+    letter-spacing: var(--tracking-eyebrow);
+    color: var(--color-paper-60);
+  }
+
+  /* Slow drift for panels that have only a still (ODDspace, Work with ODD),
+     so every panel moves. Motion-safe only. */
+  @media (prefers-reduced-motion: no-preference) {
+    .stage-media--still .stage-poster {
+      animation: stage-drift 22s ease-in-out infinite alternate;
+    }
+  }
+  @keyframes stage-drift {
+    from {
+      transform: scale(1.02) translate3d(0, 0, 0);
+    }
+    to {
+      transform: scale(1.12) translate3d(-2%, -1.5%, 0);
+    }
+  }
+
+  @media (max-width: 760px) {
+    :global(html.stage-js) .stage-index {
+      display: none;
+    }
+    :global(html.stage-js) .stage-count {
+      display: block;
+    }
+    .stage-cap {
+      left: var(--gutter);
+      right: var(--gutter);
+      padding-block-end: var(--space-16);
+    }
+  }
+</style>

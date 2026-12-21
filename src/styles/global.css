@@ -301,3 +301,23 @@ select:focus-visible {
   background: linear-gradient(to bottom, transparent, var(--color-paper-20), transparent);
   margin: 0 auto;
 }
+
+/* concept/scroll-home (2026-12-21): page-to-page navigation crossfades, and a
+   homepage stage panel carries its film into the hero of the page it opens
+   (ScrollStage.astro names the clicked layer `hero-media`;
+   FullbleedVideoHero.astro names its header the same). Same-origin only;
+   browsers without cross-document view transitions simply navigate. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-group(hero-media) {
+    animation-duration: 0.8s;
+    animation-timing-function: var(--ease-out-expo);
+  }
+  ::view-transition-old(hero-media),
+  ::view-transition-new(hero-media) {
+    height: 100%;
+    object-fit: cover;
+  }
+}

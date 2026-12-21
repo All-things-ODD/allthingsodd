@@ -97,8 +97,8 @@ const logoScale = logo ? logo.width / logo.height / SPACE_FRAME_LOGO_RATIO : 1;
 }
 <header
   class={`oddfest-hero oddfest-hero--${accent} oddfest-hero--frame-${frame}`}
-  style={`--logo-scale: ${logoScale}`}
   data-video-stage
+  style={`--logo-scale: ${logoScale}; view-transition-name: hero-media`}
 >
   {
     /* Real <img>, not the <video poster> attribute. The poster attribute is

@@ -2,22 +2,14 @@
 import { getEntry } from 'astro:content';
 import { mosaicImage, MOSAIC_SIZES } from '../components/sections/mosaic-images';
 import Layout from '../layouts/Layout.astro';
-import Hero from '../components/sections/Hero.astro';
+import ScrollStage, { type StagePanel } from '../components/sections/ScrollStage.astro';
+import oddfestWordmark from '../assets/logos/oddfest-wordmark.svg';
+import oddferenceWordmark from '../assets/logos/oddference-wordmark.svg';
+import oddspaceWordmark from '../assets/logos/oddspace-wordmark.svg';
 import SectionIntro from '../components/sections/SectionIntro.astro';
-import Converge from '../components/sections/Converge.astro';
-import ProgramGrid from '../components/sections/ProgramGrid.astro';
 import ProofGrid from '../components/sections/ProofGrid.astro';
-import ParticipateBand from '../components/sections/ParticipateBand.astro';
-import CaseGrid from '../components/sections/CaseGrid.astro';
-import VideoAndPictures from '../components/sections/VideoAndPictures.astro';
 import LogoStrip from '../components/sections/LogoStrip.astro';
 import PartnerTiers from '../components/sections/PartnerTiers.astro';
-import BuiltAround from '../components/sections/BuiltAround.astro';
-// The one photograph left in "Why ODD"'s grid. Portrait, so it fills the
-// two-row cell uncropped. (It was also one of the hero mosaic's first twenty
-// cells until the mosaic moved to its own photo set, src/assets/mosaic, on
-// 2026-09-24.)
-import talentPhoto from '../assets/hero/archive-20.jpg';
 
 // Content file is named index.json (not home.json) so a filename-based
 // [slug] URL resolves to "" for it, matching the real "/" route (it was
@@ -39,10 +31,6 @@ const { featuredIn, logoWall, supportedBy } = site.data;
 // they're curated in site/global.json.
 const homePressLogos = featuredIn.filter((item) => item.pressCoverage).slice(0, 12);
 
-// Now that "Why ODD" follows the product and audience pathways, its CTA
-// should lead deeper into the mission rather than back up to "What we do".
-const whyOddCtas = page.whatOddIs.cta ? [page.whatOddIs.cta] : [];
-
 // A head start on the hero mosaic's first cell — the first photograph the
 // page paints. Built through the same helper Hero.astro uses, and passed to
 // Layout with its full candidate set, so the preload names exactly the file
@@ -56,83 +44,91 @@ const archiveModules = import.meta.glob<{ default: ImageMetadata }>('../assets/m
   eager: true,
 });
 const firstArchiveImage = Object.values(archiveModules)[0].default;
-const preloadImage = await mosaicImage(firstArchiveImage);
+
+// ---- concept/scroll-home (2026-12-21): the homepage as a stack of the
+// site's own heroes. Every word and film below is read from the page it
+// links to, so the stage never says anything those pages don't.
+const pageData = async (id: string) => {
+  const e = await getEntry('pages', id);
+  if (!e) throw new Error(`Missing pages/${id}.json`);
+  return e.data as Record<string, any>;
+};
+const fest = await pageData('oddfest');
+const ference = await pageData('oddference');
+const school = await pageData('school-of-odd');
+const space = await pageData('oddspace');
+const work = await pageData('work-with-odd');
+const [festCard, ferenceCard, spaceCard] = page.platforms;
+const firstSentence = (s: string) => s.split(/(?<=\.)\s/)[0];
+const stagePanels: StagePanel[] = [
+  {
+    id: 'oddfest',
+    name: 'ODDfest',
+    href: festCard.href,
+    eyebrow: festCard.meta,
+    statement: fest.heroMedia.sub,
+    cta: festCard.goLabel,
+    logo: oddfestWordmark,
+    poster: fest.heroMedia.poster,
+    video: fest.heroMedia.video,
+    accent: 'amber',
+  },
+  {
+    id: 'oddference',
+    name: 'ODDference',
+    href: ferenceCard.href,
+    eyebrow: ferenceCard.meta,
+    statement: firstSentence(ferenceCard.body),
+    cta: ferenceCard.goLabel,
+    logo: oddferenceWordmark,
+    poster: ference.heroMedia.poster,
+    video: ference.heroMedia.video,
+    accent: 'signal',
+  },
+  {
+    id: 'school-of-odd',
+    name: 'School of ODD',
+    href: '/school-of-odd/',
+    eyebrow: `${school.ticker[0].replace('{deadline}', school.deadline)}`,
+    statement: school.bar.left,
+    cta: 'Explore School of ODD →',
+    poster: school.film.poster,
+    video: school.film.src,
+    videoMobile: school.film.mobileSrc,
+  },
+  {
+    id: 'oddspace',
+    name: 'ODDspace',
+    href: spaceCard.href,
+    eyebrow: spaceCard.meta,
+    statement: space.title,
+    cta: spaceCard.goLabel,
+    logo: oddspaceWordmark,
+    poster: space.heroPhotos[0].image,
+  },
+  {
+    id: 'work-with-odd',
+    name: 'Work with ODD',
+    href: page.workWithOdd.href,
+    eyebrow: page.workWithOdd.eyebrow,
+    statement: work.title,
+    cta: page.workWithOdd.linkLabel,
+    poster: work.heroImages[0],
+    accent: 'signal',
+  },
+];
+const stagePreload = await mosaicImage(fest.heroMedia.poster ?? firstArchiveImage);
 ---
 
 <Layout
   title={page.seo.title}
   description={page.seo.description}
   ogImage={page.seo.ogImage}
-  preloadImage={preloadImage.src}
-  preloadImageSrcset={preloadImage.srcset}
+  preloadImage={stagePreload.src}
+  preloadImageSrcset={stagePreload.srcset}
   preloadImageSizes={MOSAIC_SIZES}
 >
-  <Hero mosaicAlt={page.hero.mosaicAlt} headline={page.opening.headline} />
-
-  {
-    /* --- Homepage section order, updated 2026-11-18. ---
-       Hero → Who it's for → What we do → Work with ODD → Why ODD → Proof →
-       Press/supporters → video → Ways to take part.
-
-       People should first find their route into ODD and understand the
-       actual offerings. The mission explanation then adds depth without
-       repeating the hero's proposition before any concrete pathways appear.
-       Keep "Who ODD is for" ahead of the three programmes and "Work with ODD"
-       directly below their cards; both placements remain intentional. */
-  }
-  <Converge
-    audienceEyebrow="Who ODD is for"
-    intro={page.twoWaysIn.intro}
-    business={page.twoWaysIn.business}
-    creative={page.twoWaysIn.creative}
-    creativeFirst
-  />
-
-  <ProgramGrid title="What we do" cards={page.platforms} />
-
-  {
-    /* "Work with ODD" — a quiet organisational pathway, not a fourth equal
-       product card (2026-08-31: it used to be a giant photo card inside the
-       grid above, competing visually with ODDfest/ODDference/ODDspace, which
-       misrepresents the site's real hierarchy — ODDagency / Work with ODD are
-       deeper ways to work with ODD, not equal masterbrand programmes).
-
-       Restyled 2026-09-11 so it can sit directly under the grid again without
-       reading as a fourth card: it now carries a real eyebrow/title/body
-       stack and a pill-shaped action instead of a single line of small text,
-       an amber keyline that ties it to nothing else in the grid, and enough
-       space above it to read as the next move rather than the last item. */
-  }
-  <div class="wwo-band wrap">
-    <a class="wwo-band-link" href={page.workWithOdd.href}>
-      <span class="wwo-band-text">
-        <span class="eyebrow">{page.workWithOdd.eyebrow}</span>
-        <span class="wwo-band-title">{page.workWithOdd.title}</span>
-        {page.workWithOdd.body && <span class="wwo-band-body">{page.workWithOdd.body}</span>}
-      </span>
-      {
-        /* A span, not the Pill primitive: Pill renders a <button> when it has
-           no href, and the whole band is already one <a>, so a real nested
-           control would be invalid. Styled from the same tokens Pill uses. */
-      }
-      <span class="wwo-band-go">{page.workWithOdd.linkLabel}</span>
-    </a>
-  </div>
-
-  {
-    /* "Why ODD" — the hero mosaic's grid emptied down to one photograph,
-       with the conditions for creative work named around it. It now follows
-       the audience, product, and partnership pathways instead of repeating
-       the hero's mission statement immediately. See BuiltAround.astro. */
-  }
-  <BuiltAround
-    eyebrow={page.whatOddIs.eyebrow}
-    headline={page.whatOddIs.headline}
-    body={page.whatOddIs.body}
-    pieces={page.whatOddIs.missingPieces}
-    image={talentPhoto}
-    ctas={whyOddCtas}
-  />
+  <ScrollStage panels={stagePanels} />
 
   {
     /* "Already in motion" — the homepage's first hard proof, now that the
@@ -231,35 +227,6 @@ const preloadImage = await mosaicImage(firstArchiveImage);
       <PartnerTiers eyebrow="Who we build with" title="Partners" groups={logoWall.groups} />
     )
   }
-
-  {
-    /* CaseGrid's root is a bare grid with no outer margin, so the page gives
-       it a plain <section> to take the section rhythm from layout.css —
-       without it the card would sit flush on the next section's rule. */
-    page.caseTeaser && (
-      <section>
-        <CaseGrid items={[page.caseTeaser]} />
-      </section>
-    )
-  }
-
-  {
-    /* The one moving-image break on the page, and it earns its place by
-       position: everything above it is argument, everything below it is the
-       ask. A page that goes straight from a logo wall into four CTA cards
-       gives the reader nothing to feel before deciding. Since 2026-10-04 it
-       is the 2026 films and photo bank as three cards (VideoAndPictures)
-       rather than one full-bleed loop. */
-  }
-  <VideoAndPictures {...page.videoAndPictures} />
-
-  {
-    /* Grouped by audience (2026-09-11), creatives first — the order lives in
-       index.json's `participate` array, not here. See ParticipateBand's
-       `groupByAudience` comment for why the Creative/Business labels moved
-       out of the cards and onto headings above them. */
-  }
-  <ParticipateBand title={page.participateTitle} items={page.participate} groupByAudience />
 </Layout>
 
 <style>
