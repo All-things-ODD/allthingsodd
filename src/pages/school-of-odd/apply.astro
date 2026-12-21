@@ -342,7 +342,10 @@ const helloGreeting = V(hello.greeting);
           {chrome.titleLead}
           <span class="soa-zero">{chrome.titleAccent}</span>
         </h1>
-        <p class="soa-lead">{cover.lead}</p>
+        <div class="soa-cover-intro">
+          <p class="soa-lead">{cover.lead}</p>
+          <p class="soa-cover-prep">{cover.prep}</p>
+        </div>
         <Pill variant="solid" class="soa-pill-red" data-soa-action="start">{cover.turnOver}</Pill>
         <div class="soa-welcome-back" data-soa-view="welcome-back" hidden>
           <p class="soa-welcome-title" data-soa-template={welcomeBack.title}>

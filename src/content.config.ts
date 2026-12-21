@@ -1499,6 +1499,7 @@ const pages = defineCollection({
           deadlineLabel: z.string(),
           timeLabel: z.string(),
           lead: z.string(),
+          prep: z.string(),
           turnOver: z.string(),
           resumeFallback: z.string(),
           startOver: z.string(),

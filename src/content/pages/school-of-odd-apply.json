@@ -27,13 +27,13 @@
     "captionsLabel": "English",
     "greeting": [
       "Hi, Aki and Ronny here. Welcome to ODDspace.",
-      "By the time you finish, you’ll have five potential clients and a message you can send to one of them.",
-      "Need a break? Use {saveLabel} to pick up where you left off.",
-      "First, check that the programme works for you."
+      "This is your first exercise in the creative business residency: choose an opportunity, find five possible clients and test one assumption in the real world.",
+      "A relevant step you’ve already taken counts. A no, a maybe or silence counts too. AI is welcome, but tell us what you actually know and did. Use {saveLabel} to pick up where you left off.",
+      "First, check that the residency works for you."
     ],
     "facts": [
       "{price}",
-      "{length}, in person in Vallila",
+      "{length} of workshops and masterclasses, plus introduction and wrap-up, in person in Vallila",
       "Closes {deadline}",
       "{time}, in one go or in parts"
     ],
@@ -77,11 +77,12 @@
   "cover": {
     "school": "School of ODD",
     "deadlineLabel": "Deadline",
-    "lead": "Five potential clients. One pitch. Save and return as you go.",
+    "lead": "Five potential clients. One pitch. One real-world test.",
     "turnOver": "Get started",
     "resumeFallback": "Pick up where you left off",
     "startOver": "Start again",
-    "timeLabel": "Time to set aside"
+    "timeLabel": "Time to set aside",
+    "prep": "Bring a link to your creative work and one opportunity to sell to companies. Allow extra time for a real market test if you haven’t done one yet. No positive reply or sale is required. Save and return as you go."
   },
   "chapters": [
     {
@@ -152,13 +153,17 @@
       "label": "Your work",
       "chapter": "02 Your work",
       "heading": "Show us your work",
-      "intro": ["Think of it as curating a small exhibition of one."]
+      "intro": [
+        "Think of it as curating a small exhibition of one. One strong work sample with a few specific sentences is enough."
+      ]
     },
     "02-stories": {
       "label": "Your stories",
       "chapter": "02 Your work",
       "heading": "Tell us a few stories",
-      "intro": ["A real example beats a big claim."]
+      "intro": [
+        "A real example beats a big claim. Keep each answer to a sentence or two if that tells the story. You can draw on the work you just showed us."
+      ]
     },
     "03-offer": {
       "label": "Your offer",
@@ -166,7 +171,7 @@
       "heading": "Let's make something happen.",
       "personal": "Right, {firstName}. Let's make something happen.",
       "intro": [
-        "Pick one opportunity you'd genuinely like to go after. AI is welcome; the decisions are yours."
+        "Pick one opportunity you’d genuinely like to pursue: an existing service, a new offer or a new market. AI is welcome; the decisions are yours."
       ],
       "exercise": "Exercise 1: What are you selling?"
     },
@@ -175,7 +180,7 @@
       "chapter": "03 Assignment Zero",
       "heading": "Find five potential customers",
       "intro": [
-        "Five real organisations that could pay for what you just described. Then pick one."
+        "Five real organisations that could pay for what you just described. Be specific: one or two sentences per answer is enough. Then pick one."
       ],
       "exercise": "Exercise 2: Find five potential customers"
     },
@@ -183,21 +188,27 @@
       "label": "Your move",
       "chapter": "03 Assignment Zero",
       "heading": "Make your move",
-      "intro": ["The company you picked on one side, your offer on the other. Now write to them."],
+      "intro": [
+        "Draft a message to the company you picked. Then tell us about a real step you’ve taken to test this opportunity, before or during the application. You don’t have to send this particular message."
+      ],
       "exercise": "Exercise 3: Make your move"
     },
     "03-learn": {
       "label": "What you learned",
       "chapter": "03 Assignment Zero",
       "heading": "What did you learn?",
-      "intro": ["Three questions, then a look at what you've made."],
+      "intro": [
+        "What changed in your thinking? Brief, honest answers are more useful than polished predictions."
+      ],
       "exercise": "Exercise 4: What did you learn?"
     },
     "04": {
       "label": "Why School of ODD",
       "chapter": "04 Why School of ODD",
       "heading": "Why School of ODD?",
-      "intro": ["Six questions. No right answers."]
+      "intro": [
+        "Finally, tell us where the residency could make a difference. Short, honest answers are enough."
+      ]
     },
     "05": {
       "label": "Hand it in",
@@ -448,7 +459,7 @@
     "work.samples.link": {
       "label": "A link to see it",
       "short": "Sample link",
-      "hint": "Anywhere we can look or listen: your site, YouTube, Bandcamp, Drive, Behance.",
+      "hint": "A link we can open or listen to without requesting access: your site, YouTube, Bandcamp, Drive or Behance. Share only work you are allowed to share.",
       "placeholder": "link to the work"
     },
     "work.samples.what": {
@@ -461,7 +472,8 @@
     },
     "work.samples.result": {
       "label": "What happened as a result?",
-      "short": "Sample, result"
+      "short": "Sample, result",
+      "hint": "What was delivered, learned or changed? An actual outcome is more useful than a big number."
     },
     "work.samples.whyItMatters": {
       "label": "Why does this work matter to you?",
@@ -470,17 +482,17 @@
     "work.madeItHappen": {
       "label": "Tell us about something you made happen that probably wouldn't have happened without you.",
       "short": "Made it happen",
-      "hint": "Give us a specific example."
+      "hint": "What did you do that moved a real project forward? You can use one of the work samples above."
     },
     "work.unusuallyGood": {
       "label": "What makes you unusually good at what you do?",
       "short": "Unusually good at",
-      "hint": "Your perspective, experience, personality, process, network or something else entirely. Give us an example."
+      "hint": "Show us what makes your approach distinctive, rather than describing yourself in adjectives."
     },
     "work.changedMind": {
       "label": "Tell us about a time you changed your mind about something you were building.",
       "short": "Changed your mind",
-      "hint": "What was it, and what were you building?"
+      "hint": "Think of an earlier project. What did you originally believe or plan to do?"
     },
     "work.changedMindWhy": {
       "label": "What made you change it?",
@@ -509,7 +521,7 @@
     "assignment.offer.price": {
       "label": "What would you charge for it today?",
       "short": "Price",
-      "hint": "A real number or range. It can change.",
+      "hint": "A real number or range for what you described. It’s a hypothesis, not a commitment.",
       "placeholder": "From 2,500 euros a project"
     },
     "assignment.offer.whyYou": {
@@ -533,7 +545,8 @@
     },
     "assignment.customers.whyGood": {
       "label": "Why could this company be a good customer?",
-      "short": "Why a good customer"
+      "short": "Why a good customer",
+      "hint": "What have you observed about this company that makes it a fit?"
     },
     "assignment.customers.offer": {
       "label": "What specifically could you offer them?",
@@ -547,7 +560,8 @@
     },
     "assignment.customers.whyNow": {
       "label": "Why might this be relevant to them right now?",
-      "short": "Why now"
+      "short": "Why now",
+      "hint": "A timely reason to approach them, if you have one. Say if you don’t know yet."
     },
     "assignment.pickedCustomerId": {
       "label": "Most promising company",
@@ -556,14 +570,15 @@
     "assignment.message": {
       "label": "Write the message you would actually send them.",
       "short": "Your message",
-      "placeholder": "Hi…"
+      "placeholder": "Hi…",
+      "hint": "Draft a personal first message. Nothing is sent from here."
     },
     "assignment.actions": {
       "label": "What have you actually done to test this opportunity?",
       "short": "Real steps taken",
       "add": "Add another action",
       "emptyLabel": "Action {n}",
-      "hint": "At least {min} real step outside this form, before or during the application. A no, a maybe or silence all count. We look at what you did, not how it went."
+      "hint": "At least {min} real step outside this form, before or during the application. For example, a buyer conversation, outreach, feedback on a proposal or a price test. No reply or sale is required. We look at what you did, not how it went."
     },
     "assignment.actions.type": {
       "label": "What kind of step was it?",
@@ -586,7 +601,7 @@
     "assignment.actions.evidence": {
       "label": "Anything that shows it",
       "short": "Evidence",
-      "hint": "Paste a line from the reply or the numbers. Remove names first."
+      "hint": "Optional evidence, e.g. a short anonymised reply or numbers. Do not share private client details or confidential material."
     },
     "assignment.learned": {
       "label": "What did you learn from completing this assignment?",
@@ -605,12 +620,13 @@
       "short": "Holding you back"
     },
     "why.worthIt": {
-      "label": "What would need to happen by the end of May for this programme to have been worth your time?",
+      "label": "What would need to change by the end of the residency for it to have been worth your time?",
       "short": "Worth your time"
     },
     "why.tried": {
       "label": "What have you already tried to overcome this challenge?",
-      "short": "Already tried"
+      "short": "Already tried",
+      "hint": "What have you tried about this challenge? If you already described it in your assignment, refer to that rather than writing it again."
     },
     "why.willingToChange": {
       "label": "What are you willing to change about how you currently work?",
@@ -621,7 +637,7 @@
       "short": "What you could teach"
     },
     "why.giveUp": {
-      "label": "What will you have to make time for or give up to fully participate?",
+      "label": "How will you make time for the residency and your own business development?",
       "short": "Time and trade-offs"
     },
     "consent.accurate": {
@@ -792,7 +808,7 @@
     "from": "From",
     "about": "About",
     "copy": "Copy message",
-    "copyNote": "Nothing is sent for you. Copy it and use it if you like."
+    "copyNote": "Nothing is sent for you. Copy the draft and use it if you like."
   },
   "summaryView": {
     "customersLabel": "Your five",
@@ -897,7 +913,7 @@
       "intro": "Everything you wrote, on one page, whether or not you join Batch 1. It's yours. Keep using it.",
       "nextTitle": "What to do with it",
       "next": [
-        "Send the message you wrote to the company you picked.",
+        "If relevant, send the message you wrote to the company you picked (or follow up if you’ve already approached them).",
         "Run the next test you named, and write down what happens.",
         "Write to a second company from your five."
       ],

@@ -1,8 +1,8 @@
 {
   "_template": "school-of-odd",
   "seo": {
-    "title": "School of ODD | Creative entrepreneurship in Helsinki",
-    "description": "Find companies that need your creative work, price it and pitch it. Be one of 25 creative entrepreneurs at ODDspace in Helsinki this spring. Apply by 31 January 2027.",
+    "title": "School of ODD | A creative business residency in Helsinki",
+    "description": "A 12-week creative business residency at ODDspace. Explore new markets, build a business around your craft and find new clients alongside 24 other creative professionals. Apply by 31 January 2027.",
     "ogImage": "/og/school-of-odd.jpg"
   },
   "nav": {
@@ -23,7 +23,7 @@
       "label": "All Things ODD",
       "href": "/"
     },
-    "left": "Business accelerator for creatives",
+    "left": "A creative business residency",
     "right": "ODDspace / Vallila, Helsinki",
     "apply": {
       "label": "Apply",
@@ -47,14 +47,14 @@
   "brief": {
     "lines": ["Make a living", "doing", "what you love."],
     "accent": 1,
-    "sub": "You already know your craft. Spend 12 weeks turning it into a product or service companies will pay for, without losing what you love about the work."
+    "sub": "You already know your craft. Spend 12 weeks at ODDspace alongside 24 other creative professionals, finding new ways to turn your expertise into something companies will pay for."
   },
   "why": {
     "label": "Creative entrepreneurs & studios",
-    "heading": "What’s next for your creative business?",
+    "heading": "Who else could you work for?",
     "lines": [
-      "We’re looking for 25 professionals from across the creative and cultural industries. We want a mix of disciplines because someone outside your field might see a market for your work that you’ve never considered.",
-      "Bring a sample of your work and an idea of what a company could hire you for."
+      "We’re bringing together professionals from across the creative and cultural industries to explore new markets, develop new services and find new clients.",
+      "You’ve already worked professionally. Bring a sample of your work and an idea of what a company could hire you for."
     ],
     "cta": {
       "label": "Apply now",
@@ -63,7 +63,7 @@
     "note": "No fee to participate. You keep all your equity.",
     "schedule": "Tuesdays & Thursdays, 15:00–17:00",
     "place": "ODDspace, Helsinki / In English",
-    "prompt": "What are you working on?",
+    "prompt": "Where could your work take you next?",
     "more": "FAQ",
     "routes": [
       {
@@ -71,21 +71,21 @@
         "image": "../../assets/oddspace/opening-mural-painting.jpg",
         "alt": "An artist painting a mural at ODDspace",
         "headline": "From canvas to hotel walls",
-        "body": "You’ve sold paintings. Could you turn your style into a series of murals for a hotel group? Ask the design director how they commission work across locations."
+        "body": "You’ve sold paintings. Could your visual language become a distinctive spatial identity for a hotel group? Find out how they commission work across locations."
       },
       {
         "label": "An existing offer",
         "image": "../../assets/oddspace/mona-reckless-shoot-crew.jpg",
         "alt": "A film crew at work in the ODDspace gallery",
         "headline": "Beyond the day rate",
-        "body": "You shoot campaigns for brands. The shoot takes a day, the edit takes a week. Build a quote that covers production, revisions and usage rights."
+        "body": "You shoot campaigns for brands. Could you turn one-off production jobs into an ongoing content service? Test what a client would pay for a monthly package."
       },
       {
         "label": "A new market",
         "image": "../../assets/oddspace/opening-ambient-set.jpg",
         "alt": "A live musician performing against a forest projection at ODDspace",
         "headline": "From film scores to games",
-        "body": "You compose for film. A game studio needs music that changes as you play. Which piece could you adapt to show the audio director what you can do?"
+        "body": "You compose for film. Could your music become an interactive soundtrack for a game? Show an audio director what you can bring to the medium."
       }
     ],
     "fields": [
@@ -118,7 +118,7 @@
       "label": "Where we meet",
       "name": "ODDspace",
       "href": "/oddspace/",
-      "line": "Your spring membership includes a place to work between sessions. Bring your own projects, meet other members and make ODDspace your studio for the day.",
+      "line": "Make ODDspace your creative home for the spring. Your workspace membership is included: work on your own projects, experiment and collaborate between sessions.",
       "photos": [
         {
           "image": "../../assets/oddspace/auditorium-tiered.jpg",
@@ -184,29 +184,29 @@
       {
         "big": ["Work on", "your terms"],
         "label": "Your offer",
-        "line": "Turn your skills into a service a company can buy. Decide what’s included, what to charge and where to draw the line."
+        "line": "Build a service companies can buy, without losing your creative voice. Decide what’s included, what to charge and where to draw the line."
       },
       {
         "big": ["Reach new", "clients"],
         "label": "New markets",
-        "line": "Find the people who commission work like yours. Test your pitch with other creatives before taking it to a new buyer."
+        "line": "Explore industries you haven’t worked in before. Find the people who commission work like yours, test your pitch and start real conversations."
       },
       {
         "big": ["More time", "to create"],
         "label": "AI tools",
-        "line": "Let AI handle the first draft of a proposal and keep track of follow-ups. Get back to the studio sooner."
+        "line": "Use AI for research, proposals and follow-ups, so you can spend less time on admin and more time on your craft."
       },
       {
-        "big": ["24 new", "peers"],
+        "big": ["Work for yourself.", "Together."],
         "label": "Community",
-        "line": "Put your toughest client question to a room of people outside your field. Find collaborators you can call long after spring."
+        "line": "Spend a spring working alongside 24 creative professionals from different fields. Share what you learn, exchange ideas and find collaborators long after the residency."
       }
     ],
     "cta": {
       "line": "Apply by {deadline}",
       "lead": "Your application",
-      "blurb": "Which five companies would you love to work with? Pick one and write your opening message.",
-      "note": "Set aside about two hours. You can save your answers and come back.",
+      "blurb": "Bring one idea, find five potential clients, draft a pitch and take one real step to test your opportunity.",
+      "note": "Allow 90–150 minutes, plus time for your market test. Save your answers and return whenever you need.",
       "label": "Apply now"
     },
     "week": "Week",
@@ -219,6 +219,10 @@
     "label": "Questions",
     "heading": "Before you apply.",
     "items": [
+      {
+        "q": "What is a creative business residency?",
+        "a": "Part accelerator, part creative residency. For a spring, you’ll work alongside 24 other creative professionals at ODDspace, with a weekly workshop, a guest masterclass and time to develop your own business. The focus is selling creative expertise to companies."
+      },
       {
         "q": "Am I ready for this?",
         "a": "You’ve worked professionally in a creative field and can show us your work. Bring an idea for a product or service you could sell to companies. If you only want to sell directly to consumers, this programme won’t be a good fit."
@@ -245,7 +249,7 @@
       },
       {
         "q": "What will I leave with?",
-        "a": "An offer you’ve priced and tested, a pitch you’ve tried on potential clients and a plan for following up. You’ll also have a clearer idea of which jobs are worth pursuing and which to turn down."
+        "a": "A clearer offer, a price and a pitch you’ve tested with potential clients, plus a plan for what to do next. You’ll know more about which opportunities are worth pursuing, even if a sale takes longer than the programme."
       },
       {
         "q": "Will ODD introduce me to clients?",
@@ -257,11 +261,11 @@
       },
       {
         "q": "What’s in the application?",
-        "a": "We’ll ask for a work sample, what you’ve tried so far and five companies you’d like to work with. Draft a message to one of them. Nothing gets sent to the company. Allow 90–150 minutes. You can save and return."
+        "a": "Show us your work, choose one business opportunity, research five potential companies and draft a message to one. Describe at least one real step you’ve taken to test the opportunity, before or during your application. No reply or sale is required, and we won’t send your draft message. Allow 90–150 minutes, plus time for your test if needed. Save and return as you go."
       },
       {
         "q": "How do you select participants?",
-        "a": "We look at the work you’ve made, the opportunity you want to pursue, what you’ve already tried and where we can help most. We bring together people from different creative fields so the group can learn from each other."
+        "a": "Our team reads every application. We look at your creative work, the opportunity you want to pursue, evidence of what you’ve tried and how the residency could help you. We want a group from different creative fields who can learn from each other."
       },
       {
         "q": "When will I hear back?",
@@ -292,7 +296,7 @@
     },
     "beats": [
       "We meet here twice a week, in Vallila, Helsinki.",
-      "Your ODDspace membership lasts all spring. Bring your own work and stay for coffee.",
+      "Your workspace membership lasts all spring. Bring your own work, meet other creatives and stay for coffee.",
       "What will you bring to the room?"
     ],
     "scene": {
@@ -351,10 +355,10 @@
   "timeline": {
     "heading": "Your spring at ODDspace",
     "intro": "Introduction week",
-    "start": "Meet the other 24 participants and choose one thing you want to change about your business.",
+    "start": "Meet the other 24 participants and set a commercial goal based on where your business is today.",
     "outro": "Wrap-up week",
     "end": "Show what you tried, share what surprised you and celebrate with the people who helped you get here.",
-    "rhythm": "One workshop and one guest masterclass each week. Between sessions, test your ideas with potential clients.",
+    "rhythm": "One workshop and one guest masterclass each week. Apply the exercises to your own starting point, and test ideas with real potential clients between sessions.",
     "hint": "Pick a week to see a sample assignment",
     "run": "12 weeks / 4 phases",
     "modules": [
@@ -417,7 +421,7 @@
         "weeks": [
           {
             "title": "Read the room",
-            "task": "Look back at your buyer conversations. What got a second meeting? What would you stop offering?"
+            "task": "Look back at your buyer conversations. What signals interest? What would you change, stop offering or test next?"
           },
           {
             "title": "Keep in touch",

@@ -2133,6 +2133,10 @@ const drops = Array.from({ length: 10 }, () => {
   .sod-big span {
     display: block;
   }
+  /* The community panel has a deliberately longer two-line title. */
+  .sod-panel:last-child .sod-big {
+    font-size: clamp(2.4rem, 5.5vw, 7rem);
+  }
   .sod-panel-foot :is(h3, p) {
     margin: 0;
   }
@@ -3147,6 +3151,9 @@ const drops = Array.from({ length: 10 }, () => {
     .sod-panel-foot {
       grid-template-columns: 1fr;
       gap: var(--space-6);
+    }
+    .sod-panel:last-child .sod-big {
+      font-size: clamp(2.2rem, 8.8vw, 5rem);
     }
     .sod-ghost {
       top: 34%;

@@ -727,6 +727,18 @@
   color: var(--color-paper-80);
 }
 
+.soa-cover-intro {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.soa-cover-prep {
+  margin: 0;
+  max-width: 56ch;
+  font: var(--text-body);
+  color: var(--color-paper-80);
+}
+
 .soa-welcome-back {
   display: grid;
   gap: var(--space-4);
