@@ -37,15 +37,26 @@ export interface StagePanel {
 
 interface Props {
   panels: StagePanel[];
+  // Endless, like /school-of-odd/: the first panel is repeated after the
+  // last, and arriving on that copy is the top of the page again (one cut on
+  // one picture, see scroll-stage.ts).
+  loop?: boolean;
 }
-const { panels } = Astro.props;
+const { panels, loop = false } = Astro.props;
+const shown = loop ? [...panels, panels[0]] : panels;
 ---
 
-<section class="stage" data-stage style={`--n: ${panels.length}`} aria-label="What ODD does">
+<section
+  class="stage"
+  data-stage
+  data-loop={loop ? '' : undefined}
+  style={`--n: ${shown.length}`}
+  aria-label="What ODD does"
+>
   <div class="stage-sticky">
     <div class="stage-layers" aria-hidden="true">
       {
-        panels.map((p, i) => (
+        shown.map((p, i) => (
           <div class="stage-layer" data-layer style={`--i: ${i}`}>
             <div class={`stage-media${p.video ? '' : ' stage-media--still'}`} data-media>
               {typeof p.poster === 'string' ? (
@@ -87,11 +98,12 @@ const { panels } = Astro.props;
 
     <ol class="stage-caps">
       {
-        panels.map((p, i) => (
+        shown.map((p, i) => (
           <li
+            aria-hidden={i >= panels.length ? 'true' : undefined}
             class={`stage-cap stage-cap--${p.accent ?? 'paper'}`}
             data-cap
-            id={`stage-${p.id}`}
+            id={i < panels.length ? `stage-${p.id}` : undefined}
             style={`--i: ${i}`}
           >
             <span class="eyebrow stage-eyebrow">{p.eyebrow}</span>

@@ -25,6 +25,10 @@ if (stage) {
   const count = stage.querySelector<HTMLElement>('[data-count]');
   const videos = layers.map((l) => l.querySelector<HTMLVideoElement>('video'));
   const n = layers.length;
+  // With data-loop the last layer is a copy of the first; the index and the
+  // counter only know the real panels.
+  const loop = stage.hasAttribute('data-loop');
+  const real = loop ? n - 1 : n;
 
   const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
   const TALL = window.matchMedia('(max-aspect-ratio: 4/5)');
@@ -109,18 +113,45 @@ if (stage) {
     const active = Math.round(p);
     if (active !== current) {
       current = active;
-      jumps.forEach((b, i) => b.setAttribute('aria-current', String(i === active)));
+      const shownActive = loop && active === n - 1 ? 0 : active;
+      jumps.forEach((b, i) => b.setAttribute('aria-current', String(i === shownActive)));
       caps.forEach((c, i) => {
         if (i === active) c.removeAttribute('inert');
         else c.setAttribute('inert', '');
       });
       if (count)
-        count.textContent = `${String(active + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
+        count.textContent = `${String(shownActive + 1).padStart(2, '0')} / ${String(real).padStart(2, '0')}`;
       if (filmsAllowed()) load(active + 1);
     }
 
     const playing = new Set([Math.floor(p), Math.ceil(p)]);
     setPlaying(playing);
+
+    if (loop) wrap();
+  };
+
+  // ---- the loop. Arriving on the copy of the first panel is the top of the
+  // page again: the copy and the first layer show the same film at the same
+  // moment, so the jump is invisible. Whatever the scroll overshot past the
+  // copy carries on from the top, so a flick keeps its momentum.
+  const wrap = () => {
+    const r = stage.getBoundingClientRect();
+    const end = r.top + scrollY - navH() + (n - 1) * step();
+    if (scrollY < end - 0.5) return;
+    const first = videos[0];
+    const copy = videos[n - 1];
+    if (first && copy && copy.src) {
+      if (!first.src) load(0);
+      try {
+        first.currentTime = copy.currentTime;
+      } catch {
+        /* not seekable yet: the poster covers it */
+      }
+    }
+    stopGlide();
+    const start = r.top + scrollY - navH();
+    scrollTo({ top: start + (scrollY - end), behavior: 'instant' });
+    request();
   };
 
   const request = () => {
