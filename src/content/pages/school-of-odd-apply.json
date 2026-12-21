@@ -32,10 +32,10 @@
       "First, let’s check that the residency is right for you."
     ],
     "facts": [
+      "{length} at ODDspace, Helsinki",
+      "{schedule}",
       "{price}",
-      "{length} of workshops and masterclasses, plus introduction and wrap-up weeks, in person in Vallila",
-      "Closes {deadline}",
-      "{time}, in one go or in parts"
+      "Apply by {deadline}"
     ],
     "gateDone": "You’re ready to go."
   },
@@ -132,15 +132,15 @@
       "label": "Your name and email",
       "chapter": "00 Before you start",
       "heading": "Let’s get started",
-      "intro": ["Where should we send your application decision?"],
-      "note": "We save your answers as you go and use your contact details to manage your application.",
+      "intro": ["Your application saves as you go."],
+      "note": "We use your contact details to manage your application.",
       "next": "Continue"
     },
     "00": {
       "label": "Before you start",
       "chapter": "00 Before you start",
       "heading": "Before you start",
-      "intro": [],
+      "intro": ["Set aside {time} for your application, plus time to test your business idea if needed. You can come back at any time."],
       "next": "Keep going"
     },
     "01": {
@@ -728,7 +728,7 @@
     }
   },
   "welcome": {
-    "label": "What to know",
+    "label": "More about the application",
     "rows": [
       {
         "term": "What it involves",

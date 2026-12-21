@@ -935,7 +935,10 @@ function boot(root: HTMLElement, copy: Copy): void {
   function refreshWelcome(): void {
     const panel = $('[data-soa-view="welcome-back"]');
     if (!panel) return;
-    panel.hidden = !(current === 'cover' && (hasAnswers() || state.step !== 'cover'));
+    const returning = current === 'cover' && (hasAnswers() || state.step !== 'cover');
+    panel.hidden = !returning;
+    const start = $('[data-soa-action="start"]');
+    if (start) start.hidden = returning;
   }
 
   function refreshHeader(): void {

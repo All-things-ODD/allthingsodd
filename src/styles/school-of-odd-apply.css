@@ -2442,3 +2442,131 @@
     break-before: page;
   }
 }
+
+
+/* ---------- the first three screens: no chapter navigation until the fit gate ---------- */
+
+.soa.soa-js:is(
+    [data-soa-active-step='cover'],
+    [data-soa-active-step='start'],
+    [data-soa-active-step='00']
+  ) :is(.soa-rail, .soa-contents-btn, .soa-title, .soa-progress) {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .soa.soa-js:is(
+      [data-soa-active-step='cover'],
+      [data-soa-active-step='start'],
+      [data-soa-active-step='00']
+    ) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'bar' 'main';
+  }
+  .soa .soa-cover.is-turning {
+    left: 0;
+  }
+}
+
+.soa.soa-js[data-soa-active-step='cover'] {
+  background: var(--red);
+}
+
+.soa.soa-js[data-soa-active-step='cover'] .soa-bar {
+  background: var(--red);
+  color: var(--swatch-ink);
+  border-bottom: 0;
+}
+
+.soa.soa-js:is([data-soa-active-step='cover'], [data-soa-active-step='start'])
+  :is(.soa-save-btn, .soa-save-status:not([data-state='error'], [data-state='offline'])) {
+  display: none;
+}
+
+.soa section.soa-cover {
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+  gap: var(--space-6);
+  padding-block: var(--space-8);
+  background: var(--red);
+  color: var(--swatch-ink);
+}
+
+.soa .soa-cover::after {
+  display: none;
+}
+
+.soa .soa-cover .soa-cover-title {
+  max-width: 9ch;
+  font-size: clamp(4rem, 11vw, 9.5rem);
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+
+.soa .soa-cover :is(a, button).pill {
+  border-color: var(--swatch-ink);
+  color: var(--swatch-paper);
+  background: var(--swatch-ink);
+  padding: var(--space-3) var(--space-8);
+}
+
+.soa .soa-cover :is(a, button).pill[data-soa-action='start-over'] {
+  background: transparent;
+  color: var(--swatch-ink);
+}
+
+.soa .soa-cover .soa-welcome-back {
+  justify-items: center;
+  border: 0;
+  padding: 0;
+}
+
+.soa .soa-cover .soa-welcome-actions {
+  justify-content: center;
+}
+
+.soa section.soa-step[data-soa-step='start'],
+.soa section.soa-step[data-soa-step='00'] {
+  gap: var(--space-5);
+  padding-inline: max(var(--soa-pad), calc((100% - 44rem) / 2));
+  padding-block: clamp(2rem, 5vh, 4rem) var(--space-10);
+}
+
+.soa section.soa-step[data-soa-step='start'] {
+  align-content: center;
+}
+
+.soa :is([data-soa-step='start'], [data-soa-step='00']) .soa-opener {
+  display: none;
+}
+
+.soa :is([data-soa-step='start'], [data-soa-step='00']) .soa-h {
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  text-wrap: initial;
+}
+
+.soa :is([data-soa-step='start'], [data-soa-step='00']) .soa-group {
+  gap: var(--space-4);
+}
+
+.soa [data-soa-step='start'] .soa-field input {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-paper-35);
+  background: var(--color-paper-03);
+}
+
+.soa [data-soa-step='00'] .soa-legend {
+  margin-bottom: var(--space-3);
+}
+
+.soa [data-soa-step='00'] .soa-welcome {
+  max-width: none;
+}
+
+.soa [data-soa-step='start'] .soa-nav {
+  position: static;
+  margin: 0;
+  padding: var(--space-3) 0 0;
+  background: none;
+}

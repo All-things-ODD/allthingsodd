@@ -12,7 +12,7 @@
   needs travels in the `#soa-copy` JSON below.
 */
 import { getEntry } from 'astro:content';
-import { Image, getImage } from 'astro:assets';
+import { getImage } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import Pill from '../../components/primitives/Pill.astro';
 import SoaField from '../../components/sections/SoaField.astro';
@@ -237,7 +237,7 @@ const drops = Array.from({ length: 10 }, () => {
   return { cx: f1(Math.cos(a) * d), cy: f1(Math.sin(a) * d), r: f1(0.8 + rnd() * 2.6) };
 });
 
-// The greeting's poster, and the photo shown while there is no video yet.
+// Generate a poster for the optional greeting video.
 const poster = await getImage({ src: galleryPhoto, width: 1280, format: 'jpg' });
 const helloFacts = V(hello.facts);
 const helloGreeting = V(hello.greeting);
@@ -324,29 +324,8 @@ const helloGreeting = V(hello.greeting);
         data-soa-ground="ink"
         aria-labelledby="h-cover"
       >
-        <div class="soa-exam">
-          <p class="soa-cell">
-            <span class="soa-mono">{cover.school}</span>
-            <span class="soa-mono">{facts.batch}</span>
-          </p>
-          <p class="soa-cell">
-            <span class="soa-mono">{cover.deadlineLabel}</span>
-            <time class="soa-mono" datetime={facts.deadlineIso}>{facts.deadline}</time>
-          </p>
-          <p class="soa-cell">
-            <span class="soa-mono">{cover.timeLabel}</span>
-            <span class="soa-mono soa-length">{facts.time}</span>
-          </p>
-        </div>
-        <h1 class="soa-h soa-cover-title" id="h-cover" tabindex="-1">
-          {chrome.titleLead}
-          <span class="soa-zero">{chrome.titleAccent}</span>
-        </h1>
-        <div class="soa-cover-intro">
-          <p class="soa-lead">{cover.lead}</p>
-          <p class="soa-cover-prep">{cover.prep}</p>
-        </div>
-        <Pill variant="solid" class="soa-pill-red" data-soa-action="start">{cover.turnOver}</Pill>
+        <h1 class="soa-h soa-cover-title" id="h-cover" tabindex="-1">{cover.school}</h1>
+        <Pill variant="solid" data-soa-action="start">{cover.turnOver}</Pill>
         <div class="soa-welcome-back" data-soa-view="welcome-back" hidden>
           <p class="soa-welcome-title" data-soa-template={welcomeBack.title}>
             {welcomeBack.titleNoName}
@@ -362,7 +341,7 @@ const helloGreeting = V(hello.greeting);
 
       <form class="soa-form" id="soa-form" novalidate aria-label={chrome.formLabel}>
         <!-- start: name and email, so a draft exists from the first step -->
-        <SoaStep {...step('start', 'ink', { chapter: '00' })}>
+        <SoaStep {...step('start', 'paper', { chapter: '00' })}>
           <SoaGroup {...G('start')} whyLabel={chrome.whyLabel} name="start" hideLegend>
             <SoaField {...f('personal.fullName', 'text', { autocomplete: 'name' })} />
             <SoaField {...f('personal.email', 'email', { autocomplete: 'email' })} />
@@ -375,54 +354,6 @@ const helloGreeting = V(hello.greeting);
 
         <!-- 00: hello, the facts, the five statements -->
         <SoaStep {...step('00', 'paper', { prev: false, next: false })}>
-          <div class="soa-hello">
-            {
-              hello.video ? (
-                <video
-                  class="soa-hello-media"
-                  controls
-                  playsinline
-                  preload="none"
-                  poster={poster.src}
-                  src={hello.video.src}
-                >
-                  <track
-                    kind="captions"
-                    srclang="en"
-                    label={hello.captionsLabel}
-                    src={hello.video.captions}
-                    default
-                  />
-                </video>
-              ) : (
-                <Image
-                  class="soa-hello-media"
-                  src={galleryPhoto}
-                  alt={hello.photoAlt}
-                  widths={[640, 960, 1280]}
-                  sizes="(min-width: 64rem) 61rem, 100vw"
-                  loading="eager"
-                />
-              )
-            }
-            {
-              hello.video ? (
-                <details class="soa-hello-transcript">
-                  <summary>{hello.transcriptLabel}</summary>
-                  {helloGreeting.map((line) => (
-                    <p>{line}</p>
-                  ))}
-                </details>
-              ) : (
-                <div class="soa-hello-text">
-                  {helloGreeting.map((line) => (
-                    <p>{line}</p>
-                  ))}
-                </div>
-              )
-            }
-          </div>
-
           <ul class="soa-exam soa-facts">
             {helloFacts.map((line) => <li class="soa-cell soa-fact">{line}</li>)}
           </ul>
@@ -437,6 +368,32 @@ const helloGreeting = V(hello.greeting);
 
           <details class="soa-welcome">
             <summary class="soa-mono soa-welcome-label">{welcome.label}</summary>
+            {
+              hello.video && (
+                <div class="soa-hello">
+                  <video
+                    class="soa-hello-media"
+                    controls
+                    playsinline
+                    preload="none"
+                    poster={poster.src}
+                    src={hello.video.src}
+                  >
+                    <track
+                      kind="captions"
+                      srclang="en"
+                      label={hello.captionsLabel}
+                      src={hello.video.captions}
+                      default
+                    />
+                  </video>
+                  <details class="soa-hello-transcript">
+                    <summary>{hello.transcriptLabel}</summary>
+                    {helloGreeting.map((line) => <p>{line}</p>)}
+                  </details>
+                </div>
+              )
+            }
             <dl class="soa-explain">
               {
                 welcome.rows.map((row) => (
