@@ -31,7 +31,12 @@
       "A relevant step you’ve already taken counts, even if nobody replied. AI is welcome, but tell us what you actually know and did. Use {saveLabel} to return later.",
       "First, let’s check that the residency is right for you."
     ],
-    "facts": ["{length} at ODDspace, Helsinki", "{schedule}", "{price}", "Apply by {deadline}"],
+    "facts": [
+      "{length} at ODDspace, Helsinki",
+      "{schedule}",
+      "{price}",
+      "Apply by {deadline}"
+    ],
     "gateDone": "You’re ready to go."
   },
   "chrome": {
@@ -128,7 +133,9 @@
       "label": "Your name and email",
       "chapter": "00 Before you start",
       "heading": "Let’s get started",
-      "intro": ["Your application saves as you go."],
+      "intro": [
+        "Your application saves as you go."
+      ],
       "note": "We use your contact details to manage your application.",
       "next": "Continue"
     },
@@ -145,7 +152,9 @@
       "label": "Who's applying",
       "chapter": "01 Who's applying",
       "heading": "Who's applying",
-      "intro": ["Tell us about yourself and your business, if you have one."]
+      "intro": [
+        "Tell us about yourself and your business, if you have one."
+      ]
     },
     "02-work": {
       "label": "Your work",
@@ -212,7 +221,9 @@
       "label": "Hand it in",
       "chapter": "05 Hand it in",
       "heading": "Hand it in",
-      "intro": ["Review your answers, edit anything you want to change, then hand it in."],
+      "intro": [
+        "Review your answers, edit anything you want to change, then hand it in."
+      ],
       "next": "Hand it in"
     },
     "06": {
@@ -225,7 +236,7 @@
   "groups": {
     "eligibility": {
       "legend": "Five things to check first",
-      "why": "The programme is for people ready to build a B2B business, approach potential clients themselves and take part in person, in English. One person represents each business throughout. If this doesn’t fit your situation, this batch isn’t right for you."
+      "why": "Bring a concrete B2B offer, approach potential customers yourself and take part in person, in English. Share what you learn with your peers. We only publish content about you with your permission."
     },
     "start": {
       "legend": "Your name and email"
@@ -291,7 +302,7 @@
       "label": "I want to sell my creative work or services to companies."
     },
     "eligibility.approachCustomers": {
-      "label": "I'm willing to approach potential customers myself."
+      "label": "I’m ready to approach potential customers and share what I learn with the cohort."
     },
     "eligibility.inPerson": {
       "label": "I can be at {place} in person on {schedule}."
