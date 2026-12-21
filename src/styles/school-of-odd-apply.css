@@ -938,7 +938,10 @@
 }
 
 /* The gate: five statements, ticked one at a time. */
-.soa-gate-nav {
+/* On narrow screens the fit gate reveals one statement at a time. A sticky
+   next button can cover the newly revealed checkbox and submit too early. */
+.soa .soa-gate-nav {
+  position: static;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

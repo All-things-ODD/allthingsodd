@@ -138,6 +138,21 @@ test('the gate shows one statement at a time and says so when all five are ticke
   expect((await stored(page)).app.eligibility.english).toBe(true);
 });
 
+test('on a narrow screen the next action does not cover the revealed fit statements', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await startGate(page);
+  await expect(page.locator('.soa-gate-nav')).toHaveCSS('position', 'static');
+  for (let n = 0; n < 5; n++) {
+    await expect.poll(() => visibleCount(page)).toBe(n + 1);
+    await statements(page).nth(n).locator('input').check({ force: true });
+  }
+  await expect(page.locator('[data-soa-gate-done]')).toHaveText(copy.hello.gateDone);
+  await next(page, '00');
+  await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '01');
+});
+
 test('Keep going with a statement unticked shows all five and a summary with no skip', async ({
   page,
 }) => {
