@@ -21,6 +21,7 @@ import gabaritoVariable from '../assets/fonts/gabarito-variable.woff2?url';
 
 import Nav from '../components/navigation/Nav.astro';
 import Footer from '../components/navigation/Footer.astro';
+import Pill from '../components/primitives/Pill.astro';
 import MobileMenu from '../components/navigation/MobileMenu.astro';
 import Cursor from '../components/media/Cursor.astro';
 import SteamFilters from '../components/media/SteamFilters.astro';
@@ -61,6 +62,9 @@ interface Props {
   /** A page that carries its own header and footer (School of ODD): drops
    * the site's Nav, Footer, MobileMenu and newsletter popup. */
   bare?: boolean;
+  /** With bare: keep the site menu, opened from a lone Menu pill in the
+   * top corner (the homepage, concept/scroll-home 2026-12-21). */
+  menu?: boolean;
 }
 const {
   title,
@@ -73,6 +77,7 @@ const {
   noindex,
   structuredData,
   bare,
+  menu = false,
 } = Astro.props;
 
 // The site-wide social card, used by any page that does not name its own.
@@ -240,7 +245,22 @@ const revealOptIn = `(function(){var d=document.documentElement;try{if(!window.m
       <slot />
     </main>
     {!bare && <Footer />}
-    {!bare && <MobileMenu />}
+    {(!bare || menu) && <MobileMenu />}
+    {
+      bare && menu && (
+        <div class="bare-menu">
+          <Pill
+            type="button"
+            variant="solid"
+            ariaLabel="Menu"
+            class="js-menu-toggle"
+            id="menuToggle"
+          >
+            <span id="menuToggleLabel">Menu</span>
+          </Pill>
+        </div>
+      )
+    }
     {!bare && <NewsletterPopup />}
     <ConsentBanner />
     <Cursor />

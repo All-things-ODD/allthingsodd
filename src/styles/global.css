@@ -321,3 +321,18 @@ select:focus-visible {
     object-fit: cover;
   }
 }
+
+/* concept/scroll-home (2026-12-21): the homepage has no site nav, only the
+   Menu pill in the top corner (Layout.astro `menu`). Under the open menu. */
+.bare-menu {
+  position: fixed;
+  top: var(--space-5);
+  right: var(--gutter-wide);
+  z-index: 150;
+}
+@media (max-width: 760px) {
+  .bare-menu {
+    top: var(--space-4);
+    right: var(--gutter);
+  }
+}

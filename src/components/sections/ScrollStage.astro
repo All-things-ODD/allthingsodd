@@ -131,6 +131,17 @@ const shown = loop ? [...panels, panels[0]] : panels;
         ))
       }
     </ol>
+
+    <nav class="stage-index" aria-label="Jump to">
+      {
+        panels.map((p, i) => (
+          <button type="button" data-jump={i}>
+            {p.name}
+          </button>
+        ))
+      }
+    </nav>
+    <p class="stage-count" aria-hidden="true" data-count></p>
   </div>
 </section>
 
@@ -180,6 +191,10 @@ const shown = loop ? [...panels, panels[0]] : panels;
   }
   /* Ink scrim only (brand: the one gradient allowed), heavier where the text
      sits and at the right where the index sits. */
+  .stage-index,
+  .stage-count {
+    display: none;
+  }
   .stage-scrim {
     position: absolute;
     inset: 0;
@@ -323,6 +338,52 @@ const shown = loop ? [...panels, panels[0]] : panels;
     pointer-events: var(--pe, none);
   }
 
+  :global(html.stage-js) .stage-index {
+    position: absolute;
+    right: var(--gutter-wide);
+    top: 50%;
+    transform: translateY(-50%);
+    display: grid;
+    justify-items: end;
+    gap: var(--space-1);
+    z-index: 2;
+  }
+  .stage-index button {
+    background: none;
+    border: 0;
+    color: var(--color-paper-60);
+    font-family: var(--font-display);
+    font-size: var(--font-size-small);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    min-height: 44px;
+    padding: 0;
+    cursor: pointer;
+    transition: color var(--duration-base) ease;
+  }
+  .stage-index button:hover {
+    color: var(--color-paper);
+  }
+  .stage-index button[aria-current='true'] {
+    color: var(--color-paper);
+    text-decoration: line-through;
+    text-decoration-thickness: 2.5px;
+  }
+  .stage-index button:focus-visible {
+    outline: 2px solid var(--color-paper);
+    outline-offset: 4px;
+  }
+  .stage-count {
+    position: absolute;
+    right: var(--gutter);
+    bottom: var(--space-6);
+    margin: 0;
+    font: var(--text-small);
+    font-weight: 600;
+    letter-spacing: var(--tracking-eyebrow);
+    color: var(--color-paper-60);
+  }
+
   /* Slow drift for panels that have only a still (ODDspace, Work with ODD),
      so every panel moves. Motion-safe only. */
   @media (prefers-reduced-motion: no-preference) {
@@ -340,6 +401,12 @@ const shown = loop ? [...panels, panels[0]] : panels;
   }
 
   @media (max-width: 760px) {
+    :global(html.stage-js) .stage-index {
+      display: none;
+    }
+    :global(html.stage-js) .stage-count {
+      display: block;
+    }
     .stage-cap {
       left: var(--gutter);
       right: var(--gutter);
