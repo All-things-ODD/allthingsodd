@@ -426,7 +426,7 @@ test('an incomplete application cannot be handed in and lists what is missing', 
   page,
 }) => {
   const a = musician();
-  a.why.giveUp = '';
+  a.why.videoLink = '';
   a.consent.commitment = false;
   await seed(page, a, '05');
   const api = await mockApi(page);
@@ -705,13 +705,19 @@ test('a draft that already holds five customers keeps all five', async ({ page }
   expect((await stored(page)).app.assignment.customers).toHaveLength(5);
 });
 
-test('the spring question requires a video link, not a written answer', async ({ page }) => {
+test('two video questions require one link, not written answers', async ({ page }) => {
   const a = musician();
+  a.why.holdingBack = '';
   a.why.worthIt = '';
+  a.why.teachOthers = '';
+  a.why.giveUp = '';
   a.why.videoLink = 'https://example.com/video';
   await seed(page, a, '04');
   const api = await mockApi(page);
-  await open(page, '#step-05');
+  await open(page, '#step-04');
+  await expect(page.locator('.soa-video-questions li')).toHaveCount(2);
+  await expect(page.locator('[data-group="why"] [data-soa-field]')).toHaveCount(1);
+  await next(page, '04');
   await page.locator('[data-soa-action="submit"]').click();
   await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '06');
   const sent = api.drafts.find((d) => d.url.endsWith('/submit'))!;

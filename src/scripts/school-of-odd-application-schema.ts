@@ -187,7 +187,7 @@ export interface SooApplication {
   };
   why: {
     holdingBack: string;
-    /** Since version 2 the spring question; answered here or by videoLink. */
+    /** Legacy written spring answer; retained for existing drafts. */
     worthIt: string;
     /** An unlisted video answering the spring question instead (60 to 90 seconds). */
     videoLink: string;
@@ -646,14 +646,14 @@ export function validateApplication(app: SooApplication, todayIso: string): SooF
   text('assignment.nextTest', a.nextTest);
 
   const y = app.why;
-  text('why.holdingBack', y.holdingBack);
+  text('why.holdingBack', y.holdingBack, false);
   // Preserve written answers from legacy drafts; a video link is required for new hand-ins.
   text('why.worthIt', y.worthIt, false);
   link('why.videoLink', y.videoLink);
   text('why.tried', y.tried, false);
   text('why.willingToChange', y.willingToChange, false);
-  text('why.teachOthers', y.teachOthers);
-  text('why.giveUp', y.giveUp);
+  text('why.teachOthers', y.teachOthers, false);
+  text('why.giveUp', y.giveUp, false);
 
   if (!app.consent.accurate) add({ path: 'consent.accurate', code: 'not_confirmed' });
   if (!app.consent.commitment) add({ path: 'consent.commitment', code: 'not_confirmed' });

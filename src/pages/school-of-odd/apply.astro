@@ -713,12 +713,12 @@ const helloGreeting = V(hello.greeting);
         </SoaStep>
 
         <!-- 04: why School of ODD -->
-        <SoaStep {...step('04', 'ink')}>
-          <SoaGroup {...G('why04')} whyLabel={chrome.whyLabel} name="why" hideLegend>
-            <SoaField {...f('why.holdingBack', 'textarea', { rows: 4 })} />
+        <SoaStep {...step('04', 'ink')} intro={V((S('04').intro ?? []).slice(0, 1))}>
+          <ol class="soa-video-questions">
+            {(S('04').intro ?? []).slice(1).map((question) => <li>{V(question)}</li>)}
+          </ol>
+          <SoaGroup {...G('why04')} why={undefined} whyLabel={chrome.whyLabel} name="why" hideLegend>
             <SoaField {...f('why.videoLink', 'url')} />
-            <SoaField {...f('why.teachOthers', 'textarea', { rows: 4 })} />
-            <SoaField {...f('why.giveUp', 'textarea', { rows: 4 })} />
           </SoaGroup>
         </SoaStep>
 

@@ -83,7 +83,7 @@
     "resumeFallback": "Pick up where you left off",
     "startOver": "Start again",
     "timeLabel": "Time to set aside",
-    "prep": "Bring a link to your creative work, an idea of what you could sell to companies and a short video answer. Allow extra time for a real-world test if needed. No reply or sale is required. Save and return whenever you like."
+    "prep": "Bring a link to your creative work, an idea of what you could sell to companies and a short video answering two questions. Allow extra time for a real-world test if needed. No reply or sale is required. Save and return whenever you like."
   },
   "chapters": [
     {
@@ -214,7 +214,9 @@
       "chapter": "04 Why School of ODD",
       "heading": "Why School of ODD?",
       "intro": [
-        "Short answers are enough. Record one short video to tell us what you want from the spring."
+        "Two questions. One minute each. Record both answers in a single video of around two minutes.",
+        "Why School of ODD, and why now? What do you want to make happen this spring, and what are you prepared to do differently?",
+        "Tell us about a time you made something happen on your own initiative. What did you personally do, and what did you learn?"
       ]
     },
     "05": {
@@ -287,8 +289,8 @@
       "legend": "Looking back"
     },
     "why04": {
-      "legend": "Four short answers",
-      "why": "We want to understand what you want from the spring and what you would bring to the group. The video answer helps us get to know you. Production quality plays no part in selection."
+      "legend": "Your video answers",
+      "why": "We want to get to know you: what matters to you, what you want to achieve and how you take initiative. Production quality plays no part in selection."
     },
     "confirm": {
       "legend": "Before you hand it in"
@@ -666,8 +668,8 @@
       "hint": "Optional. It won’t affect your application, and you can unsubscribe at any time."
     },
     "why.videoLink": {
-      "label": "What would you like to achieve this spring, and what are you prepared to do differently to make it happen? (60–90 second video)",
-      "short": "Video answer",
+      "label": "Your video link",
+      "short": "Video answers",
       "hint": "Film yourself on your phone. No editing needed. Paste an unlisted YouTube or Vimeo link, or a Drive or Dropbox link that we can open without signing in. We assess what you say, not how the video looks.",
       "placeholder": "youtu.be/…"
     }
@@ -761,7 +763,7 @@
       },
       {
         "term": "Have ready",
-        "text": "A link to your creative work, a concrete B2B opportunity and a 60–90 second video answer."
+        "text": "A link to your creative work, a concrete B2B opportunity and a two-minute video answering two questions."
       },
       {
         "term": "Save and return",
@@ -1005,6 +1007,6 @@
     "⚑ Currency symbols in `options.revenue` assume euros.",
     "⚑ Batch 1 start date is unconfirmed and the sources conflict: March per P0, kick-off 26.2 in the run book (same flag as school-of-odd.json). No dates are shown on this page; `facts.season` was removed on 17.12 for that reason. Put it back only once the date is confirmed.",
     "⚑ Step 00 greeting (hello.greeting), the five eligibility statements and the '12 weeks' fact (facts.length) are draft copy awaiting Ronny's OK. hello.video is null until Aki and Ronny shoot the greeting in the ODDspace gallery.",
-    "⚑ 2026-12-21 launch pass (schema version 2): two customers (up to three can be added, earlier drafts keep up to five), one changed-your-mind question, offer without 'why you', customers without 'why now', reflection in two questions, Why School of ODD in four with a required video link, LinkedIn and Instagram folded into other links, team size asked only of teams, four maturity stages without 'exploring an idea'. Earlier answers are moved into the new questions on load (migrate() in school-of-odd-apply.ts), never cut. The Business ID rule is unchanged. Needs the matching Worker schema (odd-growth-os) deployed first."
+    "⚑ 2026-12-21 launch pass (schema version 2): two customers (up to three can be added, earlier drafts keep up to five), one changed-your-mind question, offer without 'why you', customers without 'why now', reflection in two questions, Why School of ODD: two questions answered in one required video link; earlier written answers remain optional legacy data, LinkedIn and Instagram folded into other links, team size asked only of teams, four maturity stages without 'exploring an idea'. Earlier answers are moved into the new questions on load (migrate() in school-of-odd-apply.ts), never cut. The Business ID rule is unchanged. Needs the matching Worker schema (odd-growth-os) deployed first."
   ]
 }
