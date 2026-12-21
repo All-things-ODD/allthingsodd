@@ -2683,3 +2683,24 @@
   padding: var(--space-3) 0 0;
   background: none;
 }
+
+/* Final onboarding and worksheet polish: the chrome stays out of the way until the gate opens. */
+.soa:is([data-soa-active-step='cover'], [data-soa-active-step='start'], [data-soa-active-step='00']) :is(.soa-rail, .soa-contents-btn, .soa-title, .soa-progress) { display: none; }
+@media (min-width: 64rem) {
+  .soa:is([data-soa-active-step='cover'], [data-soa-active-step='start'], [data-soa-active-step='00']) { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'bar' 'main'; }
+}
+.soa[data-soa-active-step='00'], .soa[data-soa-active-step='00'] .soa-bar, .soa section.soa-step[data-soa-step='00'] { background: var(--red); color: var(--swatch-ink); }
+.soa[data-soa-active-step='00'] .soa-bar { border-bottom: 0; }
+.soa [data-soa-step='00'] :is(.soa-intro,.soa-hint,.soa-fact,.soa-legend,.soa-check-text,.soa-label,.soa-welcome-label,.soa-welcome,.soa-why,.soa-why summary,.field-error) { color: var(--swatch-ink); }
+.soa [data-soa-step='00'] .soa-check-box { border-color: var(--swatch-ink); }
+.soa [data-soa-step='00'] :is(a,button).pill { border-color: var(--swatch-ink); color: var(--swatch-ink); }
+.soa [data-soa-step='00'] :is(a,button).pill[data-soa-action='next'] { background: var(--swatch-ink); color: var(--swatch-paper); }
+.soa [data-soa-step='00'] .soa-nav { position: static; margin: 0; padding: var(--space-3) 0 0; background: none; }
+@media (min-width: 80rem) { .soa [data-soa-step='00'] .soa-group { grid-template-columns: minmax(0, 1fr); } .soa [data-soa-step='00'] .soa-group > .soa-why { grid-column: 1; grid-row: auto; } }
+.soa .soa-step[data-soa-ground='grid'] .soa-field :is(input,textarea):not([type='checkbox'],[type='radio']) { background: var(--swatch-paper); border: 1px solid var(--color-paper-35); padding: var(--space-3); }
+.soa .soa-step[data-soa-ground='grid'] .soa-field :is(input,textarea):not([type='checkbox'],[type='radio']):focus { border-color: var(--swatch-ink); }
+.soa .soa-split-card, .soa .soa-offer, .soa .soa-offer-sentence { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.soa .soa-offer-sentence { font: var(--text-body); line-height: 1.5; }
+.soa .soa-offer:not(.soa-offer-mini) .soa-offer-sentence { max-height: 18rem; overflow: auto; }
+.soa .soa-check .soa-opt { grid-column: 2; justify-self: start; margin-left: 0; }
+.soa [data-soa-field='consent.marketing'] .soa-hint { padding-left: calc(1.5rem + var(--space-3)); }

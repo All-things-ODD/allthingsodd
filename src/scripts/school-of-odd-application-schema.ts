@@ -647,9 +647,9 @@ export function validateApplication(app: SooApplication, todayIso: string): SooF
 
   const y = app.why;
   text('why.holdingBack', y.holdingBack);
-  // The spring question: written, or a video link, never both required.
-  text('why.worthIt', y.worthIt, !y.videoLink);
-  link('why.videoLink', y.videoLink, false);
+  // Preserve written answers from legacy drafts; a video link is required for new hand-ins.
+  text('why.worthIt', y.worthIt, false);
+  link('why.videoLink', y.videoLink);
   text('why.tried', y.tried, false);
   text('why.willingToChange', y.willingToChange, false);
   text('why.teachOthers', y.teachOthers);

@@ -402,29 +402,25 @@ const drops = Array.from({ length: 10 }, () => {
             {
               timeline.modules.map((m, i) => (
                 <li>
-                  <h3>
-                    <span class="sod-mono">{two(i + 1)}</span>
-                    <span class="sod-phase">
-                      {m.title}
-                      <small class="sod-mono">{m.dates}</small>
-                    </span>
-                  </h3>
-                  <div class="sod-weeks">
-                    {m.weeks.map((week, j) => (
-                      <button
-                        class="sod-week-open"
-                        type="button"
-                        disabled
-                        aria-haspopup="dialog"
-                        aria-label={steps.week + ' ' + (3 * i + j + 1) + ': ' + week.title}
-                        data-start={3 * i + j}
-                      >
-                        <span class="sod-mono">{two(3 * i + j + 1)}</span>
-                        <span class="sod-week-title">{week.title}</span>
-                        <b aria-hidden="true">+</b>
-                      </button>
-                    ))}
-                  </div>
+                  <details class="sod-module" name="sod-programme-phase">
+                    <summary>
+                      <span class="sod-phase">
+                        <span class="sod-mono">{two(i + 1)}</span>
+                        <span>{m.title}</span>
+                      </span>
+                      <span class="sod-phase-date sod-mono">{m.dates}</span>
+                      <span class="sod-phase-toggle" aria-hidden="true"></span>
+                    </summary>
+                    <div class="sod-module-weeks">
+                      {m.weeks.map((week, j) => (
+                        <article>
+                          <p class="sod-mono">{steps.week} {two(3 * i + j + 1)}</p>
+                          <h3>{week.title}</h3>
+                          <p>{week.task}</p>
+                        </article>
+                      ))}
+                    </div>
+                  </details>
                 </li>
               ))
             }
@@ -437,36 +433,6 @@ const drops = Array.from({ length: 10 }, () => {
         </div>
       </div>
     </section>
-    <dialog class="sod-week" aria-label={steps.hint}>
-      <div class="sod-week-inside">
-        <div class="sod-week-row sod-mono">
-          <span>{steps.hint}</span>
-          <form method="dialog"><button aria-label={steps.close}>×</button></form>
-        </div>
-        <div aria-live="polite" aria-atomic="true">
-          {
-            timeline.modules.flatMap((m, i) =>
-              m.weeks.map((w, j) => (
-                <article aria-hidden="true">
-                  <p class="sod-mono">
-                    {steps.week} {two(i * 3 + j + 1)} / {two(timeline.modules.length * 3)}
-                  </p>
-                  <h3>{w.title}</h3>
-                  <p>{w.task}</p>
-                </article>
-              )),
-            )
-          }
-        </div>
-        <div class="sod-week-row">
-          <button type="button" data-shift="-1" aria-label={steps.previous}>←</button>
-          <div class="sod-ticks" aria-hidden="true">
-            {timeline.modules.flatMap((m) => m.weeks.map(() => <i />))}
-          </div>
-          <button type="button" data-shift="1" aria-label={steps.next}>→</button>
-        </div>
-      </div>
-    </dialog>
     <section class="sod-host" data-scrub="view" aria-labelledby="sod-host-title">
       <div class="sod-host-head">
         <p class="sod-mono sod-label">{backers.host.label}</p>
@@ -495,12 +461,8 @@ const drops = Array.from({ length: 10 }, () => {
     </section>
 
     <section class="sod-backers" aria-labelledby="sod-backers-h">
-      <div class="sod-run" data-scrub="view">
-        <h2 id="sod-backers-h" class="sod-run-line">{backers.heading}</h2>
-      </div>
-
       <div class="sod-fund" data-scrub="view">
-        <p class="sod-mono sod-label">{backers.funders.label}</p>
+        <h2 id="sod-backers-h">{backers.funders.label}</h2>
         <ul class="sod-slabs" role="list">
           {
             backers.funders.items.map((f) => (
@@ -527,12 +489,6 @@ const drops = Array.from({ length: 10 }, () => {
                     )}
                   </div>
                 </div>
-                {(f.logo || f.line) && (
-                  <p class="sod-slab-cap">
-                    {f.logo && <span class="sod-mono">{f.name}</span>}
-                    {f.line && <span class="sod-mono">{f.line}</span>}
-                  </p>
-                )}
               </li>
             ))
           }
@@ -643,8 +599,7 @@ const drops = Array.from({ length: 10 }, () => {
         </p>
         <div class="sod-invite">
           <div>
-            <p class="sod-mono">{steps.cta.lead}</p>
-            <p class="sod-invite-task">{steps.cta.blurb}</p>
+            <p class="sod-invite-task">{steps.cta.lead}</p>
             <p class="sod-invite-time">{steps.cta.note}</p>
           </div>
           <a class="sod-cta-btn magnetic" data-apply-from="assignment" href={bar.apply.href}>
@@ -731,40 +686,6 @@ const drops = Array.from({ length: 10 }, () => {
 <script src="../scripts/autoplay-video.ts"></script>
 <script src="../scripts/school-of-odd.ts"></script>
 <script>
-  const weekDialog = document.querySelector<HTMLDialogElement>('.sod-week');
-  if (weekDialog) {
-    const cards = weekDialog.querySelectorAll('article');
-    const ticks = weekDialog.querySelectorAll('.sod-ticks i');
-    let index = 0;
-    function show(n: number) {
-      index = (n + cards.length) % cards.length;
-      cards.forEach((card, i) => {
-        card.setAttribute('aria-hidden', String(i !== index));
-      });
-      ticks.forEach((tick, i) => tick.classList.toggle('current', i === index));
-    }
-    const triggers = document.querySelectorAll<HTMLButtonElement>('.sod-week-open');
-    triggers.forEach((button) => {
-      button.disabled = false;
-      button.addEventListener('click', () => {
-        show(Number(button.dataset.start));
-        weekDialog.showModal();
-      });
-    });
-    weekDialog.querySelectorAll<HTMLButtonElement>('[data-shift]').forEach((button) => {
-      button.addEventListener('click', () => show(index + Number(button.dataset.shift)));
-    });
-    weekDialog.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-        e.preventDefault();
-        show(index + (e.key === 'ArrowRight' ? 1 : -1));
-      }
-    });
-    weekDialog.addEventListener('click', (e) => {
-      if (e.target === weekDialog) weekDialog.close();
-    });
-    document.documentElement.classList.add('sod-week-ready');
-  }
   // A face with a story opens its card; a click on the darkened page closes it.
   document.querySelectorAll<HTMLElement>('[data-person]').forEach((b) => {
     const d = document.getElementById(b.dataset.person ?? '');
@@ -1417,22 +1338,6 @@ const drops = Array.from({ length: 10 }, () => {
     overflow: clip;
     border-top: 1px solid var(--line);
   }
-  .sod-run {
-    padding: var(--space-24) var(--space-6) var(--space-16);
-  }
-  .sod-run-line {
-    font: 400 var(--sod-big) / 1 var(--font-display);
-    letter-spacing: -0.03em;
-  }
-  :global(html.sod-js) .sod-run {
-    padding-inline: 0;
-  }
-  :global(html.sod-js) .sod-run-line {
-    width: max-content;
-    white-space: nowrap;
-    transform: translateX(calc(45vw - var(--p, 0) * (100% - 15vw)))
-      skewX(calc(var(--sod-v, 0) * -16deg));
-  }
   .sod-label {
     color: var(--color-paper-80);
   }
@@ -1447,8 +1352,12 @@ const drops = Array.from({ length: 10 }, () => {
   /* Who pays: each name on a slab of Paper with a red edge, turning as it
      passes, with its own outline trailing behind it. Flat without motion. */
   .sod-fund {
-    padding: var(--space-12) var(--space-6) var(--space-20);
-    border-top: 1px solid var(--line);
+    padding: var(--space-12) var(--space-6) var(--space-16);
+  }
+  .sod-fund h2 {
+    margin: 0;
+    font: var(--text-display);
+    text-align: center;
   }
   .sod-slabs {
     display: grid;
@@ -1484,10 +1393,6 @@ const drops = Array.from({ length: 10 }, () => {
   .sod-slab-face img {
     width: min(58%, 18rem);
     height: auto;
-  }
-  .sod-slab-cap {
-    display: grid;
-    gap: var(--space-2);
   }
   .sod-slab-side,
   .sod-slab-echo {
@@ -1612,7 +1517,8 @@ const drops = Array.from({ length: 10 }, () => {
   :global(html.sod-js) .sod-strip {
     width: max-content;
     overflow: visible;
-    transform: translateX(calc(6vw - var(--p, 0) * (100% - 88vw))) rotate(-1.5deg);
+    --photo-p: clamp(0, calc((var(--p, 0) - 0.3) / 0.7), 1);
+    transform: translateX(calc(6vw - var(--photo-p) * (100% - 88vw))) rotate(-1.5deg);
   }
 
   /* Who: a face where there is a portrait, initials where there is not yet. */
@@ -1847,6 +1753,7 @@ const drops = Array.from({ length: 10 }, () => {
     -webkit-text-stroke-color: var(--color-ink);
   }
   .sod-panel-top {
+    font-size: var(--font-size-small);
     position: relative;
     display: flex;
     justify-content: space-between;
@@ -1925,14 +1832,8 @@ const drops = Array.from({ length: 10 }, () => {
   }
   .sod-score .sod-score-hint {
     margin-top: var(--space-2);
-    display: none;
   }
-  :global(.sod-week-ready) .sod-score .sod-score-hint {
-    display: block;
-  }
-  .sod-track ol {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .sod-track > ol {
     list-style: none;
     padding: 0;
     margin: 0;
@@ -1941,7 +1842,7 @@ const drops = Array.from({ length: 10 }, () => {
   }
   .sod-stop {
     display: grid;
-    grid-template-columns: 1fr 2fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     align-items: center;
     gap: var(--space-4);
     padding: var(--space-3) 0;
@@ -1956,93 +1857,82 @@ const drops = Array.from({ length: 10 }, () => {
     font-weight: 700;
   }
   .sod-stop p {
-    font: 400 var(--font-size-body)/1.35 var(--font-body);
+    font: var(--text-body);
   }
-  .sod-track li {
-    display: flex;
-    flex-direction: column;
-    padding: var(--space-4) var(--space-3);
-    min-width: 0;
-    border-inline-start: 1px solid currentColor;
+  .sod-track > ol > li + li {
+    border-top: 1px solid currentColor;
   }
-  .sod-track li:first-child {
-    border-inline-start: 0;
-    padding-inline-start: 0;
+  .sod-module summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 2.75rem;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-3) 0;
+    min-height: 4.25rem;
+    cursor: pointer;
+    list-style: none;
   }
-  .sod-track li:last-child {
-    padding-inline-end: 0;
+  .sod-module summary::-webkit-details-marker {
+    display: none;
   }
-  .sod-track li h3 {
-    display: flex;
-    gap: var(--space-2);
-    flex: 1;
-    margin-bottom: var(--space-4);
-    font: 400 clamp(1.3rem, 2.25vw, 2.5rem)/1.04 var(--font-display);
-    letter-spacing: -0.025em;
+  .sod-module summary:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
   }
-  .sod-track li h3 > .sod-mono {
-    margin-top: 0.2em;
+  .sod-module summary:hover .sod-phase,
+  .sod-module[open] .sod-phase {
     color: var(--red);
   }
-  .sod-weeks {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 3px;
+  .sod-phase {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    font: var(--text-heading);
   }
-  .sod-week-open {
+  .sod-phase > .sod-mono {
+    color: var(--red);
+  }
+  .sod-phase-toggle {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    text-align: left;
-    gap: var(--space-2);
-    min-height: 48px;
-    padding: var(--space-2) var(--space-3);
-    font: 400 var(--font-size-body)/1.1 var(--font-body);
-    color: var(--color-paper);
-    border: 0;
+    place-items: center;
+    width: 2.75rem;
+    aspect-ratio: 1;
     background: var(--color-ink);
-    border-radius: 0;
+    color: var(--color-paper);
+    font: var(--text-heading);
   }
-  .sod-week-open > .sod-mono {
-    color: var(--color-paper-80);
+  .sod-phase-toggle::before {
+    content: '+';
   }
-  .sod-week-open b {
-    font: 400 1.2rem/1 var(--font-body);
-    visibility: hidden;
-  }
-  .sod-week-open:enabled b {
-    visibility: visible;
-  }
-  .sod-week-open:enabled {
-    cursor: pointer;
-  }
-  .sod-week-open:is(:hover, :focus-visible):enabled {
+  .sod-module[open] .sod-phase-toggle {
     background: var(--red);
     color: var(--color-ink);
   }
-  .sod-week-open:is(:hover, :focus-visible):enabled > .sod-mono {
-    color: inherit;
+  .sod-module[open] .sod-phase-toggle::before {
+    content: '−';
   }
-  @media (max-width: 64rem) {
-    .sod-track ol {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .sod-track li:nth-child(odd) {
-      border-inline-start: 0;
-      padding-inline-start: 0;
-    }
-    .sod-track li:nth-child(even) {
-      padding-inline-end: 0;
-    }
-    .sod-track li:nth-child(n + 3) {
-      border-top: 1px solid currentColor;
-    }
+  .sod-module-weeks {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6);
+    padding: var(--space-3) 0 var(--space-6) var(--space-8);
+  }
+  .sod-module-weeks article {
+    border-top: 1px solid currentColor;
+    padding-top: var(--space-3);
+  }
+  .sod-module-weeks article h3 {
+    margin: var(--space-2) 0;
+    font: var(--text-heading);
+  }
+  .sod-module-weeks article p:last-child {
+    font: var(--text-body);
   }
   @media (max-width: 46rem) {
     .sod .sod-method,
     .sod-score-head,
     .sod-stop,
-    .sod-track ol {
+    .sod-module-weeks {
       grid-template-columns: 1fr;
       gap: var(--space-3);
     }
@@ -2053,115 +1943,21 @@ const drops = Array.from({ length: 10 }, () => {
     .sod-method h2 {
       margin-bottom: var(--space-4);
     }
-    .sod-track li {
-      padding-inline: 0;
-      border-inline-start: 0;
+    .sod-module summary {
+      grid-template-columns: minmax(0, 1fr) 2.75rem;
+      gap: var(--space-2);
     }
-    .sod-track li + li {
-      border-top: 1px solid currentColor;
+    .sod-module .sod-phase-date {
+      grid-row: 2;
+      grid-column: 1;
+      padding-inline-start: var(--space-8);
     }
-    .sod-track li h3 {
-      font-size: clamp(1.4rem, 6vw, 2.4rem);
+    .sod-phase-toggle {
+      grid-column: 2;
+      grid-row: 1 / 3;
     }
-  }
-  .sod-week button:focus-visible,
-  .sod-week-open:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 3px;
-  }
-  :global(html:has(.sod-week[open])) {
-    overflow: hidden;
-  }
-  .sod-week {
-    margin: auto;
-    padding: 0;
-    border: none;
-    width: min(36rem, 92vw);
-    max-height: 90svh;
-    background: var(--color-paper);
-    color: var(--color-ink);
-    overscroll-behavior: contain;
-  }
-  .sod-week::backdrop {
-    background: rgb(14 9 11 / 72%);
-  }
-  .sod-week-inside {
-    padding: 0 var(--space-6);
-  }
-  .sod-week-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: var(--space-4);
-    padding: var(--space-2) 0;
-  }
-  .sod-week-row:first-child {
-    border-bottom: 1px solid currentColor;
-  }
-  .sod-week-row:last-child {
-    border-top: 1px solid currentColor;
-  }
-  .sod-week-row button {
-    font:
-      400 1.8rem/1 var(--font-body),
-      sans-serif;
-    min-height: 44px;
-    min-width: 44px;
-    background: transparent;
-    color: inherit;
-    border: 0;
-    cursor: pointer;
-  }
-  .sod-week-row button:hover {
-    color: var(--red);
-  }
-  .sod-week [aria-live] {
-    display: grid;
-  }
-  .sod-week article {
-    grid-area: 1/1;
-    padding: var(--space-8) 0;
-  }
-  .sod-week article[aria-hidden='true'] {
-    visibility: hidden;
-  }
-  .sod-week article p {
-    margin: 0;
-  }
-  .sod-week h3 {
-    margin: var(--space-4) 0;
-    font: 400 var(--font-size-display)/1 var(--font-display);
-    letter-spacing: -0.03em;
-  }
-  .sod-week article p:last-child {
-    font: 400 1.125rem/1.35 var(--font-body);
-  }
-  .sod-ticks {
-    display: flex;
-    flex: 1;
-    gap: 4px;
-  }
-  .sod-ticks i {
-    height: 12px;
-    flex: 1;
-    background: currentColor;
-    opacity: 0.22;
-  }
-  .sod-ticks i:nth-child(3n):not(:last-child) {
-    margin-right: 5px;
-  }
-  .sod-ticks i.current {
-    opacity: 1;
-    background: var(--red);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .sod-week[open] {
-      animation: sod-person-in var(--duration-slow) var(--ease-out-expo);
-    }
-    .sod-week-open {
-      transition:
-        background-color 0.2s,
-        color 0.2s;
+    .sod-module-weeks {
+      padding-inline-start: 0;
     }
   }
   .sod-panel-foot {
@@ -2179,10 +1975,6 @@ const drops = Array.from({ length: 10 }, () => {
   .sod-big span {
     display: block;
   }
-  /* The community panel has a deliberately longer two-line title. */
-  .sod-panel:last-child .sod-big {
-    font-size: clamp(2.4rem, 5.5vw, 7rem);
-  }
   .sod-panel-foot :is(h3, p) {
     margin: 0;
   }
@@ -2197,6 +1989,7 @@ const drops = Array.from({ length: 10 }, () => {
   }
   .sod-panel-line {
     font: 400 var(--font-size-heading) / 1.25 var(--font-display);
+    max-width: 32ch;
   }
   .sod-panel-h,
   .sod-benefits-nav {
@@ -2336,8 +2129,7 @@ const drops = Array.from({ length: 10 }, () => {
       transform: translateY(0.6em) rotate(-4deg);
     }
   }
-  .sod-stop h3 span,
-  .sod-phase small {
+  .sod-stop h3 span {
     display: block;
     margin-top: 0.4rem;
     font-weight: 400;
@@ -2470,7 +2262,7 @@ const drops = Array.from({ length: 10 }, () => {
   }
   .sod-why-body {
     grid-area: action;
-    align-self: end;
+    align-self: start;
   }
   .sod-why-body .sod-time {
     margin: 0;
@@ -2593,6 +2385,7 @@ const drops = Array.from({ length: 10 }, () => {
   @media (min-width: 761px) {
     .sod .sod-why {
       min-height: var(--pin-h);
+      grid-template-rows: min-content auto;
       gap: var(--space-4) 5vw;
       padding-block: clamp(1.75rem, 4vh, 3rem);
     }
@@ -3254,9 +3047,6 @@ const drops = Array.from({ length: 10 }, () => {
     .sod-panel-foot {
       grid-template-columns: 1fr;
       gap: var(--space-6);
-    }
-    .sod-panel:last-child .sod-big {
-      font-size: clamp(2.2rem, 8.8vw, 5rem);
     }
     .sod-ghost {
       top: 34%;

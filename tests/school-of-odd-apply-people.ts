@@ -76,7 +76,7 @@ function build(over: (app: SooApplication) => void): SooApplication {
   app.why = {
     holdingBack: sentence('Time.'),
     worthIt: sentence('Yes.'),
-    videoLink: '',
+    videoLink: 'https://example.com/video',
     tried: '',
     willingToChange: '',
     teachOthers: sentence('Gladly.'),

@@ -699,7 +699,7 @@ test('a draft that already holds five customers keeps all five', async ({ page }
   expect((await stored(page)).app.assignment.customers).toHaveLength(5);
 });
 
-test('the spring question takes a written answer or a video link', async ({ page }) => {
+test('the spring question requires a video link, not a written answer', async ({ page }) => {
   const a = musician();
   a.why.worthIt = '';
   a.why.videoLink = 'https://example.com/video';
@@ -712,11 +712,11 @@ test('the spring question takes a written answer or a video link', async ({ page
   expect(sent.body.application.why.videoLink).toBe(a.why.videoLink);
 });
 
-test('neither a written answer nor a video stops the hand-in at that question', async ({
+test('a written answer without a video stops the hand-in', async ({
   page,
 }) => {
   const a = musician();
-  a.why.worthIt = '';
+  a.why.videoLink = '';
   await seed(page, a, '05');
   await mockApi(page);
   await open(page, '#step-05');
