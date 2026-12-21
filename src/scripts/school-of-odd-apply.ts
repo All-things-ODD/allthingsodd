@@ -80,6 +80,10 @@ interface Saved {
   begun?: boolean;
   submitted?: Receipt;
   updatedAt: number;
+  // True while this browser holds answers the server has not acknowledged yet.
+  // Set by every edit, cleared by a save that carried exactly these answers.
+  // Decides, without trusting either clock, which copy wins when two meet.
+  pending?: boolean;
 }
 interface ApiResult {
   status: number;
@@ -272,6 +276,7 @@ function boot(root: HTMLElement, copy: Copy): void {
           ? { ...saved.submitted, app: normalizeApplication(saved.submitted.app) }
           : undefined,
         updatedAt: Number(saved.updatedAt) || Date.now(),
+        pending: saved.pending === true,
       };
     }
   } catch {
@@ -566,8 +571,26 @@ function boot(root: HTMLElement, copy: Copy): void {
     const min = Number(rep.dataset.soaMin) || 1;
     const emptyLabel = rep.dataset.soaEmptyLabel ?? '';
     const picked = state.app.assignment.pickedCustomerId;
+    const errors = allErrors();
+    const status: Loose = copy.itemStatus ?? {};
     $$('[data-soa-item]', rep).forEach((li, i) => {
       const it = list[i] ?? {};
+      // Each card says whether it is finished, so nobody has to open them all to find a gap.
+      const todo = errors.filter((e) => e.path.startsWith(`${path}.${i}.`)).length;
+      li.dataset.done = String(todo === 0);
+      // Disabled, not hidden, so the row keeps its shape as cards come and go.
+      const up = $<HTMLButtonElement>('.soa-item-actions [data-soa-action="up"]', li);
+      const down = $<HTMLButtonElement>('.soa-item-actions [data-soa-action="down"]', li);
+      if (up) up.disabled = i === 0;
+      if (down) down.disabled = i === list.length - 1;
+      const tag = $('[data-soa-item-status]', li);
+      if (tag)
+        tag.textContent =
+          todo === 0
+            ? (status.ready ?? '')
+            : todo === 1
+              ? (status.todoOne ?? '')
+              : fill(status.todo ?? '', { n: todo });
       const values = slotValues(path, it);
       const primary = PRIMARY_SLOT[path] ?? '';
       const n = i + 1;
@@ -645,11 +668,14 @@ function boot(root: HTMLElement, copy: Copy): void {
     [flags[i], flags[j]] = [flags[j] as boolean, flags[i] as boolean];
     renderRepeat(rep);
     touch();
-    $$('[data-soa-item]', rep)
-      [j]?.querySelector<HTMLElement>(
-        `.soa-item-actions [data-soa-action="${by < 0 ? 'up' : 'down'}"]`,
-      )
-      ?.focus();
+    const moved = $$('[data-soa-item]', rep)[j];
+    const same = moved?.querySelector<HTMLButtonElement>(
+      `.soa-item-actions [data-soa-action="${by < 0 ? 'up' : 'down'}"]`,
+    );
+    const other = moved?.querySelector<HTMLButtonElement>(
+      `.soa-item-actions [data-soa-action="${by < 0 ? 'down' : 'up'}"]`,
+    );
+    (same && !same.disabled ? same : other)?.focus();
   }
 
   function removeItem(li: HTMLElement): void {
@@ -1595,10 +1621,26 @@ function boot(root: HTMLElement, copy: Copy): void {
       server.savedAt = d.savedAt;
       syncState = 'ok';
       lastSaved = sentKey;
+      if (JSON.stringify(normalizeApplication(state.app)) === JSON.stringify(application))
+        state.pending = false;
       persistSoon();
     } else if (r.status === 409 && d.error === 'stale') {
       conflictRev = Number(d.rev) || 0;
       syncState = 'idle';
+      // The server is behind this browser: the closing-tab save it was
+      // counted for never arrived. Catch up and send again.
+      if (conflictRev && conflictRev < server.rev) {
+        server.rev = conflictRev;
+        persistSoon();
+        syncSoon(0);
+        return;
+      }
+      // Saved further on another device, and nothing new here: take that copy
+      // without asking. Only two sets of unsaved answers need the person.
+      if (!state.pending) {
+        await useServerVersion();
+        return;
+      }
       showConflict(true);
     } else if (r.status === 409 && d.error === 'submitted') {
       const got = await call('GET', `/drafts/${server.id}`, undefined, bearer(server.token));
@@ -1646,6 +1688,35 @@ function boot(root: HTMLElement, copy: Copy): void {
     persistNow();
   });
   window.addEventListener('online', () => syncSoon(500));
+
+  // Two tabs of the form (2026-12-21): each kept its own copy in memory and
+  // wrote the whole of it back on every step change, so a tab left open
+  // behind quietly undid what was typed in the other. A tab nobody is using
+  // takes the newer copy instead; the one in use is never overwritten.
+  window.addEventListener('storage', (e) => {
+    if (e.key !== STORAGE_KEY || !e.newValue || document.hasFocus()) return;
+    let saved: Loose | null = null;
+    try {
+      saved = JSON.parse(e.newValue) as Loose;
+    } catch {
+      return;
+    }
+    if (!saved || saved.v !== 1 || !saved.app || Number(saved.updatedAt) <= state.updatedAt) return;
+    window.clearTimeout(persistTimer);
+    persistTimer = 0;
+    state.app = normalizeApplication(saved.app);
+    if (saved.server?.id && saved.server?.token) state.server = saved.server;
+    state.begun = state.begun === true || saved.begun === true;
+    state.pending = saved.pending === true;
+    state.updatedAt = Number(saved.updatedAt);
+    lastSaved = JSON.stringify([state.app, current]);
+    if (saved.submitted?.ref && saved.submitted.ref !== 'PREVIEW') {
+      state.submitted = { ...saved.submitted, app: normalizeApplication(saved.submitted.app) };
+      goTo('06', { replace: true, focus: false });
+      return;
+    }
+    rebuild();
+  });
   window.addEventListener('offline', () => {
     if (state.server) {
       syncState = 'offline';
@@ -1660,6 +1731,8 @@ function boot(root: HTMLElement, copy: Copy): void {
     if (r.status !== 200 || !r.data?.application) return;
     state.app = normalizeApplication(r.data.application);
     server.rev = Number(r.data.rev) || server.rev;
+    state.pending = false;
+    lastSaved = JSON.stringify([state.app, current]);
     showConflict(false);
     syncState = 'ok';
     rebuild();
@@ -1694,25 +1767,31 @@ function boot(root: HTMLElement, copy: Copy): void {
     )
       return;
     const same = state.server?.id === id;
-    // The same draft with newer answers here than on the server: the link is
-    // an older copy. Keep these and send them.
-    if (
-      same &&
-      differs &&
-      state.server &&
-      r.data.status !== 'submitted' &&
-      state.updatedAt > Date.parse(r.data.savedAt ?? '')
-    ) {
-      state.server.rev = Number(r.data.rev) || state.server.rev;
-      syncSoon(0);
-      return;
+    const serverRev = Number(r.data.rev) || 1;
+    // The same draft, opened again from its link (2026-12-21). Decided by
+    // revision, never by clock: the old check compared this browser's
+    // last-touched time, which every page load resets to now, so an older copy
+    // here always won and was sent over newer answers saved on another device.
+    if (same && differs && state.server && r.data.status !== 'submitted') {
+      // The server has nothing this browser has not seen: the answers here are newer.
+      if (serverRev <= state.server.rev) {
+        syncSoon(0);
+        return;
+      }
+      // Both moved on: let the person choose, as on any other conflict.
+      if (state.pending) {
+        conflictRev = serverRev;
+        showConflict(true);
+        return;
+      }
     }
     state = {
       v: 1,
       app: incoming,
       step: same ? state.step : 'cover',
-      server: { id, token, rev: Number(r.data.rev) || 1, savedAt: r.data.savedAt },
+      server: { id, token, rev: serverRev, savedAt: r.data.savedAt },
       begun: true,
+      pending: false,
       submitted:
         r.data.status === 'submitted' && r.data.ref
           ? { ref: r.data.ref, at: r.data.submittedAt ?? new Date().toISOString(), app: incoming }
@@ -1819,6 +1898,7 @@ function boot(root: HTMLElement, copy: Copy): void {
   };
 
   function touch(): void {
+    state.pending = true;
     if (syncState === 'missing') syncState = 'idle';
     persistSoon();
     syncSoon();

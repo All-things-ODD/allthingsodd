@@ -1497,6 +1497,7 @@ const pages = defineCollection({
           upLabel: z.string(),
           downLabel: z.string(),
           pickLabel: z.string(),
+          editingLabel: z.string(),
           noscript: z.object({ title: z.string(), body: z.string(), mailLabel: z.string() }),
         }),
         cover: z.object({

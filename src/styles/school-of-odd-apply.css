@@ -1404,8 +1404,83 @@
 
 .soa-item-summary {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
   gap: var(--space-3) var(--space-4);
+}
+
+/* Complete, or how many answers are still missing: a card says it without opening. */
+.soa-item-status {
+  margin: 0;
+  padding-top: 0.2rem;
+  color: var(--color-paper-60);
+  white-space: nowrap;
+}
+
+.soa-item[data-done='true'] .soa-item-status {
+  color: var(--color-paper);
+}
+
+.soa-item[data-done='true'] .soa-item-status::before {
+  content: '✓ ';
+}
+
+/* The open card: one at a time is marked as the one being edited. */
+.soa-item[data-state='open'] {
+  border-color: var(--color-paper);
+  box-shadow: inset 3px 0 0 var(--red);
+}
+
+.soa-item-editing {
+  display: flex;
+  gap: var(--space-3);
+  margin: 0;
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-paper-20);
+  color: var(--color-paper-60);
+}
+
+/* Move and remove: small and quiet beside Edit, never four pills in a stack. */
+.soa-item-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+
+.soa-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-paper-80);
+  font: var(--text-small);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.soa-tool-text {
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.soa-tool:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .soa-tool:not(:disabled):hover {
+    background: var(--color-paper-06);
+    color: var(--color-paper);
+  }
 }
 
 .soa-item-n {
@@ -1443,6 +1518,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-paper-12);
 }
 
 .soa-item-actions .pill {
@@ -1457,6 +1534,8 @@
 .soa-item-foot {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--space-3);
 }
 
@@ -1526,17 +1605,8 @@
 }
 
 @media (min-width: 48rem) {
-  .soa .soa-step[data-soa-step='02-work'] .soa-items {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .soa .soa-step[data-soa-step='02-work'] .soa-item[data-state='open'] {
-    grid-column: 1 / -1;
-  }
   .soa .soa-step[data-soa-step='03-customers'] .soa-items {
-    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
-  }
-  .soa .soa-step:is([data-soa-step='02-work'], [data-soa-step='03-customers']) .soa-item-summary {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
   }
   .soa .soa-step[data-soa-step='03-customers'] .soa-item[data-state='open'] {
     grid-column: 1 / -1;
@@ -2443,14 +2513,14 @@
   }
 }
 
-
 /* ---------- the first three screens: no chapter navigation until the fit gate ---------- */
 
 .soa.soa-js:is(
     [data-soa-active-step='cover'],
     [data-soa-active-step='start'],
     [data-soa-active-step='00']
-  ) :is(.soa-rail, .soa-contents-btn, .soa-title, .soa-progress) {
+  )
+  :is(.soa-rail, .soa-contents-btn, .soa-title, .soa-progress) {
   display: none;
 }
 
@@ -2550,10 +2620,53 @@
   gap: var(--space-4);
 }
 
+/* Name and email stay on the cover's red (2026-12-21, Aki): the school's
+   front door is one colour until the application itself opens. Ink on red,
+   inputs on paper. */
+.soa.soa-js[data-soa-active-step='start'],
+.soa.soa-js[data-soa-active-step='start'] .soa-bar,
+.soa section.soa-step[data-soa-step='start'] {
+  background: var(--red);
+  color: var(--swatch-ink);
+}
+
+.soa.soa-js[data-soa-active-step='start'] .soa-bar {
+  border-bottom: 0;
+}
+
+.soa.soa-js[data-soa-active-step='start'] .soa-progress {
+  display: none;
+}
+
+.soa [data-soa-step='start'] :is(.soa-intro, .soa-hint, .soa-start-note, .soa-label) {
+  color: var(--swatch-ink);
+}
+
 .soa [data-soa-step='start'] .soa-field input {
   padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-paper-35);
-  background: var(--color-paper-03);
+  border: 1px solid var(--swatch-ink);
+  background: var(--swatch-paper);
+  color: var(--swatch-ink);
+}
+
+.soa [data-soa-step='start'] .soa-field input:focus-visible {
+  outline: 2px solid var(--swatch-ink);
+  outline-offset: 2px;
+}
+
+.soa [data-soa-step='start'] :is(a, button).pill {
+  border-color: var(--swatch-ink);
+  color: var(--swatch-ink);
+}
+
+.soa [data-soa-step='start'] :is(a, button).pill[data-soa-action='next'] {
+  background: var(--swatch-ink);
+  color: var(--swatch-paper);
+}
+
+.soa [data-soa-step='start'] .field-error {
+  color: var(--swatch-ink);
+  font-weight: 600;
 }
 
 .soa [data-soa-step='00'] .soa-legend {
