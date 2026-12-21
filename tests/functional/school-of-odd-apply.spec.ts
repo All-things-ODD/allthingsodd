@@ -159,17 +159,23 @@ test('on a narrow screen the next action does not cover the revealed fit stateme
   await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '01');
 });
 
-test('Keep going with a statement unticked shows all five and a summary with no skip', async ({
-  page,
-}) => {
+test('the fit check keeps the next action hidden until all five statements are ticked', async ({ page }) => {
   await startGate(page);
+  const gate = page.locator(step('00'));
+  const nextButton = gate.locator('[data-soa-action="next"]');
+  await expect(nextButton).toBeHidden();
+  await expect(gate.locator('.soa-intro')).toBeHidden();
+  await expect(gate.locator('.soa-facts')).toBeHidden();
+  await expect(gate.locator('.soa-why')).toBeHidden();
+  await expect(gate.locator('.soa-welcome')).toBeHidden();
+  for (let n = 0; n < 5; n++) {
+    await expect.poll(() => visibleCount(page)).toBe(n + 1);
+    await statements(page).nth(n).locator('input').check({ force: true });
+    if (n < 4) await expect(nextButton).toBeHidden();
+  }
+  await expect(nextButton).toBeVisible();
   await next(page, '00');
-  expect(await visibleCount(page)).toBe(5);
-  const summary = page.locator(`${step('00')} .soa-errsum`);
-  await expect(summary).toBeVisible();
-  await expect(summary).toContainText(copy.groups.eligibility.why);
-  await expect(summary.locator('[data-soa-action="skip"]')).toHaveCount(0);
-  await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '00');
+  await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '01');
 });
 
 test('a draft with three ticks comes back with four statements showing', async ({ page }) => {
