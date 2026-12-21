@@ -23,7 +23,7 @@
   Type: the bespoke display sizes are the three `--sod-*` sizes on `.sod`;
   everything else takes a role from typography.css. The red is page-only.
 
-  Copy lives in src/content/pages/school-of-odd.json. Still a draft: noindex.
+  Copy lives in src/content/pages/school-of-odd.json. Public landing page; application and internal subpages remain noindex.
 */
 import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
@@ -116,7 +116,6 @@ const drops = Array.from({ length: 10 }, () => {
   description={seo.description}
   ogImage={seo.ogImage}
   preloadImage={film.poster}
-  noindex
   bare
 >
   <script is:inline src="/school-of-odd/boot.js"></script>

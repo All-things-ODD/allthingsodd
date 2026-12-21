@@ -35,11 +35,9 @@ test('logo link returns to home from a subpage', async ({ page }) => {
 
 test('every flat internal nav link navigates to a real, matching page', async ({ page }) => {
   await page.goto('/');
-  const internalRoutes: [string, string][] = [
-    ['ODDfest', '/oddfest'],
-    ['ODDference', '/oddference'],
-    ['ODDspace', '/oddspace'],
-  ];
+  const internalRoutes: [string, string][] = site.nav
+    .filter((item: any) => !item.children && item.href.startsWith('/'))
+    .map((item: any) => [item.label, item.href.replace(/\/$/, '')]);
   for (const [label, path] of internalRoutes) {
     await page.goto('/');
     await page.locator('.nav-links > a', { hasText: label }).click();
@@ -353,8 +351,8 @@ test('Work with ODD loads with a real h1 and working nav', async ({ page }) => {
 test('ODDagency, Media and Contact are reachable even though they left primary nav', async ({
   page,
 }) => {
-  // The top nav is four items (ODDfest/ODDference/ODDspace/Info — see
-  // docs/architecture.md#v2) — these three pages are still real, live
+  // The top nav is four items (ODDfest/School of ODD/ODDspace/Info) —
+  // these three pages are still real, live
   // routes, just reached via the Info dropdown or in-content CTAs instead of
   // a top-level nav link. Confirms they still resolve correctly.
   for (const path of ['/oddagency', '/media', '/contact']) {
