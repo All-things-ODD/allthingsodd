@@ -2704,3 +2704,73 @@
 .soa .soa-offer:not(.soa-offer-mini) .soa-offer-sentence { max-height: 18rem; overflow: auto; }
 .soa .soa-check .soa-opt { grid-column: 2; justify-self: start; margin-left: 0; }
 .soa [data-soa-field='consent.marketing'] .soa-hint { padding-left: calc(1.5rem + var(--space-3)); }
+
+
+/* The orange fit check is a short, progressive checklist, not a second landing page. */
+.soa.soa-js[data-soa-active-step='00']
+  :is(.soa-save-btn, .soa-save-status:not([data-state='error'], [data-state='offline'])) {
+  display: none;
+}
+
+.soa [data-soa-step='00'] :is(.soa-intro, .soa-facts, .soa-why, .soa-welcome, .soa-welcome-privacy) {
+  display: none;
+}
+
+.soa section.soa-step[data-soa-step='00'] {
+  align-content: start;
+  gap: var(--space-5);
+  padding-block-start: clamp(2rem, 8vh, 5rem);
+}
+
+.soa [data-soa-step='00'] [data-group='eligibility'] {
+  gap: 0;
+  counter-reset: fit-step;
+}
+
+.soa [data-soa-step='00'] .soa-legend {
+  margin-bottom: var(--space-3);
+  padding: 0;
+  border: 0;
+  font: var(--text-body);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.soa [data-soa-step='00'] [data-group='eligibility'] .soa-field {
+  counter-increment: fit-step;
+}
+
+.soa [data-soa-step='00'] .soa-check {
+  grid-template-columns: 2rem 1.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--color-ink-35);
+}
+
+.soa [data-soa-step='00'] .soa-check::before {
+  content: counter(fit-step, decimal-leading-zero);
+  grid-column: 1;
+  grid-row: 1;
+  font: var(--text-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.soa [data-soa-step='00'] .soa-check-box {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.soa [data-soa-step='00'] .soa-check-text {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.soa.soa-js [data-soa-step='00'] .soa-gate-nav:has([data-soa-gate-done]:empty) {
+  display: none;
+}
+
+.soa [data-soa-step='00'] .soa-gate-done {
+  color: var(--swatch-ink);
+}
