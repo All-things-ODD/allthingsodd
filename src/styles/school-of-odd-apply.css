@@ -2683,3 +2683,164 @@
   padding: var(--space-3) 0 0;
   background: none;
 }
+
+/* Final onboarding and worksheet polish: the chrome stays out of the way until the gate opens. */
+.soa:is([data-soa-active-step='cover'], [data-soa-active-step='start'], [data-soa-active-step='00']) :is(.soa-rail, .soa-contents-btn, .soa-title, .soa-progress) { display: none; }
+@media (min-width: 64rem) {
+  .soa:is([data-soa-active-step='cover'], [data-soa-active-step='start'], [data-soa-active-step='00']) { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'bar' 'main'; }
+}
+.soa[data-soa-active-step='00'], .soa[data-soa-active-step='00'] .soa-bar, .soa section.soa-step[data-soa-step='00'] { background: var(--red); color: var(--swatch-ink); }
+.soa[data-soa-active-step='00'] .soa-bar { border-bottom: 0; }
+.soa [data-soa-step='00'] :is(.soa-intro,.soa-hint,.soa-fact,.soa-legend,.soa-check-text,.soa-label,.soa-welcome-label,.soa-welcome,.soa-why,.soa-why summary,.field-error) { color: var(--swatch-ink); }
+.soa [data-soa-step='00'] .soa-check-box { border-color: var(--swatch-ink); }
+.soa [data-soa-step='00'] :is(a,button).pill { border-color: var(--swatch-ink); color: var(--swatch-ink); }
+.soa [data-soa-step='00'] :is(a,button).pill[data-soa-action='next'] { background: var(--swatch-ink); color: var(--swatch-paper); }
+.soa [data-soa-step='00'] .soa-nav { position: static; margin: 0; padding: var(--space-3) 0 0; background: none; }
+@media (min-width: 80rem) { .soa [data-soa-step='00'] .soa-group { grid-template-columns: minmax(0, 1fr); } .soa [data-soa-step='00'] .soa-group > .soa-why { grid-column: 1; grid-row: auto; } }
+.soa .soa-step[data-soa-ground='grid'] .soa-field :is(input,textarea):not([type='checkbox'],[type='radio']) { background: var(--swatch-paper); border: 1px solid var(--color-paper-35); padding: var(--space-3); }
+.soa .soa-step[data-soa-ground='grid'] .soa-field :is(input,textarea):not([type='checkbox'],[type='radio']):focus { border-color: var(--swatch-ink); }
+.soa .soa-split-card, .soa .soa-offer, .soa .soa-offer-sentence { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.soa .soa-offer-sentence { font: var(--text-body); line-height: 1.5; }
+.soa .soa-offer:not(.soa-offer-mini) .soa-offer-sentence { max-height: 18rem; overflow: auto; }
+.soa .soa-check .soa-opt { grid-column: 2; justify-self: start; margin-left: 0; }
+.soa [data-soa-field='consent.marketing'] .soa-hint { padding-left: calc(1.5rem + var(--space-3)); }
+
+
+/* The orange fit check is a short, progressive checklist, not a second landing page. */
+.soa.soa-js[data-soa-active-step='00']
+  :is(.soa-save-btn, .soa-save-status:not([data-state='error'], [data-state='offline'])) {
+  display: none;
+}
+
+.soa [data-soa-step='00'] :is(.soa-intro, .soa-facts, .soa-why, .soa-welcome, .soa-welcome-privacy) {
+  display: none;
+}
+
+.soa section.soa-step[data-soa-step='00'] {
+  align-content: start;
+  gap: var(--space-5);
+  padding-block-start: clamp(2rem, 8vh, 5rem);
+}
+
+.soa [data-soa-step='00'] [data-group='eligibility'] {
+  gap: 0;
+  counter-reset: fit-step;
+}
+
+.soa [data-soa-step='00'] .soa-legend {
+  margin-bottom: var(--space-3);
+  padding: 0;
+  border: 0;
+  font: var(--text-body);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.soa [data-soa-step='00'] [data-group='eligibility'] .soa-field {
+  counter-increment: fit-step;
+}
+
+.soa [data-soa-step='00'] .soa-check {
+  grid-template-columns: 2rem 1.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--color-ink-35);
+}
+
+.soa [data-soa-step='00'] .soa-check::before {
+  content: counter(fit-step, decimal-leading-zero);
+  grid-column: 1;
+  grid-row: 1;
+  font: var(--text-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.soa [data-soa-step='00'] .soa-check-box {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.soa [data-soa-step='00'] .soa-check-text {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.soa.soa-js [data-soa-step='00'] .soa-gate-nav:has([data-soa-gate-done]:empty) {
+  display: none;
+}
+
+.soa [data-soa-step='00'] .soa-gate-done {
+  color: var(--swatch-ink);
+}
+
+
+/* Two prompts, one short video. */
+.soa-video-questions {
+  display: grid;
+  gap: var(--space-5);
+  margin: 0;
+  padding-inline-start: var(--space-8);
+  list-style: decimal-leading-zero;
+}
+
+.soa-video-questions li {
+  padding: var(--space-4) var(--space-2) 0;
+  border-top: 1px solid var(--color-paper-35);
+  font: var(--text-heading);
+  letter-spacing: var(--tracking-heading);
+}
+
+.soa-video-questions li::marker {
+  font: var(--text-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.soa [data-soa-step='04'] [data-soa-field='why.videoLink'] > .soa-label {
+  font: var(--text-body);
+  font-weight: 600;
+}
+
+.soa [data-soa-step='04'] [data-soa-field='why.videoLink'] input {
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-paper-35);
+  background: var(--color-paper-06);
+}
+
+
+/* Final applicant-perspective polish: give form groups and option chips room to breathe. */
+.soa [data-soa-step='01'] .soa-group .soa-legend:not(.soa-legend-hidden),
+.soa [data-soa-step='02-work'] .soa-group .soa-legend:not(.soa-legend-hidden),
+.soa [data-soa-step='02-stories'] .soa-group .soa-legend:not(.soa-legend-hidden) {
+  font: var(--text-heading);
+  letter-spacing: var(--tracking-heading);
+  color: inherit;
+  text-transform: none;
+}
+
+.soa [data-soa-step='01'] .soa-choices {
+  gap: var(--space-3);
+}
+
+.soa .soa-chip,
+.soa .soa-chip span {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.soa .soa-chip span {
+  padding-block: var(--space-2);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.soa [data-soa-step='03-offer'] .soa-offer-sentence {
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.soa .soa-offer .soa-slot {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}

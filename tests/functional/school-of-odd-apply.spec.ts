@@ -159,17 +159,23 @@ test('on a narrow screen the next action does not cover the revealed fit stateme
   await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '01');
 });
 
-test('Keep going with a statement unticked shows all five and a summary with no skip', async ({
-  page,
-}) => {
+test('the fit check keeps the next action hidden until all five statements are ticked', async ({ page }) => {
   await startGate(page);
+  const gate = page.locator(step('00'));
+  const nextButton = gate.locator('[data-soa-action="next"]');
+  await expect(nextButton).toBeHidden();
+  await expect(gate.locator('.soa-intro')).toBeHidden();
+  await expect(gate.locator('.soa-facts')).toBeHidden();
+  await expect(gate.locator('.soa-why')).toBeHidden();
+  await expect(gate.locator('.soa-welcome')).toBeHidden();
+  for (let n = 0; n < 5; n++) {
+    await expect.poll(() => visibleCount(page)).toBe(n + 1);
+    await statements(page).nth(n).locator('input').check({ force: true });
+    if (n < 4) await expect(nextButton).toBeHidden();
+  }
+  await expect(nextButton).toBeVisible();
   await next(page, '00');
-  expect(await visibleCount(page)).toBe(5);
-  const summary = page.locator(`${step('00')} .soa-errsum`);
-  await expect(summary).toBeVisible();
-  await expect(summary).toContainText(copy.groups.eligibility.why);
-  await expect(summary.locator('[data-soa-action="skip"]')).toHaveCount(0);
-  await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '00');
+  await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '01');
 });
 
 test('a draft with three ticks comes back with four statements showing', async ({ page }) => {
@@ -420,7 +426,7 @@ test('an incomplete application cannot be handed in and lists what is missing', 
   page,
 }) => {
   const a = musician();
-  a.why.giveUp = '';
+  a.why.videoLink = '';
   a.consent.commitment = false;
   await seed(page, a, '05');
   const api = await mockApi(page);
@@ -648,4 +654,95 @@ test('each card says whether it is complete', async ({ page }) => {
     client.itemStatus.todoOne,
   );
   await expect(items.nth(0).locator('.soa-item-actions [data-soa-action="up"]')).toBeDisabled();
+});
+
+// ---- the shorter form, schema version 2 (2026-12-21) ----------------------------
+
+test('a draft from the longer form keeps every answer, moved into the questions asked now', async ({
+  page,
+}) => {
+  const a = musician();
+  a.personal.linkedin = 'https://linkedin.com/in/example';
+  a.business.stage = 'exploring';
+  a.work.changedMindWhy = 'Why it changed.';
+  a.work.changedMindAfter = 'What happened next.';
+  a.assignment.assumption = 'The open question.';
+  a.why.tried = 'What was tried.';
+  a.why.willingToChange = 'What would change.';
+  await seed(page, a, '02-stories');
+  await open(page, '#step-02-stories');
+  await expect(page.locator(control('work.changedMind'))).toHaveValue(
+    `${a.work.changedMind}\n\n${a.work.changedMindWhy}\n\n${a.work.changedMindAfter}`,
+  );
+  const saved = (await stored(page)).app;
+  expect(saved.personal.otherLinks).toContain(a.personal.linkedin);
+  expect(saved.personal.linkedin).toBe('');
+  expect(saved.business.stage).toBe('');
+  expect(saved.assignment.nextTest).toContain(a.assignment.assumption);
+  expect(saved.why.holdingBack).toContain(a.why.tried);
+  expect(saved.why.worthIt).toContain(a.why.willingToChange);
+});
+
+test('two customers are enough, a third can be added, and a draft with five keeps five', async ({
+  page,
+}) => {
+  const a = musician();
+  await seed(page, a, '03-customers');
+  await open(page, '#step-03-customers');
+  const board = page.locator('[data-soa-repeat="assignment.customers"]');
+  await expect(board.locator('[data-soa-item]')).toHaveCount(2);
+  await board.locator(':scope > [data-soa-action="add"]').click();
+  await expect(board.locator('[data-soa-item]')).toHaveCount(3);
+  await expect(board.locator(':scope > [data-soa-action="add"]')).toBeHidden();
+});
+
+test('a draft that already holds five customers keeps all five', async ({ page }) => {
+  await seed(page, studio(), '03-customers');
+  await open(page, '#step-03-customers');
+  await expect(
+    page.locator('[data-soa-repeat="assignment.customers"] [data-soa-item]'),
+  ).toHaveCount(5);
+  expect((await stored(page)).app.assignment.customers).toHaveLength(5);
+});
+
+test('two video questions require one link, not written answers', async ({ page }) => {
+  const a = musician();
+  a.why.holdingBack = '';
+  a.why.worthIt = '';
+  a.why.teachOthers = '';
+  a.why.giveUp = '';
+  a.why.videoLink = 'https://example.com/video';
+  await seed(page, a, '04');
+  const api = await mockApi(page);
+  await open(page, '#step-04');
+  await expect(page.locator('.soa-video-questions li')).toHaveCount(2);
+  await expect(page.locator('[data-group="why"] [data-soa-field]')).toHaveCount(1);
+  await next(page, '04');
+  await page.locator('[data-soa-action="submit"]').click();
+  await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '06');
+  const sent = api.drafts.find((d) => d.url.endsWith('/submit'))!;
+  expect(sent.body.application.why.videoLink).toBe(a.why.videoLink);
+});
+
+test('a written answer without a video stops the hand-in', async ({
+  page,
+}) => {
+  const a = musician();
+  a.why.videoLink = '';
+  await seed(page, a, '05');
+  await mockApi(page);
+  await open(page, '#step-05');
+  await page.locator('[data-soa-action="submit"]').click();
+  await expect(page.locator('[data-soa-view="missing"] li')).toHaveCount(1);
+});
+
+test('applying alone does not ask for a team size', async ({ page }) => {
+  await seed(page, studio(), '01');
+  await open(page, '#step-01');
+  await expect(page.locator(field('business.teamSize'))).toBeVisible();
+  await page
+    .locator('input[name="business.applyingAs"][value="individual"]')
+    .check({ force: true });
+  await expect(page.locator(field('business.teamSize'))).toBeHidden();
+  await expect.poll(async () => (await stored(page)).app.business.teamSize).toBe('1');
 });

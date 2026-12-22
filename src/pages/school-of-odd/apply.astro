@@ -21,7 +21,11 @@ import SoaOffer from '../../components/sections/SoaOffer.astro';
 import SoaRepeat from '../../components/sections/SoaRepeat.astro';
 import SoaStep from '../../components/sections/SoaStep.astro';
 import { deepFill, fill } from '../../components/sections/soa-fill';
-import { MAX_ITEMS, MIN_ITEMS } from '../../scripts/school-of-odd-application-schema';
+import {
+  ADD_LIMIT,
+  MAX_ITEMS,
+  MIN_ITEMS,
+} from '../../scripts/school-of-odd-application-schema';
 import galleryPhoto from '../../assets/oddspace/gallery-floor.jpg';
 import '../../styles/school-of-odd-apply.css';
 
@@ -85,6 +89,7 @@ const OPTIONAL = new Set([
   'business.revenue',
   'business.companyWebsite',
   'assignment.actions.evidence',
+  'assignment.customers.role',
   'consent.marketing',
 ]);
 
@@ -126,7 +131,11 @@ const repeatLabels = {
 const r = (list: string, item: string, extra: { board?: boolean; showIf?: string } = {}) => {
   const copy = fields[list];
   if (!copy) throw new Error(`school-of-odd-apply.json: no fields["${list}"]`);
-  const max = (MAX_ITEMS as Record<string, number>)[item] ?? 1;
+  // What the form lets a person add; drafts above it keep every item (ADD_LIMIT).
+  const max =
+    (ADD_LIMIT as Record<string, number>)[item] ??
+    (MAX_ITEMS as Record<string, number>)[item] ??
+    1;
   const min = (MIN_ITEMS as Record<string, number>)[item] ?? 1;
   const filled = V(copy, { min, max });
   return {
@@ -245,7 +254,7 @@ const helloGreeting = V(hello.greeting);
 ---
 
 <Layout title={seo.title} description={seo.description} ogImage={seo.ogImage} noindex bare>
-  <div class="soa" data-soa>
+  <div class="soa" data-soa data-soa-active-step="cover">
     <div class="soa-curtain" aria-hidden="true"></div>
 
     <header class="soa-bar">
@@ -448,8 +457,6 @@ const helloGreeting = V(hello.greeting);
               })}
             />
             <SoaField {...f('personal.website', 'url', { autocomplete: 'url' })} />
-            <SoaField {...f('personal.linkedin', 'url')} />
-            <SoaField {...f('personal.instagram', 'text')} />
             <SoaField {...f('personal.otherLinks', 'textarea', { rows: 3 })} />
             <SoaField {...f('personal.press', 'textarea', { rows: 3 })} />
           </SoaGroup>
@@ -471,7 +478,12 @@ const helloGreeting = V(hello.greeting);
                 hideIf: 'business.status=|not-registered',
               })}
             />
-            <SoaField {...f('business.teamSize', 'radio', { options: 'teamSize' })} />
+            <SoaField
+              {...f('business.teamSize', 'radio', {
+                options: 'teamSize',
+                showIf: 'business.applyingAs=team',
+              })}
+            />
             <SoaRepeat
               {...r('business.teamMembers', 'teamMembers', { showIf: 'business.applyingAs=team' })}
             >
@@ -526,7 +538,6 @@ const helloGreeting = V(hello.greeting);
               <SoaField {...f('work.samples.$.what', 'textarea', { rows: 3 })} />
               <SoaField {...f('work.samples.$.contribution', 'textarea', { rows: 3 })} />
               <SoaField {...f('work.samples.$.result', 'textarea', { rows: 3 })} />
-              <SoaField {...f('work.samples.$.whyItMatters', 'textarea', { rows: 3 })} />
             </SoaRepeat>
           </SoaGroup>
         </SoaStep>
@@ -535,11 +546,7 @@ const helloGreeting = V(hello.greeting);
           <SoaGroup {...G('stories')} whyLabel={chrome.whyLabel} name="stories" hideLegend>
             <SoaField {...f('work.madeItHappen', 'textarea', { rows: 6 })} />
             <SoaField {...f('work.unusuallyGood', 'textarea', { rows: 5 })} />
-          </SoaGroup>
-          <SoaGroup {...G('changeMind')} whyLabel={chrome.whyLabel} name="changeMind">
-            <SoaField {...f('work.changedMind', 'textarea', { rows: 5 })} />
-            <SoaField {...f('work.changedMindWhy', 'textarea', { rows: 4 })} />
-            <SoaField {...f('work.changedMindAfter', 'textarea', { rows: 4 })} />
+            <SoaField {...f('work.changedMind', 'textarea', { rows: 6 })} />
           </SoaGroup>
         </SoaStep>
 
@@ -552,7 +559,6 @@ const helloGreeting = V(hello.greeting);
                 <SoaField {...f('assignment.offer.value', 'textarea', { rows: 3 })} />
                 <SoaField {...f('assignment.offer.who', 'textarea', { rows: 3 })} />
                 <SoaField {...f('assignment.offer.price', 'textarea', { rows: 2 })} />
-                <SoaField {...f('assignment.offer.whyYou', 'textarea', { rows: 3 })} />
               </SoaGroup>
             </div>
             <div class="soa-split-card">
@@ -583,7 +589,6 @@ const helloGreeting = V(hello.greeting);
               <SoaField {...f('assignment.customers.$.whyGood', 'textarea', { rows: 3 })} />
               <SoaField {...f('assignment.customers.$.offer', 'textarea', { rows: 3 })} />
               <SoaField {...f('assignment.customers.$.role', 'text')} />
-              <SoaField {...f('assignment.customers.$.whyNow', 'textarea', { rows: 3 })} />
             </SoaRepeat>
             <div class="soa-field soa-pick-field" data-soa-field="assignment.pickedCustomerId">
               <p class="soa-label" id="lbl-assignment-pickedCustomerId">
@@ -616,11 +621,6 @@ const helloGreeting = V(hello.greeting);
               </p>
               <p class="soa-move-role">
                 <span data-soa-slot="picked.role" data-empty={move.roleEmpty}>{move.roleEmpty}</span
-                >
-              </p>
-              <p class="soa-move-why">
-                <span data-soa-slot="picked.whyNow" data-empty={move.whyNowEmpty}
-                  >{move.whyNowEmpty}</span
                 >
               </p>
               <p class="soa-mono soa-move-label">{move.offerLabel}</p>
@@ -686,8 +686,7 @@ const helloGreeting = V(hello.greeting);
         <SoaStep {...step('03-learn', 'grid')}>
           <SoaGroup {...G('learn')} whyLabel={chrome.whyLabel} name="learn" hideLegend>
             <SoaField {...f('assignment.learned', 'textarea', { rows: 5 })} />
-            <SoaField {...f('assignment.assumption', 'textarea', { rows: 3 })} />
-            <SoaField {...f('assignment.nextTest', 'textarea', { rows: 3 })} />
+            <SoaField {...f('assignment.nextTest', 'textarea', { rows: 4 })} />
           </SoaGroup>
           <div class="soa-summary" data-soa-view="summary">
             <h3 class="soa-summary-title">{summaryCopy.title}</h3>
@@ -714,14 +713,12 @@ const helloGreeting = V(hello.greeting);
         </SoaStep>
 
         <!-- 04: why School of ODD -->
-        <SoaStep {...step('04', 'ink')}>
-          <SoaGroup {...G('why04')} whyLabel={chrome.whyLabel} name="why" hideLegend>
-            <SoaField {...f('why.holdingBack', 'textarea', { rows: 4 })} />
-            <SoaField {...f('why.worthIt', 'textarea', { rows: 4 })} />
-            <SoaField {...f('why.tried', 'textarea', { rows: 4 })} />
-            <SoaField {...f('why.willingToChange', 'textarea', { rows: 4 })} />
-            <SoaField {...f('why.teachOthers', 'textarea', { rows: 4 })} />
-            <SoaField {...f('why.giveUp', 'textarea', { rows: 4 })} />
+        <SoaStep {...step('04', 'ink')} intro={V((S('04').intro ?? []).slice(0, 1))}>
+          <ol class="soa-video-questions">
+            {(S('04').intro ?? []).slice(1).map((question) => <li>{V(question)}</li>)}
+          </ol>
+          <SoaGroup {...G('why04')} why={undefined} whyLabel={chrome.whyLabel} name="why" hideLegend>
+            <SoaField {...f('why.videoLink', 'url')} />
           </SoaGroup>
         </SoaStep>
 

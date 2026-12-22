@@ -22,7 +22,7 @@ const customers = (names: string[]) =>
     whyGood: sentence('They buy this kind of work.'),
     offer: sentence('A two-week pilot.'),
     role: 'Head of something',
-    whyNow: sentence('They are planning next season.'),
+    whyNow: '',
   }));
 
 function build(over: (app: SooApplication) => void): SooApplication {
@@ -43,21 +43,21 @@ function build(over: (app: SooApplication) => void): SooApplication {
         what: sentence('It was a thing.'),
         contribution: sentence('Everything.'),
         result: sentence('People came.'),
-        whyItMatters: sentence('It was new.'),
+        whyItMatters: '',
       },
     ],
     madeItHappen: sentence('Nobody asked us to.'),
     unusuallyGood: sentence('We finish.'),
-    changedMind: sentence('A client did.'),
-    changedMindWhy: sentence('We showed them.'),
-    changedMindAfter: sentence('They came back.'),
+    changedMind: sentence('A client did, we showed them and they came back.'),
+    changedMindWhy: '',
+    changedMindAfter: '',
   };
   app.assignment.offer = {
     what: 'A small thing',
     value: sentence('It saves time.'),
     who: 'Small teams',
     price: 'A fixed fee',
-    whyYou: sentence('We have done it before.'),
+    whyYou: '',
   };
   app.assignment.pickedCustomerId = 'c2';
   app.assignment.message = sentence('Hello, a short note.');
@@ -71,13 +71,14 @@ function build(over: (app: SooApplication) => void): SooApplication {
     },
   ];
   app.assignment.learned = sentence('Replies come on Tuesdays.');
-  app.assignment.assumption = sentence('Price is the problem.');
+  app.assignment.assumption = '';
   app.assignment.nextTest = sentence('Try a lower price.');
   app.why = {
     holdingBack: sentence('Time.'),
     worthIt: sentence('Yes.'),
-    tried: sentence('A lot.'),
-    willingToChange: sentence('Anything.'),
+    videoLink: 'https://example.com/video',
+    tried: '',
+    willingToChange: '',
     teachOthers: sentence('Gladly.'),
     giveUp: sentence('Nothing yet.'),
   };
@@ -104,20 +105,14 @@ export const musician = (): SooApplication =>
       status: 'not-registered',
       teamSize: '1',
       businessModel: ['workshops-teaching'],
-      stage: 'exploring',
+      stage: 'ready-to-test',
       revenue: 'none',
       payingCustomers: '0',
     };
-    a.assignment.customers = customers([
-      'Alpha Hall',
-      'Beta Radio',
-      'Gamma Bar',
-      'Delta Hotel',
-      'Epsilon Labs',
-    ]);
+    a.assignment.customers = customers(['Alpha Hall', 'Beta Radio']);
   });
 
-/** A small studio, limited company, team of three. */
+/** A small studio, limited company, team of three. Five customers: a draft from before two were enough. */
 export const studio = (): SooApplication =>
   build((a) => {
     a.personal = {
@@ -143,7 +138,7 @@ export const studio = (): SooApplication =>
         { name: 'Aino Tuottaja', role: 'Producer' },
       ],
       businessModel: ['client-projects', 'retainers'],
-      stage: 'steady',
+      stage: 'growing',
       revenue: '50k-150k',
       payingCustomers: '6-20',
     };
@@ -176,15 +171,9 @@ export const soloTrader = (): SooApplication =>
       yearEstablished: '2021',
       teamSize: '1',
       businessModel: ['client-projects', 'products'],
-      stage: 'established-new-b2b',
+      stage: 'new-markets',
       revenue: '10k-50k',
       payingCustomers: '1-5',
     };
-    a.assignment.customers = customers([
-      'Kilo Kitchens',
-      'Lima Lines',
-      'Mike Metals',
-      'November News',
-      'Oscar Outdoors',
-    ]);
+    a.assignment.customers = customers(['Kilo Kitchens', 'Lima Lines', 'Mike Metals']);
   });

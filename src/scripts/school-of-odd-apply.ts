@@ -157,6 +157,52 @@ const newId = (): string => {
   }
 };
 
+/**
+ * Answers given to version 1's questions, moved to where version 2 asks for
+ * them (2026-12-21), so a draft from before the shorter form loses nothing and
+ * every answer stays on screen and editable. Text is joined, never cut: an
+ * answer that now runs over its limit says so and the person trims it.
+ */
+function migrate(app: SooApplication): SooApplication {
+  const join = (sep: string, ...parts: string[]): string =>
+    parts
+      .map((t) => t.trim())
+      .filter(Boolean)
+      .join(sep);
+  const p = app.personal;
+  const links = [p.linkedin, p.instagram].filter((l) => l && !p.otherLinks.includes(l));
+  if (links.length) p.otherLinks = join('\n', p.otherLinks, ...links);
+  p.linkedin = '';
+  p.instagram = '';
+  const b = app.business;
+  // 'Exploring an idea' is no longer offered: asked again rather than guessed.
+  if (b.stage === 'exploring') b.stage = '';
+  const w = app.work;
+  w.samples.forEach((x) => {
+    x.what = join('\n\n', x.what, x.whyItMatters);
+    x.whyItMatters = '';
+  });
+  w.changedMind = join('\n\n', w.changedMind, w.changedMindWhy, w.changedMindAfter);
+  w.changedMindWhy = '';
+  w.changedMindAfter = '';
+  const a = app.assignment;
+  a.offer.value = join('\n\n', a.offer.value, a.offer.whyYou);
+  a.offer.whyYou = '';
+  a.customers.forEach((c) => {
+    c.whyGood = join('\n\n', c.whyGood, c.whyNow);
+    c.whyNow = '';
+  });
+  a.nextTest = join('\n\n', a.assumption, a.nextTest);
+  a.assumption = '';
+  const y = app.why;
+  y.holdingBack = join('\n\n', y.holdingBack, y.tried);
+  y.tried = '';
+  y.worthIt = join('\n\n', y.worthIt, y.willingToChange);
+  y.willingToChange = '';
+  return app;
+}
+const load = (raw: unknown): SooApplication => migrate(normalizeApplication(raw));
+
 const BLANK_ITEM: Record<string, () => Loose> = {
   'business.teamMembers': () => ({ name: '', role: '' }),
   'work.samples': () => ({
@@ -268,7 +314,7 @@ function boot(root: HTMLElement, copy: Copy): void {
     if (saved && saved.v === 1 && saved.app) {
       state = {
         v: 1,
-        app: normalizeApplication(saved.app),
+        app: load(saved.app),
         step: typeof saved.step === 'string' ? saved.step : 'cover',
         server: saved.server?.id && saved.server?.token ? saved.server : undefined,
         begun: saved.begun === true || Boolean(saved.server?.id && saved.server?.token),
@@ -640,8 +686,11 @@ function boot(root: HTMLElement, copy: Copy): void {
   function addItem(rep: HTMLElement): void {
     const path = rep.dataset.soaRepeat as string;
     const list = listOf(rep);
-    const max =
-      (MAX_ITEMS as Record<string, number>)[path.split('.')[1] ?? ''] ?? Number(rep.dataset.soaMax);
+    // The smaller of the stored ceiling and what the form offers to add (ADD_LIMIT).
+    const max = Math.min(
+      (MAX_ITEMS as Record<string, number>)[path.split('.')[1] ?? ''] ?? Infinity,
+      Number(rep.dataset.soaMax) || Infinity,
+    );
     if (list.length >= max) return;
     list.push((BLANK_ITEM[path] ?? (() => ({})))());
     const flags = openFlags(path, list.length);
@@ -1159,6 +1208,7 @@ function boot(root: HTMLElement, copy: Copy): void {
     for (const k of [
       'holdingBack',
       'worthIt',
+      'videoLink',
       'tried',
       'willingToChange',
       'teachOthers',
@@ -1704,7 +1754,7 @@ function boot(root: HTMLElement, copy: Copy): void {
     if (!saved || saved.v !== 1 || !saved.app || Number(saved.updatedAt) <= state.updatedAt) return;
     window.clearTimeout(persistTimer);
     persistTimer = 0;
-    state.app = normalizeApplication(saved.app);
+    state.app = load(saved.app);
     if (saved.server?.id && saved.server?.token) state.server = saved.server;
     state.begun = state.begun === true || saved.begun === true;
     state.pending = saved.pending === true;
@@ -1729,7 +1779,7 @@ function boot(root: HTMLElement, copy: Copy): void {
     if (!server) return;
     const r = await call('GET', `/drafts/${server.id}`, undefined, bearer(server.token));
     if (r.status !== 200 || !r.data?.application) return;
-    state.app = normalizeApplication(r.data.application);
+    state.app = load(r.data.application);
     server.rev = Number(r.data.rev) || server.rev;
     state.pending = false;
     lastSaved = JSON.stringify([state.app, current]);
@@ -1757,7 +1807,7 @@ function boot(root: HTMLElement, copy: Copy): void {
       updateStatus();
       return;
     }
-    const incoming = normalizeApplication(r.data.application);
+    const incoming = load(r.data.application);
     const differs = JSON.stringify(normalizeApplication(state.app)) !== JSON.stringify(incoming);
     if (
       hasAnswers() &&
@@ -1909,6 +1959,9 @@ function boot(root: HTMLElement, copy: Copy): void {
     const el = e.target;
     if (!isControl(el) || !el.name) return;
     readControl(el);
+    // Applying alone, the team is one person: not asked, just recorded.
+    if (el.name === 'business.applyingAs')
+      state.app.business.teamSize = el.value === 'individual' ? '1' : '';
     clearError(el.closest<HTMLElement>('[data-soa-field]'));
     if (el.closest('.soa-field')?.querySelector('[data-soa-count]'))
       updateCounters(el.closest('.soa-field') as HTMLElement);

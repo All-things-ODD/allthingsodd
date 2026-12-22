@@ -45,13 +45,17 @@
     "In person / In English"
   ],
   "brief": {
-    "lines": ["Make a living", "doing", "what you love."],
+    "lines": [
+      "Make a living",
+      "doing",
+      "what you love."
+    ],
     "accent": 1,
     "sub": "Turn your creative expertise into products and services companies want to buy. Spend 12 weeks building your business alongside 24 other creative professionals at ODDspace."
   },
   "why": {
     "label": "Creative & cultural professionals",
-    "heading": "Who else could you work for?",
+    "heading": "Who else could you work with?",
     "lines": [
       "We bring together creative and cultural professionals from different disciplines who want to build or grow a business selling to companies.",
       "You’ve already worked professionally in your field. Bring a concrete opportunity you’re ready to take to market – a new offering, a better service or a new type of client."
@@ -100,13 +104,12 @@
     ]
   },
   "backers": {
-    "heading": "Behind School of ODD",
+    "heading": "Finland has no shortage of creative talent. We want more of it to find its way into business, creating sustainable livelihoods for creatives and new value for companies.",
     "funders": {
-      "label": "Supported by",
+      "label": "Funded by",
       "items": [
         {
-          "name": "City of Helsinki",
-          "line": "Funded by the City of Helsinki."
+          "name": "City of Helsinki"
         },
         {
           "name": "Yksityisyrittäjäin Säätiö",
@@ -121,10 +124,6 @@
       "line": "Make ODDspace your creative home for the spring. Workspace membership is included, so you can work on your own projects and collaborate between sessions.",
       "photos": [
         {
-          "image": "../../assets/oddspace/auditorium-tiered.jpg",
-          "alt": "The tiered auditorium at ODDspace in Vallila"
-        },
-        {
           "image": "../../assets/oddspace/gallery-circle.jpg",
           "alt": "A large circle of people seated on sofas and chairs in the Gallery"
         },
@@ -133,16 +132,12 @@
           "alt": "The audio and podcast studio at ODDspace, with recording equipment and a blue curtain backdrop"
         },
         {
-          "image": "../../assets/oddspace/opening-table-conversation.jpg",
-          "alt": "Guests talking around a table at the ODDspace opening"
+          "image": "../../assets/oddspace/auditorium-tiered.jpg",
+          "alt": "The tiered auditorium at ODDspace in Vallila"
         },
         {
           "image": "../../assets/oddspace/coworking-desks.jpg",
           "alt": "Standing desks and workstations in the ODDspace co-working area"
-        },
-        {
-          "image": "../../assets/oddspace/gallery-floor.jpg",
-          "alt": "The raised, curved gallery and event floor at ODDspace"
         }
       ]
     },
@@ -183,31 +178,43 @@
     "heading": "What you gain",
     "items": [
       {
-        "big": ["Work on", "your terms"],
+        "big": [
+          "Work on",
+          "your terms"
+        ],
         "label": "Your offer",
-        "line": "Build an offer companies can buy. Work out what to deliver, what to charge and which creative decisions stay yours."
+        "line": "Shape an offer companies can buy. Set your price and creative terms."
       },
       {
-        "big": ["Reach new", "clients"],
+        "big": [
+          "Reach new",
+          "clients"
+        ],
         "label": "New markets",
-        "line": "Explore new markets for your expertise. Find the people who commission creative work, approach them and learn from real conversations."
+        "line": "Find new markets and reach the people who commission creative work."
       },
       {
-        "big": ["More time", "to create"],
+        "big": [
+          "More time",
+          "to create"
+        ],
         "label": "AI tools",
-        "line": "Use AI for client research, proposals and follow-ups, leaving more time for your craft."
+        "line": "Learn to leverage AI for research, proposals and follow-ups. Make more time to create."
       },
       {
-        "big": ["Work for yourself.", "Together."],
+        "big": [
+          "Better",
+          "together"
+        ],
         "label": "Community",
-        "line": "Work alongside 24 creative professionals from different fields. Share what you learn, exchange ideas and find people you might work with long after the residency."
+        "line": "Build alongside a group of creative peers. Exchange ideas and find collaborators."
       }
     ],
     "cta": {
       "line": "Apply by {deadline}",
       "lead": "Your application",
-      "blurb": "Bring one business opportunity. Find five potential clients, draft a pitch and take one real step to test your idea.",
-      "note": "Set aside 90–150 minutes, plus time for a real-world test if needed. Save and return whenever you like.",
+      "blurb": "Tell us about your creative work and the business opportunity you want to pursue.",
+      "note": "Set aside 90 minutes, plus time for a real-world test if needed. Save and return whenever you like.",
       "label": "Apply now"
     },
     "week": "Week",
@@ -218,11 +225,11 @@
   },
   "faq": {
     "label": "Questions",
-    "heading": "Before you apply.",
+    "heading": "Before you apply",
     "items": [
       {
         "q": "What is a creative business residency?",
-        "a": "Part business accelerator, part creative residency. Spend the spring working on your own business at ODDspace with 24 other creative professionals. Every week includes a workshop and a guest masterclass. The focus is selling creative expertise to companies."
+        "a": "Part business accelerator, part creative residency. Spend the spring working on your own business alongside a group of creative peers at ODDspace. Every week includes a workshop and a guest masterclass focused on selling creative expertise to companies."
       },
       {
         "q": "Am I ready for this?",
@@ -234,23 +241,27 @@
       },
       {
         "q": "Can I apply as a freelancer or a team?",
-        "a": "Yes. Freelancers and studios are welcome. No registered company or previous B2B client is needed. Teams choose one person to apply and attend throughout."
+        "a": "Yes, both freelancers and studios are welcome. We primarily look for people already running a registered business, including sole traders. If you have professional experience and an exceptional B2B opportunity but aren’t registered yet, you can still apply. Previous B2B customers aren’t required. Teams normally choose one person to apply and attend throughout."
       },
       {
         "q": "What does it cost?",
-        "a": "There’s no participation fee and ODD takes no equity. The programme is funded by the City of Helsinki, and your workspace membership at ODDspace is included for the spring."
+        "a": "There’s no participation fee and ODD takes no equity. The programme is funded by the City of Helsinki and Yksityisyrittäjäin Säätiö. Your ODDspace membership for the spring is included."
       },
       {
         "q": "When does it run and in what language?",
         "a": "We plan to start with an introduction week on 1–5 March 2027. The 12 core weeks run from 8 March to 28 May, followed by a wrap-up week from 31 May to 4 June. All sessions are in English."
       },
       {
-        "q": "How much time do I need?",
-        "a": "Four hours of in-person sessions per week, on Tuesdays and Thursdays from 15:00 to 17:00. Both sessions are required. How much time you spend between sessions depends on your business goals."
+        "q": "What’s the time commitment?",
+        "a": "Four hours of in-person sessions per week: Tuesdays and Thursdays, 15:00–17:00. That’s only the beginning. Make time between sessions to test your offer, approach clients and build your business. Be ready to challenge yourself; a full-time job elsewhere may make it difficult to commit properly."
+      },
+      {
+        "q": "Where does the programme take place?",
+        "a": "At ODDspace in Vallila, Helsinki. You need to be able to attend in person. Your workspace membership is included for the spring, so you can also use ODDspace to work on your business between sessions."
       },
       {
         "q": "What will I leave with?",
-        "a": "A clearer offer, a pricing approach, a pitch you’ve tried with potential clients and a plan for what to do next. You’ll know which opportunities are worth pursuing, even if a sale takes longer than the programme."
+        "a": "A clearer offer, pricing, a pitch you’ve tested with potential clients and a plan to keep building independently. You’ll know which opportunities are worth pursuing, even if a sale takes longer than the programme. You’ll also have new creative peers to turn to as you continue."
       },
       {
         "q": "Will ODD introduce me to clients?",
@@ -258,11 +269,11 @@
       },
       {
         "q": "How will we use AI?",
-        "a": "Use AI to research potential clients, turn notes into proposals and keep track of follow-ups. The point is to spend less time on admin and more time on your creative work."
+        "a": "Learn to leverage AI for client research, proposals and follow-ups. The point is to spend less time on admin and more time on your creative work."
       },
       {
         "q": "What’s in the application?",
-        "a": "Show us your work, research five organisations that could buy your offer and draft a message to one. Describe at least one real step you’ve taken to test the opportunity, before or during the application. No reply or sale is required, and we won’t send your draft. Set aside 90–150 minutes, plus time for a test if needed. You can save and return."
+        "a": "Show us your creative work and one concrete business opportunity. Research two potential clients, draft a message to one and describe a real step you’ve taken to test your offer. Record a two-minute video answering two questions about your motivation and initiative. Set aside 90 minutes, plus time for a test if needed. You can save and return."
       },
       {
         "q": "How do you select participants?",
@@ -270,11 +281,11 @@
       },
       {
         "q": "When will I hear back?",
-        "a": "Apply by {deadline}. We’ll email you with a decision by the end of February 2027."
+        "a": "Apply by {deadline}. We’ll email you with a decision during February 2027."
       },
       {
-        "q": "Will I end up on Instagram?",
-        "a": "Only with your permission. We document the programme and ask before sharing anything about you publicly."
+        "q": "What does building in public mean?",
+        "a": "Make your work visible as you build. Sharing your progress can open conversations with potential clients and collaborators. We document the programme and share participant stories with your permission. You decide what can be published."
       }
     ],
     "more": {
@@ -290,7 +301,7 @@
       "label": "ODDspace",
       "href": "/oddspace/"
     },
-    "heading": "See you in Vallila.",
+    "heading": "See you in Vallila",
     "signup": {
       "label": "Apply",
       "href": "/school-of-odd/apply/"
@@ -342,7 +353,8 @@
     "⚑ The ticker says Mar–May 2027, Aki’s schedule (intro week 1–5.3, programme 8.3–28.5, wrap-up 31.5–4.6). The run book’s 26.2 kick-off conflicts with it. Group size 25, decided by Aki 19.12.",
     "⚑ The red is page-only (#e5341b), not a site token: the site accent, heat, is a muted ember.",
     "⚑ The building is the City of Helsinki 2024 3D city model (CC BY 4.0), cropped to the block and served from this site. The door and its sign are drawn on top of the scan. The credit wording is ours, not an official line from the City: check before launch.",
-    "⚑ 21.12.2026: the guest and host portraits are hidden pending the full guest lineup. The programme’s four phases are focus areas; actual commercial work starts in week one."
+    "⚑ 21.12.2026: the guest and host portraits are hidden pending the full guest lineup. The programme’s four phases are focus areas; actual commercial work starts in week one.",
+    "⚑ 22.12.2026: Update after applicant-perspective feedback: clarify eligibility, commitment and public sharing; add School of ODD’s own mission under funders, without claiming their individual funding motives. Keep the hero, original design, and provisional programme dates."
   ],
   "hud": {
     "scroll": "Scroll",
@@ -357,15 +369,15 @@
   "timeline": {
     "heading": "Your spring at ODDspace",
     "intro": "Introduction week",
-    "start": "Meet the other 24 participants and set a commercial goal based on where your business is today.",
+    "start": "Meet your cohort and set your own commercial goal.",
     "outro": "Wrap-up week",
-    "end": "Show what you tried, share what surprised you and celebrate with the people who helped you get here.",
-    "rhythm": "One workshop and one guest masterclass each week. Work on your own business, with real customer conversations from week one. The four phases are focus areas, not a rigid path.",
-    "hint": "Pick a week to see a sample assignment",
+    "end": "Share what you’ve learnt, celebrate and plan how to keep building your business after the residency.",
+    "rhythm": "One workshop and one guest masterclass each week. Work on your own business and talk to potential clients from week one.",
+    "hint": "Explore each phase for sample assignments.",
     "run": "12 weeks / 4 phases",
     "modules": [
       {
-        "title": "Find your buyers",
+        "title": "Find your market",
         "weeks": [
           {
             "title": "Choose your opportunity",
@@ -383,10 +395,10 @@
         "dates": "8–26 March"
       },
       {
-        "title": "Price the work",
+        "title": "Shape your offer",
         "weeks": [
           {
-            "title": "Draw the line",
+            "title": "Define your offer",
             "task": "Define what you’ll deliver, what’s included, where revisions end and which creative decisions stay yours."
           },
           {
@@ -401,7 +413,7 @@
         "dates": "29 March – 16 April"
       },
       {
-        "title": "Make your pitch",
+        "title": "Go to market",
         "weeks": [
           {
             "title": "Show the work",
@@ -412,26 +424,26 @@
             "task": "Review what you’ve learned from outreach so far. Use AI to research a new potential client. Check the facts and send a personal message."
           },
           {
-            "title": "Talk it through",
+            "title": "Learn to pitch",
             "task": "Rehearse a client conversation with a peer. Use the questions that came up to sharpen your proposal."
           }
         ],
         "dates": "19 April – 7 May"
       },
       {
-        "title": "Follow up",
+        "title": "Build momentum",
         "weeks": [
           {
-            "title": "Read the room",
-            "task": "Look back at your client conversations. What signals interest? What would you change, stop offering or test next?"
+            "title": "Review what works",
+            "task": "Review the response to your offer. Decide which customers, needs and messages are worth pursuing, and what you should change."
           },
           {
-            "title": "Keep in touch",
-            "task": "Build a routine for busy weeks. Try using AI to turn your own meeting notes into a list of people to follow up with."
+            "title": "Build a routine",
+            "task": "Create a repeatable routine for finding prospects, reaching out and following up, even when your creative projects get busy."
           },
           {
-            "title": "What’s next?",
-            "task": "Share what you’ve learnt and how your offer has evolved. Choose which clients to approach next."
+            "title": "Plan your next steps",
+            "task": "Set your commercial priorities for the next three months. Leave with an offer to test, a pipeline to develop and a plan you can follow independently."
           }
         ],
         "dates": "10–28 May"
@@ -445,16 +457,16 @@
     "heading": "Think like an artist. Build like an entrepreneur.",
     "items": [
       {
-        "title": "Learn by doing",
-        "line": "Work on your own business, not case studies. Test ideas with potential clients from the start."
+        "title": "Experiment before you commit",
+        "line": "Treat your ideas as hypotheses. Test them with real buyers, notice what works and change direction when the evidence tells you to."
       },
       {
-        "title": "Automate while exploring",
-        "line": "Use AI to research, experiment and streamline the commercial work without losing your creative voice."
+        "title": "Make the work visible",
+        "line": "Share what you’re building, ask for feedback and learn from other disciplines. Progress matters more than a perfect first attempt."
       },
       {
-        "title": "Create across disciplines",
-        "line": "Share experiments and ideas with 24 creative peers who see things differently."
+        "title": "Keep your creative voice",
+        "line": "Commercial thinking should make your work more sustainable, not make it look like everyone else’s."
       }
     ]
   }

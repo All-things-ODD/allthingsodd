@@ -9,7 +9,7 @@ interface Props {
     sell: string;
     to: string;
     for: string;
-    because: string;
+    because?: string;
     stamp: string;
     note: string;
     empty: Record<string, string>;
@@ -38,8 +38,6 @@ const e = card.empty;
     {card.for}
     <span {...slot('price', e.price ?? '')}>{e.price}</span>.
     <span {...slot('value', e.value ?? '')}>{e.value}</span>.
-    {card.because}
-    <span {...slot('whyYou', e.whyYou ?? '')}>{e.whyYou}</span>.
   </p>
   {
     !mini && (

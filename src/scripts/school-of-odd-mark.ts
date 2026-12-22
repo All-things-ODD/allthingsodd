@@ -1,7 +1,7 @@
 /*
   School of ODD: the wordmark in the hero, as a piece that never sits still.
 
-  Eleven solid Forta letters on a transparent canvas over the film, standing
+  Solid Forta letters and the official ODD mark on a transparent canvas over the film, standing
   on the horizon of a red wireframe floor that rolls towards you. They move
   through a loop of looks (plain, chrome wave, long bars, a roll, blueprint
   edges, let go), one letter after the other, on springs. The light, the
@@ -17,6 +17,7 @@ import {
   BufferGeometry,
   Color,
   EdgesGeometry,
+  ExtrudeGeometry,
   Float32BufferAttribute,
   Group,
   IcosahedronGeometry,
@@ -35,6 +36,8 @@ import {
   WebGLRenderer,
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
+import oddMark from '../assets/logos/odd-mark.svg?raw';
 import { lean, touch } from './school-of-odd-lean';
 import { setLine } from './school-of-odd-type';
 
@@ -285,12 +288,34 @@ export function mountMark(
   const faces = [face(PAPER), face(RED)];
   const edges = [edge(PAPER), edge(RED)];
 
-  // Letters, word by word. The middle word is the red one.
+  // The official joined ODD silhouette is one solid, not three letters.
   const group = new Group();
   scene.add(group);
-  const line = setLine(name, 1, 0.16, 0.022);
+  // Match Forta's cap height and preserve the proportions of the brand asset.
+  // Extrude the actual SVG silhouette; rotate the SVG's downward y axis
+  // into the scene instead of mirroring the mesh's face winding.
+  const markHeight = 137.892;
+  const markScale = 1.05 / markHeight;
+  const markWidth = 434.41 * markScale;
+  const depth = 0.16;
+  const bevel = 0.022;
+  const shapes = new SVGLoader().parse(oddMark).paths.flatMap((path) =>
+    SVGLoader.createShapes(path),
+  );
+  const geometry = new ExtrudeGeometry(shapes, {
+    depth: depth / markScale,
+    curveSegments: 10,
+    bevelEnabled: true,
+    bevelThickness: bevel / markScale,
+    bevelSize: bevel / markScale,
+    bevelSegments: 3,
+  });
+  geometry.scale(markScale, markScale, markScale);
+  geometry.rotateX(Math.PI);
+  geometry.translate(-markWidth / 2, 1.05 / 2, depth / 2);
+  const line = setLine(name, 1, depth, bevel, { word: 'ODD', geometry, width: markWidth });
   const pieces: Piece[] = line.letters.map((letter, i) => {
-    const tone = line.widths.length === 3 && letter.word === 1 ? 1 : 0;
+    const tone = letter.geometry === geometry ? 1 : 0;
     const mesh = new Mesh(letter.geometry, faces[tone]);
     mesh.add(new LineSegments(new EdgesGeometry(letter.geometry, 35), edges[tone]));
     mesh.visible = false;
