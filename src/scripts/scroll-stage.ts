@@ -10,7 +10,15 @@
   Films follow autoplay-video.ts's rule: the poster is the truth until
   playback is proven, reduced motion never loads a film, Data Saver neither.
   Reduced motion also turns the wipe into a cut at the halfway point.
+
+  2026-12-22: where WebGL2 runs, stage-gl.ts draws the pictures instead (the
+  next film opens inside the ODD mark) and the layers are only its sources.
+  The address follows the panel (/#oddference opens the homepage there), a
+  scroll left halfway settles on the nearest panel, and the first visit in a
+  tab opens from Ink through the mark.
 */
+import { LEAVE_MS, handOffPicture, plainClick } from './stage-leave';
+import { createStageGL, drawable, type Shot } from './stage-gl';
 
 const stage = document.querySelector<HTMLElement>('[data-stage]');
 
@@ -19,7 +27,6 @@ if (stage) {
   root.classList.add('stage-js');
 
   const layers = [...stage.querySelectorAll<HTMLElement>('[data-layer]')];
-  const media = layers.map((l) => l.querySelector<HTMLElement>('[data-media]'));
   const caps = [...stage.querySelectorAll<HTMLElement>('[data-cap]')];
   const jumps = [...stage.querySelectorAll<HTMLButtonElement>('[data-jump]')];
   const count = stage.querySelector<HTMLElement>('[data-count]');
@@ -29,6 +36,7 @@ if (stage) {
   // counter only know the real panels.
   const loop = stage.hasAttribute('data-loop');
   const real = loop ? n - 1 : n;
+  const ids = (stage.dataset.ids ?? '').split(' ');
 
   const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
   const TALL = window.matchMedia('(max-aspect-ratio: 4/5)');
@@ -49,13 +57,66 @@ if (stage) {
   const step = () => stage.getBoundingClientRect().height / n;
   const progress = () => clamp((navH() - stage.getBoundingClientRect().top) / step(), 0, n - 1);
 
+  // ---- pictures drawn by WebGL. The copy at the end of the loop has no film
+  // of its own there: it is the first panel's, so the join cannot show.
+  const canvas = stage.querySelector<HTMLCanvasElement>('[data-stage-canvas]');
+  let gl = canvas && !REDUCED.matches ? createStageGL(canvas) : null;
+  const src = (i: number) => (gl && loop && i === n - 1 ? 0 : i);
+  const posters = layers.map((l) => l.querySelector<HTMLImageElement>('.stage-poster')!);
+  if (gl) posters.forEach((img) => (img.loading = 'eager'));
+
+  // Panels without a film: their photographs take turns, each one slowly
+  // coming closer, fetched when the panel is next.
+  const HOLD = 2600;
+  const FADE = 900;
+  const reels = layers.map((l) => JSON.parse(l.dataset.reel ?? '[]') as string[]);
+  const reelImages: HTMLImageElement[][] = reels.map(() => []);
+  const loadReel = (i: number) => {
+    if (reelImages[i].length || !reels[i].length || saveData) return;
+    reelImages[i] = reels[i].map((url) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = url;
+      return img;
+    });
+  };
+  /** The photograph on screen now, as its place in the reel. */
+  const reelAt = (now: number, len: number) => {
+    const k = now / HOLD;
+    const mix = clamp((k % 1) * (HOLD / FADE) - (HOLD / FADE - 1), 0, 1);
+    return { from: Math.floor(k) % len, to: (Math.floor(k) + 1) % len, mix, age: k % 1 };
+  };
+  const shotOf = (panel: number, now: number): Shot | null => {
+    const i = src(panel);
+    const film = videos[i];
+    if (film && film.currentTime > 0 && drawable(film))
+      return { from: film, to: film, mix: 0, fromZoom: 1, toZoom: 1 };
+    const photos = reelImages[i];
+    if (photos.length > 1 && photos.every(drawable)) {
+      const at = reelAt(now, photos.length);
+      const fade = FADE / HOLD;
+      return {
+        from: photos[at.from],
+        to: photos[at.to],
+        mix: at.mix,
+        fromZoom: 1 + 0.07 * (at.age + fade),
+        toZoom: 1 + 0.07 * Math.max(0, at.age - 1 + fade),
+      };
+    }
+    const still = posters[i];
+    return drawable(still) ? { from: still, to: still, mix: 0, fromZoom: 1, toZoom: 1 } : null;
+  };
+
   // ---- films
-  const load = (i: number) => {
+  const load = (panel: number) => {
+    if (panel >= n) return;
+    const i = src(panel);
+    loadReel(i);
     const v = videos[i];
     if (!v || v.src || !filmsAllowed()) return;
-    const src = (TALL.matches && v.dataset.srcMobile) || v.dataset.src;
-    if (!src) return;
-    v.src = src;
+    const url = (TALL.matches && v.dataset.srcMobile) || v.dataset.src;
+    if (!url) return;
+    v.src = url;
     v.preload = 'auto';
     v.addEventListener(
       'timeupdate',
@@ -103,11 +164,22 @@ if (stage) {
 
     caps.forEach((cap, i) => {
       const d = p - i;
-      const a = Math.abs(d) < 1 ? 1 : 0;
+      const a = clamp(1 - (Math.abs(d) - 0.06) / 0.3, 0, 1);
       cap.style.setProperty('--d', reduced ? '0' : String(d));
+      cap.style.setProperty('--sg', d < 0 ? '-1' : '1');
       cap.style.setProperty('--a', String(reduced ? (Math.abs(d) < 0.5 ? 1 : 0) : a));
       cap.style.setProperty('--v', a > 0.01 ? 'visible' : 'hidden');
       cap.style.setProperty('--pe', Math.abs(d) < 0.5 ? 'auto' : 'none');
+    });
+
+    // The strike in the index slides off one name as it reaches the next.
+    jumps.forEach((b, i) => {
+      const d = i === 0 && loop && p > n - 2 ? p - (n - 1) : p - i;
+      b.style.setProperty(
+        '--on',
+        String(reduced ? Number(Math.abs(d) < 0.5) : clamp(1 - Math.abs(d) * 1.6, 0, 1)),
+      );
+      b.style.setProperty('--from', d < 0 ? '0%' : '100%');
     });
 
     const active = Math.round(p);
@@ -124,7 +196,7 @@ if (stage) {
       if (filmsAllowed()) load(active + 1);
     }
 
-    const playing = new Set([Math.floor(p), Math.ceil(p)]);
+    const playing = new Set([src(Math.floor(p)), src(Math.ceil(p))]);
     setPlaying(playing);
 
     if (loop) wrap();
@@ -140,7 +212,7 @@ if (stage) {
     if (scrollY < end - 0.5) return;
     const first = videos[0];
     const copy = videos[n - 1];
-    if (first && copy && copy.src) {
+    if (!gl && first && copy && copy.src) {
       if (!first.src) load(0);
       try {
         first.currentTime = copy.currentTime;
@@ -150,6 +222,7 @@ if (stage) {
     }
     stopGlide();
     const start = r.top + scrollY - navH();
+    lastY -= end - start;
     // A wheel glide in flight moves with the page, so the flick carries on.
     wheelPos += start - end;
     wheelGoal += start - end;
@@ -194,7 +267,15 @@ if (stage) {
         if (!wheeling) wheelPos = wheelGoal = scrollY;
         const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1;
         const max = document.documentElement.scrollHeight - innerHeight;
-        wheelGoal = Math.min(max, Math.max(0, wheelGoal + e.deltaY * unit));
+        wheelGoal += e.deltaY * unit;
+        if (wheelGoal < 0 && e.deltaY < 0) {
+          // Up from the top is the end of the loop: same picture, other end.
+          const span = (n - 1) * step();
+          wheelGoal += span;
+          wheelPos = Math.min(wheelPos + span, span - 1);
+          lastY += span;
+        }
+        wheelGoal = Math.min(max, Math.max(0, wheelGoal));
         wheeling ||= requestAnimationFrame(wheelFrame);
       },
       { passive: false },
@@ -208,6 +289,7 @@ if (stage) {
   };
 
   addEventListener('scroll', request, { passive: true });
+  addEventListener('scroll', () => settle(), { passive: true });
   addEventListener('resize', request);
   document.addEventListener('visibilitychange', request);
   REDUCED.addEventListener('change', request);
@@ -248,63 +330,157 @@ if (stage) {
     glide(top);
   };
   jumps.forEach((b, i) => b.addEventListener('click', () => go(i)));
+  addEventListener('keydown', (e) => {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (document.body.classList.contains('menu-open')) return;
+    const by = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key];
+    if (!by || (e.target as Element).closest?.('input, textarea, select, [role="dialog"]')) return;
+    e.preventDefault();
+    go(Math.round(progress()) + by);
+  });
 
-  // ---- carry the film into the page it opens (cross-document view
-  // transition; the receiving hero has the same name, see
-  // FullbleedVideoHero.astro). Only the clicked layer carries the name.
-  //
-  // The film does not restart either: the frame on screen and its time are
-  // handed to the next page (sessionStorage 'odd-stage-handoff'), whose hero
-  // paints that frame as its poster and seeks its film to the same moment
-  // (FullbleedVideoHero.astro, autoplay-video.ts). The wordmark and the line
-  // under it fly into the hero's own (hero-logo, hero-title).
-  const NAMED: [string, string][] = [
-    ['[data-media]', 'hero-media'],
-    ['[data-stage-logo]', 'hero-logo'],
-    ['[data-stage-title]', 'hero-title'],
-  ];
-  const handOff = (i: number) => {
-    const v = videos[i];
-    if (!v || !v.src || v.readyState < 2) return;
-    try {
-      const w = Math.min(1600, v.videoWidth);
-      const canvas = document.createElement('canvas');
-      canvas.width = w;
-      canvas.height = Math.round((v.videoHeight / v.videoWidth) * w);
-      canvas.getContext('2d')?.drawImage(v, 0, 0, canvas.width, canvas.height);
-      sessionStorage.setItem(
-        'odd-stage-handoff',
-        JSON.stringify({
-          src: v.dataset.src,
-          t: v.currentTime,
-          at: Date.now(),
-          frame: canvas.toDataURL('image/jpeg', 0.82),
-        }),
-      );
-    } catch {
-      /* storage full or blocked: the next page simply starts from its poster */
-    }
+  // ---- coming to rest. The scroll is free, but the middle of a change has no
+  // words on it, so a scroll left there drifts on to the nearest panel; at
+  // rest the address is that panel's (/#oddference), ready to be shared.
+  let resting = 0;
+  let touching = false;
+  const settle = () => {
+    window.clearTimeout(resting);
+    resting = window.setTimeout(() => {
+      if (touching || leaving) return settle();
+      const p = progress();
+      const at = Math.round(p);
+      if (Math.abs(p - at) > 0.002) return go(at);
+      const id = ids[at % real];
+      if (id && location.hash !== `#${id}`) history.replaceState(history.state, '', `#${id}`);
+    }, 320);
   };
+  addEventListener('touchstart', () => (touching = true), { passive: true });
+  ['touchend', 'touchcancel'].forEach((t) =>
+    addEventListener(t, () => ((touching = false), settle()), { passive: true }),
+  );
+  const fromHash = () => ids.indexOf(location.hash.slice(1));
+  addEventListener('hashchange', () => {
+    if (fromHash() >= 0) go(fromHash());
+  });
+
+  // ---- into the page. The words step aside, the picture on screen and its
+  // time go to the page's hero (stage-leave.ts, stage-handoff.ts), and where
+  // the browser can, the wordmark flies into the hero's own (hero-logo).
+  let leaving = false;
   stage.addEventListener('click', (e) => {
-    const link = (e.target as Element).closest('[data-stage-link]');
-    if (!link) return;
+    const link = (e.target as Element).closest<HTMLAnchorElement>('[data-stage-link]');
+    if (!link || !plainClick(e)) return;
     const i = caps.findIndex((c) => c.contains(link));
     if (i < 0) return;
-    // The copy at the end of the loop hands off as the first panel.
-    const layer = layers[i];
-    const cap = caps[i];
-    for (const [sel, name] of NAMED) {
-      const el = (sel === '[data-media]' ? layer : cap).querySelector<HTMLElement>(sel);
-      if (el) el.style.viewTransitionName = name;
-    }
-    handOff(i);
+    e.preventDefault();
+    if (leaving) return;
+    leaving = true;
+    root.classList.add('is-leaving');
+    cancelAnimationFrame(wheeling);
+    wheeling = 0;
+    go(i);
+    const logo = caps[i].querySelector<HTMLElement>('[data-stage-logo]');
+    if (logo) logo.style.viewTransitionName = 'hero-logo';
+    const t0 = performance.now();
+    const leave = () => {
+      // Not before the change it was clicked in has finished.
+      if (Math.abs(progress() - i) > 0.002 && performance.now() - t0 < 1600) {
+        requestAnimationFrame(leave);
+        return;
+      }
+      const shot = gl && shotOf(i, performance.now());
+      const film = videos[src(i)];
+      if (shot) {
+        const photo = shot.mix > 0.5 ? shot.to : shot.from;
+        handOffPicture(photo, reelImages[src(i)].indexOf(photo as HTMLImageElement));
+      } else if (film) handOffPicture(film);
+      location.href = link.href;
+    };
+    window.setTimeout(leave, LEAVE_MS);
   });
   addEventListener('pageshow', () => {
-    stage
-      .querySelectorAll<HTMLElement>('[style*="view-transition-name"]')
-      .forEach((el) => (el.style.viewTransitionName = ''));
+    leaving = false;
+    root.classList.remove('is-leaving');
+    caps.forEach((c) => {
+      const logo = c.querySelector<HTMLElement>('[data-stage-logo]');
+      if (logo) logo.style.viewTransitionName = '';
+    });
     request();
   });
+
+  // ---- the WebGL frame: runs while the page is visible.
+  let lastY = scrollY;
+  let velocity = 0;
+  const pointer = { x: 0.5, y: 0.5, force: 0 };
+  let opened = !root.classList.contains('stage-intro');
+  let openFrom = 0;
+  if (gl) {
+    if (window.matchMedia('(pointer: fine)').matches)
+      addEventListener(
+        'pointermove',
+        (e) => {
+          pointer.x = e.clientX / innerWidth;
+          pointer.y = e.clientY / innerHeight;
+          pointer.force = Math.min(1, pointer.force + Math.hypot(e.movementX, e.movementY) / 260);
+        },
+        { passive: true },
+      );
+    let before = performance.now();
+    const OPEN = 1700;
+    const paint = (now: number) => {
+      if (!gl) return;
+      if (gl.lost || REDUCED.matches) {
+        // Back to the layers and the CSS wipe.
+        gl = null;
+        root.classList.remove('stage-gl', 'stage-intro');
+        current = -1;
+        request();
+        return;
+      }
+      requestAnimationFrame(paint);
+      const dt = Math.min(0.1, (now - before) / 1000) || 0.016;
+      before = now;
+      const v = clamp((scrollY - lastY) / innerHeight / dt, -3, 3);
+      lastY = scrollY;
+      velocity += (v - velocity) * Math.min(1, dt * 9);
+      pointer.force *= Math.exp(-dt * 2.6);
+
+      const p = progress();
+      const i = Math.min(n - 1, Math.floor(p + 1e-4));
+      const here = shotOf(i, now);
+      const next = i < n - 1 ? shotOf(i + 1, now) : here;
+      if (!here || !next) return;
+      if (!opened) {
+        openFrom ||= now;
+        const k = clamp((now - openFrom) / OPEN, 0, 1);
+        gl.draw({ a: null, b: here, t: ease(k), velocity: 0, pointer });
+        stage.style.setProperty('--scrim', String(clamp(k * 2 - 1, 0, 1)));
+        if (k >= 1) {
+          opened = true;
+          root.classList.remove('stage-intro');
+        }
+      } else {
+        // A little rest at each end, so a panel holds before it gives way.
+        const k = clamp((p - i - 0.05) / 0.9, 0, 1);
+        const t = k * k * (3 - 2 * k);
+        gl.draw({ a: here, b: next, t, velocity, pointer });
+        // The scrim is for the words; it lifts while there are none.
+        stage.style.setProperty('--scrim', String(1 - 0.7 * Math.sin(Math.PI * t)));
+      }
+      root.classList.add('stage-gl');
+    };
+    requestAnimationFrame(paint);
+    try {
+      sessionStorage.setItem('odd-stage-seen', '1');
+    } catch {
+      /* private mode: the opening simply runs again */
+    }
+  } else root.classList.remove('stage-intro');
+
+  // ---- /#oddference opens there, at once.
+  if (fromHash() > 0) scrollTo({ top: fromHash() * step(), behavior: 'instant' });
+  lastY = scrollY;
 
   render();
 }

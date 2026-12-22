@@ -75,7 +75,12 @@ const site = await getEntry('site', 'global');
 const newsletterHref = site?.data.newsletterHref ?? '/';
 ---
 
-<Layout title={page.seo.title} description={page.seo.description} ogImage={page.seo.ogImage}>
+<Layout
+  title={page.seo.title}
+  description={page.seo.description}
+  ogImage={page.seo.ogImage}
+  stagePage="oddference"
+>
   <SubpageFrame slug={page._slug} railLeft={page.railLeft} railRight={page.railRight}>
     <!-- 1. Hero: ODDference mark + a short positioning line (the page's one
          h1), and one button: Sign up your interest. `frame="space"` matches ODDspace's hero proportions — see the

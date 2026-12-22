@@ -14,7 +14,12 @@ if (!entry || entry.data._template !== 'work-with-odd')
 const page = entry.data;
 ---
 
-<Layout title={page.seo.title} description={page.seo.description} ogImage={page.seo.ogImage}>
+<Layout
+  title={page.seo.title}
+  description={page.seo.description}
+  ogImage={page.seo.ogImage}
+  stagePage="work-with-odd"
+>
   <HeroCentered
     eyebrow={page.eyebrow}
     title={page.title}

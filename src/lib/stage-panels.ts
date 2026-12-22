@@ -1,0 +1,105 @@
+/**
+ * concept/scroll-home: the five things on the homepage stage, in order. The
+ * homepage loops through them; each one's own page ends on the next
+ * (StageNext.astro). Every word and film is read from the page it links to,
+ * so the stage never says anything those pages don't.
+ */
+import type { ImageMetadata } from 'astro';
+import { getEntry } from 'astro:content';
+import oddfestWordmark from '../assets/logos/oddfest-wordmark.svg';
+import oddferenceWordmark from '../assets/logos/oddference-wordmark.svg';
+import oddspaceWordmark from '../assets/logos/oddspace-wordmark.svg';
+
+export interface StagePanel {
+  id: string;
+  href: string;
+  eyebrow: string;
+  statement: string;
+  cta: string;
+  name: string;
+  logo?: ImageMetadata;
+  poster: ImageMetadata | string;
+  posterAlt?: string;
+  video?: string;
+  videoMobile?: string;
+  /** No film yet: these photographs take turns instead. The poster is first. */
+  reel?: ImageMetadata[];
+  accent?: 'amber' | 'signal' | 'paper';
+}
+
+const pageData = async (id: string) => {
+  const e = await getEntry('pages', id);
+  if (!e) throw new Error(`Missing pages/${id}.json`);
+  return e.data as Record<string, any>;
+};
+const firstSentence = (s: string) => s.split(/(?<=\.)\s/)[0];
+
+export async function stagePanels(): Promise<StagePanel[]> {
+  const page = await pageData('index');
+  const fest = await pageData('oddfest');
+  const ference = await pageData('oddference');
+  const school = await pageData('school-of-odd');
+  const space = await pageData('oddspace');
+  const work = await pageData('work-with-odd');
+  const [festCard, ferenceCard, spaceCard] = page.platforms;
+  return [
+    {
+      id: 'oddfest',
+      name: 'ODDfest',
+      href: festCard.href,
+      eyebrow: festCard.meta,
+      statement: fest.heroMedia.sub,
+      cta: festCard.goLabel,
+      logo: oddfestWordmark,
+      poster: fest.heroMedia.poster,
+      video: fest.heroMedia.video,
+      accent: 'amber',
+    },
+    {
+      id: 'oddference',
+      name: 'ODDference',
+      // The page itself, from its top: the film carries on into its hero.
+      href: ferenceCard.href.split('#')[0],
+      eyebrow: ferenceCard.meta,
+      statement: firstSentence(ferenceCard.body),
+      cta: ferenceCard.goLabel,
+      logo: oddferenceWordmark,
+      poster: ference.heroMedia.poster,
+      video: ference.heroMedia.video,
+      accent: 'signal',
+    },
+    {
+      id: 'school-of-odd',
+      name: 'School of ODD',
+      href: '/school-of-odd/',
+      eyebrow: `${school.ticker[0].replace('{deadline}', school.deadline)}`,
+      statement: school.bar.left,
+      cta: 'Explore School of ODD →',
+      poster: school.film.poster,
+      video: school.film.src,
+      videoMobile: school.film.mobileSrc,
+    },
+    {
+      id: 'oddspace',
+      name: 'ODDspace',
+      href: spaceCard.href,
+      eyebrow: spaceCard.meta,
+      statement: space.title,
+      cta: spaceCard.goLabel,
+      logo: oddspaceWordmark,
+      poster: space.heroPhotos[0].image,
+      reel: space.heroPhotos.map((p: { image: ImageMetadata }) => p.image),
+    },
+    {
+      id: 'work-with-odd',
+      name: 'Work with ODD',
+      href: page.workWithOdd.href,
+      eyebrow: page.workWithOdd.eyebrow,
+      statement: work.title,
+      cta: page.workWithOdd.linkLabel,
+      poster: work.heroImages[0],
+      reel: work.heroImages,
+      accent: 'signal',
+    },
+  ];
+}

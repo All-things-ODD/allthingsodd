@@ -336,3 +336,73 @@ select:focus-visible {
     right: var(--gutter);
   }
 }
+
+/* concept/scroll-home (2026-12-22): the pages behind the homepage stage. The
+   hero is the whole screen, exactly as the film was on the homepage, and the
+   nav lies on it until you are past it. */
+body.film-top > nav {
+  margin-block-end: calc(-1 * var(--nav-h));
+  border-bottom-color: transparent;
+  transition: background-color var(--duration-base) ease;
+}
+body.film-top:not(.past-film) > nav {
+  background-color: transparent;
+}
+/* A film is a dark ground also on ODDspace's light page: what lies on one
+   takes the dark theme's ramp back. */
+body.film-top:not(.past-film) > nav,
+body.film-top .next {
+  --color-ink: var(--swatch-ink);
+  --color-paper: var(--swatch-paper);
+  --color-paper-80: rgb(226 223 222 / 80%);
+  --color-paper-60: rgb(226 223 222 / 60%);
+  --color-paper-35: rgb(226 223 222 / 35%);
+  --color-paper-12: rgb(226 223 222 / 12%);
+}
+/* The side rails belong to the page, not to the film. */
+body.film-top .oddf-rail {
+  transition: opacity var(--duration-base) ease;
+}
+body.film-top:not(.past-film) .oddf-rail {
+  opacity: 0;
+}
+@media (min-height: 621px) {
+  body.film-top :is(.oddfest-hero, .space-hero) {
+    height: 100svh;
+  }
+}
+body.film-top .hero-centered {
+  min-height: 100svh;
+}
+
+/* Arriving with the picture already on screen (stage-handoff.ts puts
+   `from-stage` on <html>): the page's words come in over it, and School of
+   ODD goes straight to its film instead of opening from the dark. */
+.stage-arrival {
+  position: absolute;
+  z-index: 0;
+  object-fit: cover;
+  filter: contrast(1.05) saturate(1.15) brightness(0.95);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.from-stage body.film-top > nav {
+    animation: from-stage-in 0.8s ease 0.35s both;
+  }
+  html.from-stage .oddfest-hero-logo {
+    animation: none;
+  }
+  html.from-stage :is(.space-hero-overlay, .hero-centered-head) {
+    animation: from-stage-in 0.9s ease 0.9s both;
+  }
+}
+html.from-stage .sod-loader {
+  display: none !important;
+}
+html.from-stage .sod-hero > :is(img, video) {
+  animation: none !important;
+}
+@keyframes from-stage-in {
+  from {
+    opacity: 0;
+  }
+}

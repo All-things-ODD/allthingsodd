@@ -17,23 +17,8 @@
   - every caption is visible without JS: the stacked, scroll-driven version is
     gated on html.stage-js, which scroll-stage.ts adds itself.
 */
-import { Image } from 'astro:assets';
-import type { ImageMetadata } from 'astro';
-
-export interface StagePanel {
-  id: string;
-  href: string;
-  eyebrow: string;
-  statement: string;
-  cta: string;
-  name: string;
-  logo?: ImageMetadata;
-  poster: ImageMetadata | string;
-  posterAlt?: string;
-  video?: string;
-  videoMobile?: string;
-  accent?: 'amber' | 'signal' | 'paper';
-}
+import { Image, getImage } from 'astro:assets';
+import type { StagePanel } from '../../lib/stage-panels';
 
 interface Props {
   panels: StagePanel[];
@@ -44,12 +29,30 @@ interface Props {
 }
 const { panels, loop = false } = Astro.props;
 const shown = loop ? [...panels, panels[0]] : panels;
+// First visit in this tab: the opening runs (scroll-stage.ts), so the films
+// wait under Ink instead of flashing before it. If the script never comes, the
+// stage-wait animation shows them anyway.
+const introScript = `(function(){try{if(location.hash||sessionStorage.getItem('odd-stage-seen')||matchMedia('(prefers-reduced-motion: reduce)').matches||!window.WebGL2RenderingContext)return;document.documentElement.classList.add('stage-intro')}catch(e){}})();`;
+// Photographs that take turns on a panel without a film (stage-gl.ts).
+const reels = await Promise.all(
+  shown.map(async (p) =>
+    p.reel
+      ? (
+          await Promise.all(
+            p.reel.map((src) => getImage({ src, width: Math.min(1600, src.width) })),
+          )
+        ).map((r) => r.src)
+      : [],
+  ),
+);
 ---
 
+<script is:inline set:html={introScript} />
 <section
   class="stage"
   data-stage
   data-loop={loop ? '' : undefined}
+  data-ids={panels.map((p) => p.id).join(' ')}
   style={`--n: ${shown.length}`}
   aria-label="What ODD does"
 >
@@ -57,7 +60,12 @@ const shown = loop ? [...panels, panels[0]] : panels;
     <div class="stage-layers" aria-hidden="true">
       {
         shown.map((p, i) => (
-          <div class="stage-layer" data-layer style={`--i: ${i}`}>
+          <div
+            class="stage-layer"
+            data-layer
+            data-reel={reels[i].length ? JSON.stringify(reels[i]) : undefined}
+            style={`--i: ${i}`}
+          >
             <div class={`stage-media${p.video ? '' : ' stage-media--still'}`} data-media>
               {typeof p.poster === 'string' ? (
                 <img
@@ -95,6 +103,8 @@ const shown = loop ? [...panels, panels[0]] : panels;
         ))
       }
     </div>
+    <canvas class="stage-canvas" data-stage-canvas aria-hidden="true"></canvas>
+    <div class="stage-scrim stage-scrim--gl" aria-hidden="true"></div>
 
     <ol class="stage-caps">
       {
@@ -135,8 +145,8 @@ const shown = loop ? [...panels, panels[0]] : panels;
     <nav class="stage-index" aria-label="Jump to">
       {
         panels.map((p, i) => (
-          <button type="button" data-jump={i}>
-            {p.name}
+          <button type="button" data-jump={i} style={i === 0 ? '--on: 1' : undefined}>
+            <span>{p.name}</span>
           </button>
         ))
       }
@@ -328,11 +338,31 @@ const shown = loop ? [...panels, panels[0]] : panels;
   :global(html.stage-js) .stage-cap {
     top: 0;
     height: 100%;
-    opacity: var(--a, 0);
-    /* Captions travel at scroll speed, like text on any page; only the
-       films stay put and wipe. --step is one panel in px. */
-    transform: translate3d(0, calc(var(--d, 0) * -1 * var(--step, 0px)), 0);
     visibility: var(--v, hidden);
+  }
+  /* The words are gone by the time the mark is fully open, so the middle of
+     every change is only pictures. The lines part as they travel (--j, and
+     --sg: 1 leaving, -1 arriving), whichever way that is. */
+  :global(html.stage-js) .stage-cap > * {
+    opacity: var(--a, 0);
+    transform: translate3d(
+      0,
+      calc(var(--d, 0) * -1 * (0.4 + var(--sg, 1) * var(--j, 0)) * var(--step, 0px)),
+      0
+    );
+  }
+  .stage-eyebrow {
+    --j: 0.12;
+  }
+  .stage-logo,
+  .stage-name {
+    --j: 0.04;
+  }
+  .stage-statement {
+    --j: -0.04;
+  }
+  .stage-link {
+    --j: -0.12;
   }
   :global(html.stage-js) .stage-cap .stage-link {
     pointer-events: var(--pe, none);
@@ -347,6 +377,16 @@ const shown = loop ? [...panels, panels[0]] : panels;
     justify-items: end;
     gap: var(--space-1);
     z-index: 2;
+  }
+  /* The index keeps its own ground, so a bright photograph (ODDspace's
+     windows) cannot swallow it. */
+  .stage-index::before {
+    content: '';
+    position: absolute;
+    inset: -100vh calc(-1 * var(--gutter-wide)) -100vh -10rem;
+    z-index: -1;
+    background: linear-gradient(270deg, rgb(14 9 11 / 72%), rgb(14 9 11 / 0%));
+    pointer-events: none;
   }
   .stage-index button {
     background: none;
@@ -366,14 +406,28 @@ const shown = loop ? [...panels, panels[0]] : panels;
   }
   .stage-index button[aria-current='true'] {
     color: var(--color-paper);
-    text-decoration: line-through;
-    text-decoration-thickness: 2.5px;
+  }
+  /* The strike is drawn by the scroll: it leaves one name as it reaches the
+     next (--on, 0..1, and --from the side it grows from). */
+  .stage-index button span {
+    position: relative;
+    display: inline-block;
+  }
+  .stage-index button span::after {
+    content: '';
+    position: absolute;
+    inset: calc(50% - 1.25px) -0.15em auto;
+    height: 2.5px;
+    background: var(--color-paper);
+    transform: scaleX(var(--on, 0));
+    transform-origin: var(--from, 0%) 50%;
   }
   .stage-index button:focus-visible {
     outline: 2px solid var(--color-paper);
     outline-offset: 4px;
   }
   .stage-count {
+    z-index: 2;
     position: absolute;
     right: var(--gutter);
     bottom: var(--space-6);
@@ -382,6 +436,56 @@ const shown = loop ? [...panels, panels[0]] : panels;
     font-weight: 600;
     letter-spacing: var(--tracking-eyebrow);
     color: var(--color-paper-60);
+  }
+
+  /* ---- On WebGL (stage-gl.ts): one canvas over the layers draws every film
+     and the change between them. The layers stay underneath as its source and
+     as the fallback. */
+  .stage-canvas,
+  .stage-scrim--gl {
+    display: none;
+  }
+  :global(html.stage-gl) .stage-canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  :global(html.stage-gl) .stage-scrim--gl {
+    display: block;
+    pointer-events: none;
+    opacity: var(--scrim, 1);
+  }
+  :global(html.stage-gl) .stage-layer {
+    clip-path: none;
+  }
+  :global(html.stage-gl) .stage-media {
+    transform: none;
+  }
+  :global(html.stage-intro) .stage-layers {
+    display: block;
+    animation: stage-wait 0.01s linear 3s both;
+  }
+  @keyframes stage-wait {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* ---- Leaving for a page: everything but the picture and the name steps
+     aside. The name stays, so the page can pick it up (hero-logo). */
+  :global(html.is-leaving) .stage-cap > :not([data-stage-logo]),
+  :global(html.is-leaving) .stage-index,
+  :global(html.is-leaving) .stage-count {
+    opacity: 0;
+    transition: opacity 0.38s ease;
+  }
+  :global(html.is-leaving) .stage-sticky {
+    pointer-events: none;
   }
 
   /* Slow drift for panels that have only a still (ODDspace, Work with ODD),

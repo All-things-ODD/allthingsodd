@@ -2,10 +2,8 @@
 import { getEntry } from 'astro:content';
 import { mosaicImage } from '../components/sections/mosaic-images';
 import Layout from '../layouts/Layout.astro';
-import ScrollStage, { type StagePanel } from '../components/sections/ScrollStage.astro';
-import oddfestWordmark from '../assets/logos/oddfest-wordmark.svg';
-import oddferenceWordmark from '../assets/logos/oddference-wordmark.svg';
-import oddspaceWordmark from '../assets/logos/oddspace-wordmark.svg';
+import ScrollStage from '../components/sections/ScrollStage.astro';
+import { stagePanels } from '../lib/stage-panels';
 
 // Content file is named index.json (not home.json) so a filename-based
 // [slug] URL resolves to "" for it, matching the real "/" route (it was
@@ -29,80 +27,9 @@ const archiveModules = import.meta.glob<{ default: ImageMetadata }>('../assets/m
 });
 const firstArchiveImage = Object.values(archiveModules)[0].default;
 
-// ---- concept/scroll-home (2026-12-21): the homepage as a stack of the
-// site's own heroes. Every word and film below is read from the page it
-// links to, so the stage never says anything those pages don't.
-const pageData = async (id: string) => {
-  const e = await getEntry('pages', id);
-  if (!e) throw new Error(`Missing pages/${id}.json`);
-  return e.data as Record<string, any>;
-};
-const fest = await pageData('oddfest');
-const ference = await pageData('oddference');
-const school = await pageData('school-of-odd');
-const space = await pageData('oddspace');
-const work = await pageData('work-with-odd');
-const [festCard, ferenceCard, spaceCard] = page.platforms;
-const firstSentence = (s: string) => s.split(/(?<=\.)\s/)[0];
-const stagePanels: StagePanel[] = [
-  {
-    id: 'oddfest',
-    name: 'ODDfest',
-    href: festCard.href,
-    eyebrow: festCard.meta,
-    statement: fest.heroMedia.sub,
-    cta: festCard.goLabel,
-    logo: oddfestWordmark,
-    poster: fest.heroMedia.poster,
-    video: fest.heroMedia.video,
-    accent: 'amber',
-  },
-  {
-    id: 'oddference',
-    name: 'ODDference',
-    // The page itself, from its top: the film carries on into its hero.
-    href: ferenceCard.href.split('#')[0],
-    eyebrow: ferenceCard.meta,
-    statement: firstSentence(ferenceCard.body),
-    cta: ferenceCard.goLabel,
-    logo: oddferenceWordmark,
-    poster: ference.heroMedia.poster,
-    video: ference.heroMedia.video,
-    accent: 'signal',
-  },
-  {
-    id: 'school-of-odd',
-    name: 'School of ODD',
-    href: '/school-of-odd/',
-    eyebrow: `${school.ticker[0].replace('{deadline}', school.deadline)}`,
-    statement: school.bar.left,
-    cta: 'Explore School of ODD →',
-    poster: school.film.poster,
-    video: school.film.src,
-    videoMobile: school.film.mobileSrc,
-  },
-  {
-    id: 'oddspace',
-    name: 'ODDspace',
-    href: spaceCard.href,
-    eyebrow: spaceCard.meta,
-    statement: space.title,
-    cta: spaceCard.goLabel,
-    logo: oddspaceWordmark,
-    poster: space.heroPhotos[0].image,
-  },
-  {
-    id: 'work-with-odd',
-    name: 'Work with ODD',
-    href: page.workWithOdd.href,
-    eyebrow: page.workWithOdd.eyebrow,
-    statement: work.title,
-    cta: page.workWithOdd.linkLabel,
-    poster: work.heroImages[0],
-    accent: 'signal',
-  },
-];
-const stagePreload = await mosaicImage(fest.heroMedia.poster ?? firstArchiveImage);
+// concept/scroll-home: the homepage is a stack of the site's own heroes.
+const panels = await stagePanels();
+const stagePreload = await mosaicImage((panels[0].poster as ImageMetadata) ?? firstArchiveImage);
 ---
 
 <Layout
@@ -115,5 +42,5 @@ const stagePreload = await mosaicImage(fest.heroMedia.poster ?? firstArchiveImag
   preloadImageSrcset={stagePreload.srcset}
   preloadImageSizes="100vw"
 >
-  <ScrollStage panels={stagePanels} loop />
+  <ScrollStage panels={panels} loop />
 </Layout>

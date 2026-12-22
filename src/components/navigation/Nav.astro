@@ -12,6 +12,11 @@ import { getEntry } from 'astro:content';
 import Logo from '../primitives/Logo.astro';
 import Pill from '../primitives/Pill.astro';
 
+interface Props {
+  /** Where the mark leads. A stage page goes back to its own panel. */
+  home?: string;
+}
+const { home = '/' } = Astro.props;
 const site = await getEntry('site', 'global');
 if (!site) throw new Error('Missing site/global.json content entry');
 const { nav, supportedBy } = site.data;
@@ -23,7 +28,7 @@ const infoItem = nav.find((item) => item.children);
 <nav>
   <div class="nav-wrap nav-row">
     <div class="nav-left">
-      <a href="/" class="mark" aria-label="ODD">
+      <a href={home} class="mark" aria-label="ODD">
         <Logo />
       </a>
       <div class="nav-links">
