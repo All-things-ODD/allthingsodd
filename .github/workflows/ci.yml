@@ -244,7 +244,9 @@ jobs:
       github.event_name == 'pull_request'
       && github.event.pull_request.head.repo.full_name == github.repository
     env:
-      PREVIEW_DOMAIN: allthingsodd-preview.surge.sh
+      # The rolling concept (PR #305) has a host of its own, so it and the other
+      # PRs' previews can be looked at side by side.
+      PREVIEW_DOMAIN: ${{ github.head_ref == 'concept/scroll-home' && 'allthingsodd-scroll.surge.sh' || 'allthingsodd-preview.surge.sh' }}
       # Repo variable override, so a renamed staging Worker needs no code change.
       PUBLIC_API_BASE: ${{ vars.PREVIEW_API_BASE || 'https://odd-growth-os-staging.ronny-507.workers.dev' }}
     steps:
