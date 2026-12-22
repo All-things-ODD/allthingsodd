@@ -16,9 +16,16 @@
 - [x] Growth OS CURRENT_STATE records matching v2 deployed to production and
   staging 22 Dec, migrations 0013+0014 and 598 backend tests. Compared the
   schema files byte-for-byte; identical apart from the Worker's header.
-- [ ] Run the non-mutating CORS contract tests against the deployed Worker:
+- [x] Run the non-mutating CORS contract tests against the deployed Worker:
   `npm run test:contract -- tests/contract/school-of-odd.spec.ts`.
   All four expected browser preflights and untrusted-origin rejection must pass.
+  Passed 22 Dec 2026 against production (origin `https://allthingsodd.co`) and
+  staging (origin `https://allthingsodd-preview.surge.sh`): the spec's four
+  preflights returned 204 with the matching origin, method and headers, and the
+  untrusted origin got 403 with no allow-origin header. Sent as the same
+  OPTIONS requests with curl, because the cloud session's Playwright request
+  client does not go through that session's network proxy. The earlier 403 on
+  every request (next lines) came from a sandbox proxy, not from the Worker.
   The private one-off Growth OS runner preflight returned HTTP 403 text/plain
   for every request in both environments (including unauthenticated admin GET);
   this result is inconclusive, not a proof of CORS failure or acceptance.
