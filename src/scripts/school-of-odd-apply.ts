@@ -892,7 +892,10 @@ function boot(root: HTMLElement, copy: Copy): void {
         return app.assignment.message;
       case 'summary.actions': {
         const n = app.assignment.actions.filter((a) => a.what.trim()).length;
-        return n ? fill(copy.summary?.actions ?? '', { n }) : '';
+        if (!n) return '';
+        return n === 1
+          ? (copy.summary?.actionsOne ?? '')
+          : fill(copy.summary?.actions ?? '', { n });
       }
       case 'firstName':
         return firstNameOf(app.personal.fullName);
@@ -907,7 +910,10 @@ function boot(root: HTMLElement, copy: Copy): void {
       }
       default: {
         const v = getAt(app, key);
-        return typeof v === 'string' ? v : '';
+        if (typeof v !== 'string') return '';
+        // The offer card joins these into one sentence and ends it itself, so an
+        // answer's own closing full stop or comma would double the punctuation.
+        return key.startsWith('assignment.offer.') ? v.trim().replace(/[\s.,;:]+$/, '') : v;
       }
     }
   }

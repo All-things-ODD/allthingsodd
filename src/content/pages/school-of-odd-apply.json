@@ -69,7 +69,7 @@
     "editingLabel": "Editing",
     "noscript": {
       "title": "This application needs JavaScript.",
-      "body": "It saves your answers as you go, and that only works with JavaScript switched on. Switch it on and reload, or write to us at {contactEmail} and we'll find another way.",
+      "body": "It saves your answers as you go and that only works with JavaScript switched on. Switch it on and reload, or write to us at {contactEmail} and we'll find another way.",
       "mailLabel": "Write to {contactEmail}"
     },
     "whyLabel": "Why we ask",
@@ -169,7 +169,7 @@
       "chapter": "02 Your work",
       "heading": "Tell us a few stories",
       "intro": [
-        "Real examples tell us more than big claims. A few specific sentences per answer is enough, and you can refer to the work you just showed us."
+        "Real examples tell us more than big claims. A few specific sentences per answer is enough and you can refer to the work you just showed us."
       ]
     },
     "03-offer": {
@@ -205,7 +205,7 @@
       "chapter": "03 Assignment Zero",
       "heading": "What did you learn?",
       "intro": [
-        "What did you learn, and what would you test next? An honest reflection, not a business plan."
+        "What did you learn and what would you test next? An honest reflection, not a business plan."
       ],
       "exercise": "Exercise 4: What did you learn?"
     },
@@ -215,8 +215,8 @@
       "heading": "Why School of ODD?",
       "intro": [
         "Two questions. One minute each. Record both answers in a single video of around two minutes.",
-        "Why School of ODD, and why now? What do you want to make happen this spring, and what are you prepared to do differently?",
-        "Tell us about a time you made something happen on your own initiative. What did you personally do, and what did you learn?"
+        "Why School of ODD and why now? What do you want to make happen this spring and what are you prepared to do differently?",
+        "Tell us about a time you made something happen on your own initiative. What did you personally do and what did you learn?"
       ]
     },
     "05": {
@@ -259,8 +259,8 @@
       "why": "Imagine explaining your work to a future client who knows nothing about your field. Keep it clear and concrete."
     },
     "wall": {
-      "legend": "The wall",
-      "why": "Choose work you’d like to do more of. One piece told well is enough."
+      "legend": "Your work samples",
+      "why": "Examples of work you’ve made. Choose work you’d like to do more of. One piece told well is enough."
     },
     "stories": {
       "legend": "Three short stories"
@@ -322,7 +322,7 @@
     },
     "personal.email": {
       "label": "Email",
-      "hint": "We’ll email you our decision {hearBackBy}.",
+      "hint": "You’ll hear from us at this address {hearBackBy}, whatever we decide.",
       "placeholder": "you@example.com"
     },
     "personal.phone": {
@@ -462,7 +462,7 @@
       "label": "Show us what you're proud of.",
       "short": "Work samples",
       "add": "Add a piece",
-      "emptyLabel": "Frame {n}",
+      "emptyLabel": "Piece {n}",
       "hint": "Between {min} and {max} pieces. Tell us about the first one in full; for any more, a title, a link and a line are enough. Personal, unfinished or unpaid work is welcome too."
     },
     "work.samples.title": {
@@ -547,7 +547,7 @@
       "short": "Potential customers",
       "add": "Add a company",
       "emptyLabel": "Slot {n}",
-      "hint": "Two are enough. Add a third only if it is genuinely different."
+      "hint": "Two, no more. Make them different from each other."
     },
     "assignment.customers.name": {
       "label": "Company name",
@@ -627,17 +627,17 @@
       "short": "Biggest assumption"
     },
     "assignment.nextTest": {
-      "label": "What are you least sure about, and how would you test it next?",
+      "label": "What are you least sure about and how would you test it next?",
       "short": "What you would test next",
       "hint": "Your biggest open question and one concrete next step."
     },
     "why.holdingBack": {
-      "label": "What’s holding you back commercially right now, and what have you tried?",
+      "label": "What’s holding you back commercially right now and what have you tried?",
       "short": "Holding you back",
       "hint": "If Assignment Zero already says it, refer to it rather than repeating it."
     },
     "why.worthIt": {
-      "label": "Having worked through Assignment Zero, what would you like to achieve this spring, and what are you prepared to do differently to make it happen?",
+      "label": "Having worked through Assignment Zero, what would you like to achieve this spring and what are you prepared to do differently to make it happen?",
       "short": "This spring",
       "hint": "Written answer from an earlier draft."
     },
@@ -662,16 +662,16 @@
       "label": "What I've written is true and mine."
     },
     "consent.commitment": {
-      "label": "If I'm offered a place, I'll commit to {schedule}, at {place}."
+      "label": "If I get in, I'll be at {place} on {schedule}."
     },
     "consent.marketing": {
       "label": "Keep me posted about School of ODD and other ODD news by email.",
-      "hint": "Optional. It won’t affect your application, and you can unsubscribe at any time."
+      "hint": "Optional. It won’t affect your application and you can unsubscribe at any time."
     },
     "why.videoLink": {
       "label": "Your video link",
       "short": "Video answers",
-      "hint": "Film yourself on your phone. No editing needed. Paste an unlisted YouTube or Vimeo link, or a Drive or Dropbox link that we can open without signing in. We assess what you say, not how the video looks.",
+      "hint": "Film yourself on your phone. No editing, nothing fancy: we listen to what you say. Paste any link we can open without signing in.",
       "placeholder": "youtu.be/…"
     }
   },
@@ -806,6 +806,7 @@
     "sell": "I sell",
     "to": "to",
     "for": "for",
+    "get": "so they get",
     "because": "They choose me because",
     "stamp": "Hypothesis",
     "note": "A starting point to test and improve.",
@@ -844,8 +845,6 @@
   "consent": {
     "privacyTitle": "How we use this",
     "privacy": "We use what you've written to choose Batch 1 and to shape the programme. The School of ODD team reads it. Unfinished drafts are deleted 30 days after the deadline. The privacy notice has the rest.",
-    "aiTitle": "AI and your application",
-    "ai": "AI tools help us organise and check applications. People read every one and people make every decision. Nothing is scored, ranked or decided automatically.",
     "submitHint": "Once you hand it in, the application is final. You'll get a copy on screen to keep."
   },
   "dialog": {
@@ -938,7 +937,7 @@
       "nextTitle": "What to do with it",
       "next": [
         "If relevant, send the message you wrote to the company you picked (or follow up if you’ve already approached them).",
-        "Run the next test you named, and write down what happens.",
+        "Run the next test you named and write down what happens.",
         "Write to the other company on your list."
       ],
       "notesTitle": "Your notes"
@@ -968,6 +967,7 @@
     "summary": {
       "title": "Look what you made",
       "actions": "{n} real steps taken",
+      "actionsOne": "1 real step taken",
       "customerNameEmpty": "Unnamed company",
       "customerRoleEmpty": "role not set"
     },
@@ -1002,12 +1002,12 @@
   },
   "notes": [
     "⚑ Programme facts (batch, deadline, cohort size, schedule, language, place, selection month, hear-back date, price) come from Ronny's brief of 17.12.2026 and are not confirmed against the wiki or the City of Helsinki application. Edit them once, in `facts`.",
-    "⚑ Draft copy Ronny must approve: every line in this file that is not quoted from the brief, including the microcopy, the 'why we ask' notes, the privacy and AI paragraphs in `consent`, the save dialog text and the confirmation steps in `done.next`.",
+    "⚑ Draft copy Ronny must approve: every line in this file that is not quoted from the brief, including the microcopy, the 'why we ask' notes, the privacy paragraph in `consent`, the save dialog text and the confirmation steps in `done.next`.",
     "⚑ `consent.privacy` says unfinished drafts are deleted 30 days after the deadline. That is a proposal until the privacy page is approved.",
     "⚑ Reviewers are not decided. Copy says 'the School of ODD team' and names no one.",
     "⚑ Currency symbols in `options.revenue` assume euros.",
     "⚑ Batch 1 start date is unconfirmed and the sources conflict: March per P0, kick-off 26.2 in the run book (same flag as school-of-odd.json). No dates are shown on this page; `facts.season` was removed on 17.12 for that reason. Put it back only once the date is confirmed.",
     "⚑ Step 00 greeting (hello.greeting), the five eligibility statements and the '12 weeks' fact (facts.length) are draft copy awaiting Ronny's OK. hello.video is null until Aki and Ronny shoot the greeting in the ODDspace gallery.",
-    "⚑ 2026-12-21 launch pass (schema version 2): two customers (up to three can be added, earlier drafts keep up to five), one changed-your-mind question, offer without 'why you', customers without 'why now', reflection in two questions, Why School of ODD: two questions answered in one required video link; earlier written answers remain optional legacy data, LinkedIn and Instagram folded into other links, team size asked only of teams, four maturity stages without 'exploring an idea'. Earlier answers are moved into the new questions on load (migrate() in school-of-odd-apply.ts), never cut. The Business ID rule is unchanged. Needs the matching Worker schema (odd-growth-os) deployed first."
+    "⚑ 2026-12-21 launch pass (schema version 2): two customers (the form stops adding at two since 2026-12-22; earlier drafts keep up to five), one changed-your-mind question, offer without 'why you', customers without 'why now', reflection in two questions, Why School of ODD: two questions answered in one required video link; earlier written answers remain optional legacy data, LinkedIn and Instagram folded into other links, team size asked only of teams, four maturity stages without 'exploring an idea'. Earlier answers are moved into the new questions on load (migrate() in school-of-odd-apply.ts), never cut. The Business ID rule is unchanged. Needs the matching Worker schema (odd-growth-os) deployed first."
   ]
 }
