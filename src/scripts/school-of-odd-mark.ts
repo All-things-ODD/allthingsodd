@@ -533,10 +533,16 @@ export function mountMark(
     for (const m of edges) m.opacity += (look.line - m.opacity) * k;
     // Seated, it turns less: it has to stay readable at the size of a label.
     const calm = 1 - 0.85 * d;
+    // A phone leans it twice as far as a mouse does: tilting a phone is a
+    // small movement, and at the mouse's size it could not be seen at all.
+    const reach = touch ? 2 : 1;
     const tx =
-      (look.tilt[0] + Math.sin(T * 0.23) * 0.06 + lean.y * 0.16 + (touch ? lean.v : 0) * 0.18) *
+      (look.tilt[0] +
+        Math.sin(T * 0.23) * 0.06 +
+        lean.y * 0.16 * reach +
+        (touch ? lean.v : 0) * 0.18) *
       calm;
-    const ty = (look.tilt[1] + Math.sin(T * 0.31) * 0.12 + lean.x * 0.3) * calm;
+    const ty = (look.tilt[1] + Math.sin(T * 0.31) * 0.12 + lean.x * 0.3 * reach) * calm;
     group.rotation.x += (tx - group.rotation.x) * k;
     group.rotation.y += (ty - group.rotation.y) * k;
 
