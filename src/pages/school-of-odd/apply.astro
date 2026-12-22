@@ -371,9 +371,10 @@ const helloGreeting = V(hello.greeting);
           <SoaGroup {...G('eligibility')} whyLabel={chrome.whyLabel} name="eligibility">
             <SoaField {...f('eligibility.buildBusiness', 'boolean')} />
             <SoaField {...f('eligibility.approachCustomers', 'boolean')} />
+            {/* One box, two keys: the script sets eligibility.english with it. */}
             <SoaField {...f('eligibility.inPerson', 'boolean')} />
-            <SoaField {...f('eligibility.english', 'boolean')} />
             <SoaField {...f('eligibility.onePerson', 'boolean')} />
+            <SoaField {...f('eligibility.buildInPublic', 'boolean')} />
           </SoaGroup>
 
           <details class="soa-welcome">

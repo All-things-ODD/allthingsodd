@@ -304,16 +304,16 @@
       "label": "I have a concrete creative offer I want to sell to companies."
     },
     "eligibility.approachCustomers": {
-      "label": "I’m ready to approach potential customers and share what I’m building with my peers."
+      "label": "I’m ready to approach potential customers myself."
     },
     "eligibility.inPerson": {
-      "label": "I can be at {place} in person on {schedule}."
-    },
-    "eligibility.english": {
-      "label": "I can take part in English."
+      "label": "I can take part in English and in person at {place} on {schedule}."
     },
     "eligibility.onePerson": {
       "label": "One person will represent the business throughout the programme."
+    },
+    "eligibility.buildInPublic": {
+      "label": "I’m ready to build in public and share what I’m making as I go."
     },
     "personal.fullName": {
       "label": "Full name",
