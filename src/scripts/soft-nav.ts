@@ -12,7 +12,9 @@
  * anything here is missing or fails, the browser simply goes there.
  */
 import { hasConsent } from './consent';
+import { framesOf } from './film-frames';
 import { scope } from './page-scope';
+import { nameArrives } from './stage-leave';
 
 const SCHOOL = '/school-of-odd/';
 const PAGES = ['/', '/oddfest/', '/oddference/', SCHOOL, '/oddspace/', '/work-with-odd/'];
@@ -177,6 +179,8 @@ async function swap(url: URL, page: Page, back: number | null) {
     film.playbackRate = 1;
     film.dataset.live = '';
     film.classList.add('is-playing');
+    // It is already on screen: it does not fade in again from the dark.
+    film.style.transition = 'none';
     const stage = slot.closest<HTMLElement>('[data-video-stage]');
     if (stage) stage.dataset.videoState = 'playing';
     const parent = slot.parentNode as ParentNode & {
@@ -186,6 +190,27 @@ async function swap(url: URL, page: Page, back: number | null) {
     else slot.before(film);
     slot.remove();
     if (film.paused) film.play().catch(() => {});
+    // A film that has been moved takes a frame or two to be drawn again. Its
+    // picture as it is at this moment lies under it meanwhile: not the page's
+    // poster and not the still left when the words stepped aside, which the
+    // film has run past by now.
+    const drawn = framesOf(film)?.canvas ?? film;
+    const still = document.createElement('canvas');
+    still.width = film.videoWidth || drawn.width;
+    still.height = film.videoHeight || drawn.height;
+    if (still.width && still.height) {
+      still.getContext('2d')?.drawImage(drawn, 0, 0, still.width, still.height);
+      const like = getComputedStyle(film);
+      still.setAttribute('aria-hidden', 'true');
+      still.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+      still.style.objectFit = like.objectFit;
+      still.style.objectPosition = like.objectPosition;
+      still.style.filter = like.filter;
+      film.before(still);
+      still
+        .animate([{ opacity: 1 }, { opacity: 1 }], { duration: 1500 })
+        .finished.then(() => still.remove());
+    }
   }
   // A browser keeps only so many 3D pictures alive: this page's are done.
   old.querySelectorAll<HTMLCanvasElement>('canvas[data-gl]').forEach((c) => {
@@ -201,6 +226,11 @@ async function swap(url: URL, page: Page, back: number | null) {
   here = url.pathname;
   if (wasSchool()) schoolSeen = true;
   scrollTo({ top: back ?? 0, behavior: 'instant' });
+  // The name rises from where it stood to its place on this page now, not
+  // when the page's own script has arrived: on a slow line that was a second
+  // later, and it jumped there and back first.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    nameArrives(body.querySelector<HTMLElement>('.roll-hold .say'));
   scope!.enter();
   scripts.forEach((s) => s.replaceWith(revive(s, true)));
   // The homepage is nothing without its script: if it has not started, load anew.

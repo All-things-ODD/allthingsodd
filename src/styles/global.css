@@ -325,15 +325,16 @@ select:focus-visible {
 
 /* concept/scroll-home (2026-12-21): the homepage has no site nav, only the
    Menu pill in the top corner (Layout.astro `menu`). Under the open menu. */
+/* In the very place the pages' own Menu has (Nav.astro's row: 0.9rem from the
+   top), so it does not move when a page opens. */
 .bare-menu {
   position: fixed;
-  top: var(--space-5);
+  top: 0.9rem;
   right: var(--gutter-wide);
   z-index: 150;
 }
 @media (max-width: 760px) {
   .bare-menu {
-    top: var(--space-4);
     right: var(--gutter);
   }
 }
@@ -348,6 +349,16 @@ body.film-top > nav {
 }
 body.film-top:not(.past-film) > nav {
   background-color: transparent;
+}
+/* Over a film the bar is laid out as the homepage is: edge to edge, with the
+   homepage's own margins, so the mark and Menu stand where they stood there. */
+body.film-top > nav .nav-wrap {
+  max-width: none;
+}
+@media (max-width: 760px) {
+  body.film-top > nav .nav-wrap {
+    padding-inline: var(--gutter);
+  }
 }
 /* A film is a dark ground also on ODDspace's light page: what lies on one
    takes the dark theme's ramp back. */
@@ -394,7 +405,9 @@ body.film-top .roll-hold [data-video-toggle] {
   filter: contrast(1.05) saturate(1.15) brightness(0.95);
 }
 @media (prefers-reduced-motion: no-preference) {
-  html.from-stage body.film-top > nav {
+  /* Menu was already there on the homepage, in this very place: only the mark
+     beside it is new. */
+  html.from-stage body.film-top > nav .nav-left {
     animation: from-stage-in 0.8s ease 0.35s both;
   }
   html.from-stage :is(.oddfest-hero-scrim, .space-hero-scrim) {

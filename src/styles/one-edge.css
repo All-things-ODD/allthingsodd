@@ -118,7 +118,8 @@ body.film-top.film-top.film-top .roll-hold .say {
     &
       :is(.oddfest-hero-overlay, .space-hero-overlay, .hero-centered-head)
       > :not(.oddfest-hero-logo, .space-hero-logo, .say) {
-      animation: from-stage-in 0.45s ease both;
+      /* After the name has risen to its place, not across it. */
+      animation: from-stage-in 0.45s ease 0.35s both;
     }
   }
 }

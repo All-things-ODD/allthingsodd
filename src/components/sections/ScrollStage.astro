@@ -574,10 +574,8 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
     opacity: 0;
     transition: opacity 0.38s ease;
   }
-  :global(html.is-leaving) .stage-scrim {
-    opacity: 0;
-    transition: opacity 0.38s ease;
-  }
+  /* The Ink stays: the page opens with the same one (--film-scrim), so taking
+     it away here made the picture bright for a moment and then dark at once. */
   :global(html.is-leaving) .stage-sticky {
     pointer-events: none;
   }
