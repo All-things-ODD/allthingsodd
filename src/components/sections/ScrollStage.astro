@@ -31,8 +31,10 @@ interface Props {
   hint?: string;
   /** What ODD is, said before the first scene (stage-hero.ts). */
   hero?: { lines: string[] };
+  /** Stable document heading, even when arriving via a scene hash. */
+  heading?: string;
 }
-const { panels, loop = false, hint, hero } = Astro.props;
+const { panels, loop = false, hint, hero, heading } = Astro.props;
 const shown = loop ? [...panels, panels[0]] : panels;
 // First visit in this tab: the opening runs (scroll-stage.ts), so the films
 // wait under Ink instead of flashing before it. If the script never comes, the
@@ -71,6 +73,7 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
   style={`--n: ${shown.length}`}
   aria-label="What ODD does"
 >
+  {heading && <h1 class="sr-only">{heading}</h1>}
   <div class="stage-sticky">
     {
       hero && (
@@ -500,7 +503,7 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
   .stage-index button[aria-current='true'] {
     color: var(--color-paper);
   }
-  /* The strike is drawn by the scroll: it leaves one name as it reaches the
+  /* The underline is drawn by the scroll: it leaves one name as it reaches the
      next (--on, 0..1, and --from the side it grows from). */
   .stage-index button span {
     position: relative;
@@ -509,7 +512,7 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
   .stage-index button span::after {
     content: '';
     position: absolute;
-    inset: calc(50% - 1.25px) -0.15em auto;
+    inset: auto -0.15em -0.15em;
     height: 2.5px;
     background: var(--color-paper);
     transform: scaleX(var(--on, 0));

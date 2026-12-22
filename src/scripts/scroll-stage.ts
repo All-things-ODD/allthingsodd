@@ -280,7 +280,7 @@ else if (stage) {
       setVar(cap, '--pe', Math.abs(d) < 0.5 ? 'auto' : 'none');
     });
 
-    // The strike in the index slides off one name as it reaches the next.
+    // The underline in the index slides off one name as it reaches the next.
     jumps.forEach((b, i) => {
       const d = leap
         ? i === leap.from

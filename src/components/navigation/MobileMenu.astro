@@ -367,9 +367,9 @@ const rest = nav
   .world-of {
     color: #e5341b;
   }
-  /* The strike that marks a place everywhere on the site. */
+  /* Underline the current world without making its name look cancelled. */
   .world-name {
-    background: linear-gradient(currentcolor, currentcolor) 0 50% / 0 2.5px no-repeat;
+    background: linear-gradient(currentcolor, currentcolor) 0 100% / 0 2.5px no-repeat;
     transition: background-size 0.3s ease;
   }
   .world[aria-current='page'] .world-name {
@@ -401,7 +401,8 @@ const rest = nav
     text-decoration: none;
   }
   .menu-rest a:hover {
-    text-decoration: line-through 2.5px;
+    text-decoration: underline 2.5px;
+    text-underline-offset: 0.15em;
   }
   .menu-social {
     display: flex;

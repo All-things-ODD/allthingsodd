@@ -34,7 +34,7 @@ const ratio = box ? Number(box[1]) / Number(box[2]) : 1;
 const storeys = [0, 1, 2, 3];
 ---
 
-<span class:list={['say', `say--${id}`]} role="img" aria-label={name} data-stage-logo>
+<h2 class:list={['say', `say--${id}`]} aria-label={name} data-stage-logo>
   {
     svg ? (
       <span class="say-lockup" style={`--r: ${ratio.toFixed(4)}`} aria-hidden="true">
@@ -66,11 +66,12 @@ const storeys = [0, 1, 2, 3];
       </span>
     )
   }
-</span>
+</h2>
 
 <style>
   .say {
     display: block;
+    margin: 0;
     max-width: 100%;
     /* The lockup's height; the movements are measured in it. */
     --h: clamp(2.75rem, 7vw, 5.5rem);
