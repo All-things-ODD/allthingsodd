@@ -14,7 +14,6 @@
 import { getEntry } from 'astro:content';
 import { getImage } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
-import Logo from '../../components/primitives/Logo.astro';
 import Pill from '../../components/primitives/Pill.astro';
 import SoaField from '../../components/sections/SoaField.astro';
 import SoaGroup from '../../components/sections/SoaGroup.astro';
@@ -132,15 +131,12 @@ const repeatLabels = {
 const r = (list: string, item: string, extra: { board?: boolean; showIf?: string } = {}) => {
   const copy = fields[list];
   if (!copy) throw new Error(`school-of-odd-apply.json: no fields["${list}"]`);
-  const min = (MIN_ITEMS as Record<string, number>)[item] ?? 1;
   // What the form lets a person add; drafts above it keep every item (ADD_LIMIT).
-  // The form asks for two customers, so their list stops offering more at two (2026-12-22).
   const max =
-    item === 'customers'
-      ? min
-      : ((ADD_LIMIT as Record<string, number>)[item] ??
-        (MAX_ITEMS as Record<string, number>)[item] ??
-        1);
+    (ADD_LIMIT as Record<string, number>)[item] ??
+    (MAX_ITEMS as Record<string, number>)[item] ??
+    1;
+  const min = (MIN_ITEMS as Record<string, number>)[item] ?? 1;
   const filled = V(copy, { min, max });
   return {
     list,
@@ -262,13 +258,9 @@ const helloGreeting = V(hello.greeting);
     <div class="soa-curtain" aria-hidden="true"></div>
 
     <header class="soa-bar">
-      <a class="soa-back" href={chrome.back.href} aria-label={chrome.back.label}>
-        <span class="soa-back-arrow" aria-hidden="true">←</span>
-        <!-- The landing bar's lockup: the name with the ODD mark in place of the word. -->
-        <span class="soa-back-lockup" aria-hidden="true">
-          <span>{chrome.back.label.replace(/\s+ODD$/, '')}</span>
-          <Logo class="soa-back-logo" ariaHidden />
-        </span>
+      <a class="soa-back" href={chrome.back.href}>
+        <span aria-hidden="true">←</span>
+        {chrome.back.label}
       </a>
       <p class="soa-title">{chrome.titleLead} <span class="soa-zero">{chrome.titleAccent}</span></p>
       <p class="soa-mono soa-save-status" data-soa-save-status></p>
@@ -643,22 +635,22 @@ const helloGreeting = V(hello.greeting);
               <SoaGroup {...G('letter')} whyLabel={chrome.whyLabel} name="letter">
                 <div class="soa-letter-head">
                   <p class="soa-mono">
-                    {move.to}:{' '}
+                    {move.to}:
                     <span data-soa-slot="picked.role" data-empty={move.roleEmpty}
                       >{move.roleEmpty}</span
-                    >,{' '}
+                    >,
                     <span data-soa-slot="picked.name" data-empty={move.nameEmpty}
                       >{move.nameEmpty}</span
                     >
                   </p>
                   <p class="soa-mono">
-                    {move.from}:{' '}
+                    {move.from}:
                     <span data-soa-slot="personal.fullName" data-empty={move.nameFromEmpty}
                       >{move.nameFromEmpty}</span
                     >
                   </p>
                   <p class="soa-mono">
-                    {move.about}:{' '}
+                    {move.about}:
                     <span data-soa-slot="assignment.offer.what" data-empty={move.offerEmpty}
                       >{move.offerEmpty}</span
                     >
@@ -700,30 +692,24 @@ const helloGreeting = V(hello.greeting);
           <div class="soa-summary" data-soa-view="summary">
             <h3 class="soa-summary-title">{summaryCopy.title}</h3>
             <SoaOffer card={card} mini />
-            <div class="soa-summary-part">
-              <p class="soa-mono soa-summary-label">{summaryView.customersLabel}</p>
-              <ol class="soa-summary-customers" data-soa-summary-customers></ol>
-            </div>
-            <div class="soa-summary-part">
-              <p class="soa-mono soa-summary-label">{summaryView.messageLabel}</p>
-              <p
-                class="soa-summary-message"
-                data-soa-slot="summary.message"
-                data-empty={summaryView.messageEmpty}
-              >
-                {summaryView.messageEmpty}
-              </p>
-            </div>
-            <div class="soa-summary-part">
-              <p class="soa-mono soa-summary-label">{summaryView.actionsLabel}</p>
-              <p
-                class="soa-summary-actions"
-                data-soa-slot="summary.actions"
-                data-empty={summaryView.actionsEmpty}
-              >
-                {summaryView.actionsEmpty}
-              </p>
-            </div>
+            <p class="soa-mono soa-summary-label">{summaryView.customersLabel}</p>
+            <ol class="soa-summary-customers" data-soa-summary-customers></ol>
+            <p class="soa-mono soa-summary-label">{summaryView.messageLabel}</p>
+            <p
+              class="soa-summary-message"
+              data-soa-slot="summary.message"
+              data-empty={summaryView.messageEmpty}
+            >
+              {summaryView.messageEmpty}
+            </p>
+            <p class="soa-mono soa-summary-label">{summaryView.actionsLabel}</p>
+            <p
+              class="soa-summary-actions"
+              data-soa-slot="summary.actions"
+              data-empty={summaryView.actionsEmpty}
+            >
+              {summaryView.actionsEmpty}
+            </p>
           </div>
         </SoaStep>
 
@@ -748,6 +734,10 @@ const helloGreeting = V(hello.greeting);
               <h3 class="soa-notice-title">{consent.privacyTitle}</h3>
               <p>{fill(consent.privacy ?? '', vars)}</p>
               <p><a href={chrome.privacyHref}>{chrome.privacyLabel}</a></p>
+            </div>
+            <div class="soa-notice">
+              <h3 class="soa-notice-title">{consent.aiTitle}</h3>
+              <p>{consent.ai}</p>
             </div>
           </SoaGroup>
           <SoaGroup {...G('marketing')} whyLabel={chrome.whyLabel} name="marketing">

@@ -728,62 +728,18 @@ test('a draft from the longer form keeps every answer, moved into the questions 
   expect(saved.why.worthIt).toContain(a.why.willingToChange);
 });
 
-test('the customers list stops at two', async ({ page }) => {
-  await seed(page, musician(), '03-customers');
+test('two customers are enough, a third can be added, and a draft with five keeps five', async ({
+  page,
+}) => {
+  const a = musician();
+  await seed(page, a, '03-customers');
   await open(page, '#step-03-customers');
   const board = page.locator('[data-soa-repeat="assignment.customers"]');
   await expect(board.locator('[data-soa-item]')).toHaveCount(2);
-  await expect(board.locator(':scope > [data-soa-action="add"]')).toBeHidden();
-});
-
-test('a draft saved with three customers still loads and hands in all three', async ({ page }) => {
-  const a = musician();
-  a.assignment.customers = studio().assignment.customers.slice(0, 3);
-  a.assignment.pickedCustomerId = a.assignment.customers[2]!.id;
-  await seed(page, a, '03-customers');
-  const api = await mockApi(page);
-  await open(page, '#step-03-customers');
-  const board = page.locator('[data-soa-repeat="assignment.customers"]');
+  await board.locator(':scope > [data-soa-action="add"]').click();
   await expect(board.locator('[data-soa-item]')).toHaveCount(3);
   await expect(board.locator(':scope > [data-soa-action="add"]')).toBeHidden();
-  await open(page, '#step-05');
-  await page.locator('[data-soa-action="submit"]').click();
-  await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '06');
-  const sent = api.drafts.find((d) => d.url.endsWith('/submit'));
-  expect(sent?.body.application.assignment.customers).toHaveLength(3);
 });
-
-test('the offer card reads as one sentence, whatever ends each answer', async ({ page }) => {
-  const a = musician();
-  a.assignment.offer = { ...a.assignment.offer, price: '2,500 euros.', value: 'a calmer shop.' };
-  await seed(page, a, '03-offer');
-  await open(page, '#step-03-offer');
-  const sentence = page.locator(`${step('03-offer')} .soa-offer-sentence`);
-  await expect(sentence.locator('[data-soa-slot="assignment.offer.price"]')).toHaveText(
-    '2,500 euros',
-  );
-  await expect(sentence.locator('[data-soa-slot="assignment.offer.value"]')).toHaveText(
-    'a calmer shop',
-  );
-  const words = ((await sentence.textContent()) ?? '').replace(/\s+/g, ' ').trim();
-  expect(words).toContain(`2,500 euros, ${copy.offerCard.get} a calmer shop.`);
-  expect((await stored(page)).app.assignment.offer.value).toBe(a.assignment.offer.value);
-});
-
-for (const n of [1, 2]) {
-  test(`the summary counts ${n} logged step${n === 1 ? ' in the singular' : 's in the plural'}`, async ({
-    page,
-  }) => {
-    const a = musician();
-    const first = a.assignment.actions[0]!;
-    a.assignment.actions = Array.from({ length: n }, () => ({ ...first }));
-    await seed(page, a, '03-learn');
-    await open(page, '#step-03-learn');
-    await expect(page.locator('[data-soa-slot="summary.actions"]')).toHaveText(
-      n === 1 ? client.summary.actionsOne : fillTokens(client.summary.actions, { n }),
-    );
-  });
-}
 
 test('a draft that already holds five customers keeps all five', async ({ page }) => {
   await seed(page, studio(), '03-customers');

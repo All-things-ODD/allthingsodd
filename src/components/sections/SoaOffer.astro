@@ -9,7 +9,6 @@ interface Props {
     sell: string;
     to: string;
     for: string;
-    get: string;
     because?: string;
     stamp: string;
     note: string;
@@ -31,13 +30,14 @@ const e = card.empty;
   data-soa-view={mini ? undefined : 'offer-card'}
 >
   <p class="soa-mono soa-offer-label">{card.label}</p>
-  <!-- Explicit spaces: the build drops the line breaks between a word and a slot. -->
   <p class="soa-offer-sentence">
-    {card.sell}{' '}<span {...slot('what', e.what ?? '')}>{e.what}</span>{' '}{card.to}{' '}<span
-      {...slot('who', e.who ?? '')}>{e.who}</span
-    >{' '}{card.for}{' '}<span {...slot('price', e.price ?? '')}>{e.price}</span>,{' '}{card.get}{
-      ' '
-    }<span {...slot('value', e.value ?? '')}>{e.value}</span>.
+    {card.sell}
+    <span {...slot('what', e.what ?? '')}>{e.what}</span>
+    {card.to}
+    <span {...slot('who', e.who ?? '')}>{e.who}</span>
+    {card.for}
+    <span {...slot('price', e.price ?? '')}>{e.price}</span>.
+    <span {...slot('value', e.value ?? '')}>{e.value}</span>.
   </p>
   {
     !mini && (
