@@ -2,7 +2,7 @@
   "_template": "school-of-odd-apply",
   "seo": {
     "title": "Assignment Zero | School of ODD",
-    "description": "Apply to School of ODD. Show your creative work, find five potential clients and take one real step to test a business opportunity.",
+    "description": "Apply to School of ODD. Show your creative work, define one offer for companies, find two potential customers and take one real step to test it.",
     "ogImage": "/og/school-of-odd.jpg"
   },
   "facts": {
@@ -16,7 +16,7 @@
     "selection": "February 2027",
     "hearBackBy": "during February 2027",
     "contactEmail": "hello@oddfest.co",
-    "time": "around two hours",
+    "time": "90 minutes",
     "price": "No fee, no equity.",
     "length": "12 weeks"
   },
@@ -27,7 +27,7 @@
     "captionsLabel": "English",
     "greeting": [
       "Hi, Aki and Ronny here. Welcome to ODDspace.",
-      "This application is your first exercise in the residency: choose a commercial opportunity, find five potential clients and take one real step to test it.",
+      "This application is your first exercise in the residency: define one offer, find two potential customers and take one real step to test it.",
       "A relevant step you’ve already taken counts, even if nobody replied. AI is welcome, but tell us what you actually know and did. Use {saveLabel} to return later.",
       "First, let’s check that the residency is right for you."
     ],
@@ -78,12 +78,12 @@
   "cover": {
     "school": "School of ODD",
     "deadlineLabel": "Deadline",
-    "lead": "Five potential clients. One pitch. One real-world test.",
+    "lead": "One offer. Two potential customers. One real-world test.",
     "turnOver": "Get started",
     "resumeFallback": "Pick up where you left off",
     "startOver": "Start again",
     "timeLabel": "Time to set aside",
-    "prep": "Bring a link to your creative work and one idea for what you could sell to companies. Allow extra time for a real-world test if you haven’t done one yet. No reply or sale is required. Save and return whenever you like."
+    "prep": "Bring a link to your creative work, an idea of what you could sell to companies and a short video answering two questions. Allow extra time for a real-world test if needed. No reply or sale is required. Save and return whenever you like."
   },
   "chapters": [
     {
@@ -95,25 +95,25 @@
     {
       "num": "01",
       "title": "Your background",
-      "minutes": "10",
+      "minutes": "8",
       "first": "01"
     },
     {
       "num": "02",
       "title": "Your work",
-      "minutes": "25",
+      "minutes": "15",
       "first": "02-work"
     },
     {
       "num": "03",
       "title": "Assignment Zero",
-      "minutes": "60–90",
+      "minutes": "30–45",
       "first": "03-offer"
     },
     {
       "num": "04",
       "title": "Why School of ODD",
-      "minutes": "15",
+      "minutes": "10",
       "first": "04"
     },
     {
@@ -169,7 +169,7 @@
       "chapter": "02 Your work",
       "heading": "Tell us a few stories",
       "intro": [
-        "Real examples tell us more than big claims. A sentence or two per answer is enough if it tells the story. You can refer to the work you just showed us."
+        "Real examples tell us more than big claims. A few specific sentences per answer is enough, and you can refer to the work you just showed us."
       ]
     },
     "03-offer": {
@@ -185,11 +185,11 @@
     "03-customers": {
       "label": "Your customers",
       "chapter": "03 Assignment Zero",
-      "heading": "Find five potential customers",
+      "heading": "Find two potential customers",
       "intro": [
-        "Identify five real organisations that might buy your offer. One or two specific sentences per answer is enough. Then pick the most promising."
+        "Name two real organisations that could buy your offer. Make them different from each other: two kinds of buyer teach you more than five of the same. Then pick the more promising one."
       ],
-      "exercise": "Exercise 2: Find five potential customers"
+      "exercise": "Exercise 2: Find two potential customers"
     },
     "03-move": {
       "label": "Your move",
@@ -205,7 +205,7 @@
       "chapter": "03 Assignment Zero",
       "heading": "What did you learn?",
       "intro": [
-        "What have you learnt and what are you still unsure about? We’re looking for an honest reflection, not a perfect business plan."
+        "What did you learn, and what would you test next? An honest reflection, not a business plan."
       ],
       "exercise": "Exercise 4: What did you learn?"
     },
@@ -214,7 +214,9 @@
       "chapter": "04 Why School of ODD",
       "heading": "Why School of ODD?",
       "intro": [
-        "Tell us why now is the right time for you and what you hope to get out of the residency. Short answers are enough."
+        "Two questions. One minute each. Record both answers in a single video of around two minutes.",
+        "Why School of ODD, and why now? What do you want to make happen this spring, and what are you prepared to do differently?",
+        "Tell us about a time you made something happen on your own initiative. What did you personally do, and what did you learn?"
       ]
     },
     "05": {
@@ -258,10 +260,10 @@
     },
     "wall": {
       "legend": "The wall",
-      "why": "Choose work you’d like to do more of. One example is enough if it shows what you contributed."
+      "why": "Choose work you’d like to do more of. One piece told well is enough."
     },
     "stories": {
-      "legend": "Four short stories"
+      "legend": "Three short stories"
     },
     "changeMind": {
       "legend": "A time you changed your mind"
@@ -273,7 +275,7 @@
     "board": {
       "legend": "Your board",
       "why": "Real buyers, real possibilities. Use real organisations and identify the role or team that might buy your offer, not anyone’s private contact details.",
-      "pickTitle": "Which one is the most promising?",
+      "pickTitle": "Which one is more promising?",
       "pickHint": "Star the company you’d most like to approach. You’ll draft a message to it next."
     },
     "letter": {
@@ -287,8 +289,8 @@
       "legend": "Looking back"
     },
     "why04": {
-      "legend": "Six honest answers",
-      "why": "Your answers help us understand what you want to learn and how you could contribute to the group."
+      "legend": "Your video answers",
+      "why": "We want to get to know you: what matters to you, what you want to achieve and how you take initiative. Production quality plays no part in selection."
     },
     "confirm": {
       "legend": "Before you hand it in"
@@ -366,7 +368,7 @@
       "label": "Other links worth a look",
       "short": "Other links",
       "hint": "LinkedIn, Instagram, a showreel, a SoundCloud page or anything else worth seeing. One per line.",
-      "placeholder": "A showreel, a Bandcamp page, a shop"
+      "placeholder": "linkedin.com/in/…"
     },
     "personal.press": {
       "label": "Press, publications or interviews",
@@ -402,11 +404,11 @@
       "placeholder": "2021"
     },
     "business.teamSize": {
-      "label": "Team size",
+      "label": "How big is the studio or team?",
       "hint": "Including you."
     },
     "business.teamMembers": {
-      "label": "Who's on the team?",
+      "label": "Who else is in the studio or team?",
       "short": "Team members",
       "hint": "Names and roles. Up to {max}.",
       "add": "Add a team member",
@@ -432,7 +434,8 @@
     },
     "business.stage": {
       "label": "Where is your business right now?",
-      "short": "Stage"
+      "short": "Stage",
+      "hint": "Choose the closest."
     },
     "business.revenue": {
       "label": "Yearly revenue",
@@ -460,7 +463,7 @@
       "short": "Work samples",
       "add": "Add a piece",
       "emptyLabel": "Frame {n}",
-      "hint": "Between {min} and {max} pieces. Personal, unfinished or unpaid work is welcome too. A film, track, identity, article or spatial design: show us what you do."
+      "hint": "Between {min} and {max} pieces. Tell us about the first one in full; for any more, a title, a link and a line are enough. Personal, unfinished or unpaid work is welcome too."
     },
     "work.samples.title": {
       "label": "Project title",
@@ -478,12 +481,13 @@
     },
     "work.samples.contribution": {
       "label": "What was your personal contribution?",
-      "short": "Sample, your part"
+      "short": "Sample, your part",
+      "hint": "Required for your first piece."
     },
     "work.samples.result": {
       "label": "What happened as a result?",
       "short": "Sample, result",
-      "hint": "What was delivered, learnt or changed? An actual outcome is more useful than a big number."
+      "hint": "What was delivered, learnt or changed? An actual outcome is more useful than a big number. Required for your first piece."
     },
     "work.samples.whyItMatters": {
       "label": "Why does this work matter to you?",
@@ -502,7 +506,7 @@
     "work.changedMind": {
       "label": "Tell us about a time you changed your mind about something you were building.",
       "short": "Changed your mind",
-      "hint": "What did you originally believe or plan to do?"
+      "hint": "What did you plan, what made you change it and what happened afterwards?"
     },
     "work.changedMindWhy": {
       "label": "What made you change it?",
@@ -539,10 +543,11 @@
       "short": "Why you"
     },
     "assignment.customers": {
-      "label": "Your five potential customers",
+      "label": "Your two potential customers",
       "short": "Potential customers",
       "add": "Add a company",
-      "emptyLabel": "Slot {n}"
+      "emptyLabel": "Slot {n}",
+      "hint": "Two are enough. Add a third only if it is genuinely different."
     },
     "assignment.customers.name": {
       "label": "Company name",
@@ -554,9 +559,9 @@
       "placeholder": "company.com"
     },
     "assignment.customers.whyGood": {
-      "label": "Why could this company be a good customer?",
+      "label": "Why could this organisation be a good customer?",
       "short": "Why a good customer",
-      "hint": "What have you noticed about this organisation that makes it a good fit?"
+      "hint": "What have you noticed about them? Why might it matter to them now?"
     },
     "assignment.customers.offer": {
       "label": "What specifically could you offer them?",
@@ -622,16 +627,19 @@
       "short": "Biggest assumption"
     },
     "assignment.nextTest": {
-      "label": "How would you test that assumption next?",
-      "short": "Next test"
+      "label": "What are you least sure about, and how would you test it next?",
+      "short": "What you would test next",
+      "hint": "Your biggest open question and one concrete next step."
     },
     "why.holdingBack": {
-      "label": "What’s holding you back commercially right now?",
-      "short": "Holding you back"
+      "label": "What’s holding you back commercially right now, and what have you tried?",
+      "short": "Holding you back",
+      "hint": "If Assignment Zero already says it, refer to it rather than repeating it."
     },
     "why.worthIt": {
-      "label": "By the end of the residency, what would make it worth your time?",
-      "short": "Worth your time"
+      "label": "Having worked through Assignment Zero, what would you like to achieve this spring, and what are you prepared to do differently to make it happen?",
+      "short": "This spring",
+      "hint": "Written answer from an earlier draft."
     },
     "why.tried": {
       "label": "What have you already tried to overcome this challenge?",
@@ -659,6 +667,12 @@
     "consent.marketing": {
       "label": "Keep me posted about School of ODD and other ODD news by email.",
       "hint": "Optional. It won’t affect your application, and you can unsubscribe at any time."
+    },
+    "why.videoLink": {
+      "label": "Your video link",
+      "short": "Video answers",
+      "hint": "Film yourself on your phone. No editing needed. Paste an unlisted YouTube or Vimeo link, or a Drive or Dropbox link that we can open without signing in. We assess what you say, not how the video looks.",
+      "placeholder": "youtu.be/…"
     }
   },
   "options": {
@@ -681,8 +695,8 @@
       "other": "Something else"
     },
     "applyingAs": {
-      "individual": "On my own",
-      "team": "As a team"
+      "individual": "As an independent professional",
+      "team": "On behalf of a studio or team"
     },
     "businessStatus": {
       "limited-company": "Limited company (Oy)",
@@ -706,10 +720,10 @@
       "not-yet": "Not earning from it yet"
     },
     "stage": {
-      "exploring": "Exploring an idea",
-      "first-customers": "Finding first customers",
-      "steady": "Steady, with regular customers",
-      "established-new-b2b": "Established, new to selling to businesses"
+      "ready-to-test": "I have a concrete offer, ready to test",
+      "first-customers": "Finding my first business customers",
+      "growing": "Growing a business that already has customers",
+      "new-markets": "Taking an established business into a new market"
     },
     "revenue": {
       "none": "None yet",
@@ -750,7 +764,7 @@
       },
       {
         "term": "Have ready",
-        "text": "Links to one to three pieces of your work and an idea of what you could sell to companies."
+        "text": "A link to your creative work, a concrete B2B opportunity and a two-minute video answering two questions."
       },
       {
         "term": "Save and return",
@@ -758,7 +772,7 @@
       },
       {
         "term": "The practical part",
-        "text": "Find five potential clients, draft a message and describe a real market test. No reply or sale is required."
+        "text": "Define one offer, find two potential customers, draft a message and describe a real market test. No reply or sale is required."
       },
       {
         "term": "AI",
@@ -821,7 +835,7 @@
     "copyNote": "Nothing is sent from here. Copy the draft and use it if you like."
   },
   "summaryView": {
-    "customersLabel": "Your five",
+    "customersLabel": "Your customers",
     "messageLabel": "Your message",
     "messageEmpty": "You haven't written the message yet.",
     "actionsLabel": "What you did",
@@ -847,7 +861,7 @@
   "done": {
     "lines": [
       "You’ve completed your first School of ODD assignment.",
-      "You now have a working offer, five potential clients and a real-world test to learn from.",
+      "You now have a working offer, two potential customers and a real-world test to learn from.",
       "Whatever happens next, don’t wait for us. Keep going."
     ],
     "stamp": "Received",
@@ -925,7 +939,7 @@
       "next": [
         "If relevant, send the message you wrote to the company you picked (or follow up if you’ve already approached them).",
         "Run the next test you named, and write down what happens.",
-        "Write to a second company from your five."
+        "Write to the other company on your list."
       ],
       "notesTitle": "Your notes"
     },
@@ -993,6 +1007,7 @@
     "⚑ Reviewers are not decided. Copy says 'the School of ODD team' and names no one.",
     "⚑ Currency symbols in `options.revenue` assume euros.",
     "⚑ Batch 1 start date is unconfirmed and the sources conflict: March per P0, kick-off 26.2 in the run book (same flag as school-of-odd.json). No dates are shown on this page; `facts.season` was removed on 17.12 for that reason. Put it back only once the date is confirmed.",
-    "⚑ Step 00 greeting (hello.greeting), the five eligibility statements and the '12 weeks' fact (facts.length) are draft copy awaiting Ronny's OK. hello.video is null until Aki and Ronny shoot the greeting in the ODDspace gallery."
+    "⚑ Step 00 greeting (hello.greeting), the five eligibility statements and the '12 weeks' fact (facts.length) are draft copy awaiting Ronny's OK. hello.video is null until Aki and Ronny shoot the greeting in the ODDspace gallery.",
+    "⚑ 2026-12-21 launch pass (schema version 2): two customers (up to three can be added, earlier drafts keep up to five), one changed-your-mind question, offer without 'why you', customers without 'why now', reflection in two questions, Why School of ODD: two questions answered in one required video link; earlier written answers remain optional legacy data, LinkedIn and Instagram folded into other links, team size asked only of teams, four maturity stages without 'exploring an idea'. Earlier answers are moved into the new questions on load (migrate() in school-of-odd-apply.ts), never cut. The Business ID rule is unchanged. Needs the matching Worker schema (odd-growth-os) deployed first."
   ]
 }

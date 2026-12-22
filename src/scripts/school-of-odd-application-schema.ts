@@ -12,7 +12,14 @@
  * trims, so running it on every keystroke would eat the space being typed.
  */
 
-export const SOO_SCHEMA_VERSION = 1;
+/**
+ * 2 (2026-12-21): the launch question set. Two customers instead of five, one
+ * question where three overlapped, four maturity stages for people with a
+ * concrete offer, and an optional video answer given as a link. Every key of
+ * version 1 is still read, so drafts and earlier hand-ins keep their answers;
+ * the keys the form no longer asks for are optional here.
+ */
+export const SOO_SCHEMA_VERSION = 2;
 export const SOO_PROGRAMME = 'school-of-odd-2027-batch-1';
 /** Version of the privacy and AI notice shown at hand-in, stored with the consent record. */
 export const SOO_NOTICE_VERSION = '2026-12-17';
@@ -52,7 +59,18 @@ export const BUSINESS_MODEL = [
   'grants',
   'not-yet',
 ] as const;
-export const STAGE = ['exploring', 'first-customers', 'steady', 'established-new-b2b'] as const;
+/** The stages the form offers (2026-12-21): a concrete opportunity, not an idea to explore. */
+export const STAGE = ['ready-to-test', 'first-customers', 'growing', 'new-markets'] as const;
+/**
+ * Version 1's stages. Two map onto a stage of version 2; 'exploring' has no
+ * match and is kept as it is, so an earlier answer is never lost or invented.
+ * The form shows it as unanswered and asks again.
+ */
+export const LEGACY_STAGE: Readonly<Record<string, string>> = {
+  steady: 'growing',
+  'established-new-b2b': 'new-markets',
+  exploring: 'exploring',
+};
 export const REVENUE = [
   'none',
   'under-10k',
@@ -169,7 +187,10 @@ export interface SooApplication {
   };
   why: {
     holdingBack: string;
+    /** Legacy written spring answer; retained for existing drafts. */
     worthIt: string;
+    /** An unlisted video answering the spring question instead (60 to 90 seconds). */
+    videoLink: string;
     tried: string;
     willingToChange: string;
     teachOthers: string;
@@ -185,7 +206,13 @@ export const MAX_ITEMS = {
   customers: 5,
   actions: 5,
 } as const;
-export const MIN_ITEMS = { samples: 1, customers: 5, actions: 1 } as const;
+export const MIN_ITEMS = { samples: 1, customers: 2, actions: 1 } as const;
+/**
+ * How many the form lets a person add (2026-12-21). Below MAX_ITEMS on
+ * purpose: the stored ceiling stays where version 1 had it, so a draft that
+ * already holds five customers keeps all five.
+ */
+export const ADD_LIMIT = { customers: 3 } as const;
 /** Ceiling on any one string, so a pasted novel cannot fill the database. */
 export const MAX_FIELD_CHARS = 4000;
 
@@ -209,36 +236,36 @@ export const CHAR_LIMITS: Readonly<Record<string, number>> = {
 
 /** Written answers, in words. List fields use the path without the index. */
 export const WORD_LIMITS: Readonly<Record<string, number>> = {
-  'personal.press': 80,
-  'business.businessModelOther': 20,
-  'business.previousProgrammes': 60,
+  'personal.press': 100,
+  'business.businessModelOther': 100,
+  'business.previousProgrammes': 100,
   'work.whatYouDo': 50,
-  'work.samples.what': 60,
-  'work.samples.contribution': 60,
-  'work.samples.result': 60,
-  'work.samples.whyItMatters': 60,
+  'work.samples.what': 100,
+  'work.samples.contribution': 100,
+  'work.samples.result': 100,
+  'work.samples.whyItMatters': 100,
   'work.madeItHappen': 150,
   'work.unusuallyGood': 120,
-  'work.changedMind': 120,
+  'work.changedMind': 150,
   'work.changedMindWhy': 80,
   'work.changedMindAfter': 80,
   'assignment.offer.what': 40,
-  'assignment.offer.value': 60,
+  'assignment.offer.value': 100,
   'assignment.offer.who': 40,
   'assignment.offer.price': 30,
   'assignment.offer.whyYou': 60,
-  'assignment.customers.whyGood': 50,
-  'assignment.customers.offer': 50,
+  'assignment.customers.whyGood': 100,
+  'assignment.customers.offer': 100,
   'assignment.customers.whyNow': 50,
   'assignment.message': 150,
-  'assignment.actions.what': 80,
-  'assignment.actions.result': 80,
-  'assignment.actions.evidence': 60,
+  'assignment.actions.what': 100,
+  'assignment.actions.result': 100,
+  'assignment.actions.evidence': 100,
   'assignment.learned': 100,
-  'assignment.assumption': 60,
-  'assignment.nextTest': 80,
-  'why.holdingBack': 80,
-  'why.worthIt': 80,
+  'assignment.assumption': 100,
+  'assignment.nextTest': 100,
+  'why.holdingBack': 100,
+  'why.worthIt': 120,
   'why.tried': 80,
   'why.willingToChange': 80,
   'why.teachOthers': 80,
@@ -386,7 +413,8 @@ export function normalizeApplication(input: unknown): SooApplication {
       businessId: registered ? str(b.businessId) : '',
       companyWebsite: registered ? url(b.companyWebsite) : '',
       yearEstablished: registered ? str(b.yearEstablished) : '',
-      teamSize: oneOf(TEAM_SIZE, b.teamSize),
+      // Applying alone, the team is one person (2026-12-21): recorded, not asked.
+      teamSize: applyingAs === 'individual' ? '1' : oneOf(TEAM_SIZE, b.teamSize),
       teamMembers:
         applyingAs === 'team'
           ? list(b.teamMembers, MAX_ITEMS.teamMembers).map((m) => ({
@@ -396,7 +424,9 @@ export function normalizeApplication(input: unknown): SooApplication {
           : [],
       businessModel: someOf(BUSINESS_MODEL, b.businessModel, BUSINESS_MODEL.length),
       businessModelOther: str(b.businessModelOther),
-      stage: oneOf(STAGE, b.stage),
+      stage:
+        oneOf(STAGE, b.stage) ||
+        (Object.hasOwn(LEGACY_STAGE, str(b.stage)) ? (LEGACY_STAGE[str(b.stage)] ?? '') : ''),
       revenue: oneOf(REVENUE, b.revenue),
       payingCustomers: oneOf(PAYING_CUSTOMERS, b.payingCustomers),
       previousProgrammes: str(b.previousProgrammes),
@@ -442,6 +472,7 @@ export function normalizeApplication(input: unknown): SooApplication {
     why: {
       holdingBack: str(y.holdingBack),
       worthIt: str(y.worthIt),
+      videoLink: url(y.videoLink),
       tried: str(y.tried),
       willingToChange: str(y.willingToChange),
       teachOthers: str(y.teachOthers),
@@ -549,7 +580,7 @@ export function validateApplication(app: SooApplication, todayIso: string): SooF
       add({ path: 'business.yearEstablished', code: 'invalid_year' });
     link('business.companyWebsite', b.companyWebsite, false);
   }
-  choice('business.teamSize', b.teamSize);
+  if (b.applyingAs !== 'individual') choice('business.teamSize', b.teamSize);
   if (b.applyingAs === 'team') {
     atLeast('business.teamMembers', b.teamMembers.length, 1);
     b.teamMembers.forEach((m, i) => {
@@ -566,24 +597,26 @@ export function validateApplication(app: SooApplication, todayIso: string): SooF
   const w = app.work;
   text('work.whatYouDo', w.whatYouDo);
   atLeast('work.samples', w.samples.length, MIN_ITEMS.samples);
+  // The first piece is told in full; any more need only a title, a link and a line.
   w.samples.forEach((s, i) => {
     const at = `work.samples.${i}`;
     text(`${at}.title`, s.title);
     link(`${at}.link`, s.link);
     text(`${at}.what`, s.what);
-    text(`${at}.contribution`, s.contribution);
-    text(`${at}.result`, s.result);
-    text(`${at}.whyItMatters`, s.whyItMatters);
+    text(`${at}.contribution`, s.contribution, i === 0);
+    text(`${at}.result`, s.result, i === 0);
+    text(`${at}.whyItMatters`, s.whyItMatters, false);
   });
   text('work.madeItHappen', w.madeItHappen);
   text('work.unusuallyGood', w.unusuallyGood);
   text('work.changedMind', w.changedMind);
-  text('work.changedMindWhy', w.changedMindWhy);
-  text('work.changedMindAfter', w.changedMindAfter);
+  text('work.changedMindWhy', w.changedMindWhy, false);
+  text('work.changedMindAfter', w.changedMindAfter, false);
 
   const a = app.assignment;
-  for (const key of ['what', 'value', 'who', 'price', 'whyYou'] as const)
+  for (const key of ['what', 'value', 'who', 'price'] as const)
     text(`assignment.offer.${key}`, a.offer[key]);
+  text('assignment.offer.whyYou', a.offer.whyYou, false);
   atLeast('assignment.customers', a.customers.length, MIN_ITEMS.customers);
   a.customers.forEach((x, i) => {
     const at = `assignment.customers.${i}`;
@@ -591,8 +624,8 @@ export function validateApplication(app: SooApplication, todayIso: string): SooF
     link(`${at}.website`, x.website);
     text(`${at}.whyGood`, x.whyGood);
     text(`${at}.offer`, x.offer);
-    text(`${at}.role`, x.role);
-    text(`${at}.whyNow`, x.whyNow);
+    text(`${at}.role`, x.role, false);
+    text(`${at}.whyNow`, x.whyNow, false);
   });
   choice('assignment.pickedCustomerId', a.pickedCustomerId);
   text('assignment.message', a.message);
@@ -609,18 +642,18 @@ export function validateApplication(app: SooApplication, todayIso: string): SooF
     text(`${at}.evidence`, x.evidence, false);
   });
   text('assignment.learned', a.learned);
-  text('assignment.assumption', a.assumption);
+  text('assignment.assumption', a.assumption, false);
   text('assignment.nextTest', a.nextTest);
 
-  for (const key of [
-    'holdingBack',
-    'worthIt',
-    'tried',
-    'willingToChange',
-    'teachOthers',
-    'giveUp',
-  ] as const)
-    text(`why.${key}`, app.why[key]);
+  const y = app.why;
+  text('why.holdingBack', y.holdingBack, false);
+  // Preserve written answers from legacy drafts; a video link is required for new hand-ins.
+  text('why.worthIt', y.worthIt, false);
+  link('why.videoLink', y.videoLink);
+  text('why.tried', y.tried, false);
+  text('why.willingToChange', y.willingToChange, false);
+  text('why.teachOthers', y.teachOthers, false);
+  text('why.giveUp', y.giveUp, false);
 
   if (!app.consent.accurate) add({ path: 'consent.accurate', code: 'not_confirmed' });
   if (!app.consent.commitment) add({ path: 'consent.commitment', code: 'not_confirmed' });
