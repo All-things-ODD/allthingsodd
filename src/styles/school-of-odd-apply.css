@@ -230,7 +230,9 @@
 .soa-back-logo {
   display: inline-block;
   flex: none;
-  width: auto;
+  /* An explicit width: with `auto`, Firefox and WebKit give an inline SVG its
+     300px default instead of the width its viewBox implies. */
+  width: calc(0.95em * 3.15);
   height: 0.95em;
 }
 
