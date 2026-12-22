@@ -53,7 +53,7 @@
   ],
   "mediaBank": {
     "eyebrow": "Media bank",
-    "title": "Photos, video and logos.",
+    "title": "Photos, video, logos and fonts.",
     "logos": {
       "note": "Wordmarks only. For the complete approved kit — including dark and light variants — see the full logo folder below.",
       "items": [
@@ -130,6 +130,14 @@
         "year": "2025",
         "description": "YouTube",
         "href": "https://www.youtube.com/watch?v=lBM1Lc3noQE"
+      }
+    ],
+    "fonts": [
+      {
+        "title": "ODD brand fonts — Forta + Gabarito",
+        "type": "Fonts",
+        "description": "ZIP · Forta Regular (headlines) and Gabarito variable + six weights · SIL Open Font License",
+        "href": "/fonts/odd-fonts.zip"
       }
     ]
   },

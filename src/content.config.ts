@@ -2369,6 +2369,8 @@ const pages = defineCollection({
           // ODDspace/ODDference collections too.
           photos: z.array(resourceLink.extend({ usageNote: z.string().optional() })),
           video: z.array(resourceLink),
+          // Real files only, served from public/fonts.
+          fonts: z.array(resourceLink),
         }),
         // Grouped by year — "research history", separate from the media
         // bank above ("publish now"). Each year's stale/time-specific facts

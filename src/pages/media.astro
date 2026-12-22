@@ -167,6 +167,15 @@ const keyFacts = [...page.boilerplate.keyFacts, { label: 'Website', value: siteU
           </>
         )
       }
+
+      {
+        page.mediaBank.fonts.length > 0 && (
+          <>
+            <h3 class="media-bank-heading">Fonts</h3>
+            <ResourceList items={page.mediaBank.fonts} />
+          </>
+        )
+      }
     </div>
   </section>
 
