@@ -2898,3 +2898,11 @@
 .soa-field > .soa-count {
   padding-top: var(--space-1);
 }
+
+/* A choice scrolled into view (keyboard focus, a jump from a summary) stops
+   clear of the sticky bar instead of underneath it. */
+.soa-chip input,
+.soa-check input,
+.soa-pick input {
+  scroll-margin-block: calc(var(--bar-h, 3.5rem) + var(--space-6));
+}
