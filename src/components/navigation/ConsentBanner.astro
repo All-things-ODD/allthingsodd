@@ -225,6 +225,18 @@ const categories = togglableCategories(buildDeclaration(GA_MEASUREMENT_ID, META_
       opacity 0.3s var(--ease-out-expo),
       transform 0.3s var(--ease-out-expo);
   }
+  /* On the homepage's wide stage the words stand bottom left and the index
+     bottom right: the question waits under Menu instead, off both. */
+  @media (min-width: 900px) {
+    :global(body:has(.stage)) .consent-banner {
+      left: auto;
+      right: var(--gutter-wide);
+      bottom: auto;
+      top: 4.75rem;
+      max-width: 24rem;
+      margin: 0;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     .consent-banner {
       transition:

@@ -17,6 +17,7 @@
   scroll left halfway settles on the nearest panel, and the first visit in a
   tab opens from Ink through the mark.
 */
+import { stageExtras } from './stage-extras';
 import { stageHint, stageHintSeen } from './stage-hint';
 import { stageHold } from './stage-hold';
 import { sayName } from './stage-names';
@@ -296,6 +297,7 @@ else if (stage) {
       if (count)
         count.textContent = `${String(shownActive + 1).padStart(2, '0')} / ${String(real).padStart(2, '0')}`;
       if (filmsAllowed()) [active, active + 1].forEach(load);
+      stage.dispatchEvent(new CustomEvent('stage:scene', { detail: ids[shownActive] }));
     }
 
     const playing = leap
@@ -473,7 +475,8 @@ else if (stage) {
   let leaving = false;
   stage.addEventListener('click', (e) => {
     const link = (e.target as Element).closest<HTMLAnchorElement>('[data-stage-link]');
-    if (!link || !plainClick(e)) return;
+    // A page that is not one of the five opens the ordinary way.
+    if (!link || !plainClick(e) || link.hasAttribute('data-plain')) return;
     const i = caps.findIndex((c) => c.contains(link));
     if (i < 0) return;
     e.preventDefault();
@@ -647,4 +650,5 @@ else if (stage) {
   if (gl) stageHint(stage);
 
   render();
+  stageExtras(stage);
 }

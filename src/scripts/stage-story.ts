@@ -25,6 +25,8 @@ const STORY: Record<string, Beat> = {
   'school-of-odd': { pace: 800, spring: 12.5 },
   oddspace: { pace: 1300, spring: 8, light: PAPER },
   'work-with-odd': { pace: 950, spring: 10.5 },
+  // The end: everybody who made it, and what it was all for. Then night again.
+  odd: { pace: 1400, spring: 7.5, light: INK },
 };
 export const beat = (id: string): Beat => STORY[id] ?? { pace: 950, spring: 11 };
 /** How much of that light is left when the mark is open by t. */

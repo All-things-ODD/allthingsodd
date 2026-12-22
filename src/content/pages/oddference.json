@@ -7,8 +7,8 @@
     "ogImage": "/og/oddference.jpg"
   },
   "eyebrow": "ODDference · 2028",
-  "title": "Unlocking the Creative & Cultural Advantage",
-  "meta": "Moved to Spring 2028",
+  "title": "A different kind of business conference",
+  "meta": "Moved to spring 2028",
   "primaryCta": {
     "label": "Sign up your interest",
     "href": "#interest"
@@ -22,7 +22,7 @@
   "concept": {
     "eyebrow": "The premise",
     "headline": "What can business and society learn from creative and cultural expertise?",
-    "body": "Creativity shapes what people notice, desire, remember and care about. Culture shapes what people value, how they behave and where they feel they belong. Yet creative and cultural expertise is still too often treated as decoration, entertainment or inspiration — brought in after the important decisions have already been made.\n\nODDference starts from a different premise. For two days in Helsinki, artists, creative practitioners and cultural thinkers come together with leaders from business and society — exploring how different ways of thinking, creating and experiencing the world can open up new possibilities."
+    "body": "Creativity shapes what people notice, want, remember and care about. Culture shapes what they value, how they behave and where they feel they belong. And still, creative and cultural expertise mostly gets invited in after the important decisions have been made. As decoration, entertainment or inspiration.\n\nODDference starts from the other end. For two days in Helsinki, artists, creative practitioners and cultural thinkers sit down with leaders from business and society, and work on the same questions."
   },
   "reasonsIntro": {
     "eyebrow": "The agenda",
@@ -33,21 +33,21 @@
       "number": "01",
       "eyebrow": "Relevance",
       "title": "Why should anyone care?",
-      "body": "From brands and products to cultural movements, attention alone isn't enough. Explore how artists, designers and cultural makers create meaning, build relevance and make people genuinely care.",
+      "body": "Attention isn’t enough, for a brand, a product or a movement. Artists, designers and cultural makers know how to make something mean enough that people care.",
       "image": "../../assets/oddfest-2026/oddference-alf-rehn.jpg"
     },
     {
       "number": "02",
       "eyebrow": "Connection",
       "title": "What makes people want to belong and participate?",
-      "body": "What can cultural movements, games and creative communities teach us about building organisations and brands that people want to be part of? Explore the role of trust, belonging and participation.",
+      "body": "Games, cultural movements and creative communities are very good at making people want in. What can organisations and brands learn from them about trust, belonging and participation?",
       "image": "../../assets/oddfest-2026/oddference-elisabet-lahti-stage.jpg"
     },
     {
       "number": "03",
       "eyebrow": "Reinvention",
       "title": "How do we create what doesn't yet exist?",
-      "body": "When familiar answers stop working, imagination and experimentation open new paths. Creative practitioners know how to challenge assumptions and make ideas real before there's a blueprint."
+      "body": "When the familiar answers stop working, somebody has to make the first version of something new. Creative practitioners do that for a living: question the assumptions, then build it before there’s a blueprint."
     }
   ],
   "speakers": [
@@ -375,7 +375,7 @@
       "answer": "ODDference returns to Helsinki in 2028. Dates and venue aren’t set yet.\n\nSign up your interest above and you’ll hear first. Questions: hello@oddfest.co."
     }
   ],
-  "heroSupport": "A two-day conference exploring what business and society can learn from art, culture and the creative industries.",
+  "heroSupport": "Two days on what business and society can learn from art, culture and the creative industries.",
   "interest": {
     "eyebrow": "ODDference 2028",
     "headline": "Sign up your interest",

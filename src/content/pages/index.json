@@ -1,6 +1,36 @@
 {
   "_template": "home",
   "stageHint": "Hold the picture to see what's next.",
+  "stage": {
+    "line": "Everything here exists for one reason: creative expertise deserves a bigger job.",
+    "panels": {
+      "oddfest": {
+        "eyebrow": "Helsinki’s creative week · 19–25 April 2027",
+        "statement": "You make the event. We build the week.",
+        "cta": "Submit an event idea →"
+      },
+      "oddference": {
+        "eyebrow": "Moved to spring 2028",
+        "statement": "What can business and society learn from creative expertise?",
+        "cta": "Sign up your interest →"
+      },
+      "oddspace": {
+        "eyebrow": "Vallila, Helsinki",
+        "statement": "A year-round home for creative work",
+        "cta": "Become a member →"
+      },
+      "work-with-odd": {
+        "eyebrow": "For organisations",
+        "statement": "Bring us the question. We’ll work out the format.",
+        "cta": "Start a conversation →"
+      },
+      "odd": {
+        "eyebrow": "Two years in",
+        "statement": "Everything here exists for one reason: creative expertise deserves a bigger job.",
+        "cta": "See how ODD got here →"
+      }
+    }
+  },
   "seo": {
     "title": "All Things ODD — ODDfest, ODDference & ODDspace | Helsinki",
     "description": "ODD builds events, spaces and projects that strengthen creative work and bring creative and cultural expertise closer to business and wider society.",

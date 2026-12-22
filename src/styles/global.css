@@ -617,3 +617,9 @@ body:not(:has(.bb)) .cursor {
     rgb(14 9 11 / 88%) 100%
   );
 }
+
+/* Selected text is the page's own two colours, turned round. */
+::selection {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}

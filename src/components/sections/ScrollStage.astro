@@ -127,13 +127,32 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
             id={i < panels.length ? `stage-${p.id}` : undefined}
             style={`--i: ${i}`}
           >
-            <span class="eyebrow stage-eyebrow">{p.eyebrow}</span>
+            {!p.figures && <span class="eyebrow stage-eyebrow">{p.eyebrow}</span>}
             <StageName id={p.id} name={p.name} svg={p.logoSvg} />
             <p class="stage-statement" data-stage-title>
               {p.statement}
             </p>
-            <a class="stage-link" href={p.href} data-stage-link>
-              <span class="stage-cta">{p.cta}</span>
+            {p.figures && <span class="eyebrow stage-eyebrow">{p.eyebrow}</span>}
+            {p.figures && (
+              <ul class="stage-figures">
+                {p.figures.map((f) => (
+                  <li>
+                    <strong>{f.value}</strong>
+                    <span>{f.label}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <a
+              class="stage-link"
+              href={p.href}
+              data-stage-link
+              data-plain={p.figures ? '' : undefined}
+            >
+              <span class="stage-cta">
+                {p.cta.replace(/\s*→$/, '')}
+                {/→$/.test(p.cta) && <span class="stage-arrow">→</span>}
+              </span>
             </a>
           </li>
         ))
@@ -305,6 +324,15 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
       background var(--duration-base) ease,
       color var(--duration-base) ease;
   }
+  /* The arrow leans the way it points. */
+  .stage-arrow {
+    display: inline-block;
+    margin-left: 0.4em;
+    transition: transform var(--duration-base) ease;
+  }
+  .stage-link:is(:hover, :active, :focus-visible) .stage-arrow {
+    transform: translateX(0.3em);
+  }
   /* School of ODD is where the colour comes on. */
   #stage-school-of-odd .stage-cta {
     background: #e5341b;
@@ -368,6 +396,41 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
   }
   .stage-link {
     --j: -0.12;
+  }
+  /* The closing panel's numbers: Forta figures over small labels, in a row. */
+  .stage-figures {
+    --j: -0.08;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    gap: var(--space-2) var(--space-8);
+  }
+  .stage-figures li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    max-width: 11rem;
+  }
+  .stage-figures strong {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--font-size-display);
+    line-height: 1;
+  }
+  .stage-figures span {
+    font: var(--text-small);
+    color: var(--color-paper);
+  }
+  @media (max-width: 760px) {
+    .stage-figures {
+      grid-template-columns: repeat(2, auto);
+      gap: var(--space-3) var(--space-6);
+    }
+    .stage-figures strong {
+      font-size: var(--font-size-heading);
+    }
   }
   :global(html.stage-js) .stage-cap .stage-link {
     pointer-events: var(--pe, none);
@@ -556,6 +619,14 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
   :global(html.stage-intro) .stage-layers {
     display: block;
     animation: stage-wait 0.01s linear 3s both;
+  }
+  /* The phone's opening (stage-touch.ts): only the picture, in the mark. */
+  .stage-caps,
+  .stage-count {
+    transition: opacity 0.7s ease;
+  }
+  :global(html.stage-opening) :is(.stage-caps, .stage-count, .stage-hint) {
+    opacity: 0;
   }
   @keyframes stage-wait {
     from {

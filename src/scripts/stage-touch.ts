@@ -21,6 +21,7 @@ import { go as goTo, warm } from './soft-nav';
 import { filmFile } from './film-file';
 import { framesOf, playFilm } from './film-frames';
 import { keepMoving } from './film-watch';
+import { stageExtras } from './stage-extras';
 import { stageHint, stageHintSeen } from './stage-hint';
 import { stageHold } from './stage-hold';
 import { beat, lightAt } from './stage-story';
@@ -31,8 +32,52 @@ import { LEAVE_MS, handOffPicture, nameLeft, plainClick, takeHandOff } from './s
 const REST = 260; // a finger that stays this long without moving holds the film, ms
 const HOLD = 2800; // a photograph's turn, ms
 
+/**
+ * The opening: Ink, the mark as a window on the first film, a breath, and
+ * then it opens to the whole screen. Any touch opens it at once.
+ */
+function open(stage: HTMLElement) {
+  const root = document.documentElement;
+  const sticky = stage.querySelector<HTMLElement>('.stage-sticky');
+  if (!sticky) return;
+  try {
+    sessionStorage.setItem('odd-stage-seen', '1');
+  } catch {
+    /* private mode: it simply runs again */
+  }
+  const HOLD_MS = 650;
+  const OPEN_MS = 1250;
+  const w = innerWidth;
+  const h = innerHeight;
+  // Where markClip is as wide as two thirds of the screen.
+  const from = ((w * 0.66) / 3.15 / (Math.hypot(w, h) * 1.18)) ** (1 / (w < h ? 3.5 : 2.7));
+  root.classList.add('stage-opening');
+  sticky.style.clipPath = markClip(w, h, from);
+  let t0 = 0;
+  let hurry = 0;
+  const skip = () => (hurry ||= performance.now());
+  addEventListener('touchstart', skip, { once: true, passive: true });
+  const step = (now: number) => {
+    t0 ||= now;
+    const begun = hurry ? Math.min(hurry, t0 + HOLD_MS) : t0 + HOLD_MS;
+    const k = Math.min(1, Math.max(0, (now - begun) / OPEN_MS));
+    const e = k * k * (3 - 2 * k);
+    if (k > 0.45) root.classList.remove('stage-opening');
+    if (k >= 1) {
+      sticky.style.clipPath = '';
+      removeEventListener('touchstart', skip);
+      return;
+    }
+    sticky.style.clipPath = markClip(w, h, from + (1 - from) * e);
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
 export function touchStage(stage: HTMLElement) {
   const root = document.documentElement;
+  // First visit in this tab: it opens through the mark, as on a desktop.
+  const first = root.classList.contains('stage-intro');
   root.classList.remove('stage-intro');
   root.classList.add('stage-js', 'stage-touch');
 
@@ -150,6 +195,7 @@ export function touchStage(stage: HTMLElement) {
       return;
     }
     current = active;
+    stage.dispatchEvent(new CustomEvent('stage:scene', { detail: ids[active] }));
     caps.forEach((c, i) => c.toggleAttribute('inert', i !== active));
     jumps.forEach((j, i) => {
       j.setAttribute('aria-current', String(i === active));
@@ -470,7 +516,7 @@ export function touchStage(stage: HTMLElement) {
   let leaving = false;
   stage.addEventListener('click', (e) => {
     const link = (e.target as Element).closest<HTMLAnchorElement>('[data-stage-link]');
-    if (!link || !plainClick(e)) return;
+    if (!link || !plainClick(e) || link.hasAttribute('data-plain')) return;
     e.preventDefault();
     // Letting go of a held film is not opening its page.
     if (breath.wasLong()) return;
@@ -514,6 +560,8 @@ export function touchStage(stage: HTMLElement) {
 
   if (moving()) stageHint(stage);
   draw();
+  if (first && moving()) open(stage);
+  stageExtras(stage);
   // Not in the way of the first picture.
   setTimeout(() => !frame && !finger && arrive(), 1200);
 }

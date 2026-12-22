@@ -60,7 +60,7 @@
   "whatItIs": {
     "eyebrow": "What is ODDspace",
     "headline": "Workspace, studios, events and community under one roof.",
-    "body": "ODDspace is a year-round workspace and event space in Vallila for people working across art, culture, design, media, technology, business and other creative fields. It includes coworking areas, meeting rooms, the Gallery, Aula, the Event & workshop space, the Auditorium and ODDstudio.\n\nPeople can work independently, host events and cross paths with others from very different fields. ODDspace is still evolving, and the people who use it help shape what it becomes."
+    "body": "ODDspace is a workspace and event space in Vallila, open all year to people working in art, culture, design, media, technology, business and other creative fields. There are coworking areas, meeting rooms, the Gallery, Aula, the Event & workshop space, the Auditorium and ODDstudio.\n\nCome in to work, ask someone to tear apart your pitch or find yourself a new collaborator over lunch. ODDspace is still taking shape, and the people who use it decide a good part of what it becomes."
   },
   "spaces": [
     {
@@ -99,12 +99,12 @@
     },
     {
       "name": "ODDstudio",
-      "body": "A creative music studio — recording, co-writing, production. Run with TUNEMENT, and booked separately from membership.",
+      "body": "A creative music studio for recording, co-writing and production. Run with TUNEMENT and booked separately from membership.",
       "bullets": [
         "Genelec monitoring and a mic locker",
         "Guitars, keys and percussion",
         "Recording, co-writing and production",
-        "Not included in membership — from €20 / hour for members, €30 without"
+        "Not included in membership: from €20 / hour for members, €30 without"
       ],
       "image": "../../assets/oddstudio/studio-room-sofa.jpg",
       "href": "/oddstudio/",
@@ -115,7 +115,7 @@
     "name": "ODDspace membership",
     "audience": "One membership. The whole space, except the studio.",
     "price": "€150 / month",
-    "status": "Rolling admission — pilot phase",
+    "status": "Rolling admission · pilot phase",
     "benefits": [
       "24/7 workspace access",
       "Shared facilities and meeting rooms",
@@ -124,12 +124,12 @@
     ],
     "ctaLabel": "See what membership includes",
     "href": "/oddspace/membership/",
-    "note": "Accepted on a rolling basis as space becomes available. ODDstudio is not included — members add full studio access for €100 / month, or book it at €20 / hour."
+    "note": "Accepted on a rolling basis as space becomes available. ODDstudio is not included. Members add full studio access for €100 / month, or book it at €20 / hour."
   },
   "studioCallout": {
     "eyebrow": "One exception",
     "headline": "The studio is not included.",
-    "body": "ODDstudio — the creative music studio, run with TUNEMENT — is booked separately from the €150 / month membership. Members add full studio access for €100 / month (€250 / month in total), or book it at €20 / hour. Without a membership the studio rents from €30 / hour.",
+    "body": "ODDstudio, the creative music studio run with TUNEMENT, is booked separately from the €150 / month membership. Members add full studio access for €100 / month (€250 / month in total), or book it at €20 / hour. Without a membership the studio rents from €30 / hour.",
     "cta": {
       "label": "Learn more about ODDstudio",
       "href": "/oddstudio/"
@@ -164,7 +164,7 @@
   ],
   "eventEnquiry": {
     "headline": "Want to organise an event?",
-    "body": "Have an exhibition, workshop, talk, screening, launch, performance, gathering, shoot or another idea you want to make happen here? You do not need to be a member to ask.",
+    "body": "An exhibition, a workshop, a talk, a screening, a launch, a shoot, or something that doesn’t have a name yet? You don’t need to be a member to ask.",
     "cta": {
       "label": "Plan your event",
       "href": "/oddspace/venue/#booking-form"
@@ -172,8 +172,8 @@
   },
   "vision": {
     "eyebrow": "Why ODDspace",
-    "headline": "Creative work needs more than moments.",
-    "body": "Great things happen in projects, events, commissions and productions. But when they end, people disperse, momentum fades and the next thing often starts from scratch.\n\nODDspace exists to give creative work a place to continue between those moments — somewhere to return to, keep working, meet people outside your own field and develop ideas before they have a brief, budget or stage.\n\nThe ambition is bigger than providing desks or rooms. We want to create a place where work, relationships and opportunities can grow over time. ODDspace is the first working version of that idea."
+    "headline": "Somewhere to carry on between projects.",
+    "body": "Good things happen in projects, events, commissions and productions. Then they end, everyone goes home and the next thing starts from scratch.\n\nODDspace is where the work carries on in between. Come back, keep going, meet people outside your own field and develop an idea before it has a brief, a budget or a stage.\n\nDesks and rooms are the easy part. What we’re building is a place where work, relationships and opportunities get time to grow. This is the first working version."
   },
   "events": {
     "eyebrow": "What's on",
@@ -503,7 +503,7 @@
   "faq": [
     {
       "question": "Is the studio included in the membership?",
-      "answer": "No. ODDstudio is the one space that isn't covered by the €150 / month membership. Members can add full studio access for €100 / month — €250 / month in total, including the ODDspace membership — or book the studio at €20 / hour. Booking the studio by the hour does not require a membership. Full rates, equipment and booking terms are on the ODDstudio page."
+      "answer": "No. ODDstudio is the one space that isn't covered by the €150 / month membership. Members can add full studio access for €100 / month (€250 / month in total, including the ODDspace membership) or book the studio at €20 / hour. Booking the studio by the hour does not require a membership. Full rates, equipment and booking terms are on the ODDstudio page."
     },
     {
       "question": "What is ODDspace?",
@@ -523,7 +523,7 @@
     },
     {
       "question": "What does membership cost?",
-      "answer": "€150 per month, one flat rate — no tiers."
+      "answer": "€150 per month. One flat rate, no tiers."
     },
     {
       "question": "What's included in membership?",
@@ -531,7 +531,7 @@
     },
     {
       "question": "Is there a minimum commitment?",
-      "answer": "No — it's a flexible monthly membership with no long-term commitment during the pilot phase."
+      "answer": "No. It's a flexible monthly membership with no long-term commitment during the pilot phase."
     },
     {
       "question": "Can I visit before joining?",
@@ -539,7 +539,7 @@
     },
     {
       "question": "Can non-members organise events?",
-      "answer": "Yes. Renting the gallery or auditorium doesn't require membership — plan your event on the venue page with what you have in mind."
+      "answer": "Yes. Renting the gallery or auditorium doesn't require membership. Plan your event on the venue page with what you have in mind."
     },
     {
       "question": "What kinds of events can happen there?",

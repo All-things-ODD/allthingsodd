@@ -28,7 +28,7 @@ const archiveModules = import.meta.glob<{ default: ImageMetadata }>('../assets/m
 const firstArchiveImage = Object.values(archiveModules)[0].default;
 
 // concept/scroll-home: the homepage is a stack of the site's own heroes.
-const panels = await stagePanels();
+const panels = await stagePanels({ finale: true });
 const stagePreload = await mosaicImage((panels[0].poster as ImageMetadata) ?? firstArchiveImage);
 ---
 

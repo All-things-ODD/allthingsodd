@@ -478,6 +478,17 @@ const pages = defineCollection({
         _template: z.literal('home'),
         // concept/scroll-home: the line that says a stage picture can be held.
         stageHint: z.string().optional(),
+        // concept/scroll-home: the homepage's own words, one line over all
+        // five and three per panel (stage-panels.ts).
+        stage: z
+          .object({
+            line: z.string(),
+            panels: z.record(
+              z.string(),
+              z.object({ eyebrow: z.string(), statement: z.string(), cta: z.string() }),
+            ),
+          })
+          .optional(),
         seo,
         hero: z.object({ mosaicAlt: z.string() }),
         // The page's real proposition line, rendered directly under the logo

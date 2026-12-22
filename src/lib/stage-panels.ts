@@ -1,8 +1,8 @@
 /**
  * concept/scroll-home: the five things on the homepage stage, in order. The
  * homepage loops through them; each one's own page leads on to
- * the others (StageIndex.astro). Every word and film is read from the page it links to,
- * so the stage never says anything those pages don't.
+ * the others (StageIndex.astro). Every film is read from the page it links to;
+ * the words are the homepage's own (index.json, `stage`).
  */
 import type { ImageMetadata } from 'astro';
 import { getEntry } from 'astro:content';
@@ -12,6 +12,7 @@ import oddferenceWordmark from '../assets/logos/oddference-wordmark.svg';
 import oddferenceSvg from '../assets/logos/oddference-wordmark.svg?raw';
 import oddspaceWordmark from '../assets/logos/oddspace-wordmark.svg';
 import oddspaceSvg from '../assets/logos/oddspace-wordmark.svg?raw';
+import oddMarkSvg from '../assets/logos/odd-mark.svg?raw';
 import workWide1 from '../assets/work-with-odd/stage-wide-1.jpg';
 import workWide2 from '../assets/work-with-odd/stage-wide-2.jpg';
 
@@ -35,6 +36,8 @@ export interface StagePanel {
   reel?: ImageMetadata[];
   /** The same for a wide screen, where one upright photograph would blur. */
   reelWide?: ImageMetadata[];
+  /** The closing panel's numbers, under its line. */
+  figures?: { value: string; label: string }[];
 }
 
 const pageData = async (id: string) => {
@@ -44,7 +47,18 @@ const pageData = async (id: string) => {
 };
 const firstSentence = (s: string) => s.split(/(?<=\.)\s/)[0];
 
-export async function stagePanels(): Promise<StagePanel[]> {
+// The closing panel: the people who made it, two years of them.
+const made = import.meta.glob<{ default: ImageMetadata }>(
+  '../assets/oddfest-2026/2026/{crowd-and-stage-wide,ensemble-full-stage,street-dancer-audience,stage-full-crowd-front,crowd-hands-red,ensemble-wide}.jpg',
+  { eager: true },
+);
+
+/**
+ * `finale`: the homepage ends on what all five are for (ODD itself, its line
+ * and its numbers) before the round begins again. The pages' own lists of the
+ * five leave it out.
+ */
+export async function stagePanels({ finale = false } = {}): Promise<StagePanel[]> {
   const page = await pageData('index');
   const fest = await pageData('oddfest');
   const ference = await pageData('oddference');
@@ -52,7 +66,7 @@ export async function stagePanels(): Promise<StagePanel[]> {
   const space = await pageData('oddspace');
   const work = await pageData('work-with-odd');
   const [festCard, ferenceCard, spaceCard] = page.platforms;
-  return [
+  const panels: StagePanel[] = [
     {
       id: 'oddfest',
       name: 'ODDfest',
@@ -120,4 +134,25 @@ export async function stagePanels(): Promise<StagePanel[]> {
       reelWide: [workWide1, workWide2],
     },
   ];
+  // The homepage says it in its own words (index.json, `stage`), written for
+  // somebody who has never heard of ODD. Dates and facts are the pages' own.
+  const words = page.stage?.panels ?? {};
+  if (finale) {
+    const reel = Object.keys(made)
+      .sort()
+      .map((k) => made[k].default);
+    panels.push({
+      id: 'odd',
+      name: 'ODD',
+      href: page.proofIntro.cta.href,
+      eyebrow: page.proofIntro.eyebrow,
+      statement: page.stage?.line ?? '',
+      cta: page.proofIntro.cta.label,
+      logoSvg: oddMarkSvg,
+      poster: reel[0],
+      reel,
+      figures: page.proof.items,
+    });
+  }
+  return panels.map((p) => ({ ...p, ...words[p.id] }));
 }
