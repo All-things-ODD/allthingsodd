@@ -15,6 +15,8 @@ test('every sitemap page is indexable', async ({ request }) => {
     for (const [, loc] of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) routes.push(new URL(loc).pathname);
   }
   expect(routes).toContain('/oddspace/membership/');
+  expect(routes).toContain('/school-of-odd/');
+  expect(routes).not.toContain('/school-of-odd/companies/');
   expect(routes).not.toContain('/membership/');
 
   const noindexed: string[] = [];
@@ -37,13 +39,7 @@ test('/membership/ redirects without noindex', async ({ page, request }) => {
 });
 
 // Live but hidden pages: shared by link, never offered to search.
-const HIDDEN = [
-  '/oddtheatre/',
-  '/school-of-odd/',
-  '/school-of-odd/apply/',
-  '/school-of-odd/companies/',
-  '/school-of-odd/welcome/',
-];
+const HIDDEN = ['/oddtheatre/', '/school-of-odd/apply/', '/school-of-odd/welcome/'];
 
 test('hidden pages are noindex and out of the sitemap', async ({ request }) => {
   const index = await (await request.get('/sitemap-index.xml')).text();

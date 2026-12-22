@@ -1647,6 +1647,18 @@
   min-width: 0;
 }
 
+/* The offer already has a second column for its live card. Let its own
+   question group fill the available field column rather than reserving a
+   third, 16rem-wide help column at desktop widths. */
+.soa-split-fields .soa-group {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.soa-split-fields .soa-group > .soa-why {
+  grid-column: 1;
+  grid-row: auto;
+}
+
 .soa-offer {
   --o-dim: color-mix(in srgb, var(--swatch-paper) 62%, transparent);
   --o-line: color-mix(in srgb, var(--swatch-paper) 22%, transparent);
@@ -1672,6 +1684,22 @@
   margin: 0;
   font: var(--text-heading);
   letter-spacing: var(--tracking-heading);
+}
+
+.soa-offer-value {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.soa-offer-value > p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.soa-offer-value .soa-slot {
+  padding-inline: 0;
+  border-bottom: 0;
+  white-space: pre-wrap;
 }
 
 .soa-slot {
@@ -2079,32 +2107,13 @@
   text-align: center;
 }
 
-.soa-received > :is(.soa-blot, .soa-received-word) {
-  grid-area: 1 / 1;
-}
-
-.soa-blot {
-  width: min(100%, 22rem);
-  height: auto;
-  overflow: visible;
-}
-
-.soa-blot-rim {
-  fill: var(--red);
-  transform: scale(1.05) rotate(4deg);
-}
-
-.soa-blot-ink {
-  fill: var(--swatch-ink);
-}
-
 .soa-received-word {
   align-self: center;
   margin: 0;
   font: var(--text-hero);
   letter-spacing: var(--tracking-hero);
-  color: var(--swatch-paper);
-  transform: rotate(-8deg);
+  color: var(--red);
+  overflow-wrap: anywhere;
 }
 
 .soa-received-ref,
@@ -2332,7 +2341,7 @@
     transition: transform 800ms var(--ease-out-expo);
   }
 
-  .soa .soa-step.is-entering .soa-received > :is(.soa-blot, .soa-received-word) {
+  .soa .soa-step.is-entering .soa-received > .soa-received-word {
     animation: soa-slam 300ms var(--ease-spring) 250ms backwards;
   }
 
@@ -2509,12 +2518,6 @@
   .soa-rail a[aria-current='step'] {
     outline: 2px solid Highlight;
     outline-offset: -2px;
-  }
-  .soa-blot-rim {
-    fill: Highlight;
-  }
-  .soa-blot-ink {
-    fill: Canvas;
   }
   .soa-received-word {
     color: CanvasText;

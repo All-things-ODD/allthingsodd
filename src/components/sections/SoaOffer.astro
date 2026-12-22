@@ -35,10 +35,14 @@ const e = card.empty;
   <p class="soa-offer-sentence">
     {card.sell}{' '}<span {...slot('what', e.what ?? '')}>{e.what}</span>{' '}{card.to}{' '}<span
       {...slot('who', e.who ?? '')}>{e.who}</span
-    >{' '}{card.for}{' '}<span {...slot('price', e.price ?? '')}>{e.price}</span>,{' '}{card.get}{
-      ' '
-    }<span {...slot('value', e.value ?? '')}>{e.value}</span>.
+    >{' '}{card.for}{' '}<span {...slot('price', e.price ?? '')}>{e.price}</span>.
   </p>
+  <div class="soa-offer-value">
+    <p class="soa-mono soa-offer-label">{card.get}</p>
+    <p>
+      <span {...slot('value', e.value ?? '')}>{e.value}</span>
+    </p>
+  </div>
   {
     !mini && (
       <div class="soa-offer-foot">

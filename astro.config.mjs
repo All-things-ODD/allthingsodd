@@ -36,8 +36,9 @@ export default defineConfig({
       // link from any page, shared by URL only. /oddference/speakers/ is a redirect
       // stub to /oddference/ since 2026-12-15 (2027 speakers' page retired).
       // /oddtheatre/ the same way (2026-12-02): ODDfest 2027's closing night, a
-      // live-but-hidden draft shared by link. /school-of-odd/ the same way
-      // (2026-12-09): the twelve-week programme, before applications open.
+      // live-but-hidden draft shared by link. The School of ODD landing is
+      // public; the application form and welcome page stay noindex and out of
+      // the sitemap. The retired companies URL redirects to the landing.
       // /membership/ is a redirect stub (src/pages/membership.astro), not a page.
       // Exact pathname match: endsWith('/membership/') would also drop
       // /oddspace/membership/.
@@ -50,7 +51,6 @@ export default defineConfig({
           '/membership/',
           '/oddference/speakers/',
           '/oddtheatre/',
-          '/school-of-odd/',
           '/school-of-odd/companies/',
           '/school-of-odd/welcome/',
           '/school-of-odd/apply/',

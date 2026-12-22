@@ -79,16 +79,12 @@ const O = (name: string): Record<string, string> => {
 // Questions that carry the "Optional" tag. Everything else is required, or
 // required once its condition shows it.
 const OPTIONAL = new Set([
-  'personal.website',
   'personal.linkedin',
   'personal.instagram',
   'personal.otherLinks',
   'personal.press',
   'personal.otherDisciplines',
   'business.businessModelOther',
-  'business.previousProgrammes',
-  'business.revenue',
-  'business.companyWebsite',
   'assignment.actions.evidence',
   'assignment.customers.role',
   'consent.marketing',
@@ -222,34 +218,6 @@ const summaryCopy = {
 
 const card = V(offerCard);
 const mailto = `mailto:${facts.contactEmail}`;
-
-// The stain behind RECEIVED: the landing's blob, same seed and construction.
-let seed = 11;
-const rnd = () => {
-  seed = (seed * 16807) % 2147483647;
-  return seed / 2147483647;
-};
-const f1 = (n: number) => n.toFixed(1);
-const rim = Array.from({ length: 44 }, (_, i) => {
-  const a = (i / 44) * Math.PI * 2;
-  const rad = 52 + rnd() * 11 + (i % 9 === 4 ? 22 + rnd() * 14 : 0);
-  return { x: Math.cos(a) * rad, y: Math.sin(a) * rad };
-});
-const blot =
-  rim
-    .map((p, i) => {
-      const n = rim[(i + 1) % rim.length] ?? p;
-      const to = `Q${f1(p.x)} ${f1(p.y)} ${f1((p.x + n.x) / 2)} ${f1((p.y + n.y) / 2)}`;
-      if (i > 0) return to;
-      const l = rim.at(-1) ?? p;
-      return `M${f1((l.x + p.x) / 2)} ${f1((l.y + p.y) / 2)}${to}`;
-    })
-    .join('') + 'Z';
-const drops = Array.from({ length: 10 }, () => {
-  const a = rnd() * Math.PI * 2;
-  const d = 74 + rnd() * 22;
-  return { cx: f1(Math.cos(a) * d), cy: f1(Math.sin(a) * d), r: f1(0.8 + rnd() * 2.6) };
-});
 
 // Generate a poster for the optional greeting video.
 const poster = await getImage({ src: galleryPhoto, width: 1280, format: 'jpg' });
@@ -772,13 +740,6 @@ const helloGreeting = V(hello.greeting);
       <!-- 06: class dismissed -->
       <SoaStep {...step('06', 'ink', { prev: false, next: false })}>
         <div class="soa-received" data-soa-stamp>
-          <svg class="soa-blot" viewBox="-100 -100 200 200" aria-hidden="true">
-            <g class="soa-blot-rim"><path d={blot}></path></g>
-            <g class="soa-blot-ink">
-              <path d={blot}></path>
-              {drops.map((o) => <circle cx={o.cx} cy={o.cy} r={o.r} />)}
-            </g>
-          </svg>
           <p class="soa-received-word">{done.stamp}</p>
           <p class="soa-mono soa-received-ref">
             {done.refLabel}{' '}

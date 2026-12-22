@@ -396,7 +396,8 @@
     "business.companyWebsite": {
       "label": "Company website",
       "short": "Company site",
-      "placeholder": "company.com"
+      "placeholder": "company.com",
+      "hint": "If you do not have a separate company website, link to your work portfolio."
     },
     "business.yearEstablished": {
       "label": "Year established",
@@ -450,7 +451,7 @@
     "business.previousProgrammes": {
       "label": "Earlier programmes or accelerators",
       "short": "Earlier programmes",
-      "hint": "Anything you've done that's relevant."
+      "hint": "Anything you've done that's relevant. If none, write ‘None’."
     },
     "work.whatYouDo": {
       "label": "What do you do?",
@@ -806,7 +807,7 @@
     "sell": "I sell",
     "to": "to",
     "for": "for",
-    "get": "so they get",
+    "get": "Customer value",
     "because": "They choose me because",
     "stamp": "Hypothesis",
     "note": "A starting point to test and improve.",
@@ -904,6 +905,7 @@
       "savedOnline": "Synced",
       "saving": "Saving",
       "notSaved": "Not saved",
+      "closed": "Applications closed",
       "offline": "Offline",
       "onlineMissing": "Local only"
     },
@@ -915,6 +917,7 @@
       "invalid": "A few answers still need attention. They're listed above.",
       "duplicate": "There's already an application with this email address. If that wasn't you, write to {contactEmail}.",
       "tooMany": "Too many tries from this connection. Wait a little, then try again.",
+      "closed": "Applications are closed. Your application has not been submitted. If you have questions, write to {contactEmail}.",
       "previewNote": "This is a preview build. Nothing can be sent from here.",
       "previewStamp": "Preview: nothing was sent"
     },

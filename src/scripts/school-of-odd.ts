@@ -22,6 +22,7 @@
 
 import { askTilt, canAskTilt, lean, startLean } from './school-of-odd-lean';
 import './school-of-odd-door';
+import { SOO_APPLICATION_CLOSES_AT } from './school-of-odd-application-schema';
 
 const root = document.documentElement;
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
@@ -349,7 +350,7 @@ function start() {
   });
 
   guard('mark', () => {
-    if (!sod) return;
+    if (!sod || sod.hasAttribute('data-sod-wordmark-only')) return;
     if (saveData) return plain();
     // Reuse the same context in Three. Skip its bundle when only software
     // rendering is available, leaving the animated type and film in place.
@@ -398,18 +399,40 @@ function start() {
   });
 }
 
-// Days to the deadline, counted in the visitor's browser so a cached page
-// never shows yesterday's number. Hidden once the day has passed.
+// The Worker is authoritative; this browser display follows the identical instant.
+// Existing applicants can still follow the link to read their saved application or receipt.
 const left = document.querySelector<HTMLElement>('[data-sod-left]');
 if (left) {
-  const days = Math.ceil(
-    (Date.parse(`${left.dataset.sodLeft}T23:59:59+02:00`) - Date.now()) / 86_400_000,
-  );
-  const text = days === 1 ? left.dataset.one : left.dataset.many;
-  if (days > 0 && text) {
-    left.textContent = text.replace('{n}', String(days));
-    left.hidden = false;
+  function refreshDeadline() {
+    const remaining = Date.parse(SOO_APPLICATION_CLOSES_AT) - Date.now();
+    const days = Math.ceil(remaining / 86_400_000);
+    if (remaining <= 0) {
+      left!.hidden = true;
+      const closed = left!.dataset.closed ?? '';
+      const closedShort = left!.dataset.closedShort ?? closed;
+      const closedLinkLabel = left!.dataset.closedLinkLabel ?? closed;
+      const label = document.querySelector('[data-sod-deadline-label]');
+      if (label) label.textContent = closed;
+      const line = document.querySelector('[data-sod-deadline-cta]');
+      if (line) line.textContent = closed;
+      for (const link of document.querySelectorAll<HTMLElement>('[data-apply-from]')) {
+        const label = link.querySelector<HTMLElement>('[data-t]') ?? link;
+        const text = link.dataset.applyFrom === 'header' ? closedShort : closed;
+        label.textContent = text;
+        if (label.hasAttribute('data-t')) label.dataset.t = text;
+        link.setAttribute('aria-label', closedLinkLabel);
+      }
+      return;
+    }
+    const text = days === 1 ? left!.dataset.one : left!.dataset.many;
+    if (text) {
+      left!.textContent = text.replace('{n}', String(days));
+      left!.hidden = false;
+    }
+    // A long-open or suspended page refreshes its displayed state too.
+    window.setTimeout(refreshDeadline, Math.min(remaining, 60_000));
   }
+  refreshDeadline();
 }
 
 if (root.classList.contains('sod-js')) start();

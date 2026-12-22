@@ -222,7 +222,7 @@ async function placeDoor(block: Object3D) {
   return door;
 }
 
-// The doorway: the film in the opening (a plain lit one without it), a red
+// The doorway: the film in the opening (plain Ink without it), a red
 // frame, the name over it, a glow.
 function buildDoor(name: string, stacked: boolean, film: HTMLVideoElement | null) {
   const group = new Group();
@@ -230,7 +230,7 @@ function buildDoor(name: string, stacked: boolean, film: HTMLVideoElement | null
   const paper = flat(PAPER);
   const red = flat(RED);
 
-  let opening = paper;
+  let opening = flat(INK);
   if (film) {
     const map = new VideoTexture(film);
     map.colorSpace = SRGBColorSpace;

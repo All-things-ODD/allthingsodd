@@ -1236,12 +1236,15 @@ const pages = defineCollection({
           right: z.string(),
           apply: linkCta,
         }),
-        film: z.object({
-          src: z.string(),
-          mobileSrc: z.string(),
-          poster: z.string(),
-          alt: z.string(),
-        }),
+        // Omit until the rights for every source clip and still are confirmed.
+        film: z
+          .object({
+            src: z.string(),
+            mobileSrc: z.string(),
+            poster: z.string(),
+            alt: z.string(),
+          })
+          .optional(),
         // The deadline is said once, in `deadline`; `{deadline}` in any
         // ticker item or the CTA line is replaced with it.
         deadline: z.string(),
@@ -1397,6 +1400,9 @@ const pages = defineCollection({
           // `{n}` is the number of days to the deadline.
           dayLeft: z.string(),
           daysLeft: z.string(),
+          closed: z.string(),
+          closedShort: z.string(),
+          closedLinkLabel: z.string(),
           // The pill on iPhones that asks to use the tilt sensor; it appears only there.
           tilt: z.string(),
           // Under Reduce Motion the page holds still: the note says so, the

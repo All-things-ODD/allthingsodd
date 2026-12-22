@@ -15,16 +15,20 @@
 /**
  * 2 (2026-12-21): the launch question set. Two customers instead of five, one
  * question where three overlapped, four maturity stages for people with a
- * concrete offer, and an optional video answer given as a link. Every key of
+ * concrete offer, and a required video answer given as a link. Every key of
  * version 1 is still read, so drafts and earlier hand-ins keep their answers;
  * the keys the form no longer asks for are optional here.
  *
  * Still 2 (2026-12-22): a sixth eligibility key, buildInPublic. The form shows
  * five tick boxes: one stands for both inPerson and english, which are still
- * stored and sent as two keys, and one is buildInPublic.
+ * stored and sent as two keys, and one is buildInPublic. All written answers
+ * are limited to 100 words except whatYouDo (50). A portfolio and applicable
+ * business details are required at hand-in; saved drafts remain partial.
  */
 export const SOO_SCHEMA_VERSION = 2;
 export const SOO_PROGRAMME = 'school-of-odd-2027-batch-1';
+/** Exclusive cutoff: 1 February 2027, 00:00 Europe/Helsinki. */
+export const SOO_APPLICATION_CLOSES_AT = '2027-01-31T22:00:00.000Z';
 /** Version of the privacy and AI notice shown at hand-in, stored with the consent record. */
 export const SOO_NOTICE_VERSION = '2026-12-17';
 
@@ -253,20 +257,20 @@ export const WORD_LIMITS: Readonly<Record<string, number>> = {
   'work.samples.contribution': 100,
   'work.samples.result': 100,
   'work.samples.whyItMatters': 100,
-  'work.madeItHappen': 150,
-  'work.unusuallyGood': 120,
-  'work.changedMind': 150,
-  'work.changedMindWhy': 80,
-  'work.changedMindAfter': 80,
-  'assignment.offer.what': 40,
+  'work.madeItHappen': 100,
+  'work.unusuallyGood': 100,
+  'work.changedMind': 100,
+  'work.changedMindWhy': 100,
+  'work.changedMindAfter': 100,
+  'assignment.offer.what': 100,
   'assignment.offer.value': 100,
-  'assignment.offer.who': 40,
-  'assignment.offer.price': 30,
-  'assignment.offer.whyYou': 60,
+  'assignment.offer.who': 100,
+  'assignment.offer.price': 100,
+  'assignment.offer.whyYou': 100,
   'assignment.customers.whyGood': 100,
   'assignment.customers.offer': 100,
-  'assignment.customers.whyNow': 50,
-  'assignment.message': 150,
+  'assignment.customers.whyNow': 100,
+  'assignment.message': 100,
   'assignment.actions.what': 100,
   'assignment.actions.result': 100,
   'assignment.actions.evidence': 100,
@@ -274,11 +278,11 @@ export const WORD_LIMITS: Readonly<Record<string, number>> = {
   'assignment.assumption': 100,
   'assignment.nextTest': 100,
   'why.holdingBack': 100,
-  'why.worthIt': 120,
-  'why.tried': 80,
-  'why.willingToChange': 80,
-  'why.teachOthers': 80,
-  'why.giveUp': 80,
+  'why.worthIt': 100,
+  'why.tried': 100,
+  'why.willingToChange': 100,
+  'why.teachOthers': 100,
+  'why.giveUp': 100,
 };
 
 /** A list field's path without its index: 'work.samples.2.title' → 'work.samples.title'. */
@@ -564,7 +568,7 @@ export function validateApplication(app: SooApplication, todayIso: string): SooF
   choice('personal.primaryDiscipline', p.primaryDiscipline);
   if (p.primaryDiscipline === 'other')
     text('personal.primaryDisciplineOther', p.primaryDisciplineOther);
-  link('personal.website', p.website, false);
+  link('personal.website', p.website);
   link('personal.linkedin', p.linkedin, false);
   if (!isHandle(p.instagram)) link('personal.instagram', p.instagram, false);
   text('personal.otherLinks', p.otherLinks, false);
@@ -575,11 +579,7 @@ export function validateApplication(app: SooApplication, todayIso: string): SooF
   text('business.name', b.name);
   choice('business.status', b.status);
   if (b.status && b.status !== 'not-registered') {
-    text(
-      'business.businessId',
-      b.businessId,
-      b.status === 'limited-company' || b.status === 'sole-trader',
-    );
+    text('business.businessId', b.businessId);
     const year = Number(b.yearEstablished);
     if (!b.yearEstablished) add({ path: 'business.yearEstablished', code: 'required' });
     else if (
@@ -588,7 +588,7 @@ export function validateApplication(app: SooApplication, todayIso: string): SooF
       year > Number(todayIso.slice(0, 4))
     )
       add({ path: 'business.yearEstablished', code: 'invalid_year' });
-    link('business.companyWebsite', b.companyWebsite, false);
+    link('business.companyWebsite', b.companyWebsite);
   }
   if (b.applyingAs !== 'individual') choice('business.teamSize', b.teamSize);
   if (b.applyingAs === 'team') {
@@ -601,8 +601,9 @@ export function validateApplication(app: SooApplication, todayIso: string): SooF
   atLeast('business.businessModel', b.businessModel.length, 1);
   text('business.businessModelOther', b.businessModelOther, false);
   choice('business.stage', b.stage);
+  choice('business.revenue', b.revenue);
   choice('business.payingCustomers', b.payingCustomers);
-  text('business.previousProgrammes', b.previousProgrammes, false);
+  text('business.previousProgrammes', b.previousProgrammes);
 
   const w = app.work;
   text('work.whatYouDo', w.whatYouDo);

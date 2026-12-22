@@ -11,10 +11,6 @@
       {
         "label": "how it works",
         "href": "/school-of-odd/#how"
-      },
-      {
-        "label": "for companies",
-        "href": "/school-of-odd/companies/"
       }
     ]
   },
@@ -29,12 +25,6 @@
       "label": "Apply",
       "href": "/school-of-odd/apply/"
     }
-  },
-  "film": {
-    "src": "/school-of-odd/intro-v2.mp4",
-    "mobileSrc": "/school-of-odd/intro-v2-mobile.mp4",
-    "poster": "/school-of-odd/intro-v2-poster.jpg",
-    "alt": "Old classroom films in a box on black: pupils in rows, a teacher at the blackboard, hands on a typewriter."
   },
   "deadline": "31 January 2027",
   "deadlineIso": "2027-01-31",
@@ -314,7 +304,7 @@
       "altitude": "Alt",
       "loading": "Loading Vallila",
       "credit": {
-        "label": "3D model: City of Helsinki, CC BY 4.0",
+        "label": "3D model: City of Helsinki, cropped and adapted (CC BY 4.0)",
         "href": "https://creativecommons.org/licenses/by/4.0/",
         "external": true
       }
@@ -357,6 +347,9 @@
     "clock": "Helsinki",
     "dayLeft": "{n} day left",
     "daysLeft": "{n} days left",
+    "closed": "Applications closed",
+    "closedShort": "Closed",
+    "closedLinkLabel": "Applications closed — view application",
     "tilt": "Tilt me",
     "calmNote": "Your phone asks for less motion, so this page holds still.",
     "move": "Let it move",

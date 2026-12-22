@@ -161,7 +161,9 @@ test('on a narrow screen the next action does not cover the revealed fit stateme
   await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '01');
 });
 
-test('the fit check keeps the next action hidden until all five statements are ticked', async ({ page }) => {
+test('the fit check keeps the next action hidden until all five statements are ticked', async ({
+  page,
+}) => {
   await startGate(page);
   const gate = page.locator(step('00'));
   const nextButton = gate.locator('[data-soa-action="next"]');
@@ -297,6 +299,37 @@ test('typed answers reach storage, and the registered-only fields follow the sta
   expect((await stored(page)).app.business.applyingAs).toBe('team');
 });
 
+test('background requires a portfolio and applicable business details', async ({ page }) => {
+  const app = studio();
+  app.personal.website = '';
+  app.business.companyWebsite = '';
+  app.business.revenue = '';
+  app.business.previousProgrammes = '';
+  await seed(page, app, '01');
+  await open(page, '#step-01');
+  await next(page, '01');
+  await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '01');
+  for (const path of [
+    'personal.website',
+    'business.companyWebsite',
+    'business.revenue',
+    'business.previousProgrammes',
+  ]) {
+    await expect(page.locator(`[data-soa-error="${path}"]`)).toHaveText(client.errors.required);
+  }
+  await expect(page.locator(field('business.businessModelOther'))).toBeVisible();
+});
+
+test('the unregistered applicant can continue without company registration fields', async ({
+  page,
+}) => {
+  await seed(page, musician(), '01');
+  await open(page, '#step-01');
+  await expect(page.locator(field('business.companyWebsite'))).toBeHidden();
+  await next(page, '01');
+  await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '02-work');
+});
+
 test('a 51-word answer, a bad link and a blank required answer each stop the step', async ({
   page,
 }) => {
@@ -400,6 +433,8 @@ test('submit sends exactly the normalised application and lands on the receipt',
   await open(page, '#step-05');
   await page.locator('[data-soa-action="submit"]').click();
   await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '06');
+  await expect(page.locator('.soa-received-word')).toHaveText(copy.done.stamp);
+  await expect(page.locator('.soa-received svg')).toHaveCount(0);
   const sent = api.drafts.find((d) => d.url.endsWith('/submit'));
   expect(sent?.body.application).toEqual(normalizeApplication(a));
   expect(sent?.body.rev).toBe(1);
@@ -429,6 +464,33 @@ test('a double click submits once', async ({ page }) => {
   expect(api.drafts.filter((d) => d.method === 'POST' && d.url.endsWith('/drafts'))).toHaveLength(
     1,
   );
+});
+
+test('a closed application window preserves the answers and does not retry or show a receipt', async ({
+  page,
+}) => {
+  await seed(page, soloTrader(), '05');
+  const api = await mockApi(page, async (route, url, method) => {
+    if (method !== 'POST' || !url.endsWith('/submit')) return false;
+    await route.fulfill({
+      status: 410,
+      contentType: 'application/json',
+      body: JSON.stringify({ error: 'applications_closed', closesAt: '2027-01-31T22:00:00.000Z' }),
+    });
+    return true;
+  });
+  await open(page, '#step-05');
+  const button = page.locator('[data-soa-action="submit"]');
+  await button.click();
+  await expect(page.locator('[data-soa-submit-status]')).toContainText(
+    fillTokens(client.submit.closed, { contactEmail: copy.facts.contactEmail }),
+  );
+  await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '05');
+  await button.click();
+  expect(api.drafts.filter((d) => d.url.endsWith('/submit'))).toHaveLength(1);
+  const local = await stored(page);
+  expect(local.submitted).toBeUndefined();
+  expect(local.app.personal.email).toBe(soloTrader().personal.email);
 });
 
 test('an address already used gets its own message and keeps the form', async ({ page }) => {
@@ -756,21 +818,41 @@ test('a draft saved with three customers still loads and hands in all three', as
   expect(sent?.body.application.assignment.customers).toHaveLength(3);
 });
 
-test('the offer card reads as one sentence, whatever ends each answer', async ({ page }) => {
+test('the offer sentence and standalone customer value keep their own punctuation', async ({
+  page,
+}) => {
   const a = musician();
-  a.assignment.offer = { ...a.assignment.offer, price: '2,500 euros.', value: 'a calmer shop.' };
+  a.assignment.offer = {
+    ...a.assignment.offer,
+    price: '2,500 euros.',
+    value: 'The result is a calmer shop. Staff can find their tools.',
+  };
   await seed(page, a, '03-offer');
   await open(page, '#step-03-offer');
   const sentence = page.locator(`${step('03-offer')} .soa-offer-sentence`);
   await expect(sentence.locator('[data-soa-slot="assignment.offer.price"]')).toHaveText(
     '2,500 euros',
   );
-  await expect(sentence.locator('[data-soa-slot="assignment.offer.value"]')).toHaveText(
-    'a calmer shop',
+  expect(((await sentence.textContent()) ?? '').replace(/\s+/g, ' ').trim()).toContain(
+    '2,500 euros.',
   );
-  const words = ((await sentence.textContent()) ?? '').replace(/\s+/g, ' ').trim();
-  expect(words).toContain(`2,500 euros, ${copy.offerCard.get} a calmer shop.`);
+  const value = page.locator(`${step('03-offer')} .soa-offer-value`);
+  await expect(value.locator('.soa-offer-label')).toHaveText(copy.offerCard.get);
+  await expect(value.locator('[data-soa-slot="assignment.offer.value"]')).toHaveText(
+    a.assignment.offer.value,
+  );
   expect((await stored(page)).app.assignment.offer.value).toBe(a.assignment.offer.value);
+});
+
+test('the offer fields use their full column on a 1440px viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await seed(page, musician(), '03-offer');
+  await open(page, '#step-03-offer');
+  const width = await page.locator('.soa-split-fields').evaluate((column) => {
+    const input = column.querySelector<HTMLTextAreaElement>('textarea');
+    return (input?.getBoundingClientRect().width ?? 0) / column.getBoundingClientRect().width;
+  });
+  expect(width).toBeGreaterThan(0.9);
 });
 
 for (const n of [1, 2]) {
@@ -816,9 +898,7 @@ test('two video questions require one link, not written answers', async ({ page 
   expect(sent.body.application.why.videoLink).toBe(a.why.videoLink);
 });
 
-test('a written answer without a video stops the hand-in', async ({
-  page,
-}) => {
+test('a written answer without a video stops the hand-in', async ({ page }) => {
   const a = musician();
   a.why.videoLink = '';
   await seed(page, a, '05');
