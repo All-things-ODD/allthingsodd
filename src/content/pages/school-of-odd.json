@@ -41,7 +41,7 @@
   "ticker": [
     "Applications close {deadline}",
     "25 participants",
-    "Starts March 2027",
+    "12 weeks / March–May 2027",
     "In person / In English"
   ],
   "brief": {
@@ -106,7 +106,7 @@
   "backers": {
     "heading": "Finland has no shortage of creative talent. We want more of it to find its way into business, creating sustainable livelihoods for creatives and new value for companies.",
     "funders": {
-      "label": "Mission supported by",
+      "label": "Funded by",
       "items": [
         {
           "name": "City of Helsinki"
@@ -175,7 +175,7 @@
     }
   },
   "steps": {
-    "heading": "What 12 weeks here do for your business",
+    "heading": "What you gain",
     "items": [
       {
         "big": [
