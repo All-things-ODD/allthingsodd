@@ -275,17 +275,24 @@ const revealOptIn = `(function(){var d=document.documentElement;try{if(!window.m
     <script src="../scripts/reveal.ts"></script>
     <script src="../scripts/magnetic.ts"></script>
     <script src="../scripts/nav-height.ts"></script>
+    {stagePage && <script src="../scripts/roll.ts" />}
     <script>
-      // The nav lies on the film at both ends of a stage page (its own hero,
-      // and the next thing's at the bottom), and has its own ground between.
+      // The nav lies on the film at both ends of a stage page (its own hero
+      // and the next thing's) and on every full-screen picture between them.
       if (document.body.classList.contains('film-top')) {
-        const hero = document.querySelector('main :is(.oddfest-hero, .space-hero, .hero-centered)');
-        const next = document.querySelector('[data-stagenext]');
+        const film = document.querySelector('.roll-film');
+        const others = [...document.querySelectorAll('[data-stagenext], [data-on-film]')];
+        const under = (el: Element) => {
+          const r = el.getBoundingClientRect();
+          return r.top < 40 && r.bottom > 40;
+        };
         const sync = () => {
-          const n = next?.getBoundingClientRect();
-          const onNext = !!n && n.top < 40 && n.bottom > 40;
-          const past = !!hero && hero.getBoundingClientRect().bottom < 80;
-          document.body.classList.toggle('past-film', past && !onNext);
+          // A statement too tall to pin scrolls by: the nav takes its ground.
+          const tall = document.querySelector('.roll-statement.is-tall');
+          const onFilm =
+            (!!film && film.getBoundingClientRect().bottom > 40 && !(tall && under(tall))) ||
+            others.some(under);
+          document.body.classList.toggle('past-film', !onFilm);
         };
         addEventListener('scroll', sync, { passive: true });
         sync();

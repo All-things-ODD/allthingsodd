@@ -3,7 +3,9 @@ import { getEntry } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import HeroCentered from '../components/sections/HeroCentered.astro';
 import PathwayList from '../components/sections/PathwayList.astro';
-import CaseGrid from '../components/sections/CaseGrid.astro';
+import RollStatement from '../components/sections/RollStatement.astro';
+import RollSteps from '../components/sections/RollSteps.astro';
+import RollStack from '../components/sections/RollStack.astro';
 import ProofGrid from '../components/sections/ProofGrid.astro';
 import LogoStrip from '../components/sections/LogoStrip.astro';
 import WorkEnquiryForm from '../components/sections/WorkEnquiryForm.astro';
@@ -20,14 +22,23 @@ const page = entry.data;
   ogImage={page.seo.ogImage}
   stagePage="work-with-odd"
 >
-  <HeroCentered
-    eyebrow={page.eyebrow}
-    title={page.title}
-    intro={page.intro}
-    primaryCta={page.primaryCta}
-    images={page.heroImages}
-    warpTitle
-  />
+  <div class="roll-film">
+    <div class="roll-hold">
+      <HeroCentered
+        eyebrow={page.eyebrow}
+        title={page.title}
+        intro={page.intro}
+        primaryCta={page.primaryCta}
+        images={page.heroImages}
+        warpTitle
+      />
+    </div>
+    <RollStatement
+      eyebrow={page.whenOddIsUseful.eyebrow}
+      headline={page.whenOddIsUseful.headline}
+      over
+    />
+  </div>
 
   {
     /* "When ODD is useful" — NEW SECTION (2026-09-02 copywriting pass),
@@ -37,27 +48,7 @@ const page = entry.data;
        About's "Ways of working" uses), not a sales-card grid, per the
        doc's own implementation note. */
   }
-  <section class="wwo-sub">
-    <div class="wrap flow">
-      <div class="section-head">
-        <span class="eyebrow">{page.whenOddIsUseful.eyebrow}</span>
-        <h2>{page.whenOddIsUseful.headline}</h2>
-      </div>
-      <ul class="wwo-useful-list reveal">
-        {
-          page.whenOddIsUseful.items.map((item) => (
-            <li>
-              <span class="wwo-useful-number">{item.number}</span>
-              <div>
-                <h3>{item.title}</h3>
-                <p>{item.body}</p>
-              </div>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
+  <RollSteps items={page.whenOddIsUseful.items} />
 
   <PathwayList title="Ways to work with us" cards={page.pathways} />
 
@@ -68,15 +59,11 @@ const page = entry.data;
        reach the actual ways to work with ODD before the supporting
        reasoning for why. */
   }
-  <section class="wwo-sub">
-    <div class="wrap flow">
-      <div class="section-head">
-        <span class="eyebrow">{page.whatWeDo.eyebrow}</span>
-        <h2>{page.whatWeDo.headline}</h2>
-      </div>
-      <p class="wwo-lede reveal">{page.whatWeDo.body}</p>
-    </div>
-  </section>
+  <RollStatement
+    eyebrow={page.whatWeDo.eyebrow}
+    headline={page.whatWeDo.headline}
+    body={page.whatWeDo.body}
+  />
 
   {
     /* "Two years of ODD, in numbers" (2026-10-05) — the cumulative figures
@@ -107,9 +94,25 @@ const page = entry.data;
             <h2>{page.casesIntro.headline}</h2>
           </div>
           {page.casesIntro.body && <p class="wwo-cases-lede reveal">{page.casesIntro.body}</p>}
-          <CaseGrid items={page.cases} maxColumns={2} />
         </div>
       </section>
+    )
+  }
+  {
+    page.cases.length > 0 && (
+      <RollStack
+        label={page.casesIntro.headline}
+        items={page.cases.map((c) => ({
+          eyebrow: c.category,
+          title: c.title,
+          note: c.partner,
+          body: c.summary,
+          image: c.image,
+          href: c.href,
+          cta: c.linkLabel,
+          external: c.external,
+        }))}
+      />
     )
   }
 
@@ -158,58 +161,7 @@ const page = entry.data;
 </Layout>
 
 <style>
-  /* "When ODD is useful" — plain numbered list, same treatment as About's
-     "Ways of working" (.about-principles-list) — reused here rather than
-     forked, since it's the exact same shape (number + title + body, no
-     photo, no card chrome). */
-  .wwo-useful-list {
-    list-style: none;
-    margin-inline: auto;
-    margin-block-end: 0;
-    padding: 0;
-    max-width: 46rem;
-    display: flex;
-    flex-direction: column;
-  }
-  .wwo-useful-list li {
-    display: grid;
-    grid-template-columns: 2.5rem 1fr;
-    gap: 1rem;
-    padding: 1.4rem 0;
-    border-top: 1px solid var(--color-paper-12);
-  }
-  .wwo-useful-list li:last-child {
-    border-bottom: 1px solid var(--color-paper-12);
-  }
-  .wwo-useful-number {
-    font: var(--text-small);
-    font-weight: 600;
-    letter-spacing: var(--tracking-eyebrow);
-    color: var(--color-paper-40);
-  }
-  /* Gabarito 600 at the Body size — a run-in title for the paragraph under
-     it, same as About's "Ways of working" list. */
-  .wwo-useful-list h3 {
-    max-width: var(--measure-prose);
-    font: var(--text-body);
-    font-weight: 600;
-    color: var(--color-paper);
-    margin: 0;
-  }
-  .wwo-useful-list p {
-    max-width: var(--measure-prose);
-    margin: var(--space-2) 0 0;
-    font: var(--text-body);
-    color: var(--color-paper-60);
-  }
-  @media (max-width: 640px) {
-    .wwo-useful-list li {
-      grid-template-columns: 1fr;
-      gap: var(--space-2);
-    }
-  }
-
-  /* "In the press" — the same ruled list as "When to call us", one row per
+  /* "In the press" — one row per
      article, outlet and date over the headline. */
   .wwo-press-list {
     list-style: none;
@@ -250,10 +202,8 @@ const page = entry.data;
     }
   }
 
-  /* The three ledes each sit directly under their section-head, so each
-     replaces the wrap's flow step with the tighter lede step (layout.css,
-     flow). */
-  .wwo-lede,
+  /* The ledes sit directly under their section-head, so each replaces the
+     wrap's flow step with the tighter lede step (layout.css). */
   .wwo-cases-lede,
   .wwo-contact-body {
     max-width: var(--measure-prose);

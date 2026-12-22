@@ -31,9 +31,9 @@ import Layout from '../layouts/Layout.astro';
 import { oddspacePlace } from '../components/media/structured-data';
 import SubpageFrame from '../components/sections/SubpageFrame.astro';
 import SpaceHero from '../components/sections/SpaceHero.astro';
-import SpaceShowcase from '../components/sections/SpaceShowcase.astro';
-import SectionIntro from '../components/sections/SectionIntro.astro';
-import FeatureGrid from '../components/sections/FeatureGrid.astro';
+import RollStatement from '../components/sections/RollStatement.astro';
+import RollStack from '../components/sections/RollStack.astro';
+import RollSteps from '../components/sections/RollSteps.astro';
 import FAQList from '../components/sections/FAQList.astro';
 import InstagramGallery from '../components/sections/InstagramGallery.astro';
 import AvailabilityCalendar from '../components/sections/AvailabilityCalendar.astro';
@@ -114,7 +114,9 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
 
     <!-- 2. What is ODDspace: one concrete explainer, plus the short human/
          practical line (page.intro) directly under it. -->
-    <SectionIntro
+    <RollStatement
+      slot="over"
+      over
       eyebrow={page.whatItIs.eyebrow}
       headline={page.whatItIs.headline}
       body={page.whatItIs.body}
@@ -129,9 +131,19 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
           <span class="eyebrow">What's here</span>
           <h2>Four spaces, one roof.</h2>
         </div>
-        <SpaceShowcase spaces={page.spaces} />
       </div>
     </section>
+    <RollStack
+      label="What's here"
+      items={page.spaces.map((s) => ({
+        title: s.name,
+        body: s.body,
+        bullets: s.bullets,
+        image: s.image,
+        href: s.href,
+        cta: s.goLabel,
+      }))}
+    />
 
     <!-- 4. Enter the space — the page's conversion chapter, and now the only
          place prices appear: the two ways in side by side, the one carve-out
@@ -209,7 +221,7 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
 
         <div class="odds-how flow">
           <span class="odds-how-label">Joining</span>
-          <FeatureGrid cards={page.howItWorks} />
+          <RollSteps items={page.howItWorks} />
         </div>
 
         <p class="odds-visit reveal">
@@ -220,7 +232,7 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
     </section>
 
     <!-- 5. The bigger picture — why ODDspace exists at all. Only here. -->
-    <SectionIntro
+    <RollStatement
       eyebrow={page.vision.eyebrow}
       headline={page.vision.headline}
       body={page.vision.body}

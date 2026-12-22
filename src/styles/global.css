@@ -392,7 +392,7 @@ body.film-top .hero-centered {
     animation: none;
   }
   html.from-stage :is(.space-hero-overlay, .hero-centered-head) {
-    animation: from-stage-in 0.9s ease 0.9s both;
+    animation: from-stage-in 0.9s ease 0.9s backwards;
   }
 }
 html.from-stage .sod-loader {
@@ -405,4 +405,71 @@ html.from-stage .sod-hero > :is(img, video) {
   from {
     opacity: 0;
   }
+}
+
+/* The hero's picture holds still while the page's first statement rolls over
+   it, and leaves together with it (roll.ts, RollStatement.astro `over`). */
+.roll-film {
+  position: relative;
+  background: var(--swatch-ink);
+}
+body.film-top main {
+  overflow-x: clip;
+}
+html.roll-js .roll-film:has([data-roll-over]) .roll-hold {
+  position: sticky;
+  top: var(--hold-top, 0px);
+  z-index: 0;
+}
+.roll-film > [data-roll-over] {
+  position: relative;
+  z-index: 1;
+}
+html.roll-js .roll-hold::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--swatch-ink);
+  opacity: var(--dim, 0);
+  pointer-events: none;
+}
+html.roll-js
+  .roll-hold
+  :is(.oddfest-hero-overlay, .space-hero-overlay, .hero-centered > .wrap, [data-video-toggle]) {
+  opacity: var(--hero, 1);
+}
+.roll-hold .hero-centered {
+  margin-block-end: 0;
+}
+
+/* A film's still opens from a smaller window to its full width. */
+html.roll-js .af-still {
+  clip-path: inset(calc((1 - var(--p, 1)) * 16%) calc((1 - var(--p, 1)) * 22%));
+}
+
+/* Full-screen pictures carry their own words where the reminder bar sits. */
+body.film-top:not(.past-film) .cw-sticky {
+  visibility: hidden;
+}
+
+/* No dividers on the stage pages: space separates (Aki, 2 Dec 2026). The
+   lines keep their width so nothing moves. */
+body.film-top
+  :is(
+    .section-head,
+    .oddf-rail,
+    .oddf-ticker,
+    .faq-item,
+    .ev-rows,
+    .ev-row,
+    .pathway-rows,
+    .pathway-row,
+    .proof-item,
+    .logo-strip-section,
+    .odds-rate-row,
+    .odds-studio-callout,
+    .wwo-press-list li,
+    .odds-events-past summary
+  ):is(*, #_) {
+  border-color: transparent;
 }

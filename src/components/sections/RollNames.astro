@@ -1,0 +1,57 @@
+---
+/*
+  RollNames — everyone who made it, name by name (concept/scroll-home,
+  2026-12-22). Each group lights up as it rolls past; the text is the same
+  " · " list the content file holds.
+*/
+interface Props {
+  groups: { label: string; description: string }[];
+}
+const { groups } = Astro.props;
+---
+
+<div class="roll-names">
+  {
+    groups.map((g) => {
+      const names = g.description.split(' · ');
+      return (
+        <div class="group" data-roll="lit" style={`--n: ${names.length}`}>
+          <h3 class="eyebrow">{g.label}</h3>
+          <p>
+            {names.map((name, i) => (
+              <>
+                <span class="w" style={`--i: ${i}`}>
+                  {i < names.length - 1 ? `${name}\u00a0·` : name}
+                </span>{' '}
+              </>
+            ))}
+          </p>
+        </div>
+      );
+    })
+  }
+</div>
+
+<style>
+  .roll-names {
+    max-width: 60rem;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+    display: grid;
+    gap: clamp(2.5rem, 9svh, 5rem);
+  }
+  h3 {
+    margin: 0;
+    color: var(--color-paper-60);
+  }
+  p {
+    margin: var(--space-3) 0 0;
+    font: var(--text-heading);
+    letter-spacing: var(--tracking-heading);
+    line-height: 1.32;
+    color: var(--color-paper);
+  }
+  :global(html.roll-js) .w {
+    opacity: clamp(0.16, (var(--p, 0) * (var(--n) + 2) - var(--i)) / 2, 1);
+  }
+</style>

@@ -52,7 +52,8 @@ import Layout from '../layouts/Layout.astro';
 import SubpageFrame from '../components/sections/SubpageFrame.astro';
 import AftermovieFeature from '../components/sections/AftermovieFeature.astro';
 import FullbleedVideoHero from '../components/sections/FullbleedVideoHero.astro';
-import SectionIntro from '../components/sections/SectionIntro.astro';
+import RollStatement from '../components/sections/RollStatement.astro';
+import RollStack from '../components/sections/RollStack.astro';
 import FAQList from '../components/sections/FAQList.astro';
 import NewsletterForm from '../components/primitives/NewsletterForm.astro';
 import InterestCounter from '../components/primitives/InterestCounter.astro';
@@ -73,6 +74,28 @@ const pastSpeakers = page.speakers ?? [];
 // The newsletter link the footer uses, so the no-JS fallback goes to the same place.
 const site = await getEntry('site', 'global');
 const newsletterHref = site?.data.newsletterHref ?? '/';
+
+// The experience, one full-screen photograph at a time (RollStack).
+const experience = [
+  {
+    eyebrow: 'Experience',
+    title: 'Learn by experiencing',
+    body: "You can't understand creative practice from slides alone. Encounter artistic ways of thinking and making through experiences that bring ideas to life.",
+    image: experienceDance,
+  },
+  {
+    eyebrow: 'Format',
+    title: 'Break the usual script',
+    body: "More than a succession of keynotes and panels. We're creating room for unexpected formats, creative interventions and moments of discovery.",
+    image: experienceFormat,
+  },
+  {
+    eyebrow: 'Connections',
+    title: 'Meet outside your bubble',
+    body: 'Meet artists, entrepreneurs, cultural thinkers and leaders from across business and society. The people you encounter are as much a part of ODDference as the people on stage.',
+    image: experienceConnections,
+  },
+];
 ---
 
 <Layout
@@ -108,14 +131,13 @@ const newsletterHref = site?.data.newsletterHref ?? '/';
 
     <!-- 2. The premise — the central question, and the answer to "what is
          this". Two paragraphs (SectionIntro splits on the blank line). -->
-    <div class="oddf-premise">
-      <SectionIntro
-        eyebrow={page.concept.eyebrow}
-        headline={page.concept.headline}
-        body={page.concept.body}
-        lead
-      />
-    </div>
+    <RollStatement
+      slot="over"
+      eyebrow={page.concept.eyebrow}
+      headline={page.concept.headline}
+      body={page.concept.body}
+      over
+    />
 
     <!-- 3. Experience: the missing answer to what makes this more than a
          conventional conference. Intent-led, not a fictional 2027 run sheet. -->
@@ -132,59 +154,9 @@ const newsletterHref = site?.data.newsletterHref ?? '/';
             meet.
           </p>
         </header>
-        <div class="oddc-experience-grid">
-          <article class="oddc-experience-card oddc-experience-card--dance">
-            <div class="oddc-experience-photo" aria-hidden="true">
-              <Image src={experienceDance} alt="" width={1000} loading="lazy" />
-            </div>
-            <div class="oddc-experience-card-top">
-              <span class="oddc-experience-index" aria-hidden="true">01</span>
-              <span class="oddc-experience-category">Experience</span>
-            </div>
-            <div class="oddc-experience-card-copy">
-              <h3>Learn by experiencing</h3>
-              <p>
-                You can't understand creative practice from slides alone. Encounter artistic ways of
-                thinking and making through experiences that bring ideas to life.
-              </p>
-            </div>
-          </article>
-          <article class="oddc-experience-card oddc-experience-card--format">
-            <div class="oddc-experience-photo" aria-hidden="true">
-              <Image src={experienceFormat} alt="" width={1000} loading="lazy" />
-            </div>
-            <div class="oddc-experience-card-top">
-              <span class="oddc-experience-index" aria-hidden="true">02</span>
-              <span class="oddc-experience-category">Format</span>
-            </div>
-            <div class="oddc-experience-card-copy">
-              <h3>Break the usual script</h3>
-              <p>
-                More than a succession of keynotes and panels. We're creating room for unexpected
-                formats, creative interventions and moments of discovery.
-              </p>
-            </div>
-          </article>
-          <article class="oddc-experience-card oddc-experience-card--connections">
-            <div class="oddc-experience-photo" aria-hidden="true">
-              <Image src={experienceConnections} alt="" width={1000} loading="lazy" />
-            </div>
-            <div class="oddc-experience-card-top">
-              <span class="oddc-experience-index" aria-hidden="true">03</span>
-              <span class="oddc-experience-category">Connections</span>
-            </div>
-            <div class="oddc-experience-card-copy">
-              <h3>Meet outside your bubble</h3>
-              <p>
-                Meet artists, entrepreneurs, cultural thinkers and leaders from across business and
-                society. The people you encounter are as much a part of ODDference as the people on
-                stage.
-              </p>
-            </div>
-          </article>
-        </div>
       </div>
     </section>
+    <RollStack label="The experience" items={experience} />
 
     {
       /* 4. The 2026 speakers as a rolling banner: credibility, not a
@@ -315,32 +287,6 @@ const newsletterHref = site?.data.newsletterHref ?? '/';
 </Layout>
 
 <style>
-  /* ODDference's premise is an editorial, centred introduction at every width.
-     SectionIntro defaults to left-aligned prose on phones; override only this
-     instance so its body matches the centred premise and Experience headings. */
-  @media (max-width: 640px) {
-    .oddf-premise :global(.section-intro-inner.is-lead p) {
-      text-align: center;
-      text-wrap: pretty;
-    }
-  }
-
-  /* The longer creative-and-cultural premise heading needs a little more
-     desktop measure to retain its intended three-line editorial treatment.
-     This only affects the ODDference premise, not shared SectionIntro uses. */
-  @media (min-width: 900px) {
-    .oddf-premise :global(.section-intro-inner) {
-      max-width: 48rem;
-    }
-    .oddf-premise :global(.section-intro-inner h2) {
-      text-wrap: balance;
-    }
-  }
-
-  /* Three real ODDfest / ODDference-era photographs, selected for the
-     artistic, unconventional-format and connection aspects of the experience.
-     Image is decorative; text supplies the meaning. The common dark scrim
-     preserves contrast and makes three different lighting situations coherent. */
   .oddc-experience-heading {
     display: flex;
     flex-direction: column;
@@ -366,156 +312,10 @@ const newsletterHref = site?.data.newsletterHref ?? '/';
     color: var(--color-paper-80);
     text-wrap: pretty;
   }
-  .oddc-experience-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1px;
-    background: var(--color-paper-12);
-    border: 1px solid var(--color-paper-12);
-  }
-  .oddc-experience-card {
-    position: relative;
-    min-width: 0;
-    min-height: 25rem;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    padding: clamp(1.5rem, 2.4vw, 2.5rem);
-    padding-bottom: clamp(1.25rem, 1.8vw, 1.75rem);
-    background: var(--color-backstage);
-    isolation: isolate;
-  }
-  .oddc-experience-photo {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    overflow: hidden;
-  }
-  .oddc-experience-photo :global(img) {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: var(--experience-photo-focus, 50% 50%);
-    filter: saturate(0.85) contrast(1.06);
-    transform: scale(1.015);
-    transition: transform var(--duration-slow) var(--ease-out-expo);
-  }
-  .oddc-experience-photo::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      180deg,
-      rgb(14 9 11 / 57%) 0%,
-      rgb(14 9 11 / 63%) 24%,
-      rgb(14 9 11 / 82%) 55%,
-      rgb(14 9 11 / 96%) 100%
-    );
-    pointer-events: none;
-  }
-  .oddc-experience-card--dance {
-    --experience-photo-focus: 50% 38%;
-  }
-  .oddc-experience-card--format {
-    --experience-photo-focus: 50% 43%;
-  }
-  .oddc-experience-card--connections {
-    --experience-photo-focus: 52% 47%;
-  }
-  /* The debate photograph is genuinely dark; preserve its stage projection
-     while keeping the white copy legible at the bottom of the card. */
-  .oddc-experience-card--format .oddc-experience-photo::after {
-    background: linear-gradient(
-      180deg,
-      rgb(14 9 11 / 26%) 0%,
-      rgb(14 9 11 / 49%) 38%,
-      rgb(14 9 11 / 78%) 68%,
-      rgb(14 9 11 / 95%) 100%
-    );
-  }
-  .oddc-experience-card--connections .oddc-experience-photo::after {
-    background: linear-gradient(
-      180deg,
-      rgb(14 9 11 / 40%) 0%,
-      rgb(14 9 11 / 57%) 38%,
-      rgb(14 9 11 / 80%) 68%,
-      rgb(14 9 11 / 94%) 100%
-    );
-  }
-  /* Fixed-height top row keeps all three headings aligned under the
-     numbers, independent of paragraph length. Previously space-between
-     pushed the headings to three different vertical positions. */
-  .oddc-experience-card-top {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: var(--space-4);
-    min-height: 6.5rem;
-  }
-  .oddc-experience-index {
-    font-family: var(--font-display);
-    font-size: clamp(3rem, 5vw, 5.25rem);
-    line-height: 0.9;
-    letter-spacing: var(--tracking-display);
-    color: var(--color-paper-60);
-  }
-  .oddc-experience-category {
-    font: var(--text-small);
-    font-weight: 700;
-    letter-spacing: var(--tracking-eyebrow);
-    text-transform: uppercase;
-    color: var(--color-paper);
-    border-top: 2px solid var(--color-signal-bright);
-    padding-top: var(--space-2);
-  }
-  .oddc-experience-card-copy {
-    position: relative;
-    z-index: 1;
-  }
-  .oddc-experience-card h3 {
-    margin: 0;
-    font: var(--text-heading);
-    letter-spacing: var(--tracking-heading);
-    color: var(--color-paper);
-    text-wrap: balance;
-  }
-  .oddc-experience-card p {
-    margin: var(--space-4) 0 0;
-    font: var(--text-body);
-    color: var(--color-paper);
-  }
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .oddc-experience-card:hover .oddc-experience-photo :global(img) {
-      transform: scale(1.055);
-    }
-  }
-  @media (max-width: 900px) {
-    .oddc-experience-grid {
-      grid-template-columns: 1fr;
-    }
-    .oddc-experience-card {
-      min-height: 0;
-    }
-    .oddc-experience-card-top {
-      min-height: 5.75rem;
-    }
-    .oddc-experience-card h3 {
-      max-width: 28ch;
-    }
-    .oddc-experience-card p {
-      max-width: 54ch;
-    }
-  }
   @media (max-width: 480px) {
     .oddc-experience-heading h2 {
       font: var(--text-heading);
       letter-spacing: var(--tracking-heading);
-    }
-    .oddc-experience-card {
-      padding: var(--space-6);
     }
   }
 

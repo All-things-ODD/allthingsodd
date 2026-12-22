@@ -4,11 +4,11 @@ import Layout from '../layouts/Layout.astro';
 import SubpageFrame from '../components/sections/SubpageFrame.astro';
 import AftermovieFeature from '../components/sections/AftermovieFeature.astro';
 import FullbleedVideoHero from '../components/sections/FullbleedVideoHero.astro';
-import SectionIntro from '../components/sections/SectionIntro.astro';
-import FeatureGrid from '../components/sections/FeatureGrid.astro';
+import RollStatement from '../components/sections/RollStatement.astro';
+import RollSteps from '../components/sections/RollSteps.astro';
+import RollStack from '../components/sections/RollStack.astro';
+import RollNames from '../components/sections/RollNames.astro';
 import ProgrammeList from '../components/sections/ProgrammeList.astro';
-import OddfestExamples from '../components/sections/OddfestExamples.astro';
-import AudienceList from '../components/sections/AudienceList.astro';
 import FAQList from '../components/sections/FAQList.astro';
 import CreativeWeekForm from '../components/sections/CreativeWeekForm.astro';
 import Pill from '../components/primitives/Pill.astro';
@@ -43,33 +43,17 @@ if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
       frame="space"
     />
 
-    <!-- Keep the current model explanation compact: proposition first, then who does what. -->
-    <SectionIntro
+    <RollStatement
+      slot="over"
       eyebrow={page.whatItIs.eyebrow}
       headline={page.whatItIs.headline}
       body={page.whatItIs.body}
+      over
     />
 
-    <section class="oddf-sub oddf-layer">
-      <div class="wrap flow">
-        <div class="oddf-layer-grid reveal">
-          <div class="oddf-layer-col">
-            <h3>{page.ownership.host.title}</h3>
-            <p>{page.ownership.host.body}</p>
-          </div>
-          <div class="oddf-layer-col">
-            <h3>{page.ownership.odd.title}</h3>
-            <p>{page.ownership.odd.body}</p>
-          </div>
-        </div>
-
-        <!-- The step-by-step explanation intentionally stays unchanged. -->
-        <div class="oddf-steps flow">
-          <span class="oddf-steps-label">{page.ownership.stepsLabel}</span>
-          <FeatureGrid cards={page.howItWorks} />
-        </div>
-      </div>
-    </section>
+    <RollStatement headline={page.ownership.host.title} body={page.ownership.host.body} />
+    <RollStatement headline={page.ownership.odd.title} body={page.ownership.odd.body} />
+    <RollSteps label={page.ownership.stepsLabel} items={page.howItWorks} />
 
     <section id="join" class="oddf-sub oddf-join">
       <div class="wrap">
@@ -125,7 +109,30 @@ if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
                 </Pill>
               </div>
             </div>
-            <OddfestExamples items={page.examples} />
+          </div>
+        </section>
+      )
+    }
+    {
+      page.examples.length > 0 && (
+        <RollStack
+          label={page.examplesIntro.headline}
+          items={page.examples.map((e) => ({
+            eyebrow: e.category,
+            title: e.title,
+            note: e.host,
+            body: e.body,
+            image: e.image,
+            href: e.href,
+            external: e.external,
+          }))}
+        />
+      )
+    }
+    {
+      page.examples.length > 0 && (
+        <section class="oddf-sub">
+          <div class="wrap">
             <p class="oddf-examples-closing reveal">{page.examplesIntro.closing}</p>
           </div>
         </section>
@@ -141,7 +148,7 @@ if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
               <h2>{page.programmeHighlights.headline}</h2>
             </div>
             <p class="oddf-names-lede reveal">{page.programmeHighlights.body}</p>
-            <AudienceList items={page.programmeHighlights.groups} />
+            <RollNames groups={page.programmeHighlights.groups} />
           </div>
         </section>
       )
@@ -189,8 +196,8 @@ if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
 <style>
   .oddf-partner-inner {
     max-width: 46rem;
-    padding: var(--space-10);
-    border: 1px solid var(--color-paper-12);
+    margin-inline: auto;
+    text-align: center;
   }
   .oddf-partner-inner h2 {
     font: var(--text-heading);
@@ -199,7 +206,7 @@ if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
     margin: var(--space-3) 0 0;
   }
   .oddf-partner-inner p {
-    margin: var(--space-4) 0 0;
+    margin: var(--space-4) auto 0;
     max-width: var(--measure-prose);
   }
   .oddf-partner-inner :global(.pill) {
@@ -244,46 +251,6 @@ if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
       white-space: normal;
       text-align: center;
     }
-  }
-
-  .oddf-layer-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: 3rem;
-    row-gap: var(--space-content);
-    max-width: 56rem;
-    margin-inline: auto;
-  }
-  .oddf-layer-col h3 {
-    font: var(--text-heading);
-    letter-spacing: var(--tracking-heading);
-    color: var(--color-paper);
-    margin: 0;
-  }
-  .oddf-layer-col p {
-    margin: var(--space-3) 0 0;
-    font: var(--text-body);
-    color: var(--color-paper-60);
-  }
-  @media (max-width: 700px) {
-    .oddf-layer-grid {
-      grid-template-columns: 1fr;
-      text-align: center;
-    }
-  }
-  .oddf-steps {
-    margin-block-start: var(--space-group);
-    padding-top: var(--space-content);
-    border-top: 1px solid var(--color-paper-12);
-  }
-  .oddf-steps-label {
-    display: block;
-    text-align: center;
-    font: var(--text-small);
-    font-weight: 600;
-    letter-spacing: var(--tracking-eyebrow);
-    text-transform: uppercase;
-    color: var(--color-paper-40);
   }
 
   .oddf-join {

@@ -1,0 +1,146 @@
+---
+/*
+  RollStatement — what a page is about, read by scrolling (concept/scroll-home,
+  2026-12-22). The words light up in order as they pass; with `over` the block
+  is pinned on top of the hero's film, which keeps running under it (roll.ts).
+  Without JS or with Reduce Motion it is plain text, fully lit.
+*/
+interface Props {
+  eyebrow?: string;
+  headline: string;
+  /** Paragraphs separated by a blank line. */
+  body?: string;
+  over?: boolean;
+}
+const { eyebrow, headline, body = '', over = false } = Astro.props;
+const paragraphs = body
+  .split(/\r?\n\s*\r?\n/)
+  .map((p) => p.trim())
+  .filter(Boolean);
+const words = (s: string) => s.split(/\s+/);
+let n = 0;
+const lines = [headline, ...paragraphs].map((line) =>
+  words(line).map((word) => ({ word, i: n++ })),
+);
+const [head, ...rest] = lines;
+---
+
+<section
+  class:list={['roll-statement', over && 'is-over']}
+  data-roll={over ? 'pinned' : 'lit'}
+  data-roll-over={over ? '' : undefined}
+  style={`--n: ${n}`}
+>
+  <div class="roll-statement-in" data-roll-inner>
+    {eyebrow && <span class="eyebrow">{eyebrow}</span>}
+    <h2>
+      {
+        head.map(({ word, i }) => (
+          <>
+            <span class="w" style={`--i: ${i}`}>
+              {word}
+            </span>{' '}
+          </>
+        ))
+      }
+    </h2>
+    {
+      rest.length > 0 && (
+        <div class="body">
+          {rest.map((line) => (
+            <p>
+              {line.map(({ word, i }) => (
+                <>
+                  <span class="w" style={`--i: ${i}`}>
+                    {word}
+                  </span>{' '}
+                </>
+              ))}
+            </p>
+          ))}
+        </div>
+      )
+    }
+    <slot />
+  </div>
+</section>
+
+<style>
+  .roll-statement {
+    padding-block: var(--space-section);
+  }
+  .roll-statement-in {
+    max-width: 60rem;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+  .eyebrow {
+    display: block;
+    color: var(--color-paper-60);
+  }
+  h2 {
+    margin: var(--space-4) 0 0;
+    max-width: 22ch;
+    font: var(--text-hero);
+    letter-spacing: var(--tracking-hero);
+    color: var(--color-paper);
+    text-wrap: balance;
+  }
+  .body {
+    display: grid;
+    gap: var(--space-4) var(--space-8);
+    margin-top: var(--space-6);
+  }
+  p {
+    margin: 0;
+    max-width: var(--measure-prose);
+    font: var(--text-body);
+    color: var(--color-paper);
+  }
+  /* Two paragraphs side by side, so statement and answer fit one screen. */
+  @media (min-width: 900px) {
+    .body:has(p + p) {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  /* A soft edge about six words wide travels through the text. */
+  :global(html.roll-js) .w {
+    opacity: clamp(0.16, (var(--p, 0) * (var(--n) + 6) - var(--i)) / 6, 1);
+  }
+  @media (max-width: 640px) {
+    h2 {
+      font: var(--text-display);
+      letter-spacing: var(--tracking-display);
+    }
+  }
+
+  /* On the film. The ground is the film itself, so the text is Paper whatever
+     the page's theme is. */
+  .is-over {
+    --color-paper: var(--swatch-paper);
+    --color-paper-60: rgb(226 223 222 / 72%);
+    display: flow-root;
+  }
+  :global(html.roll-js) .is-over {
+    height: 230svh;
+    padding: 0;
+  }
+  :global(html.roll-js) .is-over .roll-statement-in {
+    position: sticky;
+    top: 0;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    opacity: calc(1 - var(--out, 0));
+    padding-block: calc(var(--nav-h) + var(--space-4)) var(--space-8);
+  }
+  :global(html.roll-js) .is-over.is-tall {
+    height: auto;
+    padding-block-end: 30svh;
+  }
+  :global(html.roll-js) .is-over.is-tall .roll-statement-in {
+    position: static;
+    opacity: 1;
+  }
+</style>
