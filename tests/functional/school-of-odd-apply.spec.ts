@@ -274,21 +274,24 @@ test('typed answers reach storage, and the registered-only fields follow the sta
   const a = musician();
   await seed(page, a, '01');
   await open(page, '#step-01');
-  await page
-    .locator('input[name="business.applyingAs"][value="individual"]')
-    .check({ force: true });
-  await page
-    .locator('input[name="business.status"][value="not-registered"]')
-    .check({ force: true });
+  // Scroll a real control into the unobstructed middle of the viewport.
+  // A forced click on a partially visible radio can hit the sticky bar
+  // instead (Firefox/WebKit). Keep Playwright's normal hit-testing enabled.
+  const checkChoice = async (name: string, value: string) => {
+    const input = page.locator(`input[name="${name}"][value="${value}"]`);
+    await input.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+    await input.check();
+    await expect(input).toBeChecked();
+  };
+  await checkChoice('business.applyingAs', 'individual');
+  await checkChoice('business.status', 'not-registered');
   await expect(page.locator(field('business.businessId'))).toBeHidden();
   await expect(page.locator(field('business.yearEstablished'))).toBeHidden();
   await expect(page.locator(field('business.teamMembers'))).toBeHidden();
-  await page
-    .locator('input[name="business.status"][value="limited-company"]')
-    .check({ force: true });
+  await checkChoice('business.status', 'limited-company');
   await expect(page.locator(field('business.businessId'))).toBeVisible();
   await expect(page.locator(field('business.yearEstablished'))).toBeVisible();
-  await page.locator('input[name="business.applyingAs"][value="team"]').check({ force: true });
+  await checkChoice('business.applyingAs', 'team');
   await expect(page.locator(field('business.teamMembers'))).toBeVisible();
   await expect.poll(async () => (await stored(page)).app.business.status).toBe('limited-company');
   expect((await stored(page)).app.business.applyingAs).toBe('team');
