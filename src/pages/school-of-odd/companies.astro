@@ -1,6 +1,5 @@
 ---
-// /school-of-odd/companies/ — live but hidden (2026-12-10), like the school's own
-// page: `noindex`, out of the nav and the sitemap, shared by link. Copy in
+// /school-of-odd/companies/ — public information for potential buyers. Copy in
 // src/content/pages/school-of-odd-companies.json; the shape is SchoolSubpage.
 import { getEntry } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
@@ -20,7 +19,6 @@ if (!school || school.data._template !== 'school-of-odd')
   title={page.seo.title}
   description={page.seo.description}
   ogImage={page.seo.ogImage}
-  noindex
 >
   <SchoolSubpage nav={school.data.nav} current="/school-of-odd/companies/" page={page} />
 </Layout>
