@@ -30,7 +30,7 @@ interface Props {
   /** One line that says the picture can be held (stage-hint.ts). */
   hint?: string;
   /** What ODD is, said before the first scene (stage-hero.ts). */
-  hero?: { lines: string[]; scroll: string };
+  hero?: { lines: string[] };
 }
 const { panels, loop = false, hint, hero } = Astro.props;
 const shown = loop ? [...panels, panels[0]] : panels;
@@ -82,9 +82,6 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
                 {line}
               </p>
             ))}
-            <p class="stage-hero-scroll" aria-hidden="true">
-              {hero.scroll}
-            </p>
           </div>
         </div>
       )
@@ -694,8 +691,7 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
     display: none;
   }
   .stage-hero-film {
-    position: absolute;
-    inset: 0;
+    display: none;
   }
   .stage-hero-words {
     position: relative;
@@ -707,33 +703,50 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
   .stage-hero-line {
     max-width: 30ch;
   }
-  .stage-hero-scroll {
-    display: none;
-    margin: 0;
-    font: var(--text-small);
-    font-weight: 600;
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
-  }
   /* The script is on its way: no flash of all three. If it never comes, they
      are there after a moment (the same rule as the opening's stage-wait). */
   :global(html.stage-hero-on:not(.stage-js)) .stage-hero-words {
     animation: stage-wait 0.01s linear 3s both;
   }
-  /* With JS it lies over the first scene, which runs underneath. */
+  /* With JS it lies over the first scene, whose film is its picture: the
+     same film under a layer of Ink, so the words are the brightest thing. */
   :global(html.stage-js) .stage-hero {
     position: absolute;
     inset: 0;
     z-index: 3;
     height: auto;
-    padding-block-end: calc(var(--foot) + 100lvh - 100svh);
+    align-items: center;
+    justify-content: center;
+    padding-block: var(--space-10) calc(var(--space-10) + 100lvh - 100svh);
     background: none;
+  }
+  :global(html.stage-js) .stage-hero-film {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: rgb(14 9 11 / 52%);
+  }
+  /* One line at a time in the middle of the screen, at the hero step and as
+     wide as the screen allows; stage-hero.ts brings a line down until it
+     stands in three rows. The biggest sentence on the page. */
+  :global(html.stage-js) .stage-hero-words {
+    width: 100%;
+    max-width: none;
+    gap: 0;
+    align-items: center;
+    justify-items: center;
   }
   :global(html.stage-js) .stage-hero-line {
     grid-area: 1 / 1;
-    align-self: end;
+    width: 100%;
+    max-width: 22ch;
+    text-align: center;
+    text-wrap: balance;
+    font-size: var(--font-size-hero);
+    line-height: var(--line-height-hero);
+    letter-spacing: var(--tracking-hero);
     opacity: 0;
-    transform: translate3d(0, 0.6em, 0);
+    transform: translate3d(0, 0.35em, 0);
   }
   /* Only once the lines have begun: nothing fades as the script takes over. */
   :global(html.stage-hero-said) .stage-hero-line {
@@ -747,52 +760,10 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
     transition-delay: 0.42s;
   }
   :global(html.stage-js) .stage-hero-line:global(.was-on) {
-    transform: translate3d(0, -0.6em, 0);
-  }
-  :global(html.stage-js) .stage-hero-scroll {
-    display: block;
-    grid-row: 2;
-    opacity: 0;
-    transition: opacity 0.6s ease 0.6s;
-  }
-  :global(html.stage-hero-last) .stage-hero-scroll {
-    opacity: 1;
+    transform: translate3d(0, -0.35em, 0);
   }
   :global(html.stage-opening) .stage-hero-words {
     opacity: 0;
-  }
-  /* A shot: one of the scenes' own posters, under the same Ink. */
-  :global(.stage-hero-shot) {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    visibility: hidden;
-  }
-  :global(.stage-hero-shot.is-on) {
-    visibility: visible;
-  }
-  :global(.stage-hero-photo) {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  :global(.stage-hero-shot.is-on .stage-hero-photo) {
-    animation: stage-hero-push 1.3s linear both;
-  }
-  :global(.stage-hero-scrim) {
-    position: absolute;
-    inset: 0;
-    background: var(--film-scrim);
-  }
-  @keyframes stage-hero-push {
-    from {
-      transform: scale(1.03);
-    }
-    to {
-      transform: scale(1.1);
-    }
   }
   /* While it is on, the first scene's words wait below; the index says no
      scene is on yet, and the counter does not count. */
@@ -828,17 +799,18 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
   :global(html.stage-hero-leaving) .stage-index button span::after {
     transition: transform 0.6s ease;
   }
-  /* Leaving: the shot fades into the scene under it, the words go up. */
+  /* Leaving: the words go up and the Ink lifts. The film underneath is the
+     ODDfest scene already, so the picture only grows brighter. */
   :global(html.stage-hero-leaving) .stage-hero {
     pointer-events: none;
   }
   :global(html.stage-hero-leaving) .stage-hero-film {
     opacity: 0;
-    transition: opacity 0.8s ease;
+    transition: opacity 0.9s ease;
   }
   :global(html.stage-hero-leaving) .stage-hero-words {
     opacity: 0;
-    transform: translate3d(0, -14svh, 0);
+    transform: translate3d(0, -16svh, 0);
     transition:
       opacity 0.4s ease,
       transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -847,13 +819,11 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
     .stage-hero {
       padding-inline: var(--gutter);
     }
-  }
-  /* A narrow phone: the longest line in three rows, not four. Forta at the
-     reading size, as the nav has it (typography.css); all three the same. */
-  @media (max-width: 480px) {
-    .stage-hero-line {
-      font-size: var(--font-size-body);
-      line-height: 1.2;
+    :global(html.stage-js) .stage-hero {
+      padding-inline: var(--space-4);
+    }
+    :global(html.stage-js) .stage-hero-line {
+      max-width: none;
     }
   }
 

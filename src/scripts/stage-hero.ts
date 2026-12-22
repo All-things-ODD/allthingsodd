@@ -1,25 +1,22 @@
 /**
  * concept/scroll-home (2026-12-22, Ronny: "it never says what ODD is"): the
- * hero before the first scene. ODD is this, we do this, we work with these,
- * and then it lands on ODDfest.
+ * hero before the first scene. ODD is this, we make these, scroll.
  *
  * It is not a scene. It lies over the first one (ODDfest, already running
  * underneath) and belongs to neither engine: the wheel, the keys and the
  * finger are taken here until it has left, so the index, the counter and the
  * loop never hear of it.
  *
- *   - picture: fast cuts through the other scenes' own posters, the same
- *     files the scenes use (their <picture> is copied, so the browser takes
- *     them from its cache). One of the shots is the live ODDfest scene itself.
- *     No film is fetched for it.
- *   - words: three lines, one at a time; the third stays, with "Scroll".
- *   - leaving: the shot on screen fades into ODDfest, the words go up and the
- *     scene's own come in. No cut.
- *   - Reduce Motion: no cuts, the still underneath and the third line.
+ *   - picture: the ODDfest scene's own film, the one that is playing anyway,
+ *     under a layer of Ink. Nothing is fetched for the hero.
+ *   - words: three lines, one at a time, in the middle of the screen and as
+ *     large as each fits in three rows; the third stays.
+ *   - leaving: the words go up, the Ink lifts, and the same film is the
+ *     ODDfest scene as its name arrives. One picture all the way.
+ *   - Reduce Motion: the still underneath and the first line.
  *   - /#oddference and the like never see it (the inline script in
  *     ScrollStage.astro decides before the first paint).
  */
-const CUT_MS = 1000; // a shot
 const LINE_MS = 2700; // a line's turn
 const STAY_MS = 3500; // the third line, before the round may play itself
 const LEAVE_MS = 900;
@@ -49,47 +46,35 @@ export function stageHero(stage: HTMLElement, ids: string[]) {
   if (scrollY > innerHeight * 0.5) return quit();
 
   const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const saveData =
-    (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData ===
-    true;
   const lines = [...hero.querySelectorAll<HTMLElement>('[data-hero-line]')];
-  const film = hero.querySelector<HTMLElement>('[data-hero-film]');
   state = 'playing';
 
-  // ---- the picture
-  const shots: { el: HTMLElement; img: HTMLImageElement }[] = [];
-  let cutting = 0;
-  let shot = -1; // -1: the live scene underneath
-  const cut = () => {
-    if (document.hidden) return;
-    shots[shot]?.el.classList.remove('is-on');
-    // The next one that is ready; none, and it is the scene itself.
-    let next = shot;
-    do next = next + 1 >= shots.length ? -1 : next + 1;
-    while (next >= 0 && !(shots[next].img.complete && shots[next].img.naturalWidth));
-    shot = next;
-    shots[shot]?.el.classList.add('is-on');
-  };
-  const build = () => {
-    if (!film || REDUCED.matches || saveData) return;
-    const posters = [...stage.querySelectorAll<HTMLImageElement>('[data-layer] .stage-poster')];
-    posters.slice(1, ids.length).forEach((poster) => {
-      const copy = (poster.closest('picture') ?? poster).cloneNode(true) as HTMLElement;
-      const img = copy instanceof HTMLImageElement ? copy : copy.querySelector('img');
-      if (!img) return;
-      img.className = 'stage-hero-photo';
-      img.loading = 'eager';
-      img.removeAttribute('fetchpriority');
-      const el = document.createElement('div');
-      el.className = 'stage-hero-shot';
-      const scrim = document.createElement('div');
-      scrim.className = 'stage-hero-scrim';
-      el.append(copy, scrim);
-      film.append(el);
-      img.decode?.().catch(() => {});
-      shots.push({ el, img });
+  // ---- the size. Each line as large as it goes in three rows, never
+  // larger than the hero step of the type ladder (the CSS has that).
+  const ROWS = 3;
+  const fit = () => {
+    lines.forEach((l) => {
+      l.style.fontSize = '';
+      const top = parseFloat(getComputedStyle(l).fontSize);
+      const fits = (px: number) => {
+        l.style.fontSize = `${px}px`;
+        const row = parseFloat(getComputedStyle(l).lineHeight) || px;
+        return l.offsetHeight <= row * ROWS + 2 && l.scrollWidth <= l.clientWidth + 1;
+      };
+      if (fits(top)) return void (l.style.fontSize = '');
+      let lo = 12;
+      let hi = top;
+      while (hi - lo > 0.5) {
+        const mid = (lo + hi) / 2;
+        if (fits(mid)) lo = mid;
+        else hi = mid;
+      }
+      l.style.fontSize = `${Math.floor(lo)}px`;
     });
   };
+  fit();
+  void document.fonts?.ready.then(() => state !== 'off' && fit());
+  new ResizeObserver(() => state !== 'off' && fit()).observe(hero);
 
   // ---- the words
   let line = -1;
@@ -101,10 +86,7 @@ export function stageHero(stage: HTMLElement, ids: string[]) {
     });
     line = i;
     if (i < lines.length - 1) turning = window.setTimeout(() => say(i + 1), LINE_MS);
-    else {
-      root.classList.add('stage-hero-last');
-      turning = window.setTimeout(() => state === 'playing' && (state = 'held'), STAY_MS);
-    }
+    else turning = window.setTimeout(() => state === 'playing' && (state = 'held'), STAY_MS);
   };
 
   // ---- it begins when the opening through the mark is over
@@ -116,11 +98,14 @@ export function stageHero(stage: HTMLElement, ids: string[]) {
       return;
     }
     root.classList.add('stage-hero-said');
-    if (REDUCED.matches) return say(lines.length - 1);
+    // Reduce Motion: what ODD is, and nothing takes turns.
+    if (REDUCED.matches) {
+      lines[0]?.classList.add('is-on');
+      turning = window.setTimeout(() => state === 'playing' && (state = 'held'), STAY_MS);
+      return;
+    }
     say(0);
-    cutting = window.setInterval(cut, CUT_MS);
   };
-  build();
   begin();
 
   // ---- leaving
@@ -129,7 +114,6 @@ export function stageHero(stage: HTMLElement, ids: string[]) {
     state = 'leaving';
     cancelAnimationFrame(waiting);
     window.clearTimeout(turning);
-    window.clearInterval(cutting);
     const ms = REDUCED.matches ? 0 : at;
     root.classList.add('stage-hero-leaving');
     root.classList.remove('stage-hero-on');
