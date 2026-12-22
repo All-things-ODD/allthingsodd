@@ -25,9 +25,7 @@ test.describe('/school-of-odd/ moves', () => {
     return html;
   }
 
-  test('moving: scripts up, nothing threw, mark settled, film plays or poster stays', async ({
-    page,
-  }) => {
+  test('moving: scripts up, nothing threw and the approved hero shows', async ({ page }) => {
     const html = await settle(page);
     await expect(html).not.toHaveAttribute('data-sod-error', /.*/);
     await expect(html).not.toHaveAttribute('data-sod-still', /.*/);
@@ -35,7 +33,15 @@ test.describe('/school-of-odd/ moves', () => {
     await expect(page.locator('.sod')).toHaveAttribute('data-mark-state', /^(ready|fallback)$/, {
       timeout: 10_000,
     });
-    // Something real is on screen: the film is playing, or the poster is the layer.
+    // With no approved film sources, the ordinary typographic heading must
+    // be visible and the hero must not request or embed archive media.
+    if (!content('school-of-odd').film) {
+      await expect(page.locator('.sod')).toHaveAttribute('data-mark-state', 'fallback');
+      await expect(page.locator('.sod-title')).toHaveCSS('opacity', '1');
+      await expect(page.locator('.sod-hero video, .sod-hero [data-video-poster]')).toHaveCount(0);
+      return;
+    }
+    // With an approved film, the film is playing or its poster remains.
     await expect
       .poll(
         () =>
@@ -154,13 +160,16 @@ test.describe('/school-of-odd/ moves', () => {
   // border of its own (92 of the frame's 720 rows), and the two lines over it
   // once sat across that border's edge there.
   for (const height of [560, 664, 844]) {
-    test(`hero lines stay above the film's edge at ${height}px tall`, async ({ page }) => {
+    test(`hero lines stay clear of foreground content at ${height}px tall`, async ({ page }) => {
       await page.setViewportSize({ width: 390, height });
       await settle(page);
       const gap = await page.evaluate(() => {
         const lines = document.querySelector('.sod-hero-top')!.getBoundingClientRect();
-        const film = document.querySelector('.sod-hero > img')!.getBoundingClientRect();
-        return film.top + (film.height * 92) / 720 - lines.bottom;
+        const film = document.querySelector('.sod-hero > img')?.getBoundingClientRect();
+        const title = document.querySelector('.sod-title')!.getBoundingClientRect();
+        return film
+          ? film.top + (film.height * 92) / 720 - lines.bottom
+          : title.top - lines.bottom;
       });
       expect(gap).toBeGreaterThanOrEqual(4);
     });

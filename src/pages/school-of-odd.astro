@@ -115,12 +115,16 @@ const drops = Array.from({ length: 10 }, () => {
   title={seo.title}
   description={seo.description}
   ogImage={seo.ogImage}
-  preloadImage={film.poster}
+  preloadImage={film?.poster}
   bare
 >
   <script is:inline src="/school-of-odd/boot.js"></script>
 
-  <div class="sod">
+  <div
+    class="sod"
+    data-sod-wordmark-only={film ? undefined : ''}
+    data-mark-state={film ? undefined : 'fallback'}
+  >
     <div class="sod-loader" aria-hidden="true">
       <p class="sod-loader-mark">{nav.name}</p>
       <p class="sod-mono sod-loader-meta">
@@ -155,24 +159,34 @@ const drops = Array.from({ length: 10 }, () => {
     </header>
 
     <div class="sod-open" data-scrub="pin">
-      <section class="sod-hero" aria-label={nav.name} data-video-stage>
-        <img
-          fetchpriority="high"
-          data-video-poster
-          src={film.poster}
-          alt={film.alt}
-          width="1280"
-          height="720"
-        />
-        <video
-          data-autoplay-video
-          data-sod-lean
-          muted
-          loop
-          playsinline
-          preload="none"
-          data-mobile-src={film.mobileSrc}
-          data-src={film.src}></video>
+      <section
+        class:list={['sod-hero', { 'is-wordmark': !film }]}
+        aria-label={nav.name}
+        data-video-stage={film ? '' : undefined}
+      >
+        {
+          film && (
+            <>
+              <img
+                fetchpriority="high"
+                data-video-poster
+                src={film.poster}
+                alt={film.alt}
+                width="1280"
+                height="720"
+              />
+              <video
+                data-autoplay-video
+                data-sod-lean
+                muted
+                loop
+                playsinline
+                preload="none"
+                data-mobile-src={film.mobileSrc}
+                data-src={film.src}></video>
+            </>
+          )
+        }
         <div class="sod-hero-in">
           <p class="sod-mono sod-hero-top">
             <span class="sod-loc">{bar.right}</span><span class="sod-mobile-type"
@@ -944,6 +958,14 @@ const drops = Array.from({ length: 10 }, () => {
       radial-gradient(ellipse 58% 46% at 50% 50%, rgb(14 9 11 / 50%), rgb(14 9 11 / 0%) 72%),
       linear-gradient(to top, rgb(14 9 11 / 88%), rgb(14 9 11 / 0%) 62%);
     isolation: isolate;
+  }
+  /* No archive footage or archive poster is shown without confirmed rights.
+     Keep the same ticker, layout and typographic lockup on solid Ink. */
+  .sod-hero.is-wordmark .sod-hero-in {
+    background: none;
+  }
+  .sod-hero.is-wordmark .sod-hero-in::after {
+    display: none;
   }
   /* The name. The <h1> is the name itself; with motion on, a canvas over the
      page draws it as a moving solid (school-of-odd-mark.ts): in the middle of

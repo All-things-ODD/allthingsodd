@@ -26,12 +26,6 @@
       "href": "/school-of-odd/apply/"
     }
   },
-  "film": {
-    "src": "/school-of-odd/intro-v2.mp4",
-    "mobileSrc": "/school-of-odd/intro-v2-mobile.mp4",
-    "poster": "/school-of-odd/intro-v2-poster.jpg",
-    "alt": "Old classroom films in a box on black: pupils in rows, a teacher at the blackboard, hands on a typewriter."
-  },
   "deadline": "31 January 2027",
   "deadlineIso": "2027-01-31",
   "ticker": [

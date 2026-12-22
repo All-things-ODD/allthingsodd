@@ -57,3 +57,24 @@ test('application deadline is displayed as closed at midnight Helsinki time whil
     await expect(link).toHaveAttribute('aria-label', hud.closedLinkLabel);
   }
 });
+
+test('the rights-safe hero ships without archive footage or posters', async ({ page, request }) => {
+  test.skip(
+    Boolean(content('school-of-odd').film),
+    'The release has an explicitly configured film.',
+  );
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await suppressInterruptions(page);
+  await page.goto('/school-of-odd/');
+  await expect(page.locator('.sod-title')).toBeVisible();
+  await expect(page.locator('.sod-hero video, .sod-hero [data-video-poster]')).toHaveCount(0);
+  for (const asset of [
+    'intro.mp4',
+    'intro-poster.jpg',
+    'intro-v2.mp4',
+    'intro-v2-mobile.mp4',
+    'intro-v2-poster.jpg',
+  ]) {
+    expect((await request.get(`/school-of-odd/${asset}`)).ok(), asset).toBe(false);
+  }
+});

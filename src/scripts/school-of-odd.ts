@@ -350,7 +350,7 @@ function start() {
   });
 
   guard('mark', () => {
-    if (!sod) return;
+    if (!sod || sod.hasAttribute('data-sod-wordmark-only')) return;
     if (saveData) return plain();
     // Reuse the same context in Three. Skip its bundle when only software
     // rendering is available, leaving the animated type and film in place.

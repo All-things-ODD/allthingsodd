@@ -94,6 +94,8 @@
   inbox ownership, response time, clarification process, review calibration,
   waitlist and decision email workflow. No automatic AI score or ranking.
 - [ ] Check funder acknowledgement requirements and film/image usage rights.
+  The film-free fallback is implemented on this draft; the source film
+  rights remain unconfirmed until the owner supplies the source list.
   The specific rights evidence and safe fallback are recorded below.
   Keep unconfirmed guests and promises hidden.
 - [ ] Prepare and approve applicant communications: receipt behaviour,
@@ -119,9 +121,15 @@
   identifies the mesh licence as CC BY 4.0. Credit the City, link the licence
   and indicate crop/adaptation. Confirm that the actual source is the
   2024 mesh used in the page.
-- Current film files are `intro-v2.mp4`, `intro-v2-mobile.mp4` and
+- The previous hero used `intro-v2.mp4`, `intro-v2-mobile.mp4` and
   `intro-v2-poster.jpg`. The four underlying archive item identifiers are not
-  present in the repository. [Prelinger Archives licensing guidance](https://www.panix.com/~footage/prelarch.html)
+  present in the repository. This launch draft disables the archive hero,
+  omits all five current/legacy intro media files from the build and keeps the
+  existing typographic heading on solid Ink. The archived clips can be restored
+  from Git history once their rights are documented. The existing social OG
+  image was visually inspected: it is entirely typographic, not an archive
+  frame. It still says "accelerator" and uses the undecided hero line; align
+  that image with the final approved positioning before campaign use. [Prelinger Archives licensing guidance](https://www.panix.com/~footage/prelarch.html)
   states that the collection is not generally public domain and permission
   must be evaluated per item. Retrieve the edit/source list, confirm each
   item's specific public-domain dedication/permission and retain evidence;
