@@ -393,7 +393,11 @@ if (stage) {
       const film = videos[src(i)];
       if (shot) {
         const photo = shot.mix > 0.5 ? shot.to : shot.from;
-        handOffPicture(photo, reelImages[src(i)].indexOf(photo as HTMLImageElement));
+        handOffPicture(
+          photo,
+          reelImages[src(i)].indexOf(photo as HTMLImageElement),
+          shot.mix > 0.5 ? shot.toZoom : shot.fromZoom,
+        );
       } else if (film) handOffPicture(film);
       location.href = link.href;
     };

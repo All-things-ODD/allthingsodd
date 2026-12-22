@@ -8,7 +8,7 @@
 const KEY = 'odd-stage-handoff';
 
 /** Leaves the picture on screen, and a film's time, for the next page. */
-export function handOffPicture(p: HTMLVideoElement | HTMLImageElement, still = -1) {
+export function handOffPicture(p: HTMLVideoElement | HTMLImageElement, still = -1, zoom = 1) {
   const film = p instanceof HTMLVideoElement;
   const w0 = film ? p.videoWidth : p.naturalWidth;
   const h0 = film ? p.videoHeight : p.naturalHeight;
@@ -17,7 +17,10 @@ export function handOffPicture(p: HTMLVideoElement | HTMLImageElement, still = -
     const canvas = document.createElement('canvas');
     canvas.width = Math.min(1600, w0);
     canvas.height = Math.round((h0 / w0) * canvas.width);
-    canvas.getContext('2d')?.drawImage(p, 0, 0, canvas.width, canvas.height);
+    // As close as it was on screen, so the cut to the next page cannot jump.
+    const w = canvas.width * zoom;
+    const h = canvas.height * zoom;
+    canvas.getContext('2d')?.drawImage(p, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
     sessionStorage.setItem(
       KEY,
       JSON.stringify({
