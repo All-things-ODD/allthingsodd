@@ -94,7 +94,7 @@
     },
     {
       "num": "01",
-      "title": "Who's applying",
+      "title": "Your background",
       "minutes": "8",
       "first": "01"
     },
@@ -142,26 +142,26 @@
     "00": {
       "label": "Before you start",
       "chapter": "00 Before you start",
-      "heading": "Before you start",
+      "heading": "Hold on!",
       "intro": [
         "Set aside {time} for your application, plus time to test your business idea if needed. You can come back at any time."
       ],
       "next": "Keep going"
     },
     "01": {
-      "label": "Who's applying",
-      "chapter": "01 Who's applying",
-      "heading": "Who's applying",
+      "label": "Your background",
+      "chapter": "01 Your background",
+      "heading": "A little more about you",
       "intro": [
-        "Tell us about yourself and your business, if you have one."
+        "A few details about you and your business, or the business you’re building."
       ]
     },
     "02-work": {
       "label": "Your work",
       "chapter": "02 Your work",
-      "heading": "Show us your work",
+      "heading": "Show us what you’ve been making",
       "intro": [
-        "Show us what you can do. One strong work sample with a few specific sentences is enough."
+        "One strong work sample with a few specific sentences is enough. We want to see what you can do."
       ]
     },
     "02-stories": {
@@ -244,19 +244,19 @@
       "legend": "Your name and email"
     },
     "personal": {
-      "legend": "You",
-      "why": "We use your email and phone to reach you about this application. Links are optional; your work samples can speak for you."
+      "legend": "About you",
+      "why": "We’re not being nosy. We want to see your work and know how to reach you about your application. Share links to wherever you show your work."
     },
     "business": {
       "legend": "Your business",
-      "why": "You don’t need to have a registered company to apply."
+      "why": "We primarily look for people already running a registered business, including sole traders. Not registered yet? If you have professional experience and a concrete opportunity, we still want to hear from you."
     },
     "model": {
-      "legend": "How it works today"
+      "legend": "How your business works today"
     },
     "oneLiner": {
       "legend": "In your own words",
-      "why": "Someone outside your field will read this. Describe what you do in plain language."
+      "why": "Imagine explaining your work to a future client who knows nothing about your field. Keep it clear and concrete."
     },
     "wall": {
       "legend": "The wall",
@@ -270,11 +270,11 @@
     },
     "offer": {
       "legend": "What are you selling?",
-      "why": "Your offer is a working hypothesis. We want to see what you would try to sell today."
+      "why": "This is the kind of work you’ll do with us. Start with one offer you can put in front of a real buyer and improve as you learn."
     },
     "board": {
       "legend": "Your board",
-      "why": "Use real organisations. Identify the relevant role or department, not an individual’s contact details.",
+      "why": "Real buyers, real possibilities. Use real organisations and identify the role or team that might buy your offer, not anyone’s private contact details.",
       "pickTitle": "Which one is more promising?",
       "pickHint": "Star the company you’d most like to approach. You’ll draft a message to it next."
     },
@@ -304,7 +304,7 @@
       "label": "I have a concrete creative offer I want to sell to companies."
     },
     "eligibility.approachCustomers": {
-      "label": "I’m ready to approach potential customers and share what I learn with the cohort."
+      "label": "I’m ready to approach potential customers and share what I’m building with my peers."
     },
     "eligibility.inPerson": {
       "label": "I can be at {place} in person on {schedule}."
@@ -351,8 +351,9 @@
       "hint": "Up to {max}."
     },
     "personal.website": {
-      "label": "Website or portfolio",
-      "placeholder": "yourname.com"
+      "label": "Website or work portfolio",
+      "placeholder": "https://…",
+      "hint": "A website, showreel, Instagram, SoundCloud or any link that shows your work."
     },
     "personal.linkedin": {
       "label": "LinkedIn",
@@ -366,7 +367,7 @@
     "personal.otherLinks": {
       "label": "Other links worth a look",
       "short": "Other links",
-      "hint": "LinkedIn, Instagram, a showreel or a shop. One per line.",
+      "hint": "LinkedIn, Instagram, a showreel, a SoundCloud page or anything else worth seeing. One per line.",
       "placeholder": "linkedin.com/in/…"
     },
     "personal.press": {
@@ -423,12 +424,12 @@
       "placeholder": "Sound designer"
     },
     "business.businessModel": {
-      "label": "How do you earn money today?",
+      "label": "How does your business make money today?",
       "short": "Business model",
       "hint": "Tick everything that applies."
     },
     "business.businessModelOther": {
-      "label": "Anything we missed?",
+      "label": "Anything else?",
       "short": "Other business model"
     },
     "business.stage": {
@@ -439,12 +440,12 @@
     "business.revenue": {
       "label": "Yearly revenue",
       "short": "Revenue",
-      "hint": "A range is enough. Choose not to say if you prefer."
+      "hint": "Your business’s annual revenue, not personal income. A range is enough."
     },
     "business.payingCustomers": {
       "label": "Paying customers so far",
       "short": "Paying customers",
-      "hint": "Across your career. An approximate range is fine."
+      "hint": "For the business or creative practice you’re applying with. An approximate range is fine."
     },
     "business.previousProgrammes": {
       "label": "Earlier programmes or accelerators",
@@ -454,7 +455,7 @@
     "work.whatYouDo": {
       "label": "What do you do?",
       "short": "What you do",
-      "hint": "Explain your creative work to someone outside your field.",
+      "hint": "Explain your creative work as concretely as you can, to someone outside your field.",
       "placeholder": "I make…"
     },
     "work.samples": {
@@ -701,7 +702,7 @@
       "limited-company": "Limited company (Oy)",
       "sole-trader": "Sole trader (toiminimi)",
       "other-registered": "Another registered form",
-      "not-registered": "Not registered yet"
+      "not-registered": "Not registered yet, but hear me out"
     },
     "teamSize": {
       "1": "Just me",
@@ -719,10 +720,10 @@
       "not-yet": "Not earning from it yet"
     },
     "stage": {
-      "ready-to-test": "A concrete offer, ready to test with buyers",
+      "ready-to-test": "I have a concrete offer, ready to test",
       "first-customers": "Finding my first business customers",
       "growing": "Growing a business that already has customers",
-      "new-markets": "Taking an established business into new markets"
+      "new-markets": "Taking an established business into a new market"
     },
     "revenue": {
       "none": "None yet",
