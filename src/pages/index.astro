@@ -42,5 +42,5 @@ const stagePreload = await mosaicImage((panels[0].poster as ImageMetadata) ?? fi
   preloadImageSrcset={stagePreload.srcset}
   preloadImageSizes="100vw"
 >
-  <ScrollStage panels={panels} loop hint={page.stageHint} hero={page.stage?.hero} />
+  <ScrollStage panels={panels} loop hint={page.stageHint} />
 </Layout>

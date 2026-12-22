@@ -11,8 +11,6 @@
  *   - the closing numbers count up when their scene arrives
  *   - a phone ticks, where it can, when a swiped scene lands
  */
-import { heroState, leaveHero } from './stage-hero';
-
 const done = new WeakSet<HTMLElement>();
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
 const saveData =
@@ -45,14 +43,7 @@ export function stageExtras(stage: HTMLElement) {
       document.hidden ||
       document.body.classList.contains('menu-open') ||
       document.documentElement.classList.contains('is-leaving');
-    // The hero's lines are said first; then the round begins by leaving it.
-    const hero = heroState();
-    if (hero === 'playing' || hero === 'leaving') {
-      timer = window.setTimeout(next, 1500);
-      return;
-    }
-    if (!busy && hero === 'held') leaveHero();
-    else if (!busy) {
+    if (!busy) {
       if (++played > ids.length) return stop();
       jumps[(at + 1) % ids.length]?.click();
     }
