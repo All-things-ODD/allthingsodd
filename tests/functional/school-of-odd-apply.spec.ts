@@ -296,6 +296,37 @@ test('typed answers reach storage, and the registered-only fields follow the sta
   expect((await stored(page)).app.business.applyingAs).toBe('team');
 });
 
+test('background requires a portfolio and applicable business details', async ({ page }) => {
+  const app = studio();
+  app.personal.website = '';
+  app.business.companyWebsite = '';
+  app.business.revenue = '';
+  app.business.previousProgrammes = '';
+  await seed(page, app, '01');
+  await open(page, '#step-01');
+  await next(page, '01');
+  await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '01');
+  for (const path of [
+    'personal.website',
+    'business.companyWebsite',
+    'business.revenue',
+    'business.previousProgrammes',
+  ]) {
+    await expect(page.locator(`[data-soa-error="${path}"]`)).toHaveText(client.errors.required);
+  }
+  await expect(page.locator(field('business.businessModelOther'))).toBeVisible();
+});
+
+test('the unregistered applicant can continue without company registration fields', async ({
+  page,
+}) => {
+  await seed(page, musician(), '01');
+  await open(page, '#step-01');
+  await expect(page.locator(field('business.companyWebsite'))).toBeHidden();
+  await next(page, '01');
+  await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '02-work');
+});
+
 test('a 51-word answer, a bad link and a blank required answer each stop the step', async ({
   page,
 }) => {

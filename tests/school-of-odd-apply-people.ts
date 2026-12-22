@@ -98,6 +98,7 @@ export const musician = (): SooApplication =>
       phone: '+358 40 000 0001',
       city: 'Helsinki',
       primaryDiscipline: 'music',
+      website: 'https://example.com/ilmari',
     };
     a.business = {
       ...a.business,
@@ -109,6 +110,7 @@ export const musician = (): SooApplication =>
       stage: 'ready-to-test',
       revenue: 'none',
       payingCustomers: '0',
+      previousProgrammes: 'None',
     };
     a.assignment.customers = customers(['Alpha Hall', 'Beta Radio']);
   });
@@ -131,6 +133,7 @@ export const studio = (): SooApplication =>
       name: 'Studio Testi Oy',
       status: 'limited-company',
       businessId: '1234567-8',
+      companyWebsite: 'https://example.org/studio',
       yearEstablished: '2019',
       teamSize: '2-3',
       teamMembers: [
@@ -142,6 +145,7 @@ export const studio = (): SooApplication =>
       stage: 'growing',
       revenue: '50k-150k',
       payingCustomers: '6-20',
+      previousProgrammes: 'None',
     };
     a.assignment.customers = customers([
       'Foxtrot Oy',
@@ -162,6 +166,7 @@ export const soloTrader = (): SooApplication =>
       phone: '+358 40 000 0003',
       city: 'Turku',
       primaryDiscipline: 'photography',
+      website: 'https://example.net/kaisa',
     };
     a.business = {
       ...a.business,
@@ -169,12 +174,14 @@ export const soloTrader = (): SooApplication =>
       name: 'Tmi Kaisa Yksityinen',
       status: 'sole-trader',
       businessId: '7654321-0',
+      companyWebsite: 'https://example.net/studio',
       yearEstablished: '2021',
       teamSize: '1',
       businessModel: ['client-projects', 'products'],
       stage: 'new-markets',
       revenue: '10k-50k',
       payingCustomers: '1-5',
+      previousProgrammes: 'None',
     };
     a.assignment.customers = customers(['Kilo Kitchens', 'Lima Lines', 'Mike Metals']);
   });
