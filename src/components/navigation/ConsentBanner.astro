@@ -239,28 +239,26 @@ const categories = togglableCategories(buildDeclaration(GA_MEASUREMENT_ID, META_
       margin: 0;
     }
   }
-  /* While the homepage's hero is up (stage-hero.ts) its words fill the middle
-     of the screen: the question is one compact row at the bottom edge, left
-     of the index. With "Choose" open it is the full panel again. */
+  /* While the homepage's hero is up or leaving (stage-hero.ts) its words fill
+     the middle of the screen: the question is one compact row where it
+     already stands, under Menu. It never crosses the screen: when the hero
+     has left, the row becomes the panel in the same corner. With "Choose"
+     open it is the full panel at once. */
   @media (min-width: 900px) {
-    :global(html.stage-js.stage-hero-on body:has(.stage))
+    :global(html.stage-js:is(.stage-hero-on, .stage-hero-leaving) body:has(.stage))
       .consent-banner:not(:has(.consent-detail:not([hidden]))) {
-      top: auto;
-      bottom: var(--space-4);
-      left: var(--gutter-wide);
-      right: auto;
-      max-width: min(62rem, calc(100vw - 2 * var(--gutter-wide) - 13rem));
+      max-width: min(62rem, calc(100vw - 2 * var(--gutter-wide)));
       flex-direction: row;
       align-items: center;
       gap: var(--space-5);
       padding: var(--space-3) var(--space-4);
     }
-    :global(html.stage-js.stage-hero-on body:has(.stage))
+    :global(html.stage-js:is(.stage-hero-on, .stage-hero-leaving) body:has(.stage))
       .consent-banner:not(:has(.consent-detail:not([hidden])))
       p {
       font: var(--text-small);
     }
-    :global(html.stage-js.stage-hero-on body:has(.stage))
+    :global(html.stage-js:is(.stage-hero-on, .stage-hero-leaving) body:has(.stage))
       .consent-banner:not(:has(.consent-detail:not([hidden])))
       .consent-actions {
       flex: none;

@@ -2,17 +2,17 @@
  * concept/scroll-home (2026-12-22, Ronny: "it never says what ODD is"): the
  * hero before the first scene. ODD is this, we make these, scroll.
  *
- * It is not a scene. It lies over the first one (ODDfest, already running
+ * It is not a scene. It lies over the first one (ODD itself, already running
  * underneath) and belongs to neither engine: the wheel, the keys and the
  * finger are taken here until it has left, so the index, the counter and the
  * loop never hear of it.
  *
- *   - picture: the ODDfest scene's own film, the one that is playing anyway,
- *     under a layer of Ink. Nothing is fetched for the hero.
+ *   - picture: the ODD scene's own picture (its photographs taking turns),
+ *     the one that is showing anyway, under a layer of Ink. Nothing is fetched for the hero.
  *   - words: three lines, one at a time, in the middle of the screen and as
  *     large as each fits in three rows; the third stays.
- *   - leaving: the words go up, the Ink lifts, and the same film is the
- *     ODDfest scene as its name arrives. One picture all the way.
+ *   - leaving: the words go up, the Ink lifts, and the same picture is the
+ *     ODD scene as its line and numbers arrive. One picture all the way.
  *   - Reduce Motion: the still underneath and the first line.
  *   - /#oddference and the like never see it (the inline script in
  *     ScrollStage.astro decides before the first paint).
@@ -115,6 +115,8 @@ export function stageHero(stage: HTMLElement, ids: string[]) {
     cancelAnimationFrame(waiting);
     window.clearTimeout(turning);
     const ms = REDUCED.matches ? 0 : at;
+    // The scene's numbers count up as they come into sight (stage-extras.ts).
+    window.setTimeout(() => stage.dispatchEvent(new CustomEvent('stage:hero-left')), ms * 0.4);
     root.classList.add('stage-hero-leaving');
     root.classList.remove('stage-hero-on');
     // The scene's name arrives now, not while it was out of sight.

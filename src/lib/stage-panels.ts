@@ -47,16 +47,18 @@ const pageData = async (id: string) => {
 };
 const firstSentence = (s: string) => s.split(/(?<=\.)\s/)[0];
 
-// The closing panel: the people who made it, two years of them.
+// The ODD panel, first on the homepage: the people who made it, two years of them.
 const made = import.meta.glob<{ default: ImageMetadata }>(
   '../assets/oddfest-2026/2026/{crowd-and-stage-wide,ensemble-full-stage,street-dancer-audience,stage-full-crowd-front,crowd-hands-red,ensemble-wide}.jpg',
   { eager: true },
 );
 
 /**
- * `finale`: the homepage ends on what all five are for (ODD itself, its line
- * and its numbers) before the round begins again. The pages' own lists of the
- * five leave it out.
+ * `finale`: the homepage also has ODD itself (its line and its numbers), and
+ * since 2026-12-22 (Aki) it is where the round begins, not where it ends: the
+ * front door says what ODD is and why before the five things it does, and the
+ * hero's three lines play over it (stage-hero.ts). The pages' own lists of
+ * the five leave it out.
  */
 export async function stagePanels({ finale = false } = {}): Promise<StagePanel[]> {
   const page = await pageData('index');
@@ -141,7 +143,7 @@ export async function stagePanels({ finale = false } = {}): Promise<StagePanel[]
     const reel = Object.keys(made)
       .sort()
       .map((k) => made[k].default);
-    panels.push({
+    panels.unshift({
       id: 'odd',
       name: 'ODD',
       href: page.proofIntro.cta.href,
