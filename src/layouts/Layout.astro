@@ -20,7 +20,7 @@ import fortaRegular from '../assets/fonts/forta-regular.woff2?url';
 import gabaritoVariable from '../assets/fonts/gabarito-variable.woff2?url';
 
 import Nav from '../components/navigation/Nav.astro';
-import StageNext from '../components/sections/StageNext.astro';
+import StageIndex from '../components/sections/StageIndex.astro';
 import Footer from '../components/navigation/Footer.astro';
 import Pill from '../components/primitives/Pill.astro';
 import MobileMenu from '../components/navigation/MobileMenu.astro';
@@ -68,7 +68,8 @@ interface Props {
   menu?: boolean;
   /** A homepage stage panel's own page (its id in lib/stage-panels.ts): the
    * nav lies on the full-screen hero until you scroll past it, the mark leads
-   * back to this panel on the homepage, and the page ends on the next one
+   * back to this panel on the homepage, the index leads on to the others, and
+   * the page starts again where it ends
    * (concept/scroll-home 2026-12-22). */
   stagePage?: string;
 }
@@ -251,8 +252,9 @@ const revealOptIn = `(function(){var d=document.documentElement;try{if(!window.m
     <main id="main-content">
       <slot />
     </main>
-    {stagePage && <StageNext after={stagePage} />}
+    {stagePage && <StageIndex current={stagePage} />}
     {!bare && <Footer />}
+    {stagePage && <div class="roll-end" data-roll-end aria-hidden="true" />}
     {(!bare || menu) && <MobileMenu />}
     {
       bare && menu && (
@@ -277,21 +279,28 @@ const revealOptIn = `(function(){var d=document.documentElement;try{if(!window.m
     <script src="../scripts/nav-height.ts"></script>
     {stagePage && <script src="../scripts/roll.ts" />}
     <script>
-      // The nav lies on the film at both ends of a stage page (its own hero
-      // and the next thing's) and on every full-screen picture between them.
+      // The nav lies on the film at both ends of a stage page (its own hero,
+      // which is also where it loops) and on every full-screen picture between them.
       if (document.body.classList.contains('film-top')) {
         const film = document.querySelector('.roll-film');
-        const others = [...document.querySelectorAll('[data-stagenext], [data-on-film]')];
+        const others = [...document.querySelectorAll('[data-on-film]')];
         const under = (el: Element) => {
           const r = el.getBoundingClientRect();
           return r.top < 40 && r.bottom > 40;
         };
+        // The hero opening again at the end (roll.ts), once it is under the nav.
+        const end = document.querySelector('[data-roll-end]');
+        const closed = () =>
+          !!end &&
+          end.getBoundingClientRect().height > 0 &&
+          end.getBoundingClientRect().top < innerHeight * -0.45;
         const sync = () => {
           // A statement too tall to pin scrolls by: the nav takes its ground.
           const tall = document.querySelector('.roll-statement.is-tall');
           const onFilm =
             (!!film && film.getBoundingClientRect().bottom > 40 && !(tall && under(tall))) ||
-            others.some(under);
+            others.some(under) ||
+            closed();
           document.body.classList.toggle('past-film', !onFilm);
         };
         addEventListener('scroll', sync, { passive: true });

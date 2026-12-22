@@ -1,7 +1,7 @@
 /**
  * concept/scroll-home (2026-12-22): leaving a full-screen film for the page it
- * belongs to. Used by the homepage stage and by the "next" film at the end of
- * each page (StageNext.astro). The words step aside, the picture on screen is
+ * belongs to. Used by the homepage stage and by the index on each page
+ * (stage-jump.ts). The words step aside, the picture on screen is
  * handed to the next page (stage-handoff.ts picks it up before first paint),
  * and only then does the address change: the film never stops.
  */
@@ -33,6 +33,22 @@ export function handOffPicture(p: HTMLVideoElement | HTMLImageElement, still = -
     );
   } catch {
     /* storage full or blocked: the next page simply starts from its poster */
+  }
+}
+
+/** Picks up what the last page left, once. */
+export function takeHandOff(): {
+  src: string;
+  t: number;
+  at: number;
+  frame: string;
+} | null {
+  try {
+    const h = JSON.parse(sessionStorage.getItem(KEY) ?? 'null');
+    sessionStorage.removeItem(KEY);
+    return h && Date.now() - h.at < 15000 ? h : null;
+  } catch {
+    return null;
   }
 }
 

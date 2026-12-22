@@ -351,7 +351,7 @@ body.film-top:not(.past-film) > nav {
 /* A film is a dark ground also on ODDspace's light page: what lies on one
    takes the dark theme's ramp back. */
 body.film-top:not(.past-film) > nav,
-body.film-top .next {
+body.film-top .stage-index-rail {
   --color-ink: var(--swatch-ink);
   --color-paper: var(--swatch-paper);
   --color-paper-80: rgb(226 223 222 / 80%);
@@ -363,7 +363,8 @@ body.film-top .next {
 body.film-top .oddf-rail {
   transition: opacity var(--duration-base) ease;
 }
-body.film-top:not(.past-film) .oddf-rail {
+body.film-top:not(.past-film) .oddf-rail,
+body:has(.roll-hold.is-closing) .oddf-rail {
   opacity: 0;
 }
 @media (min-height: 621px) {
@@ -421,6 +422,30 @@ html.roll-js .roll-film:has([data-roll-over]) .roll-hold {
   top: var(--hold-top, 0px);
   z-index: 0;
 }
+/* The end of the page is its beginning: the hero opens over it through the
+   mark, and its place at the top is kept (roll.ts). */
+html.roll-js .roll-film:has(.roll-hold.is-closing) {
+  padding-top: var(--hold-h);
+}
+html.roll-js .roll-film .roll-hold.roll-hold.is-closing {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 45;
+}
+.roll-end {
+  display: none;
+}
+html.roll-js .roll-end {
+  display: block;
+  padding: 0;
+  height: 230svh;
+  background: var(--color-ink);
+}
+/* The index is the way on, as on the homepage: the bar keeps only the mark
+   and the menu. */
+body.film-top > nav :is(.nav-links, .nav-info) {
+  display: none;
+}
 .roll-film > [data-roll-over] {
   position: relative;
   z-index: 1;
@@ -448,7 +473,8 @@ html.roll-js .af-still {
 }
 
 /* Full-screen pictures carry their own words where the reminder bar sits. */
-body.film-top:not(.past-film) .cw-sticky {
+body.film-top:not(.past-film) .cw-sticky,
+body:has(.roll-hold.is-closing) .cw-sticky {
   visibility: hidden;
 }
 
@@ -469,7 +495,11 @@ body.film-top
     .odds-rate-row,
     .odds-studio-callout,
     .wwo-press-list li,
-    .odds-events-past summary
+    .odds-events-past summary,
+    footer,
+    footer .foot-mid,
+    footer .foot-supported,
+    footer .foot-bottom
   ):is(*, #_) {
   border-color: transparent;
 }

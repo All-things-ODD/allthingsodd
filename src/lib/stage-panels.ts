@@ -1,7 +1,7 @@
 /**
  * concept/scroll-home: the five things on the homepage stage, in order. The
- * homepage loops through them; each one's own page ends on the next
- * (StageNext.astro). Every word and film is read from the page it links to,
+ * homepage loops through them; each one's own page leads on to
+ * the others (StageIndex.astro). Every word and film is read from the page it links to,
  * so the stage never says anything those pages don't.
  */
 import type { ImageMetadata } from 'astro';

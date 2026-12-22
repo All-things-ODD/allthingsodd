@@ -17,7 +17,8 @@
   scroll left halfway settles on the nearest panel, and the first visit in a
   tab opens from Ink through the mark.
 */
-import { LEAVE_MS, handOffPicture, plainClick } from './stage-leave';
+import { LEAVE_MS, handOffPicture, plainClick, takeHandOff } from './stage-leave';
+import { scrollableInside } from './wheel-loop';
 import { createStageGL, drawable, type Shot } from './stage-gl';
 
 const stage = document.querySelector<HTMLElement>('[data-stage]');
@@ -245,22 +246,11 @@ if (stage) {
     wheeling = done ? 0 : requestAnimationFrame(wheelFrame);
     scrollTo({ top: wheelPos, behavior: 'instant' });
   };
-  // A scrollable box inside the page (the nav's menus) keeps its own wheel.
-  const inner = (target: EventTarget | null, dy: number) => {
-    for (let el = target as HTMLElement | null; el && el !== document.body; el = el.parentElement) {
-      const oy = getComputedStyle(el).overflowY;
-      if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight) {
-        if (dy < 0 ? el.scrollTop > 0 : el.scrollTop + el.clientHeight < el.scrollHeight - 1)
-          return true;
-      }
-    }
-    return false;
-  };
   if (loop && window.matchMedia('(pointer: fine)').matches)
     addEventListener(
       'wheel',
       (e) => {
-        if (e.ctrlKey || REDUCED.matches || inner(e.target, e.deltaY)) return;
+        if (e.ctrlKey || REDUCED.matches || scrollableInside(e.target, e.deltaY)) return;
         if (!(e.target as Element).closest?.('[data-stage]')) return;
         e.preventDefault();
         stopGlide();
@@ -484,6 +474,19 @@ if (stage) {
 
   // ---- /#oddference opens there, at once.
   if (fromHash() > 0) scrollTo({ top: fromHash() * step(), behavior: 'instant' });
+  // Back from that thing's own page: its film goes on here from where it was.
+  const back = takeHandOff();
+  const film = videos[Math.max(0, fromHash())];
+  if (back?.src && film?.dataset.src === back.src) {
+    const still = posters[Math.max(0, fromHash())];
+    still.removeAttribute('srcset');
+    still.src = back.frame;
+    film.addEventListener(
+      'loadedmetadata',
+      () => (film.currentTime = (back.t + (Date.now() - back.at) / 1000) % film.duration),
+      { once: true },
+    );
+  }
   lastY = scrollY;
 
   render();

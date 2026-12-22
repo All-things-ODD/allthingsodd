@@ -1,0 +1,108 @@
+/**
+ * concept/scroll-home (2026-12-22): from one thing straight to another. The
+ * chosen one's picture opens through the ODD mark over the page you are on,
+ * fills the screen, and its page takes over with the film still running
+ * (stage-leave.ts). Without JS or with Reduce Motion these are plain links.
+ *
+ * The mark in the bar goes to the homepage the same way: its panel there
+ * carries on with this page's film.
+ */
+import { handOffPicture, plainClick } from './stage-leave';
+import { markClip, markTransform } from './stage-mark';
+
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+const root = document.documentElement;
+const OPEN = 1050;
+
+interface Picture {
+  box: HTMLElement;
+  img: HTMLImageElement;
+  film: HTMLVideoElement | null;
+}
+const pictures = new Map<string, Picture>();
+
+const prepare = (a: HTMLAnchorElement): Picture => {
+  const known = pictures.get(a.href);
+  if (known) return known;
+  const box = document.createElement('div');
+  box.className = 'stage-jump';
+  box.setAttribute('aria-hidden', 'true');
+  const img = new Image();
+  img.alt = '';
+  img.src = a.dataset.poster!;
+  box.append(img);
+  let film: HTMLVideoElement | null = null;
+  if (a.dataset.film) {
+    film = document.createElement('video');
+    film.muted = film.loop = film.playsInline = true;
+    film.dataset.src = a.dataset.film;
+    const tall = window.matchMedia('(max-aspect-ratio: 4/5)').matches;
+    film.src = (tall && a.dataset.filmMobile) || a.dataset.film;
+    film.preload = 'auto';
+    const v = film;
+    v.addEventListener('timeupdate', () => v.currentTime > 0 && v.classList.add('is-playing'));
+    box.append(v);
+  }
+  const p = { box, img, film };
+  pictures.set(a.href, p);
+  return p;
+};
+
+let leaving = false;
+document.querySelectorAll<HTMLAnchorElement>('[data-stage-go]').forEach((a) => {
+  const ready = () => {
+    if (!reduced.matches && a.pathname !== location.pathname) prepare(a);
+  };
+  a.addEventListener('pointerenter', ready);
+  a.addEventListener('focus', ready);
+  a.addEventListener('click', (e) => {
+    if (reduced.matches || !plainClick(e)) return;
+    e.preventDefault();
+    if (leaving) return;
+    if (a.pathname === location.pathname) {
+      scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    leaving = true;
+    const { box, img, film } = prepare(a);
+    const mark = markClip('stage-jump-mark', box);
+    mark.path.setAttribute('transform', markTransform(innerWidth, innerHeight, 0));
+    box.style.clipPath = mark.url;
+    document.body.append(box);
+    film?.play().catch(() => {});
+    const go = () => {
+      const running = film?.classList.contains('is-playing');
+      handOffPicture(running ? film! : img, running ? -1 : 0);
+      location.href = a.href;
+    };
+    let t0 = 0;
+    const step = (now: number) => {
+      t0 ||= now;
+      const k = Math.min(1, (now - t0) / OPEN);
+      const t = k * k * (3 - 2 * k);
+      mark.path.setAttribute('transform', markTransform(innerWidth, innerHeight, t));
+      box.style.setProperty('--t', String(t));
+      if (k < 1) requestAnimationFrame(step);
+      else {
+        box.style.clipPath = '';
+        go();
+      }
+    };
+    // Not into the dark: the picture first, but never a long wait for it.
+    Promise.race([img.decode().catch(() => {}), new Promise((r) => setTimeout(r, 700))]).then(() =>
+      requestAnimationFrame(step),
+    );
+  });
+});
+
+document.querySelector('body.film-top > nav .mark')?.addEventListener('click', (e) => {
+  const film = document.querySelector<HTMLVideoElement>('.roll-hold video');
+  if (film && plainClick(e as MouseEvent) && !document.body.classList.contains('past-film'))
+    handOffPicture(film);
+});
+
+addEventListener('pageshow', () => {
+  leaving = false;
+  root.querySelectorAll('.stage-jump').forEach((b) => b.remove());
+  pictures.clear();
+});
