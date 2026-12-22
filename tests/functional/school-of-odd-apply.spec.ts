@@ -159,7 +159,9 @@ test('on a narrow screen the next action does not cover the revealed fit stateme
   await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '01');
 });
 
-test('the fit check keeps the next action hidden until all five statements are ticked', async ({ page }) => {
+test('the fit check keeps the next action hidden until all five statements are ticked', async ({
+  page,
+}) => {
   await startGate(page);
   const gate = page.locator(step('00'));
   const nextButton = gate.locator('[data-soa-action="next"]');
@@ -383,7 +385,9 @@ test('a double click submits once', async ({ page }) => {
   );
 });
 
-test('a closed application window preserves the answers and does not retry or show a receipt', async ({ page }) => {
+test('a closed application window preserves the answers and does not retry or show a receipt', async ({
+  page,
+}) => {
   await seed(page, soloTrader(), '05');
   const api = await mockApi(page, async (route, url, method) => {
     if (method !== 'POST' || !url.endsWith('/submit')) return false;
@@ -749,9 +753,7 @@ test('two video questions require one link, not written answers', async ({ page 
   expect(sent.body.application.why.videoLink).toBe(a.why.videoLink);
 });
 
-test('a written answer without a video stops the hand-in', async ({
-  page,
-}) => {
+test('a written answer without a video stops the hand-in', async ({ page }) => {
   const a = musician();
   a.why.videoLink = '';
   await seed(page, a, '05');

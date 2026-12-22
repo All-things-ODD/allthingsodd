@@ -39,11 +39,7 @@ test('/membership/ redirects without noindex', async ({ page, request }) => {
 });
 
 // Live but hidden pages: shared by link, never offered to search.
-const HIDDEN = [
-  '/oddtheatre/',
-  '/school-of-odd/apply/',
-  '/school-of-odd/welcome/',
-];
+const HIDDEN = ['/oddtheatre/', '/school-of-odd/apply/', '/school-of-odd/welcome/'];
 
 test('hidden pages are noindex and out of the sitemap', async ({ request }) => {
   const index = await (await request.get('/sitemap-index.xml')).text();

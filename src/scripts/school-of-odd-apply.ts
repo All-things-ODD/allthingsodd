@@ -1637,7 +1637,8 @@ function boot(root: HTMLElement, copy: Copy): void {
   }
 
   function syncSoon(delay = SYNC_MS): void {
-    if (applicationsClosed || (!state.server && !state.begun) || state.submitted || conflict) return;
+    if (applicationsClosed || (!state.server && !state.begun) || state.submitted || conflict)
+      return;
     window.clearTimeout(syncTimer);
     syncDirty = true;
     syncTimer = window.setTimeout(() => void syncNow(), delay);
@@ -1645,7 +1646,8 @@ function boot(root: HTMLElement, copy: Copy): void {
   }
 
   async function syncNow(): Promise<void> {
-    if (applicationsClosed || (!state.server && !state.begun) || state.submitted || conflict) return;
+    if (applicationsClosed || (!state.server && !state.begun) || state.submitted || conflict)
+      return;
     if (syncing) {
       syncDirty = true;
       return;
@@ -1744,7 +1746,15 @@ function boot(root: HTMLElement, copy: Copy): void {
   window.addEventListener('pagehide', () => {
     flush();
     const server = state.server;
-    if (!server || applicationsClosed || state.submitted || conflict || syncing || !navigator.onLine) return;
+    if (
+      !server ||
+      applicationsClosed ||
+      state.submitted ||
+      conflict ||
+      syncing ||
+      !navigator.onLine
+    )
+      return;
     const application = normalizeApplication(state.app);
     if (JSON.stringify([application, current]) === lastSaved) return;
     const body = JSON.stringify({ application, rev: server.rev, step: current });
@@ -1914,7 +1924,11 @@ function boot(root: HTMLElement, copy: Copy): void {
         await turnstileHeaders(slot),
       );
       if (r.status !== 201 || !r.data?.id) {
-        dialogSay(applicationsClosed ? fill(submitCopy.closed ?? '', contactVars) : (copy.dialog?.failed ?? ''));
+        dialogSay(
+          applicationsClosed
+            ? fill(submitCopy.closed ?? '', contactVars)
+            : (copy.dialog?.failed ?? ''),
+        );
         return;
       }
       state.server = {

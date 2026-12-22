@@ -20,10 +20,7 @@ test('programme overview reveals three weekly assignments per phase', async ({ p
       await summary.click();
       await expect(phase.locator('article:visible')).toHaveCount(0);
     }
-    await expect(page.locator('.sod-invite a')).toHaveAttribute(
-      'href',
-      '/school-of-odd/apply/',
-    );
+    await expect(page.locator('.sod-invite a')).toHaveAttribute('href', '/school-of-odd/apply/');
   }
 });
 
@@ -42,8 +39,9 @@ test('the official ODD mark is part of the hero and header lockup in still mode'
   await expect(header).toHaveAttribute('aria-label', (await hero.getAttribute('aria-label'))!);
 });
 
-
-test('application deadline is displayed as closed at midnight Helsinki time while existing applicants can still return', async ({ page }) => {
+test('application deadline is displayed as closed at midnight Helsinki time while existing applicants can still return', async ({
+  page,
+}) => {
   await page.clock.setFixedTime(new Date('2027-01-31T22:00:00.000Z'));
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await suppressInterruptions(page);
