@@ -168,13 +168,14 @@ export function drawFilm(video: HTMLVideoElement, on: () => boolean = () => true
   canvas.className = 'film-frames';
   canvas.dataset.frames = '';
   canvas.setAttribute('aria-hidden', 'true');
-  let time = 0;
+  let time = 0; // where it starts from
+  let at = 0; // where it is
   let showing = false;
   let dead = false;
   running.set(video, {
     canvas,
     get time() {
-      return time;
+      return at;
     },
     get showing() {
       return showing;
@@ -298,6 +299,7 @@ export function drawFilm(video: HTMLVideoElement, on: () => boolean = () => true
         if (!shot) return;
         show(shot);
         played = shot.timestamp / 1e6;
+        at = played % m.length;
         shot.close();
       };
       // The real one is let in only once its picture is seen to move.
