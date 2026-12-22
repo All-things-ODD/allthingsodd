@@ -98,8 +98,11 @@
         stay('page script did not start', true);
       };
       var wait = function () {
-        // Everything has loaded already (a cached repeat visit): check now.
-        if (d.hasAttribute('data-sod-ready') || document.readyState === 'complete') {
+        // Everything has loaded already (a cached repeat visit): check now. Not
+        // when the page came in without a new document (src/scripts/soft-nav.ts):
+        // that one was complete before this page's scripts were even asked for.
+        var soft = window.oddScope && window.oddScope.soft;
+        if (d.hasAttribute('data-sod-ready') || (document.readyState === 'complete' && !soft)) {
           check();
           return;
         }

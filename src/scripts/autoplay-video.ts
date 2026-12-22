@@ -55,6 +55,9 @@
   nothing: these are the heaviest files on the site.
 */
 
+import { filmFile } from './film-file';
+import { onPage } from './page-scope';
+
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
 // /school-of-odd/ lets a visitor ask for motion under Reduce Motion (?motion):
 // boot.js then puts `sod-moved` on <html>. Everywhere else it is REDUCED.matches.
@@ -173,7 +176,7 @@ async function load(stage: Stage) {
     markFailed(stage);
     return;
   }
-  stage.video.src = src;
+  stage.video.src = filmFile(src);
   // preload="none" is the shipped attribute; flip it now that this element is
   // genuinely wanted, so the browser fetches rather than waiting for play().
   stage.video.preload = 'auto';
@@ -292,78 +295,91 @@ export function holdPreviews(on: boolean) {
 
 const last = (entries: IntersectionObserverEntry[]) => entries[entries.length - 1];
 
-document.querySelectorAll<HTMLElement>('[data-video-stage]').forEach((root) => {
-  const video = root.querySelector<HTMLVideoElement>('video[data-autoplay-video]');
-  if (!video) return;
-  const stage: Stage = {
-    root,
-    video,
-    toggle: root.querySelector<HTMLButtonElement>('[data-video-toggle]'),
-    loading: false,
-    ready: false,
-    confirmed: false,
-    failed: false,
-    visible: false,
-    userPaused: false,
-  };
-  stages.push(stage);
+// Several pages share this module, so it runs once: each page is set up here.
+onPage('films', () => {
+  stages.length = 0;
+  refused.clear();
+  held = false;
+  document.querySelectorAll<HTMLElement>('[data-video-stage]').forEach((root) => {
+    const video = root.querySelector<HTMLVideoElement>('video[data-autoplay-video]');
+    if (!video) return;
+    const stage: Stage = {
+      root,
+      video,
+      toggle: root.querySelector<HTMLButtonElement>('[data-video-toggle]'),
+      loading: false,
+      ready: false,
+      confirmed: false,
+      failed: false,
+      visible: false,
+      userPaused: false,
+    };
+    stages.push(stage);
 
-  // Belt and braces: markup already ships `muted`/`playsinline`, but without
-  // both of them iOS refuses inline autoplay outright and Chromium refuses
-  // unmuted autoplay, so neither is left to chance.
-  video.muted = true;
-  video.setAttribute('muted', '');
-  video.playsInline = true;
-  video.setAttribute('playsinline', '');
+    // Belt and braces: markup already ships `muted`/`playsinline`, but without
+    // both of them iOS refuses inline autoplay outright and Chromium refuses
+    // unmuted autoplay, so neither is left to chance.
+    video.muted = true;
+    video.setAttribute('muted', '');
+    video.playsInline = true;
+    video.setAttribute('playsinline', '');
 
-  // Under reduced motion the poster is the whole rendering and nothing is
-  // downloaded; load() refuses until the preference changes.
-  show(stage, 'poster');
+    // Moved here from the page before, still running (soft-nav.ts).
+    const live = video.hasAttribute('data-live');
+    if (live) {
+      stage.loading = stage.ready = stage.confirmed = true;
+      delete video.dataset.handoffT;
+    }
 
-  stage.toggle?.addEventListener('click', () => {
-    const t = stage.toggle!;
-    stage.userPaused = !stage.userPaused;
-    t.setAttribute(
-      'aria-label',
-      (stage.userPaused ? t.dataset.playLabel : t.dataset.pauseLabel) ?? '',
-    );
-    t.dataset.paused = String(stage.userPaused);
-    sync(stage);
+    // Under reduced motion the poster is the whole rendering and nothing is
+    // downloaded; load() refuses until the preference changes.
+    show(stage, live ? 'playing' : 'poster');
+
+    stage.toggle?.addEventListener('click', () => {
+      const t = stage.toggle!;
+      stage.userPaused = !stage.userPaused;
+      t.setAttribute(
+        'aria-label',
+        (stage.userPaused ? t.dataset.playLabel : t.dataset.pauseLabel) ?? '',
+      );
+      t.dataset.paused = String(stage.userPaused);
+      sync(stage);
+    });
+
+    if (!('IntersectionObserver' in window)) {
+      stage.visible = true;
+      void load(stage);
+      return;
+    }
+    // Begin loading a little before the stage scrolls in, so the swap has
+    // usually already happened by the time it is actually looked at, without
+    // competing with the initial viewport's own LCP work…
+    new IntersectionObserver(
+      (entries) => {
+        if (last(entries).isIntersecting) void load(stage);
+      },
+      { rootMargin: '200px 0px' },
+    ).observe(root);
+    // …but play only while some of it is really on screen. (load() again here
+    // for a stage that came near while reduced motion was still on.)
+    new IntersectionObserver((entries) => {
+      stage.visible = last(entries).isIntersecting;
+      if (stage.visible) void load(stage);
+      sync(stage);
+    }).observe(root);
   });
 
-  if (!('IntersectionObserver' in window)) {
-    stage.visible = true;
-    void load(stage);
-    return;
+  if (stages.length) {
+    document.addEventListener('visibilitychange', () => stages.forEach(sync));
+    // Whatever stopped a film (a call, a stalled connection), it goes on again.
+    setInterval(() => stages.forEach((s) => s.video.paused && wanted(s) && sync(s)), 1500);
+    REDUCED.addEventListener('change', () =>
+      stages.forEach((stage) => {
+        // Turned off again: a stage that never loaded starts now if it is
+        // close; sync() alone covers one that already had.
+        if (!reduced() && stage.visible) void load(stage);
+        sync(stage);
+      }),
+    );
   }
-  // Begin loading a little before the stage scrolls in, so the swap has
-  // usually already happened by the time it is actually looked at, without
-  // competing with the initial viewport's own LCP work…
-  new IntersectionObserver(
-    (entries) => {
-      if (last(entries).isIntersecting) void load(stage);
-    },
-    { rootMargin: '200px 0px' },
-  ).observe(root);
-  // …but play only while some of it is really on screen. (load() again here
-  // for a stage that came near while reduced motion was still on.)
-  new IntersectionObserver((entries) => {
-    stage.visible = last(entries).isIntersecting;
-    if (stage.visible) void load(stage);
-    sync(stage);
-  }).observe(root);
 });
-
-if (stages.length) {
-  document.addEventListener('visibilitychange', () => stages.forEach(sync));
-  // Whatever stopped a film (a call, a stalled connection), it goes on again.
-  setInterval(() => stages.forEach((s) => s.video.paused && wanted(s) && sync(s)), 1500);
-  REDUCED.addEventListener('change', () =>
-    stages.forEach((stage) => {
-      // Turned off again: a stage that never loaded starts now if it is
-      // close; sync() alone covers one that already had.
-      if (!reduced() && stage.visible) void load(stage);
-      sync(stage);
-    }),
-  );
-}

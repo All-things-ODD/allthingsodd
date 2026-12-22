@@ -17,6 +17,8 @@
  * Mode) is tried again inside the next touch. The poster is on screen until
  * a film is proven to move.
  */
+import { go as goTo, warm } from './soft-nav';
+import { filmFile } from './film-file';
 import { LEAVE_MS, handOffPicture, plainClick, takeHandOff } from './stage-leave';
 
 const HOLD = 2800; // a photograph's turn, ms
@@ -105,11 +107,17 @@ export function touchStage(stage: HTMLElement) {
     v.play().catch((e: DOMException) => {
       if (e.name === 'NotAllowedError') refused = true;
     });
+  const wired = new Set<number>();
   const fetchFilm = (i: number) => {
     const v = films[i];
-    if (!v || v.src) return;
+    if (!v || wired.has(i)) return;
+    // One at a time: a neighbour waits until the film on screen is running.
+    const shown = films[current];
+    if (i !== current && !seen(i) && shown && !shown.classList.contains('is-playing')) return;
+    wired.add(i);
     v.muted = true;
-    v.src = (TALL.matches && v.dataset.srcMobile) || v.dataset.src || '';
+    // One that came along from the page before is already open.
+    if (!v.src) v.src = filmFile((TALL.matches && v.dataset.srcMobile) || v.dataset.src || '');
     v.preload = 'auto';
     v.addEventListener('timeupdate', () => {
       if (!v.currentTime) return;
@@ -131,6 +139,7 @@ export function touchStage(stage: HTMLElement) {
         return;
       }
       fetchFilm(i);
+      if (!v.src) return;
       if (v.paused && !v.ended && (seen(i) || !v.classList.contains('is-playing'))) void start(v);
     });
     layers.forEach((_, i) => near(i) && fetchReel(i));
@@ -204,6 +213,8 @@ export function touchStage(stage: HTMLElement) {
     p = goal = mod(goal);
     draw();
     drive();
+    const link = caps[goal].querySelector<HTMLAnchorElement>('[data-stage-link]');
+    if (link && !saveData) void warm(link.href)?.catch(() => {});
     if (location.hash !== `#${ids[goal]}`) history.replaceState(history.state, '', `#${ids[goal]}`);
   };
 
@@ -323,7 +334,7 @@ export function touchStage(stage: HTMLElement) {
           const zoom = new DOMMatrix(getComputedStyle(photo).transform).a;
           handOffPicture(photo, turn[i], zoom);
         }
-        location.href = link.href;
+        void goTo(link.href);
       },
       Math.min(LEAVE_MS, 300),
     );
@@ -347,4 +358,6 @@ export function touchStage(stage: HTMLElement) {
   }
 
   draw();
+  // Not in the way of the first picture.
+  setTimeout(() => !frame && !finger && arrive(), 1200);
 }

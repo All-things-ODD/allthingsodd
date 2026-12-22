@@ -94,6 +94,15 @@ const {
 // than in content: a page with no image is a code-level default, not an
 // editorial decision.
 const DEFAULT_OG_IMAGE = '/og/home.jpg';
+// These change places without a new document (src/scripts/soft-nav.ts).
+const softPage = [
+  '/',
+  '/oddfest/',
+  '/oddference/',
+  '/school-of-odd/',
+  '/oddspace/',
+  '/work-with-odd/',
+].includes(Astro.url.pathname.replace(/\/?$/, '/'));
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
 // Path-preserving redirect from the retired production host
@@ -146,6 +155,7 @@ const revealOptIn = `(function(){var d=document.documentElement;try{if(!window.m
         />
       )
     }
+    {softPage && <script is:inline src="/page-scope.js" />}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -277,6 +287,7 @@ const revealOptIn = `(function(){var d=document.documentElement;try{if(!window.m
     <script src="../scripts/reveal.ts"></script>
     <script src="../scripts/magnetic.ts"></script>
     <script src="../scripts/nav-height.ts"></script>
+    {softPage && <script src="../scripts/soft-nav.ts" />}
     {stagePage && <script src="../scripts/roll.ts" />}
     <script>
       // The nav lies on the film at both ends of a stage page (its own hero,

@@ -6,17 +6,22 @@
  * - Values are written only when they change, so a frame in which nothing
  *   moved costs no style work.
  */
+import { onPage } from './page-scope';
+
 /** Fingers only: the browser scrolls by itself, off the main thread. */
 export const TOUCH = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
 
 const probe = document.createElement('div');
 probe.style.cssText =
   'position:fixed;top:0;left:0;width:0;height:100vh;height:100lvh;visibility:hidden;pointer-events:none';
-document.body.append(probe);
+// Not in <body>: soft-nav.ts puts another one in its place.
+document.documentElement.append(probe);
 let height = 0;
 const read = () => (height = probe.offsetHeight || innerHeight);
-read();
-addEventListener('resize', read);
+onPage('screen', () => {
+  read();
+  addEventListener('resize', read);
+});
 /** The height of the screen with the address bar away. */
 export const screenH = () => height;
 

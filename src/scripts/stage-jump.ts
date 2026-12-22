@@ -8,6 +8,8 @@
  * carries on with this page's film.
  */
 import { handOffPicture, plainClick } from './stage-leave';
+import { filmFile } from './film-file';
+import { go as goTo, warm } from './soft-nav';
 import { markClip } from './stage-mark';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -37,7 +39,7 @@ const prepare = (a: HTMLAnchorElement): Picture => {
     film = document.createElement('video');
     film.muted = film.loop = film.playsInline = true;
     film.dataset.src = a.dataset.film;
-    film.src = (tall && a.dataset.filmMobile) || a.dataset.film;
+    film.src = filmFile((tall && a.dataset.filmMobile) || a.dataset.film);
     film.preload = 'auto';
     const v = film;
     v.addEventListener('timeupdate', () => v.currentTime > 0 && v.classList.add('is-playing'));
@@ -64,6 +66,7 @@ document.querySelectorAll<HTMLAnchorElement>('[data-stage-go]').forEach((a) => {
       return;
     }
     leaving = true;
+    void warm(a.href)?.catch(() => {});
     const { box, img, film } = prepare(a);
     box.style.clipPath = markClip(innerWidth, innerHeight, 0);
     document.body.append(box);
@@ -73,7 +76,7 @@ document.querySelectorAll<HTMLAnchorElement>('[data-stage-go]').forEach((a) => {
       // Several photographs in one picture have no single place on the page.
       const joined = !film && !!a.dataset.posterMobile && img.naturalWidth > img.naturalHeight;
       handOffPicture(running ? film! : img, running || joined ? -1 : 0);
-      location.href = a.href;
+      void goTo(a.href);
     };
     let t0 = 0;
     const step = (now: number) => {

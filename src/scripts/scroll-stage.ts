@@ -18,6 +18,8 @@
   tab opens from Ink through the mark.
 */
 import { LEAVE_MS, handOffPicture, plainClick, takeHandOff } from './stage-leave';
+import { filmFile } from './film-file';
+import { go as goTo, warm } from './soft-nav';
 import { scrollableInside } from './wheel-loop';
 import { TOUCH, setVar } from './screen';
 import { touchStage } from './stage-touch';
@@ -127,15 +129,17 @@ else if (stage) {
   };
 
   // ---- films
+  const wired = new Set<number>();
   const load = (panel: number) => {
     if (panel >= n) return;
     const i = src(panel);
     loadReel(i);
     const v = videos[i];
-    if (!v || v.src || !filmsAllowed()) return;
+    if (!v || wired.has(i) || !filmsAllowed()) return;
     const url = (TALL.matches && v.dataset.srcMobile) || v.dataset.src;
     if (!url) return;
-    v.src = url;
+    wired.add(i);
+    if (!v.src) v.src = filmFile(url);
     v.preload = 'auto';
     v.addEventListener(
       'timeupdate',
@@ -370,6 +374,8 @@ else if (stage) {
     }, 320);
   };
   const address = (at: number) => {
+    const link = caps[at % real].querySelector<HTMLAnchorElement>('[data-stage-link]');
+    if (link && !saveData) void warm(link.href)?.catch(() => {});
     const id = ids[at % real];
     if (id && location.hash !== `#${id}`) history.replaceState(history.state, '', `#${id}`);
   };
@@ -419,7 +425,7 @@ else if (stage) {
           shot.mix > 0.5 ? shot.toZoom : shot.fromZoom,
         );
       } else if (film) handOffPicture(film);
-      location.href = link.href;
+      void goTo(link.href);
     };
     window.setTimeout(leave, LEAVE_MS);
   });
