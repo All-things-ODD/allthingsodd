@@ -34,17 +34,18 @@ const shown = loop ? [...panels, panels[0]] : panels;
 // stage-wait animation shows them anyway.
 const introScript = `(function(){try{if(location.hash||sessionStorage.getItem('odd-stage-seen')||matchMedia('(prefers-reduced-motion: reduce)').matches||!window.WebGL2RenderingContext)return;document.documentElement.classList.add('stage-intro')}catch(e){}})();`;
 // Photographs that take turns on a panel without a film (stage-gl.ts).
-const reels = await Promise.all(
-  shown.map(async (p) =>
-    p.reel
-      ? (
+const sized = async (images: StagePanel['reel'], width: number) =>
+  images
+    ? JSON.stringify(
+        (
           await Promise.all(
-            p.reel.map((src) => getImage({ src, width: Math.min(1600, src.width) })),
+            images.map((src) => getImage({ src, width: Math.min(width, src.width) })),
           )
-        ).map((r) => r.src)
-      : [],
-  ),
-);
+        ).map((r) => r.src),
+      )
+    : undefined;
+const reels = await Promise.all(shown.map((p) => sized(p.reel, 1600)));
+const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
 ---
 
 <script is:inline set:html={introScript} />
@@ -63,7 +64,9 @@ const reels = await Promise.all(
           <div
             class="stage-layer"
             data-layer
-            data-reel={reels[i].length ? JSON.stringify(reels[i]) : undefined}
+            data-reel={reels[i]}
+            data-reel-wide={wide[i]}
+            data-joined={wide[i] ? '' : undefined}
             style={`--i: ${i}`}
           >
             <div class={`stage-media${p.video ? '' : ' stage-media--still'}`} data-media>
@@ -76,15 +79,20 @@ const reels = await Promise.all(
                   decoding="async"
                 />
               ) : (
-                <Image
-                  class="stage-poster"
-                  src={p.poster}
-                  alt=""
-                  widths={[800, 1200, 1920]}
-                  sizes="100vw"
-                  loading={i === 0 ? 'eager' : 'lazy'}
-                  fetchpriority={i === 0 ? 'high' : 'auto'}
-                />
+                <picture>
+                  {p.posterMobile && (
+                    <source media="(max-aspect-ratio: 4/5)" srcset={p.posterMobile.src} />
+                  )}
+                  <Image
+                    class="stage-poster"
+                    src={p.poster}
+                    alt=""
+                    widths={[800, 1200, 1920]}
+                    sizes="100vw"
+                    loading={i === 0 ? 'eager' : 'lazy'}
+                    fetchpriority={i === 0 ? 'high' : 'auto'}
+                  />
+                </picture>
               )}
               {p.video && (
                 <video
@@ -111,7 +119,7 @@ const reels = await Promise.all(
         shown.map((p, i) => (
           <li
             aria-hidden={i >= panels.length ? 'true' : undefined}
-            class={`stage-cap stage-cap--${p.accent ?? 'paper'}`}
+            class="stage-cap"
             data-cap
             id={i < panels.length ? `stage-${p.id}` : undefined}
             style={`--i: ${i}`}
@@ -166,6 +174,8 @@ const reels = await Promise.all(
     /* The homepage renders bare (no site nav, 2026-12-21, Aki): the stage is
        the whole screen and you move only by scrolling and clicking. */
     --nav-h: 0px;
+    /* Where the words on the left and the names on the right both stand. */
+    --foot: clamp(2.5rem, 8svh, 5.5rem);
   }
   .stage-sticky {
     position: relative;
@@ -227,7 +237,7 @@ const reels = await Promise.all(
     right: var(--gutter-wide);
     top: calc(var(--i, 0) * (100svh - var(--nav-h, 4.5rem)));
     height: calc(100svh - var(--nav-h, 4.5rem));
-    padding-block-end: clamp(2.5rem, 8svh, 5.5rem);
+    padding-block-end: var(--foot);
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
@@ -274,6 +284,7 @@ const reels = await Promise.all(
     position: absolute;
     inset: -100vh -100vw;
   }
+  /* White on the picture. The whole panel is the link. */
   .stage-cta {
     font: var(--text-small);
     font-weight: 600;
@@ -281,30 +292,13 @@ const reels = await Promise.all(
     text-transform: uppercase;
     display: inline-block;
     padding: 0.85rem 1.4rem;
-    border: 1px solid var(--color-paper-35);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    border: 1px solid var(--color-paper);
     border-radius: var(--radius-pill);
     transition:
       background var(--duration-base) ease,
-      color var(--duration-base) ease,
-      border-color var(--duration-base) ease;
-  }
-  .stage-link:hover .stage-cta,
-  .stage-link:focus-visible .stage-cta {
-    background: var(--color-paper);
-    color: var(--color-ink);
-    border-color: var(--color-paper);
-  }
-  .stage-cap--amber .stage-link:hover .stage-cta,
-  .stage-cap--amber .stage-link:focus-visible .stage-cta {
-    background: var(--color-amber);
-    border-color: var(--color-amber);
-    color: var(--color-paper);
-  }
-  .stage-cap--signal .stage-link:hover .stage-cta,
-  .stage-cap--signal .stage-link:focus-visible .stage-cta {
-    background: var(--color-signal-deep);
-    border-color: var(--color-signal-deep);
-    color: var(--color-paper);
+      color var(--duration-base) ease;
   }
   .stage-link:focus-visible {
     outline: none;
@@ -373,11 +367,10 @@ const reels = await Promise.all(
   :global(html.stage-js) .stage-index {
     position: absolute;
     right: var(--gutter-wide);
-    top: 50%;
-    transform: translateY(-50%);
+    /* The last name stands on the same line as the button on the left. */
+    bottom: calc(var(--foot) + 100lvh - 100svh);
     display: grid;
     justify-items: end;
-    gap: var(--space-1);
     z-index: 2;
   }
   /* The index keeps its own ground, so a bright photograph (ODDspace's
@@ -440,21 +433,75 @@ const reels = await Promise.all(
     color: var(--color-paper-60);
   }
 
-  /* ---- With a finger: one flick, one panel (scroll-stage.ts). */
-  :global(html.stage-snaps) {
-    scroll-snap-type: y mandatory;
-    scroll-behavior: auto;
-    overscroll-behavior-y: none;
+  /* ---- Under a finger (stage-touch.ts): the page itself does not scroll.
+     The pictures are as tall as the screen without the address bar, as they
+     are on the pages they lead to, so the bar moves nothing. */
+  :global(html.stage-touch),
+  :global(html.stage-touch body) {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
   }
-  .stage > :global(.stage-snap) {
+  :global(html.stage-touch) .stage {
+    position: fixed;
+    inset: 0 0 auto;
+    height: 100lvh;
+    touch-action: pinch-zoom;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  :global(html.stage-touch) .stage-sticky {
     position: absolute;
-    top: calc(var(--i) * (100lvh - var(--nav-h, 4.5rem)));
-    left: 0;
-    width: 1px;
-    height: calc(100lvh - var(--nav-h, 4.5rem));
-    pointer-events: none;
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
+    inset: 0;
+    height: auto;
+  }
+  :global(html.stage-touch) .stage-layer {
+    clip-path: none;
+    will-change: transform;
+  }
+  :global(html.stage-touch) .stage-media {
+    transform: none;
+  }
+  :global(html.stage-touch) .stage-cap {
+    z-index: 3;
+    will-change: transform, opacity;
+  }
+  :global(html.stage-touch) .stage-cap > * {
+    opacity: 1;
+    transform: none;
+  }
+  :global(html.stage-touch) .stage-cap .stage-link {
+    pointer-events: auto;
+  }
+  :global(html.stage-touch) :is(.stage-index, .stage-count) {
+    z-index: 4;
+  }
+  :global(html.stage-touch) .stage-index button span::after {
+    transition: transform var(--duration-base) ease;
+  }
+  /* Photographs taking turns: the next one fades in on top, coming closer. */
+  :global(html.stage-touch .stage-media .stage-photo) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    animation: none;
+  }
+  :global(html.stage-touch .stage-media .stage-photo.was-on) {
+    z-index: 1;
+    opacity: 1;
+    transform: scale(1.07);
+  }
+  :global(html.stage-touch .stage-media .stage-photo.is-on) {
+    z-index: 2;
+    opacity: 1;
+    transform: scale(1.07);
+    transition:
+      opacity 0.9s ease,
+      transform 4s linear;
   }
 
   /* ---- On WebGL (stage-gl.ts): one canvas over the layers draws every film
@@ -504,6 +551,10 @@ const reels = await Promise.all(
     opacity: 0;
     transition: opacity 0.38s ease;
   }
+  :global(html.is-leaving) .stage-scrim {
+    opacity: 0;
+    transition: opacity 0.38s ease;
+  }
   :global(html.is-leaving) .stage-sticky {
     pointer-events: none;
   }
@@ -525,16 +576,23 @@ const reels = await Promise.all(
   }
 
   @media (max-width: 760px) {
+    .stage {
+      --foot: var(--space-10);
+    }
+    /* Still there for a screen reader, which cannot flick. */
     :global(html.stage-js) .stage-index {
-      display: none;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
     }
     :global(html.stage-js) .stage-count {
       display: block;
+      bottom: calc(var(--foot) + 0.95rem + 100lvh - 100svh);
     }
     .stage-cap {
       left: var(--gutter);
       right: var(--gutter);
-      padding-block-end: var(--space-16);
     }
   }
 </style>

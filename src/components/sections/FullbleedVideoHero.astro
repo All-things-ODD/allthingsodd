@@ -21,6 +21,9 @@ interface Props {
   // SubpageFrame's named `hero` slot by each page, not as a plain first
   // child (see SubpageFrame.astro's 2026-08-31 hero-frame comment).
   sub: string;
+  // The same film cut for an upright phone, and its first frame.
+  videoMobile?: string;
+  posterMobile?: ImageMetadata;
   // Optional supporting paragraph under the h1 (2026-09-02 copywriting
   // pass). Neither caller passes one any more — ODDference's line moved into
   // its premise section on 2026-09-11 and ODDfest's was cut on 2026-09-14 —
@@ -63,7 +66,9 @@ interface Props {
 }
 const {
   video,
+  videoMobile,
   poster,
+  posterMobile,
   eyebrow,
   sub,
   support,
@@ -113,16 +118,26 @@ const logoScale = logo ? logo.width / logo.height / SPACE_FRAME_LOGO_RATIO : 1;
        The 2026 posters are 1920px wide (2026-10-04), so a phone gets a
        smaller one from the srcset rather than the full-size file. */
   }
-  <Image
-    src={poster}
-    alt=""
-    widths={[800, 1200, poster.width]}
-    sizes="100vw"
-    data-video-poster
-    loading="eager"
-    fetchpriority="high"
-  />
-  <video data-autoplay-video muted loop playsinline preload="none" data-src={video}></video>
+  <picture>
+    {posterMobile && <source media="(max-aspect-ratio: 4/5)" srcset={posterMobile.src} />}
+    <Image
+      src={poster}
+      alt=""
+      widths={[800, 1200, poster.width]}
+      sizes="100vw"
+      data-video-poster
+      loading="eager"
+      fetchpriority="high"
+    />
+  </picture>
+  <video
+    data-autoplay-video
+    muted
+    loop
+    playsinline
+    preload="none"
+    data-src={video}
+    data-mobile-src={videoMobile}></video>
   <script is:inline set:html={handoffScript} />
   <div class="oddfest-hero-scrim"></div>
   <div class="oddfest-hero-overlay">

@@ -350,8 +350,7 @@ body.film-top:not(.past-film) > nav {
 }
 /* A film is a dark ground also on ODDspace's light page: what lies on one
    takes the dark theme's ramp back. */
-body.film-top:not(.past-film) > nav,
-body.film-top .stage-index-rail {
+body.film-top:not(.past-film) > nav {
   --color-ink: var(--swatch-ink);
   --color-paper: var(--swatch-paper);
   --color-paper-80: rgb(226 223 222 / 80%);
@@ -396,6 +395,9 @@ body.film-top .roll-hold [data-video-toggle] {
 @media (prefers-reduced-motion: no-preference) {
   html.from-stage body.film-top > nav {
     animation: from-stage-in 0.8s ease 0.35s both;
+  }
+  html.from-stage :is(.oddfest-hero-scrim, .space-hero-scrim) {
+    animation: from-stage-in 0.8s ease backwards;
   }
   html.from-stage .oddfest-hero-logo {
     animation: none;
@@ -516,4 +518,63 @@ body.film-top
     footer .foot-bottom
   ):is(*, #_) {
   border-color: transparent;
+}
+
+/* Ink and Paper only for now, no product accents (Aki, 22 Dec 2026). The brand
+   book still shows its own swatches. The tokens are pointed at the figure
+   colour of whichever ground they are on, so the pages need no changes. */
+body:not(:has(.bb)) {
+  --color-amber: var(--color-paper);
+  --color-amber-bright: var(--color-paper);
+  --color-signal: var(--color-paper);
+  --color-signal-bright: var(--color-paper);
+  --color-heat: var(--color-paper);
+  --color-ultraviolet: transparent;
+}
+
+/* The way into the menu is a word, set like the index: no pill. */
+#menuToggle#menuToggle {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--color-paper);
+  font-family: var(--font-display);
+  font-weight: 400;
+  opacity: 1;
+}
+#menuToggle > span {
+  position: relative;
+  display: inline-block;
+}
+#menuToggle > span::after {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 1.25px) -0.15em auto;
+  height: 2.5px;
+  background: currentcolor;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform var(--duration-base) ease;
+}
+@media (hover: hover) {
+  #menuToggle:hover > span::after {
+    transform: none;
+  }
+}
+
+/* No filter on a phone's films: the picture is the same one before and after
+   the change of page, and Safari would repaint it every frame. */
+@media (hover: none) and (pointer: coarse) {
+  .oddfest-hero.oddfest-hero :is(video, img[data-video-poster]),
+  .stage-arrival,
+  .stage-jump.stage-jump > :is(img, video) {
+    filter: none;
+  }
+}
+
+/* The pointer is a drawn one in Ember: the same drawing, in greys. */
+body:not(:has(.bb)) .cursor {
+  filter: grayscale(1) brightness(2);
 }

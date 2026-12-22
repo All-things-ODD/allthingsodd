@@ -133,16 +133,15 @@ function whenReady(video: HTMLVideoElement): Promise<boolean> {
 /**
  * concept/scroll-home (2026-12-21): a film handed over from a homepage stage
  * panel (FullbleedVideoHero.astro's inline script set these) continues from
- * the moment it was clicked, plus the time the navigation took, instead of
- * starting at 0. Resolves once the seek has landed, or after 1.5s.
+ * the very frame it was clicked on (the still that is on screen meanwhile),
+ * so it goes on instead of cutting ahead. Resolves once the seek has landed, or after 1.5s.
  */
 function resumeHandoff(video: HTMLVideoElement): Promise<void> {
   const t = Number(video.dataset.handoffT);
-  const at = Number(video.dataset.handoffAt);
   delete video.dataset.handoffT;
   delete video.dataset.handoffAt;
-  if (!Number.isFinite(t) || !Number.isFinite(at)) return Promise.resolve();
-  let to = t + (Date.now() - at) / 1000;
+  if (!Number.isFinite(t)) return Promise.resolve();
+  let to = t;
   if (Number.isFinite(video.duration) && video.duration > 0) to %= video.duration;
   return new Promise((resolve) => {
     const timer = window.setTimeout(resolve, 1500);
@@ -179,16 +178,41 @@ async function load(stage: Stage) {
   // genuinely wanted, so the browser fetches rather than waiting for play().
   stage.video.preload = 'auto';
   stage.video.load();
+  // An iPhone may fetch nothing until it is asked to play, whatever preload says.
+  if (wanted(stage)) stage.video.play().catch(() => {});
 
-  if (!(await whenReady(stage.video)) || stage.video.error) {
+  if (!(await whenReady(stage.video)) && stage.video.error) {
     markFailed(stage);
     return;
   }
   await resumeHandoff(stage.video);
   stage.ready = true;
+  prove(stage);
   // Not play(): the visitor may have scrolled past or switched tabs while
   // this loaded. sync() asks.
   sync(stage);
+}
+
+function prove(stage: Stage) {
+  // play() having resolved still isn't proof of a moving picture — confirm the
+  // clock actually advanced before handing the frame over. A phone can take a
+  // second or more to get going, so this waits for it and never gives up: the
+  // poster is on screen meanwhile.
+  const t0 = stage.video.currentTime;
+  const confirm = () => {
+    if (stage.failed || stage.confirmed) stage.video.removeEventListener('timeupdate', confirm);
+    else if (wanted(stage) && !stage.video.paused && stage.video.currentTime !== t0) {
+      stage.video.removeEventListener('timeupdate', confirm);
+      stage.confirmed = true;
+      // Only now — a decoded frame exists and the clock is moving — is the video
+      // allowed to become the visible layer. The poster fades out under it
+      // rather than being removed, so a later pause/stall never exposes an empty
+      // frame, and `object-fit: cover` on both keeps the swap geometrically
+      // identical.
+      show(stage, 'playing');
+    }
+  };
+  stage.video.addEventListener('timeupdate', confirm);
 }
 
 async function play(stage: Stage) {
@@ -204,29 +228,9 @@ async function play(stage: Stage) {
   } catch (e) {
     const name = (e as DOMException | null)?.name;
     if (name === 'NotAllowedError') waitForGesture(stage);
-    else if (!stage.confirmed && name !== 'AbortError') markFailed(stage);
+    else if (!stage.confirmed && name !== 'AbortError' && stage.video.error) markFailed(stage);
     return;
   }
-  if (stage.confirmed) return;
-
-  // play() having resolved still isn't proof of a moving picture — confirm the
-  // clock actually advanced before handing the frame over.
-  const t0 = stage.video.currentTime;
-  window.setTimeout(() => {
-    // Paused on purpose in the meantime: confirm on the next start instead.
-    if (stage.failed || stage.confirmed || !wanted(stage)) return;
-    if (stage.video.paused || (stage.video.currentTime === t0 && t0 !== 0)) {
-      markFailed(stage);
-      return;
-    }
-    stage.confirmed = true;
-    // Only now — a decoded frame exists and the clock is moving — is the video
-    // allowed to become the visible layer. The poster fades out under it
-    // rather than being removed, so a later pause/stall never exposes an empty
-    // frame, and `object-fit: cover` on both keeps the swap geometrically
-    // identical.
-    show(stage, 'playing');
-  }, 220);
 }
 
 /** Plays exactly when wanted() says so; the one place that decides. */
@@ -352,6 +356,8 @@ document.querySelectorAll<HTMLElement>('[data-video-stage]').forEach((root) => {
 
 if (stages.length) {
   document.addEventListener('visibilitychange', () => stages.forEach(sync));
+  // Whatever stopped a film (a call, a stalled connection), it goes on again.
+  setInterval(() => stages.forEach((s) => s.video.paused && wanted(s) && sync(s)), 1500);
   REDUCED.addEventListener('change', () =>
     stages.forEach((stage) => {
       // Turned off again: a stage that never loaded starts now if it is

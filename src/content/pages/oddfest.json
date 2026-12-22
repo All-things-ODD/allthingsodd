@@ -19,6 +19,8 @@
   },
   "heroMedia": {
     "video": "/video/oddfest-2026-aftermovie-preview.mp4",
+    "videoMobile": "/video/oddfest-2026-mobile.mp4",
+    "posterMobile": "../../assets/video/oddfest-2026-poster-mobile.jpg",
     "poster": "../../assets/video/oddfest-2026-poster.jpg",
     "sub": "Helsinki's creative week"
   },

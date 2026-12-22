@@ -1,0 +1,350 @@
+/**
+ * concept/scroll-home (2026-12-22): the homepage stage under a finger.
+ *
+ * The page does not scroll on a phone. The panels follow the finger and one
+ * flick is one panel, onwards or back, without an end: the position is a
+ * number that only ever grows or shrinks, and the panel is that number modulo
+ * five. So there is no copy of the first panel, no jump back to the top, and
+ * nothing for the browser's own momentum or address bar to fight with. A new
+ * touch takes over a change in flight at any moment.
+ *
+ * Only transform and opacity change per frame, and the films are plain
+ * <video> elements (no WebGL, no clip-path, no filter), so the phone's
+ * compositor does the work.
+ *
+ * Films: the panel's own film plays; its neighbours are started once and held
+ * on a frame, so a swipe never waits for one. A refused play() (Low Power
+ * Mode) is tried again inside the next touch. The poster is on screen until
+ * a film is proven to move.
+ */
+import { LEAVE_MS, handOffPicture, plainClick, takeHandOff } from './stage-leave';
+
+const HOLD = 2800; // a photograph's turn, ms
+const SPRING = 11; // how fast a released panel lands, 1/s
+
+export function touchStage(stage: HTMLElement) {
+  const root = document.documentElement;
+  root.classList.remove('stage-intro');
+  root.classList.add('stage-js', 'stage-touch');
+
+  const ids = (stage.dataset.ids ?? '').split(' ');
+  const n = ids.length;
+  // The copy that closes the desktop's loop is not needed here.
+  const own = (s: string) => {
+    const found = [...stage.querySelectorAll<HTMLElement>(s)];
+    found.slice(n).forEach((el) => el.remove());
+    return found.slice(0, n);
+  };
+  const layers = own('[data-layer]');
+  const caps = own('[data-cap]');
+  const jumps = own('[data-jump]');
+  const medias = layers.map((l) => l.querySelector<HTMLElement>('[data-media]')!);
+  const films = layers.map((l) => l.querySelector<HTMLVideoElement>('video'));
+  const posters = layers.map((l) => l.querySelector<HTMLImageElement>('.stage-poster')!);
+  const count = stage.querySelector<HTMLElement>('[data-count]');
+
+  const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const TALL = window.matchMedia('(max-aspect-ratio: 4/5)');
+  const saveData =
+    (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData ===
+    true;
+  const moving = () => !REDUCED.matches && !saveData;
+  const mod = (i: number) => ((i % n) + n) % n;
+  const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+
+  let height = stage.offsetHeight || innerHeight;
+  let p = Math.max(0, ids.indexOf(location.hash.slice(1)));
+  let goal = p;
+  let current = -1;
+
+  // ---- one frame
+  const draw = () => {
+    const base = Math.floor(p + 1e-4);
+    const t = clamp(p - base);
+    const a = mod(base);
+    const b = mod(base + 1);
+    layers.forEach((layer, i) => {
+      const on = i === a || (i === b && t > 0);
+      layer.style.visibility = on ? 'visible' : 'hidden';
+      if (!on) return;
+      const next = i === b && t > 0;
+      layer.style.zIndex = next ? '2' : '1';
+      layer.style.transform = `translate3d(0,${next ? (1 - t) * height : 0}px,0)`;
+      medias[i].style.transform =
+        `translate3d(0,${next ? (t - 1) * height * 0.72 : t * height * -0.16}px,0)`;
+    });
+    caps.forEach((cap, i) => {
+      const d = i === a ? t : i === b && t > 0 ? t - 1 : 2;
+      const seen = clamp(1 - (Math.abs(d) - 0.04) / 0.36);
+      cap.style.visibility = seen > 0 ? 'visible' : 'hidden';
+      if (!seen) return;
+      cap.style.opacity = seen.toFixed(3);
+      cap.style.transform = `translate3d(0,${(-d * height * 0.45).toFixed(1)}px,0)`;
+    });
+    const active = mod(Math.round(p));
+    if (active === current) return;
+    current = active;
+    caps.forEach((c, i) => c.toggleAttribute('inert', i !== active));
+    jumps.forEach((j, i) => {
+      j.setAttribute('aria-current', String(i === active));
+      j.style.setProperty('--on', i === active ? '1' : '0');
+    });
+    if (count)
+      count.textContent = `${String(active + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
+    drive();
+  };
+
+  // ---- films
+  let refused = false;
+  const seen = (i: number) => {
+    const base = Math.floor(p + 1e-4);
+    return i === mod(base) || (p - base > 1e-3 && i === mod(base + 1));
+  };
+  const near = (i: number) => [current, mod(current + 1), mod(current - 1)].includes(i);
+  const start = (v: HTMLVideoElement) =>
+    v.play().catch((e: DOMException) => {
+      if (e.name === 'NotAllowedError') refused = true;
+    });
+  const fetchFilm = (i: number) => {
+    const v = films[i];
+    if (!v || v.src) return;
+    v.muted = true;
+    v.src = (TALL.matches && v.dataset.srcMobile) || v.dataset.src || '';
+    v.preload = 'auto';
+    v.addEventListener('timeupdate', () => {
+      if (!v.currentTime) return;
+      v.classList.add('is-playing');
+      // Started only to have a frame ready: it waits there for its turn.
+      if (!seen(i) && !v.paused) v.pause();
+    });
+  };
+  const drive = () => {
+    const awake = moving() && document.visibilityState === 'visible';
+    films.forEach((v, i) => {
+      if (!v) return;
+      if (!awake) {
+        if (!v.paused) v.pause();
+        return;
+      }
+      if (!near(i) && !seen(i)) {
+        if (!v.paused) v.pause();
+        return;
+      }
+      fetchFilm(i);
+      if (v.paused && !v.ended && (seen(i) || !v.classList.contains('is-playing'))) void start(v);
+    });
+    layers.forEach((_, i) => near(i) && fetchReel(i));
+  };
+  // Whatever stopped a film (a call, a lost connection), it goes on again.
+  setInterval(drive, 1000);
+  document.addEventListener('visibilitychange', drive);
+  REDUCED.addEventListener('change', drive);
+
+  // ---- photographs that take turns, each slowly coming closer
+  const photos: HTMLImageElement[][] = layers.map((_, i) => [posters[i]]);
+  const turn = layers.map(() => 0);
+  const fetchReel = (i: number) => {
+    const urls = JSON.parse(layers[i].dataset.reel ?? '[]') as string[];
+    delete layers[i].dataset.reel;
+    if (!urls.length || !moving()) return;
+    posters[i].classList.add('stage-photo', 'is-on');
+    urls.slice(1).forEach((url, k) => {
+      const img = new Image();
+      img.alt = '';
+      img.className = 'stage-photo';
+      img.src = url;
+      img
+        .decode()
+        .then(() => {
+          medias[i].append(img);
+          photos[i][k + 1] = img;
+        })
+        .catch(() => {});
+    });
+  };
+  setInterval(() => {
+    const set = photos[current];
+    if (!set || set.length < 2 || !resting() || document.hidden || !moving()) return;
+    const was = turn[current];
+    let next = was;
+    do next = (next + 1) % set.length;
+    while (!set[next] && next !== was);
+    if (next === was) return;
+    set.forEach((img, k) => {
+      img?.classList.toggle('was-on', k === was);
+      img?.classList.toggle('is-on', k === next);
+    });
+    turn[current] = next;
+  }, HOLD);
+
+  // ---- landing on a panel
+  let frame = 0;
+  const resting = () => !frame && !finger;
+  const land = (to: number, v0 = 0) => {
+    cancelAnimationFrame(frame);
+    goal = to;
+    const x0 = p - to;
+    if (REDUCED.matches || Math.abs(x0) < 0.0008) return arrive();
+    // Critically damped, and never thrown past the panel it is going to.
+    const v = clamp(v0, -SPRING * Math.abs(x0), SPRING * Math.abs(x0));
+    const t0 = performance.now();
+    const step = (now: number) => {
+      const t = Math.max(0, now - t0) / 1000;
+      const x = (x0 + (v + SPRING * x0) * t) * Math.exp(-SPRING * t);
+      if (t > 0.05 && Math.abs(x) < 0.0015) return arrive();
+      p = to + x;
+      draw();
+      frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+  };
+  const arrive = () => {
+    frame = 0;
+    // Back to a small number; the panel, and so the picture, is the same.
+    p = goal = mod(goal);
+    draw();
+    drive();
+    if (location.hash !== `#${ids[goal]}`) history.replaceState(history.state, '', `#${ids[goal]}`);
+  };
+
+  // ---- the finger
+  let finger: { y: number; p: number; dragging: boolean } | null = null;
+  let trail: [number, number][] = [];
+  let queued = false;
+  stage.addEventListener(
+    'touchstart',
+    (e) => {
+      if (leaving) return;
+      if (e.touches.length > 1) return release();
+      cancelAnimationFrame(frame);
+      frame = 0;
+      const y = e.touches[0].clientY;
+      finger = { y, p, dragging: false };
+      trail = [[e.timeStamp, y]];
+    },
+    { passive: true },
+  );
+  stage.addEventListener(
+    'touchmove',
+    (e) => {
+      if (!finger || e.touches.length > 1) return;
+      if (e.cancelable) e.preventDefault();
+      const y = e.touches[0].clientY;
+      trail.push([e.timeStamp, y]);
+      if (trail.length > 6) trail.shift();
+      if (!finger.dragging) {
+        if (Math.abs(finger.y - y) < 6) return;
+        finger.dragging = true;
+        finger.y = y; // from here, so it does not start with a hop
+      }
+      p = clamp(finger.p + (finger.y - y) / height, goal - 1, goal + 1);
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        draw();
+      });
+    },
+    { passive: false },
+  );
+  const release = (e?: TouchEvent) => {
+    if (refused) {
+      refused = false;
+      films.forEach((v) => v?.src && v.paused && void start(v));
+    }
+    if (!finger) return;
+    const dragged = finger.dragging;
+    finger = null;
+    const [t1, y1] = trail[0];
+    const [t2, y2] = trail[trail.length - 1];
+    const held = !e || e.timeStamp - t2 > 90;
+    const speed = held || t2 === t1 ? 0 : (y1 - y2) / (t2 - t1); // px per ms, up is onwards
+    const gone = p - goal;
+    let to = goal;
+    if (dragged && !REDUCED.matches) {
+      if (speed > 0.2 || (gone > 0.2 && speed > -0.1)) to = goal + 1;
+      else if (speed < -0.2 || (gone < -0.2 && speed < 0.1)) to = goal - 1;
+    } else if (dragged) to = goal + (Math.abs(gone) > 0.08 ? Math.sign(gone) : 0);
+    if (REDUCED.matches) p = to;
+    land(to, (speed * 1000) / height);
+  };
+  stage.addEventListener('touchend', release, { passive: true });
+  stage.addEventListener('touchcancel', () => release(), { passive: true });
+
+  // ---- without one: the index, a keyboard, a tablet's trackpad
+  const go = (i: number) => {
+    const by = mod(i - goal);
+    land(goal + (by > n / 2 ? by - n : by));
+  };
+  jumps.forEach((j, i) => j.addEventListener('click', () => go(i)));
+  addEventListener('keydown', (e) => {
+    if (e.defaultPrevented || document.body.classList.contains('menu-open')) return;
+    const by = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key];
+    if (!by) return;
+    e.preventDefault();
+    land(goal + by);
+  });
+  let wheeled = 0;
+  stage.addEventListener(
+    'wheel',
+    (e) => {
+      e.preventDefault();
+      if (e.timeStamp - wheeled < 600 || Math.abs(e.deltaY) < 8) return;
+      wheeled = e.timeStamp;
+      land(goal + Math.sign(e.deltaY));
+    },
+    { passive: false },
+  );
+  addEventListener('hashchange', () => {
+    const i = ids.indexOf(location.hash.slice(1));
+    if (i >= 0 && i !== mod(goal)) go(i);
+  });
+  new ResizeObserver(() => {
+    height = stage.offsetHeight || innerHeight;
+    draw();
+  }).observe(stage);
+
+  // ---- into the page: the words step aside, the picture goes along
+  let leaving = false;
+  stage.addEventListener('click', (e) => {
+    const link = (e.target as Element).closest<HTMLAnchorElement>('[data-stage-link]');
+    if (!link || !plainClick(e)) return;
+    e.preventDefault();
+    const i = caps.findIndex((c) => c.contains(link));
+    if (leaving || i !== mod(goal) || Math.abs(p - goal) > 0.05) return;
+    leaving = true;
+    root.classList.add('is-leaving');
+    window.setTimeout(
+      () => {
+        const film = films[i];
+        if (film?.classList.contains('is-playing')) handOffPicture(film);
+        else if (!film) {
+          const photo = photos[i][turn[i]];
+          const zoom = new DOMMatrix(getComputedStyle(photo).transform).a;
+          handOffPicture(photo, turn[i], zoom);
+        }
+        location.href = link.href;
+      },
+      Math.min(LEAVE_MS, 300),
+    );
+  });
+  addEventListener('pageshow', () => {
+    leaving = false;
+    root.classList.remove('is-leaving');
+    drive();
+  });
+
+  // Back from that panel's own page: its film goes on from where it was.
+  const back = takeHandOff();
+  const film = films[p];
+  if (back?.src && film?.dataset.src === back.src) {
+    posters[p].parentElement?.querySelectorAll('source').forEach((s) => s.remove());
+    posters[p].removeAttribute('srcset');
+    posters[p].src = back.frame;
+    film.addEventListener('loadedmetadata', () => (film.currentTime = back.t % film.duration), {
+      once: true,
+    });
+  }
+
+  draw();
+}

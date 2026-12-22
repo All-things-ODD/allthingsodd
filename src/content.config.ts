@@ -462,6 +462,9 @@ const pages = defineCollection({
       // plausibly toggle. See docs/architecture.md#hero-variants.
       heroMedia: z.object({
         video: z.string().optional(),
+        // The film cut for an upright phone, and its first frame.
+        videoMobile: z.string().optional(),
+        posterMobile: image().optional(),
         poster: image().optional(),
         image: image().optional(),
         sub: z.string().optional(),

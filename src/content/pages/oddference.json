@@ -15,6 +15,8 @@
   },
   "heroMedia": {
     "video": "/video/oddference-2026-aftermovie-preview.mp4",
+    "videoMobile": "/video/oddference-2026-mobile.mp4",
+    "posterMobile": "../../assets/video/oddference-2026-poster-mobile.jpg",
     "poster": "../../assets/video/oddference-2026-poster.jpg"
   },
   "concept": {

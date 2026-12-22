@@ -1,9 +1,7 @@
 ---
 /*
   StageIndex — the way on from a page (concept/scroll-home, 2026-12-22). The
-  homepage's own index comes along: on the film it stands at the right edge,
-  exactly where it does on the homepage, and before the footer the same five
-  names are set large, which is also the phone's version of it. Choosing one
+  homepage's five names are set large before the footer. Choosing one
   opens its film through the mark (stage-jump.ts).
 */
 import { getImage } from 'astro:assets';
@@ -26,22 +24,15 @@ const links = await Promise.all(
         typeof p.poster === 'string'
           ? p.poster
           : (await getImage({ src: p.poster, width: Math.min(1600, p.poster.width) })).src,
+      'data-poster-mobile': p.posterMobile
+        ? (await getImage({ src: p.posterMobile, width: Math.min(1000, p.posterMobile.width) })).src
+        : undefined,
       'data-film': p.video,
       'data-film-mobile': p.videoMobile,
     },
   })),
 );
 ---
-
-<nav class="stage-index-rail" aria-label="What ODD does">
-  {
-    links.map((l) => (
-      <a {...l.attrs}>
-        <span>{l.name}</span>
-      </a>
-    ))
-  }
-</nav>
 
 <section class="stage-index-list" aria-label="What ODD does">
   <ul class="wrap">
@@ -63,57 +54,7 @@ const links = await Promise.all(
 <script src="../../scripts/stage-jump.ts"></script>
 
 <style>
-  .stage-index-rail {
-    display: none;
-  }
-  @media (min-width: 1100px) {
-    :global(html.roll-js) .stage-index-rail {
-      position: fixed;
-      z-index: 46;
-      right: var(--gutter-wide);
-      top: 50%;
-      transform: translateY(-50%);
-      display: grid;
-      justify-items: end;
-      gap: var(--space-1);
-      transition:
-        opacity var(--duration-base) ease,
-        visibility var(--duration-base);
-    }
-    :global(body.past-film) .stage-index-rail {
-      opacity: 0;
-      visibility: hidden;
-    }
-  }
-  .stage-index-rail::before {
-    content: '';
-    position: absolute;
-    inset: -100vh calc(-1 * var(--gutter-wide)) -100vh -10rem;
-    z-index: -1;
-    background: linear-gradient(270deg, rgb(14 9 11 / 72%), rgb(14 9 11 / 0%));
-    pointer-events: none;
-  }
-  .stage-index-rail a {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-    color: var(--color-paper-60);
-    font-family: var(--font-display);
-    font-size: var(--font-size-small);
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
-    text-decoration: none;
-    transition: color var(--duration-base) ease;
-  }
-  a > span {
-    position: relative;
-  }
-  .stage-index-rail a:hover,
-  .stage-index-rail a[aria-current] {
-    color: var(--color-paper);
-  }
   /* The strike: where you are, and where you are about to go. */
-  .stage-index-rail a > span::after,
   .name > span::after {
     content: '';
     position: absolute;
@@ -124,7 +65,6 @@ const links = await Promise.all(
     transform-origin: 0 50%;
     transition: transform var(--duration-base) ease;
   }
-  .stage-index-rail a[aria-current] > span::after,
   .stage-index-list a[aria-current] .name > span::after {
     transform: none;
   }

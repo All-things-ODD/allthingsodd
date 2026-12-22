@@ -9,6 +9,8 @@ import { getEntry } from 'astro:content';
 import oddfestWordmark from '../assets/logos/oddfest-wordmark.svg';
 import oddferenceWordmark from '../assets/logos/oddference-wordmark.svg';
 import oddspaceWordmark from '../assets/logos/oddspace-wordmark.svg';
+import workWide1 from '../assets/work-with-odd/stage-wide-1.jpg';
+import workWide2 from '../assets/work-with-odd/stage-wide-2.jpg';
 
 export interface StagePanel {
   id: string;
@@ -22,9 +24,12 @@ export interface StagePanel {
   posterAlt?: string;
   video?: string;
   videoMobile?: string;
+  /** What an upright phone starts from. */
+  posterMobile?: ImageMetadata;
   /** No film yet: these photographs take turns instead. The poster is first. */
   reel?: ImageMetadata[];
-  accent?: 'amber' | 'signal' | 'paper';
+  /** The same for a wide screen, where one upright photograph would blur. */
+  reelWide?: ImageMetadata[];
 }
 
 const pageData = async (id: string) => {
@@ -53,7 +58,8 @@ export async function stagePanels(): Promise<StagePanel[]> {
       logo: oddfestWordmark,
       poster: fest.heroMedia.poster,
       video: fest.heroMedia.video,
-      accent: 'amber',
+      videoMobile: fest.heroMedia.videoMobile,
+      posterMobile: fest.heroMedia.posterMobile,
     },
     {
       id: 'oddference',
@@ -66,7 +72,8 @@ export async function stagePanels(): Promise<StagePanel[]> {
       logo: oddferenceWordmark,
       poster: ference.heroMedia.poster,
       video: ference.heroMedia.video,
-      accent: 'signal',
+      videoMobile: ference.heroMedia.videoMobile,
+      posterMobile: ference.heroMedia.posterMobile,
     },
     {
       id: 'school-of-odd',
@@ -97,9 +104,11 @@ export async function stagePanels(): Promise<StagePanel[]> {
       eyebrow: page.workWithOdd.eyebrow,
       statement: work.title,
       cta: page.workWithOdd.linkLabel,
-      poster: work.heroImages[0],
+      // Partner productions, three at a time on a wide screen.
+      poster: workWide1,
+      posterMobile: work.heroImages[0],
       reel: work.heroImages,
-      accent: 'signal',
+      reelWide: [workWide1, workWide2],
     },
   ];
 }

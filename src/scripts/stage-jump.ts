@@ -29,14 +29,14 @@ const prepare = (a: HTMLAnchorElement): Picture => {
   box.setAttribute('aria-hidden', 'true');
   const img = new Image();
   img.alt = '';
-  img.src = a.dataset.poster!;
+  const tall = window.matchMedia('(max-aspect-ratio: 4/5)').matches;
+  img.src = (tall && a.dataset.posterMobile) || a.dataset.poster!;
   box.append(img);
   let film: HTMLVideoElement | null = null;
   if (a.dataset.film) {
     film = document.createElement('video');
     film.muted = film.loop = film.playsInline = true;
     film.dataset.src = a.dataset.film;
-    const tall = window.matchMedia('(max-aspect-ratio: 4/5)').matches;
     film.src = (tall && a.dataset.filmMobile) || a.dataset.film;
     film.preload = 'auto';
     const v = film;
@@ -70,7 +70,9 @@ document.querySelectorAll<HTMLAnchorElement>('[data-stage-go]').forEach((a) => {
     film?.play().catch(() => {});
     const go = () => {
       const running = film?.classList.contains('is-playing');
-      handOffPicture(running ? film! : img, running ? -1 : 0);
+      // Several photographs in one picture have no single place on the page.
+      const joined = !film && !!a.dataset.posterMobile && img.naturalWidth > img.naturalHeight;
+      handOffPicture(running ? film! : img, running || joined ? -1 : 0);
       location.href = a.href;
     };
     let t0 = 0;

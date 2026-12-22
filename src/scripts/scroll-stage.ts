@@ -19,12 +19,15 @@
 */
 import { LEAVE_MS, handOffPicture, plainClick, takeHandOff } from './stage-leave';
 import { scrollableInside } from './wheel-loop';
-import { TOUCH, onRest, setVar } from './screen';
+import { TOUCH, setVar } from './screen';
+import { touchStage } from './stage-touch';
 import { createStageGL, drawable, frameOf, type Shot } from './stage-gl';
 
 const stage = document.querySelector<HTMLElement>('[data-stage]');
 
-if (stage) {
+// A finger has a stage of its own; this one is for a mouse, a trackpad and keys.
+if (stage && TOUCH) touchStage(stage);
+else if (stage) {
   const root = document.documentElement;
   root.classList.add('stage-js');
 
@@ -70,21 +73,6 @@ if (stage) {
   const step = () => stepPx;
   const progress = () => clamp((navH() + scrollY - stageTop) / step(), 0, n - 1);
 
-  // With a finger the browser does all of the moving: one flick, one panel,
-  // on its own snap points and off the main thread. Nothing here scrolls the
-  // page while it is touched, or while its momentum lasts.
-  const snaps = () => TOUCH && !REDUCED.matches;
-  if (TOUCH)
-    for (let i = 0; i < n; i++) {
-      const s = document.createElement('i');
-      s.className = 'stage-snap';
-      s.style.setProperty('--i', String(i));
-      stage.append(s);
-    }
-  const setSnap = () => root.classList.toggle('stage-snaps', snaps());
-  setSnap();
-  REDUCED.addEventListener('change', setSnap);
-
   // ---- pictures drawn by WebGL. The copy at the end of the loop has no film
   // of its own there: it is the first panel's, so the join cannot show.
   const canvas = stage.querySelector<HTMLCanvasElement>('[data-stage-canvas]');
@@ -97,7 +85,9 @@ if (stage) {
   // coming closer, fetched when the panel is next.
   const HOLD = 2600;
   const FADE = 900;
-  const reels = layers.map((l) => JSON.parse(l.dataset.reel ?? '[]') as string[]);
+  const reels = layers.map(
+    (l) => JSON.parse(l.dataset.reelWide ?? l.dataset.reel ?? '[]') as string[],
+  );
   const reelImages: HTMLImageElement[][] = reels.map(() => []);
   const loadReel = (i: number) => {
     if (reelImages[i].length || !reels[i].length || saveData) return;
@@ -225,7 +215,7 @@ if (stage) {
     const playing = new Set([src(Math.floor(p)), src(Math.ceil(p))]);
     setPlaying(playing);
 
-    if (loop && !TOUCH) wrap();
+    if (loop) wrap();
   };
 
   // ---- the loop. Arriving on the copy of the first panel is the top of the
@@ -235,8 +225,7 @@ if (stage) {
   const wrap = () => {
     const start = stageTop - navH();
     const end = start + (n - 1) * step();
-    // A phone's screen has three pixels to one of these: near is there.
-    if (scrollY < end - (TOUCH ? 2 : 0.5)) return;
+    if (scrollY < end - 0.5) return;
     const first = videos[0];
     const copy = videos[n - 1];
     if (!gl && first && copy && copy.src) {
@@ -304,7 +293,7 @@ if (stage) {
   };
 
   addEventListener('scroll', request, { passive: true });
-  if (!TOUCH) addEventListener('scroll', () => settle(), { passive: true });
+  addEventListener('scroll', () => settle(), { passive: true });
   new ResizeObserver(() => {
     measure();
     request();
@@ -345,9 +334,7 @@ if (stage) {
   // ---- jumping: the index, and the arrow / page keys while on the stage.
   const go = (i: number) => {
     const top = stageTop - navH() + clamp(i, 0, n - 1) * step();
-    // Scrolling by hand would fight the snap points.
-    if (snaps()) scrollTo({ top, behavior: 'smooth' });
-    else glide(top);
+    glide(top);
   };
   jumps.forEach((b, i) => b.addEventListener('click', () => go(i)));
   addEventListener('keydown', (e) => {
@@ -356,7 +343,15 @@ if (stage) {
     const by = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key];
     if (!by || (e.target as Element).closest?.('input, textarea, select, [role="dialog"]')) return;
     e.preventDefault();
-    go(Math.round(progress()) + by);
+    let at = Math.round(progress());
+    if (loop && at === 0 && by < 0) {
+      // Up from the top is the end of the loop: same picture, other end.
+      at = n - 1;
+      stopGlide();
+      lastY += at * step();
+      scrollTo({ top: stageTop - navH() + at * step() - 1, behavior: 'instant' });
+    }
+    go(at + by);
   });
 
   // ---- coming to rest. The scroll is free, but the middle of a change has no
@@ -378,18 +373,6 @@ if (stage) {
     const id = ids[at % real];
     if (id && location.hash !== `#${id}`) history.replaceState(history.state, '', `#${id}`);
   };
-  // A finger's scroll at rest is on a panel already. On the copy of the first
-  // one it becomes the first; or sooner, when the next flick starts there.
-  if (TOUCH) {
-    onRest(() => {
-      if (leaving) return;
-      if (loop) wrap();
-      const p = progress();
-      if (Math.abs(p - Math.round(p)) < 0.02) address(Math.round(p));
-      else if (!snaps()) settle();
-    });
-    if (loop) addEventListener('touchstart', () => !leaving && wrap(), { passive: true });
-  }
   addEventListener('touchstart', () => (touching = true), { passive: true });
   ['touchend', 'touchcancel'].forEach((t) =>
     addEventListener(t, () => (touching = false), { passive: true }),
@@ -430,7 +413,9 @@ if (stage) {
         const photo = shot.mix > 0.5 ? shot.to : shot.from;
         handOffPicture(
           photo,
-          reelImages[src(i)].indexOf(photo as HTMLImageElement),
+          layers[src(i)].hasAttribute('data-joined')
+            ? -1
+            : reelImages[src(i)].indexOf(photo as HTMLImageElement),
           shot.mix > 0.5 ? shot.toZoom : shot.fromZoom,
         );
       } else if (film) handOffPicture(film);
@@ -542,11 +527,9 @@ if (stage) {
     const still = posters[Math.max(0, fromHash())];
     still.removeAttribute('srcset');
     still.src = back.frame;
-    film.addEventListener(
-      'loadedmetadata',
-      () => (film.currentTime = (back.t + (Date.now() - back.at) / 1000) % film.duration),
-      { once: true },
-    );
+    film.addEventListener('loadedmetadata', () => (film.currentTime = back.t % film.duration), {
+      once: true,
+    });
   }
   lastY = scrollY;
 

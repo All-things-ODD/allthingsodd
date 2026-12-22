@@ -39,7 +39,7 @@ import { lean, touch } from './school-of-odd-lean';
 import { setLine } from './school-of-odd-type';
 
 const PAPER = 0xe2dfde;
-const RED = 0xe5341b;
+const RED = 0xe2dfde;
 const TAU = Math.PI * 2;
 const HALF_TAN = Math.tan(MathUtils.degToRad(15));
 // The share of the hero's width the name takes: on one line, and stacked.
