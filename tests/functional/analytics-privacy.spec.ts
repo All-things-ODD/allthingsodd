@@ -116,6 +116,25 @@ test('the order token never reaches GA4 in page_location', async ({ page }) => {
   expect(JSON.stringify(await gtagCommands(page))).not.toContain('leak-me-abc123');
 });
 
+
+test('a School of ODD resume capability never enters GA4 and campaign tags survive', async ({
+  page,
+}) => {
+  await captureGtag(page, true);
+  // A page without the application's own scrubbing script proves this is
+  // independent of module execution order.
+  await page.goto('/contact/?utm_source=instagram#resume=synthetic-draft.synthetic-token');
+  await page.waitForLoadState('load');
+
+  const config = (await gtagCommands(page)).find((c) => c[0] === 'config');
+  expect(config).toBeTruthy();
+  const params = config![2] as Record<string, unknown>;
+  expect(String(params.page_location)).toContain('utm_source=instagram');
+  expect(String(params.page_location)).not.toContain('#resume=');
+  expect(JSON.stringify(await gtagCommands(page))).not.toContain('synthetic-token');
+  expect(JSON.stringify(await gtagCommands(page))).not.toContain('synthetic-draft');
+});
+
 test('the confirmation page takes the token out of the address bar', async ({ page }) => {
   await captureGtag(page, true);
   await page.route(`${API_BASE}/api/tickets/catalog*`, (route) =>
