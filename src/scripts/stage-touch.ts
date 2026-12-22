@@ -19,13 +19,15 @@
  */
 import { go as goTo, warm } from './soft-nav';
 import { filmFile } from './film-file';
+import { keepMoving } from './film-watch';
 import { stageHold } from './stage-hold';
+import { beat, lightAt } from './stage-story';
 import { sayName } from './stage-names';
 import { markClip } from './stage-mark';
-import { LEAVE_MS, handOffPicture, plainClick, takeHandOff } from './stage-leave';
+import { LEAVE_MS, handOffPicture, nameLeft, plainClick, takeHandOff } from './stage-leave';
 
+const REST = 260; // a finger that stays this long without moving holds the film, ms
 const HOLD = 2800; // a photograph's turn, ms
-const SPRING = 11; // how fast a released panel lands, 1/s
 
 export function touchStage(stage: HTMLElement) {
   const root = document.documentElement;
@@ -47,6 +49,15 @@ export function touchStage(stage: HTMLElement) {
   const films = layers.map((l) => l.querySelector<HTMLVideoElement>('video'));
   const posters = layers.map((l) => l.querySelector<HTMLImageElement>('.stage-poster')!);
   const count = stage.querySelector<HTMLElement>('[data-count]');
+  const lights = layers.map((layer, i) => {
+    const color = beat(ids[i]).light;
+    if (!color) return null;
+    const el = document.createElement('div');
+    el.className = 'stage-light';
+    el.style.background = `rgb(${color.join(' ')})`;
+    layer.append(el);
+    return el;
+  });
 
   const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
   const TALL = window.matchMedia('(max-aspect-ratio: 4/5)');
@@ -71,6 +82,7 @@ export function touchStage(stage: HTMLElement) {
   let p = Math.max(0, ids.indexOf(location.hash.slice(1)));
   let goal = p;
   let current = -1;
+  let pair = '';
 
   // ---- one frame
   const draw = () => {
@@ -84,6 +96,8 @@ export function touchStage(stage: HTMLElement) {
       if (!on) return;
       const next = i === b && t > 0;
       layer.style.zIndex = next ? '2' : '1';
+      const light = lights[i];
+      if (light) light.style.opacity = next && through ? lightAt(t).toFixed(3) : '0';
       if (through) {
         // The next world opens inside the mark, the one before leans towards it.
         layer.style.transform = '';
@@ -105,7 +119,14 @@ export function touchStage(stage: HTMLElement) {
       cap.style.transform = `translate3d(0,${(-d * height * 0.45).toFixed(1)}px,0)`;
     });
     const active = mod(Math.round(p));
-    if (active === current) return;
+    // The one coming in runs from the first glimpse of it, not from halfway.
+    const now = t > 1e-3 ? `${a} ${b}` : `${a}`;
+    const turned = now !== pair;
+    pair = now;
+    if (active === current) {
+      if (turned) drive();
+      return;
+    }
     current = active;
     caps.forEach((c, i) => c.toggleAttribute('inert', i !== active));
     jumps.forEach((j, i) => {
@@ -167,7 +188,11 @@ export function touchStage(stage: HTMLElement) {
     layers.forEach((_, i) => near(i) && fetchReel(i));
   };
   // Whatever stopped a film (a call, a lost connection), it goes on again.
-  setInterval(drive, 1000);
+  setInterval(() => {
+    drive();
+    if (!moving() || document.hidden) return;
+    films.forEach((v, i) => v?.src && seen(i) && keepMoving(v));
+  }, 1000);
   document.addEventListener('visibilitychange', drive);
   REDUCED.addEventListener('change', drive);
 
@@ -215,6 +240,7 @@ export function touchStage(stage: HTMLElement) {
     cancelAnimationFrame(frame);
     goal = to;
     const x0 = p - to;
+    const SPRING = beat(ids[mod(to)]).spring;
     if (REDUCED.matches || Math.abs(x0) < 0.0008) return arrive();
     // Critically damped, and never thrown past the panel it is going to.
     const v = clamp(v0, -SPRING * Math.abs(x0), SPRING * Math.abs(x0));
@@ -231,7 +257,9 @@ export function touchStage(stage: HTMLElement) {
       const t = Math.max(0, now - t0) / 1000;
       const x = (x0 + (v + SPRING * x0) * t) * Math.exp(-SPRING * t);
       if (t > 0.05 && Math.abs(x) < 0.0015) {
-        slow = through && late > Math.max(3, frames * 0.25) ? slow + 1 : 0;
+        // Badly late once, or a little late twice in a row.
+        if (!through || late <= Math.max(3, frames * 0.25)) slow = 0;
+        else slow += late > frames * 0.4 ? 2 : 1;
         if (slow > 1) {
           through = false;
           try {
@@ -263,7 +291,7 @@ export function touchStage(stage: HTMLElement) {
   let finger: { y: number; p: number; dragging: boolean } | null = null;
   let trail: [number, number][] = [];
   let queued = false;
-  const breath = stageHold(() => films[mod(goal)]);
+  const breath = stageHold(() => films[mod(goal)], REST);
   const hold = (on: boolean) => {
     if (!moving()) return;
     if (on) breath.down();
@@ -280,7 +308,7 @@ export function touchStage(stage: HTMLElement) {
       finger = { y, p, dragging: false };
       hold(true);
       window.clearTimeout(lean);
-      if (moving()) lean = window.setTimeout(() => finger && root.classList.add('is-held'), 110);
+      if (moving()) lean = window.setTimeout(() => finger && root.classList.add('is-held'), REST);
       trail = [[e.timeStamp, y]];
     },
     { passive: true },
@@ -296,6 +324,10 @@ export function touchStage(stage: HTMLElement) {
       if (!finger.dragging) {
         if (Math.abs(finger.y - y) < 6) return;
         finger.dragging = true;
+        // A swipe is not a hold: the film runs on under it.
+        window.clearTimeout(lean);
+        root.classList.remove('is-held');
+        hold(false);
         finger.y = y; // from here, so it does not start with a hop
       }
       p = clamp(finger.p + (finger.y - y) / height, goal - 1, goal + 1);
@@ -394,6 +426,7 @@ export function touchStage(stage: HTMLElement) {
           const zoom = new DOMMatrix(getComputedStyle(photo).transform).a;
           handOffPicture(photo, turn[i], zoom);
         }
+        nameLeft(caps[i].querySelector('[data-stage-logo]'));
         void goTo(link.href);
       },
       Math.min(LEAVE_MS, 300),

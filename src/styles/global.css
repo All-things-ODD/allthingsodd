@@ -2,6 +2,7 @@
 @import './typography.css';
 @import './layout.css';
 @import './motion.css';
+@import './one-edge.css';
 
 /* Metric-matched fallbacks (2026-09-11). These are not new typefaces — each
    is the visitor's local Arial, rescaled so it occupies the same space as

@@ -10,7 +10,7 @@ const WAIT = 110; // a flick is over by then
 const LONG = 420; // after this, letting go is not a click
 const SLOWEST = 0.1;
 
-export function stageHold(film: () => HTMLVideoElement | null | undefined) {
+export function stageHold(film: () => HTMLVideoElement | null | undefined, wait = WAIT) {
   let want = 0;
   let timer = 0;
   let since = 0;
@@ -54,7 +54,7 @@ export function stageHold(film: () => HTMLVideoElement | null | undefined) {
         if (mine && mine !== v) mine.playbackRate = 1;
         mine = v;
         go(1);
-      }, WAIT);
+      }, wait);
     },
     up() {
       window.clearTimeout(timer);

@@ -4,6 +4,8 @@
  * is, and works out where the words of "Work with ODD" stand when they are in
  * the wrong order, since that depends on how the line breaks.
  */
+import { fullStops } from './full-stop';
+
 const place = (name: HTMLElement) => {
   const words = [...name.querySelectorAll<HTMLElement>('[data-word]')];
   if (words.length !== 3) return;
@@ -23,6 +25,7 @@ const place = (name: HTMLElement) => {
 };
 
 export function sayName(caps: HTMLElement[], isOn: (i: number) => boolean) {
+  fullStops(caps.flatMap((c) => [...c.querySelectorAll<HTMLElement>('.stage-statement')]));
   caps.forEach((cap, i) => {
     const name = cap.querySelector<HTMLElement>('[data-stage-logo]');
     if (!name) return;

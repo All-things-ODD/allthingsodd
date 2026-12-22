@@ -280,6 +280,11 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
       background var(--duration-base) ease,
       color var(--duration-base) ease;
   }
+  /* School of ODD is where the colour comes on. */
+  #stage-school-of-odd .stage-cta {
+    background: #e5341b;
+    border-color: #e5341b;
+  }
   .stage-link:focus-visible {
     outline: none;
   }
@@ -448,6 +453,13 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
   :global(html.stage-touch.is-held) .stage-media {
     scale: 1.06;
     transition: scale 3s cubic-bezier(0.1, 0.5, 0.3, 1);
+  }
+  /* What the mark is filled with as it opens (stage-story.ts). */
+  :global(html.stage-touch .stage-light) {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
   }
   :global(html.stage-touch) .stage-cap {
     z-index: 3;

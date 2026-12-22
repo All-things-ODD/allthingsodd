@@ -20,6 +20,9 @@
 import { TOUCH, onRest, screenH, setVar } from './screen';
 import { markClip } from './stage-mark';
 import { wheelLoop } from './wheel-loop';
+import { hopping } from './full-stop';
+import { nameArrives } from './stage-leave';
+import { sayName } from './stage-names';
 
 const root = document.documentElement;
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -119,6 +122,7 @@ function close(y: number, vh: number) {
   }
   hold.style.clipPath = t >= 1 ? '' : markClip(innerWidth, holdH, t);
   setVar(hold, '--hero', clamp((t - 0.72) * 5));
+  sayName([hold], () => t > 0.72);
   setVar(hold, '--dim', 0);
   return true;
 }
@@ -332,4 +336,8 @@ if (hold || lit.length || pinned.length || steps.length || stacks.length) {
       }),
     );
   start();
+  // Coming from the homepage the name is already there, and stays as it is.
+  if (hold && !root.classList.contains('from-stage')) sayName([hold], () => true);
+  else if (!reduced.matches) nameArrives(hold?.querySelector<HTMLElement>('.say'));
+  hopping(all('main h1, main h2'));
 }

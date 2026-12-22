@@ -58,6 +58,7 @@ import FAQList from '../components/sections/FAQList.astro';
 import NewsletterForm from '../components/primitives/NewsletterForm.astro';
 import InterestCounter from '../components/primitives/InterestCounter.astro';
 import oddferenceWordmark from '../assets/logos/oddference-wordmark.svg';
+import oddferenceSvg from '../assets/logos/oddference-wordmark.svg?raw';
 import experienceDance from '../assets/oddfest-2026/aerial-duo.jpg';
 import experienceFormat from '../assets/oddference/experience-debate-in-dark.webp';
 import experienceConnections from '../assets/oddference/experience-gathering.webp';
@@ -124,6 +125,7 @@ const experience = [
       sub={page.title}
       support={page.heroSupport}
       meta={page.meta}
+      stageName={{ id: 'oddference', name: 'ODDference', svg: oddferenceSvg }}
       logo={oddferenceWordmark}
       logoAlt="ODDference"
       primaryCta={page.primaryCta}

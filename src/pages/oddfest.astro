@@ -13,6 +13,7 @@ import FAQList from '../components/sections/FAQList.astro';
 import CreativeWeekForm from '../components/sections/CreativeWeekForm.astro';
 import Pill from '../components/primitives/Pill.astro';
 import oddfestWordmark from '../assets/logos/oddfest-wordmark.svg';
+import oddfestSvg from '../assets/logos/oddfest-wordmark.svg?raw';
 
 const entry = await getEntry('pages', 'oddfest');
 if (!entry || entry.data._template !== 'oddfest')
@@ -38,6 +39,7 @@ if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
       poster={page.heroMedia.poster}
       sub={page.heroMedia.sub}
       meta={page.meta}
+      stageName={{ id: 'oddfest', name: 'ODDfest', svg: oddfestSvg }}
       logo={oddfestWordmark}
       logoAlt="ODDfest"
       primaryCta={page.primaryCta}

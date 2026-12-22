@@ -203,9 +203,14 @@ if (!isSuppressed && backdrop && popup && closeBtn) {
       Array.from(document.querySelectorAll<HTMLElement>('[data-suppress-newsletter-popup]')).some(
         shown,
       );
-    setTimeout(() => {
-      if (!seen() && !suppressedNow()) open();
-    }, DELAY_MS);
+    const ask = () => {
+      if (seen() || suppressedNow()) return;
+      // Never over an opening film: once somebody has read on from it.
+      const film = document.body.classList.contains('film-top');
+      if (film && scrollY < innerHeight * 2) setTimeout(ask, 3000);
+      else open();
+    };
+    setTimeout(ask, DELAY_MS);
   }
 }
 

@@ -19,10 +19,11 @@
 */
 import { stageHold } from './stage-hold';
 import { sayName } from './stage-names';
-import { LEAVE_MS, handOffPicture, plainClick, takeHandOff } from './stage-leave';
+import { LEAVE_MS, handOffPicture, nameLeft, plainClick, takeHandOff } from './stage-leave';
 import { filmFile } from './film-file';
 import { go as goTo, warm } from './soft-nav';
 import { scrollableInside } from './wheel-loop';
+import { beat, lightAt } from './stage-story';
 import { wheelPush } from './wheel-push';
 import { TOUCH, setVar } from './screen';
 import { touchStage } from './stage-touch';
@@ -227,7 +228,7 @@ else if (stage) {
       sayName(caps, (i) => (loop && i === n - 1 ? 0 : i) === shownActive);
       if (count)
         count.textContent = `${String(shownActive + 1).padStart(2, '0')} / ${String(real).padStart(2, '0')}`;
-      if (filmsAllowed()) load(active + 1);
+      if (filmsAllowed()) [active, active + 1].forEach(load);
     }
 
     const playing = new Set([src(Math.floor(p)), src(Math.ceil(p))]);
@@ -316,7 +317,7 @@ else if (stage) {
   };
   // Off at once and softly down: the hand is answered in the same frame.
   const easeOut = (k: number) => 1 - (1 - k) ** 3;
-  const glide = (to: number, by = ease) => {
+  const glide = (to: number, by = ease, pace = 950) => {
     stopGlide();
     const from = scrollY;
     const dist = to - from;
@@ -325,7 +326,7 @@ else if (stage) {
       scrollTo({ top: to, behavior: 'instant' });
       return;
     }
-    const dur = by === ease ? Math.min(1400, 500 + Math.abs(dist) * 0.25) : 950;
+    const dur = by === ease ? Math.min(1400, 500 + Math.abs(dist) * 0.25) : pace;
     const t0 = performance.now();
     flying = true;
     const frame = (now: number) => {
@@ -340,7 +341,7 @@ else if (stage) {
   // ---- jumping: the index, and the arrow / page keys while on the stage.
   const go = (i: number, by = ease) => {
     const top = stageTop - navH() + clamp(i, 0, n - 1) * step();
-    glide(top, by);
+    glide(top, by, beat(ids[clamp(i, 0, n - 1) % real]).pace);
   };
   const stepBy = (by: number) => {
     if (flying) {
@@ -434,6 +435,7 @@ else if (stage) {
           shot.mix > 0.5 ? shot.toZoom : shot.fromZoom,
         );
       } else if (film) handOffPicture(film);
+      nameLeft(logo);
       void goTo(link.href);
     };
     window.setTimeout(leave, LEAVE_MS);
@@ -511,7 +513,13 @@ else if (stage) {
         const speed = Math.abs(velocity) < 0.004 ? 0 : velocity;
         const stir = pointer.force > 0.002;
         const still = t === 0 && !speed && !stir;
-        const shown = [i, frameOf(here.from), here.mix.toFixed(3), here.fromZoom.toFixed(5)];
+        const shown = [
+          gl.size,
+          i,
+          frameOf(here.from),
+          here.mix.toFixed(3),
+          here.fromZoom.toFixed(5),
+        ];
         const key = shown.join();
         if (still && (key === drawn || (here.fromZoom > 1 && now - drawnAt < 30))) {
           // Nothing to draw: send the next photographs ahead instead.
@@ -520,7 +528,9 @@ else if (stage) {
         }
         drawn = still ? key : '';
         drawnAt = now;
-        gl.draw({ a: here, b: next, t, velocity: speed, pointer });
+        const color = beat(ids[(i + 1) % real]).light;
+        const light = color && { color, k: lightAt(t) };
+        gl.draw({ a: here, b: next, t, light, velocity: speed, pointer });
         // The scrim is for the words; it lifts while there are none.
         setVar(stage, '--scrim', 1 - 0.7 * Math.sin(Math.PI * t));
       }

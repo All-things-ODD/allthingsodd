@@ -1,0 +1,280 @@
+/* concept/scroll-home (2026-12-22, Aki): one edge.
+
+   Every word on the homepage stands bottom left, on the same line as the mark.
+   The pages behind it used to centre some things and not others, from three or
+   four different margins. Here they open in the homepage's own composition (the
+   name does not move when you click it) and everything after it starts from
+   that same edge, on a phone and on a wide screen.
+
+   The class is repeated because the sections' own styles are scoped, and this
+   has to outrank them without !important. */
+body.film-top {
+  --edge: var(--gutter-wide);
+  --foot: clamp(2.5rem, 8svh, 5.5rem);
+}
+@media (max-width: 760px) {
+  body.film-top {
+    --edge: var(--gutter);
+    --foot: max(var(--space-10), calc(var(--consent, 0px) + var(--space-4)));
+  }
+}
+
+/* ---- the opening screen, as on the stage (ScrollStage.astro) */
+body.film-top.film-top.film-top :is(.oddfest-hero-overlay, .space-hero-overlay) {
+  align-items: flex-start;
+  justify-content: flex-end;
+  text-align: left;
+  gap: var(--space-4);
+  padding: var(--nav-h) var(--edge) var(--foot);
+}
+body.film-top.film-top.film-top .roll-hold .hero-centered {
+  align-items: flex-end;
+}
+body.film-top.film-top.film-top .roll-hold .hero-centered > .wrap {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0 var(--edge);
+}
+body.film-top.film-top.film-top .roll-hold .hero-centered .hero-centered-head {
+  max-width: none;
+  margin-inline: 0;
+  align-items: flex-start;
+  text-align: left;
+  gap: var(--space-4);
+  padding-block: var(--nav-h) calc(var(--foot) + 100lvh - 100svh);
+  opacity: 1;
+  transform: none;
+}
+body.film-top.film-top.film-top
+  .roll-hold
+  :is(.oddfest-hero-logo, .space-hero-logo, .hero-centered-head .say) {
+  width: auto;
+  max-width: 100%;
+  filter: none;
+  animation: none;
+}
+body.film-top.film-top.film-top .roll-hold :is(.oddfest-hero-meta, .space-hero-meta) {
+  order: -1;
+  margin: 0;
+  letter-spacing: var(--tracking-eyebrow);
+  color: rgb(226 223 222 / 80%);
+  text-shadow: none;
+}
+body.film-top.film-top.film-top .roll-hold h1 {
+  margin: 0;
+  max-width: 26ch;
+  font-family: var(--font-display);
+  font-size: var(--font-size-heading);
+  line-height: var(--line-height-heading);
+  letter-spacing: var(--tracking-heading);
+  text-align: left;
+  text-shadow: none;
+  text-wrap: wrap;
+}
+body.film-top.film-top.film-top .roll-hold :is(.oddfest-hero-support, .hero-centered-head p) {
+  margin: 0;
+  max-width: 46ch;
+  text-align: left;
+  text-shadow: none;
+}
+body.film-top.film-top.film-top
+  .roll-hold
+  :is(.oddfest-hero-cta, .space-hero-ctas, .hero-centered-cta) {
+  justify-content: flex-start;
+  gap: var(--space-3);
+  margin: var(--space-2) 0 0;
+}
+body.film-top.film-top.film-top .roll-hold .pill {
+  padding: 0.85rem 1.4rem;
+}
+body.film-top.film-top.film-top
+  .roll-hold
+  :is(.oddfest-hero-scrim, .space-hero-scrim, .hero-centered-scrim) {
+  background: linear-gradient(
+    180deg,
+    rgb(14 9 11 / 20%) 0,
+    rgb(14 9 11 / 0%) 30%,
+    rgb(14 9 11 / 0%) 45%,
+    rgb(14 9 11 / 85%) 100%
+  );
+}
+/* The page says more than the homepage did, so the dark reaches higher. */
+body.film-top.film-top.film-top
+  .roll-hold
+  :is(.oddfest-hero-scrim, .space-hero-scrim, .hero-centered-scrim)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgb(14 9 11 / 62%) 0, rgb(14 9 11 / 46%) 38%, transparent 72%);
+}
+/* A film or a photograph is a dark ground, on ODDspace's light page too. */
+body.film-top.film-top.film-top .roll-hold .say {
+  --color-paper: var(--swatch-paper);
+}
+/* From the homepage: the picture and the name are already here. */
+@media (prefers-reduced-motion: no-preference) {
+  html.from-stage body.film-top.film-top.film-top .roll-hold {
+    & :is(.oddfest-hero-scrim, .space-hero-scrim, .space-hero-overlay, .hero-centered-head) {
+      animation: none;
+    }
+    & :is(.oddfest-hero-scrim, .space-hero-scrim, .hero-centered-scrim)::after {
+      animation: from-stage-in 0.6s ease both;
+    }
+    &
+      :is(.oddfest-hero-overlay, .space-hero-overlay, .hero-centered-head)
+      > :not(.oddfest-hero-logo, .space-hero-logo, .say) {
+      animation: from-stage-in 0.45s ease both;
+    }
+  }
+}
+
+/* ---- everything after it */
+body.film-top.film-top.film-top main .oddf-center {
+  padding-inline: 0;
+}
+body.film-top.film-top.film-top main .wrap,
+body.film-top.film-top.film-top main :is(.roll-statement-in, .roll-steps, .roll-names),
+body.film-top.film-top.film-top :is(footer > .wrap, .stage-index-list ul) {
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: var(--edge);
+}
+body.film-top.film-top.film-top main .wrap :is(.roll-steps, .roll-names, .wrap) {
+  padding-inline: 0;
+}
+body.film-top.film-top.film-top main .roll-names p,
+body.film-top.film-top.film-top main .roll-statement-in .body {
+  max-width: 60rem;
+}
+body.film-top.film-top.film-top
+  main
+  .oddf-center
+  :is(
+    .oddf-join,
+    .oddf-join p,
+    .oddf-partner-inner,
+    .oddf-partner-inner p,
+    .oddf-bring-inner,
+    .oddf-bring-inner p,
+    .oddf-lookback,
+    .oddf-lookback-label,
+    .oddf-examples-lede,
+    .oddf-examples-closing,
+    .oddf-names-lede,
+    .oddc-experience-heading,
+    .oddc-experience-heading > p,
+    .oddc-interest,
+    .odds-intro-line,
+    .odds-studio-callout,
+    .odds-how-label,
+    .odds-visit,
+    .odds-events-note,
+    .odds-gallery-note,
+    .avail-section p
+  ),
+body.film-top.film-top.film-top
+  main
+  :is(.section-head, .wwo-cases-lede, .wwo-contact-body, .proof-item, .proof-follow) {
+  margin-inline: 0;
+  text-align: left;
+}
+body.film-top.film-top.film-top
+  main
+  :is(
+    .section-head,
+    .oddf-lookback,
+    .oddc-experience-heading,
+    .odds-studio-callout,
+    .proof-follow
+  ) {
+  align-items: flex-start;
+  padding-inline: 0;
+}
+body.film-top.film-top.film-top main :is(.oddf-partner-inner, .oddf-lookback) {
+  padding-inline: 0;
+}
+body.film-top.film-top.film-top main .odds-intro-line {
+  padding-inline: var(--edge);
+  max-width: none;
+}
+body.film-top.film-top.film-top
+  main
+  :is(
+    .oddf-join-actions,
+    .oddf-lookback-actions,
+    .odds-events-cta,
+    .proof-follow-actions,
+    .oddc-interest .nl-optin,
+    .oddc-partners
+  ) {
+  justify-content: flex-start;
+}
+body.film-top.film-top.film-top
+  main
+  :is(.oddc-interest .nl-form, .oddc-interest .ic, .faq-list, .wwo-press-list) {
+  margin-inline: 0;
+}
+body.film-top.film-top.film-top main .proof-item {
+  padding-inline: 0 var(--space-6);
+  border: 0;
+}
+/* A chapter's title is a title: the same step everywhere, not a caption. */
+body.film-top.film-top.film-top
+  main
+  :is(
+    .section-head h2,
+    .oddf-join h2,
+    .oddf-partner-inner h2,
+    .oddf-bring-inner h2,
+    .oddc-experience-heading h2,
+    .odds-studio-callout h4
+  ) {
+  max-width: 22ch;
+  font: var(--text-display);
+  letter-spacing: var(--tracking-display);
+  text-align: left;
+  text-wrap: balance;
+}
+
+body.film-top.film-top.film-top main .avail-section .pill {
+  margin-inline: 0;
+}
+/* Pictures open from the same edge. */
+html.roll-js body.film-top .af-still {
+  clip-path: inset(
+    calc((1 - var(--p, 1)) * 16%) calc((1 - var(--p, 1)) * 40%) calc((1 - var(--p, 1)) * 16%) 0
+  );
+}
+
+/* ---- the full stop hops (full-stop.ts) */
+.full-stop {
+  display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .is-read .full-stop,
+  .say.is-said ~ .stage-statement .full-stop {
+    animation: full-stop 0.85s 0.35s both;
+  }
+  @keyframes full-stop {
+    0% {
+      translate: 0 0;
+      animation-timing-function: cubic-bezier(0.1, 0.6, 0.4, 1);
+    }
+    32% {
+      translate: 0 -0.62em;
+      animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4);
+    }
+    60% {
+      translate: 0 0;
+      animation-timing-function: cubic-bezier(0.1, 0.6, 0.4, 1);
+    }
+    78% {
+      translate: 0 -0.14em;
+      animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4);
+    }
+    100% {
+      translate: 0 0;
+    }
+  }
+}

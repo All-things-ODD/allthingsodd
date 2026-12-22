@@ -43,6 +43,7 @@ import PhotoWall from '../components/sections/PhotoWall.astro';
 import EventRows from '../components/sections/EventRows.astro';
 import Pill from '../components/primitives/Pill.astro';
 import oddspaceWordmark from '../assets/logos/oddspace-wordmark.svg';
+import oddspaceSvg from '../assets/logos/oddspace-wordmark.svg?raw';
 import photoVision from '../assets/oddspace/opening-audience-close.jpg';
 
 const entry = await getEntry('pages', 'oddspace');
@@ -106,6 +107,7 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
       photos={page.heroPhotos}
       title={page.title}
       meta={page.meta}
+      stageName={{ id: 'oddspace', name: 'ODDspace', svg: oddspaceSvg }}
       logo={oddspaceWordmark}
       logoAlt="ODDspace"
       primaryCta={page.primaryCta}

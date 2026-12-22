@@ -50,7 +50,7 @@ const storeys = [0, 1, 2, 3];
       <span class="say-type" aria-hidden="true">
         {storeys.map((k) => (
           <span class="say-storey" style={`--k: ${k}`}>
-            {name}
+            School <span class="say-of">of</span> ODD
           </span>
         ))}
       </span>
@@ -97,6 +97,10 @@ const storeys = [0, 1, 2, 3];
     font-size: var(--font-size-hero);
     line-height: var(--line-height-hero);
     letter-spacing: var(--tracking-hero);
+  }
+  /* The one colour on the way round, the School's own (school-of-odd.astro). */
+  .say-of {
+    color: #e5341b;
   }
   .say-word {
     display: inline-block;

@@ -32,6 +32,8 @@ export interface Frame {
   b: Shot;
   /** 0: all a. 1: all b. */
   t: number;
+  /** What fills the mark before the picture does, and how much of it is left. */
+  light?: { color: readonly [number, number, number]; k: number };
   /** Scroll speed in screens per second, smoothed. */
   velocity: number;
   /** 0..1 across the canvas, y down, and how hard it is moving (0..1). */
@@ -49,6 +51,7 @@ uniform sampler2D uA0,uA1,uB0,uB1,uSdf;
 uniform vec2 uA0s,uA1s,uB0s,uB1s,uRes;
 uniform float uMixA,uMixB,uT,uInk,uVel,uForce,uMarkW;
 uniform vec2 uPtr;
+uniform vec4 uLight;
 const vec3 INK = vec3(14.,9.,11.)/255.;
 
 vec3 pic(sampler2D s, vec2 uv, vec2 k){ return texture(s, clamp((uv-.5)*k+.5, .001, .999)).rgb; }
@@ -111,6 +114,7 @@ void main(){
     vec2 ub = (uv-.5)*(1.-.22*open*open)+.5;
     ub += g/uRes*46.*open*exp(-max(px,0.)/34.);
     vec3 B = grade(shot(uB0,uB1,uB0s,uB1s,uMixB,ub));
+    B = mix(B, uLight.rgb, uLight.a);
     col = mix(A, B, inside);
   }
   frag = vec4(col, 1.);
@@ -332,6 +336,10 @@ export function createStageGL(canvas: HTMLCanvasElement) {
   canvas.addEventListener('webglcontextlost', () => (lost = true));
 
   return {
+    /** The screen it is drawn for: another size, or its first, is another picture. */
+    get size() {
+      return `${W}x${H}`;
+    },
     get lost() {
       return lost;
     },
@@ -359,6 +367,8 @@ export function createStageGL(canvas: HTMLCanvasElement) {
       gl.uniform1f(u('uInk'), f.a ? 0 : 1);
       gl.uniform1f(u('uT'), f.t);
       gl.uniform1f(u('uVel'), f.velocity);
+      const [r, g, b] = f.light?.color ?? [0, 0, 0];
+      gl.uniform4f(u('uLight'), r / 255, g / 255, b / 255, f.light?.k ?? 0);
       gl.uniform2f(u('uPtr'), f.pointer.x, f.pointer.y);
       gl.uniform1f(u('uForce'), f.pointer.force);
       gl.uniform2f(u('uRes'), w, h);

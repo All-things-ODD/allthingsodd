@@ -3,6 +3,7 @@ import { STAGE_HANDOFF_SCRIPT as handoffScript } from '../../scripts/stage-hando
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import Logo from '../primitives/Logo.astro';
+import StageName from './StageName.astro';
 import Pill from '../primitives/Pill.astro';
 import VideoToggle from '../primitives/VideoToggle.astro';
 
@@ -35,6 +36,9 @@ interface Props {
   // takes priority over the generic ODD mark below — pass it whenever one
   // exists rather than showing the brand's generic mark on a page that has
   // its own real logo asset.
+  /** The name exactly as the homepage sets it (StageName.astro), so it does
+      not move when its page opens. Replaces the logo. */
+  stageName?: { id: string; name: string; svg?: string };
   logo?: ImageMetadata;
   logoAlt?: string;
   // Optional in-hero CTA pair. Both callers pass both (Get your ticket /
@@ -73,6 +77,7 @@ const {
   sub,
   support,
   meta,
+  stageName,
   logo,
   logoAlt = '',
   primaryCta,
@@ -142,7 +147,15 @@ const logoScale = logo ? logo.width / logo.height / SPACE_FRAME_LOGO_RATIO : 1;
   <div class="oddfest-hero-scrim"></div>
   <div class="oddfest-hero-overlay">
     <div class="oddfest-hero-logo" style="view-transition-name: hero-logo">
-      {logo ? <Image src={logo} alt={logoAlt} width={960} /> : <Logo ariaHidden />}
+      {
+        stageName ? (
+          <StageName {...stageName} />
+        ) : logo ? (
+          <Image src={logo} alt={logoAlt} width={960} />
+        ) : (
+          <Logo ariaHidden />
+        )
+      }
     </div>
     {eyebrow && <span class="oddfest-hero-eyebrow eyebrow">{eyebrow}</span>}
     <h1 class="oddfest-hero-sub" style="view-transition-name: hero-title">{sub}</h1>

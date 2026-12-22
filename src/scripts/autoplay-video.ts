@@ -55,6 +55,7 @@
   nothing: these are the heaviest files on the site.
 */
 
+import { keepMoving } from './film-watch';
 import { filmFile } from './film-file';
 import { onPage } from './page-scope';
 
@@ -294,6 +295,16 @@ export function holdPreviews(on: boolean) {
 }
 
 const last = (entries: IntersectionObserverEntry[]) => entries[entries.length - 1];
+
+// Whatever stopped a film (a call, a lost connection, the phone itself), it goes on.
+setInterval(() => {
+  if (document.hidden) return;
+  stages.forEach((s) => {
+    if (!s.ready || s.failed || !wanted(s)) return;
+    if (s.video.paused && !refused.has(s)) sync(s);
+    else keepMoving(s.video);
+  });
+}, 1000);
 
 // Several pages share this module, so it runs once: each page is set up here.
 onPage('films', () => {

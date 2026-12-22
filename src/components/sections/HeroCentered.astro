@@ -21,6 +21,7 @@ import { STAGE_STILL_SCRIPT as stillScript } from '../../scripts/stage-handoff';
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import Pill from '../primitives/Pill.astro';
+import StageName from './StageName.astro';
 import WarpingText from '../media/WarpingText.astro';
 
 interface Props {
@@ -34,8 +35,20 @@ interface Props {
   // this list renders exactly like `image`.
   images?: ImageMetadata[];
   warpTitle?: boolean;
+  /** The name exactly as the homepage sets it (StageName.astro), so it does
+      not move when its page opens. Replaces the logo. */
+  stageName?: { id: string; name: string; svg?: string };
 }
-const { eyebrow, title, intro, primaryCta, image, images, warpTitle = true } = Astro.props;
+const {
+  eyebrow,
+  title,
+  intro,
+  primaryCta,
+  image,
+  images,
+  warpTitle = true,
+  stageName,
+} = Astro.props;
 const photos = images ?? (image ? [image] : []);
 ---
 
@@ -60,6 +73,7 @@ const photos = images ?? (image ? [image] : []);
   <div class="wrap">
     <div class="hero-centered-head reveal">
       <span class="eyebrow">{eyebrow}</span>
+      {stageName && <StageName {...stageName} />}
       {
         warpTitle ? (
           <WarpingText

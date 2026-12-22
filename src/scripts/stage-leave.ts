@@ -58,3 +58,23 @@ export const plainClick = (e: MouseEvent) =>
 
 /** How long the words take to step aside (matches `.is-leaving` in CSS). */
 export const LEAVE_MS = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 420;
+
+/**
+ * Where the name stood when its panel was left. The page often says a line or
+ * two more under it, so there the name rises from that place to its own.
+ */
+let from: { top: number; at: number } | null = null;
+export const nameLeft = (name: Element | null | undefined) => {
+  from = name ? { top: name.getBoundingClientRect().top, at: performance.now() } : null;
+};
+export function nameArrives(name: HTMLElement | null | undefined) {
+  const was = from;
+  from = null;
+  if (!name || !was || performance.now() - was.at > 6000) return;
+  const by = was.top - name.getBoundingClientRect().top;
+  if (Math.abs(by) < 2 || Math.abs(by) > innerHeight) return;
+  name.animate([{ translate: `0 ${by}px` }, { translate: '0 0' }], {
+    duration: 700,
+    easing: 'cubic-bezier(0.6, 0, 0.1, 1)',
+  });
+}
