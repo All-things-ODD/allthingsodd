@@ -29,8 +29,10 @@ interface Props {
   loop?: boolean;
   /** One line that says the picture can be held (stage-hint.ts). */
   hint?: string;
+  /** What ODD is, said before the first scene (stage-hero.ts). */
+  hero?: { lines: string[]; scroll: string };
 }
-const { panels, loop = false, hint } = Astro.props;
+const { panels, loop = false, hint, hero } = Astro.props;
 const shown = loop ? [...panels, panels[0]] : panels;
 // First visit in this tab: the opening runs (scroll-stage.ts), so the films
 // wait under Ink instead of flashing before it. If the script never comes, the
@@ -40,6 +42,11 @@ const shown = loop ? [...panels, panels[0]] : panels;
 // you came back from another's page.
 const placeScript = `(function(){try{var c=location.hash&&document.getElementById('stage-'+location.hash.slice(1));if(c&&!document.documentElement.classList.contains('stage-js'))scrollTo({top:c.getBoundingClientRect().top+scrollY,behavior:'instant'})}catch(e){}})();`;
 const introScript = `(function(){try{if(location.hash||sessionStorage.getItem('odd-stage-seen')||matchMedia('(prefers-reduced-motion: reduce)').matches||!window.WebGL2RenderingContext)return;document.documentElement.classList.add('stage-intro')}catch(e){}})();`;
+// The hero is for somebody arriving at the front door: a link to a scene
+// (/#oddference) never sees it. Decided before the first paint, and in the
+// opening's own script: every inline script is one more hash in the CSP
+// header, and that line is at its limit (scripts/security-headers.mjs).
+const heroScript = `(function(){try{var c=document.documentElement.classList,h=!!location.hash;c.toggle('stage-hero-off',h);c.toggle('stage-hero-on',!h)}catch(e){}})();`;
 // Photographs that take turns on a panel without a film (stage-gl.ts).
 const sized = async (images: StagePanel['reel'], width: number) =>
   images
@@ -55,9 +62,9 @@ const reels = await Promise.all(shown.map((p) => sized(p.reel, 1600)));
 const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
 ---
 
-<script is:inline set:html={introScript} />
+<script is:inline set:html={hero ? heroScript + introScript : introScript} />
 <section
-  class="stage"
+  class:list={['stage', hero && 'stage--hero']}
   data-stage
   data-loop={loop ? '' : undefined}
   data-ids={panels.map((p) => p.id).join(' ')}
@@ -65,6 +72,23 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
   aria-label="What ODD does"
 >
   <div class="stage-sticky">
+    {
+      hero && (
+        <div class="stage-hero" data-stage-hero>
+          <div class="stage-hero-film" data-hero-film aria-hidden="true" />
+          <div class="stage-hero-words">
+            {hero.lines.map((line) => (
+              <p class="stage-statement stage-hero-line" data-hero-line>
+                {line}
+              </p>
+            ))}
+            <p class="stage-hero-scroll" aria-hidden="true">
+              {hero.scroll}
+            </p>
+          </div>
+        </div>
+      )
+    }
     <div class="stage-layers" aria-hidden="true">
       {
         shown.map((p, i) => (
@@ -272,7 +296,7 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
     position: absolute;
     left: var(--gutter-wide);
     right: var(--gutter-wide);
-    top: calc(var(--i, 0) * (100svh - var(--nav-h, 4.5rem)));
+    top: calc((var(--i, 0) + var(--hero, 0)) * (100svh - var(--nav-h, 4.5rem)));
     height: calc(100svh - var(--nav-h, 4.5rem));
     padding-block-end: var(--foot);
     display: flex;
@@ -645,6 +669,191 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
     }
     to {
       opacity: 1;
+    }
+  }
+
+  /* ---- The hero (stage-hero.ts): what ODD is, before the first scene.
+     Without JS it is a screen of its own on Ink with all three lines, and
+     the scenes follow one screen further down (--hero). */
+  .stage--hero {
+    --hero: 1;
+  }
+  :global(html.stage-hero-off) .stage--hero {
+    --hero: 0;
+  }
+  .stage-hero {
+    position: relative;
+    height: calc(100svh - var(--nav-h, 4.5rem));
+    display: flex;
+    align-items: flex-end;
+    padding: 0 var(--gutter-wide) var(--foot);
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  :global(html.stage-hero-off) .stage-hero {
+    display: none;
+  }
+  .stage-hero-film {
+    position: absolute;
+    inset: 0;
+  }
+  .stage-hero-words {
+    position: relative;
+    display: grid;
+    gap: var(--space-4);
+    max-width: 52rem;
+    transition: opacity 0.7s ease;
+  }
+  .stage-hero-line {
+    max-width: 30ch;
+  }
+  .stage-hero-scroll {
+    display: none;
+    margin: 0;
+    font: var(--text-small);
+    font-weight: 600;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+  }
+  /* The script is on its way: no flash of all three. If it never comes, they
+     are there after a moment (the same rule as the opening's stage-wait). */
+  :global(html.stage-hero-on:not(.stage-js)) .stage-hero-words {
+    animation: stage-wait 0.01s linear 3s both;
+  }
+  /* With JS it lies over the first scene, which runs underneath. */
+  :global(html.stage-js) .stage-hero {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    height: auto;
+    padding-block-end: calc(var(--foot) + 100lvh - 100svh);
+    background: none;
+  }
+  :global(html.stage-js) .stage-hero-line {
+    grid-area: 1 / 1;
+    align-self: end;
+    opacity: 0;
+    transform: translate3d(0, 0.6em, 0);
+  }
+  /* Only once the lines have begun: nothing fades as the script takes over. */
+  :global(html.stage-hero-said) .stage-hero-line {
+    transition:
+      opacity 0.4s ease,
+      transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  :global(html.stage-js) .stage-hero-line:global(.is-on) {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0.42s;
+  }
+  :global(html.stage-js) .stage-hero-line:global(.was-on) {
+    transform: translate3d(0, -0.6em, 0);
+  }
+  :global(html.stage-js) .stage-hero-scroll {
+    display: block;
+    grid-row: 2;
+    opacity: 0;
+    transition: opacity 0.6s ease 0.6s;
+  }
+  :global(html.stage-hero-last) .stage-hero-scroll {
+    opacity: 1;
+  }
+  :global(html.stage-opening) .stage-hero-words {
+    opacity: 0;
+  }
+  /* A shot: one of the scenes' own posters, under the same Ink. */
+  :global(.stage-hero-shot) {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    visibility: hidden;
+  }
+  :global(.stage-hero-shot.is-on) {
+    visibility: visible;
+  }
+  :global(.stage-hero-photo) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  :global(.stage-hero-shot.is-on .stage-hero-photo) {
+    animation: stage-hero-push 1.3s linear both;
+  }
+  :global(.stage-hero-scrim) {
+    position: absolute;
+    inset: 0;
+    background: var(--film-scrim);
+  }
+  @keyframes stage-hero-push {
+    from {
+      transform: scale(1.03);
+    }
+    to {
+      transform: scale(1.1);
+    }
+  }
+  /* While it is on, the first scene's words wait below; the index says no
+     scene is on yet, and the counter does not count. */
+  :global(html.stage-js) .stage--hero :is(.stage-index, .stage-hint) {
+    z-index: 4;
+  }
+  :global(html.stage-js:is(.stage-hero-on, .stage-hero-leaving)) .stage-caps {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+  }
+  :global(html.stage-js.stage-hero-leaving) .stage-caps {
+    transition:
+      opacity 0.6s ease 0.25s,
+      transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s;
+  }
+  :global(html.stage-js.stage-hero-on) .stage-caps {
+    transition: none;
+    visibility: hidden;
+    opacity: 0;
+    transform: translate3d(0, 12svh, 0);
+  }
+  :global(html.stage-js.stage-hero-on) :is(.stage-count, .stage-hint) {
+    opacity: 0;
+  }
+  :global(html.stage-js.stage-hero-on) .stage-index button[aria-current='true'] {
+    color: var(--color-paper-60);
+  }
+  :global(html.stage-js.stage-hero-on) .stage-index button span::after {
+    transform: scaleX(0);
+  }
+  :global(html.stage-hero-leaving) .stage-index button span::after {
+    transition: transform 0.6s ease;
+  }
+  /* Leaving: the shot fades into the scene under it, the words go up. */
+  :global(html.stage-hero-leaving) .stage-hero {
+    pointer-events: none;
+  }
+  :global(html.stage-hero-leaving) .stage-hero-film {
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+  :global(html.stage-hero-leaving) .stage-hero-words {
+    opacity: 0;
+    transform: translate3d(0, -14svh, 0);
+    transition:
+      opacity 0.4s ease,
+      transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  @media (max-width: 760px) {
+    .stage-hero {
+      padding-inline: var(--gutter);
+    }
+  }
+  /* A narrow phone: the longest line in three rows, not four. Forta at the
+     reading size, as the nav has it (typography.css); all three the same. */
+  @media (max-width: 480px) {
+    .stage-hero-line {
+      font-size: var(--font-size-body);
+      line-height: 1.2;
     }
   }
 

@@ -18,6 +18,7 @@
   tab opens from Ink through the mark.
 */
 import { stageExtras } from './stage-extras';
+import { heroOn, stageHero } from './stage-hero';
 import { stageHint, stageHintSeen } from './stage-hint';
 import { stageHold } from './stage-hold';
 import { sayName } from './stage-names';
@@ -466,6 +467,8 @@ else if (stage) {
     }, 320);
   };
   const address = (at: number) => {
+    // Under the hero the address is still the front door's.
+    if (heroOn()) return;
     const link = caps[at % real].querySelector<HTMLAnchorElement>('[data-stage-link]');
     if (link && !saveData) void warm(link.href)?.catch(() => {});
     const id = ids[at % real];
@@ -665,5 +668,7 @@ else if (stage) {
   if (gl) stageHint(stage);
 
   render();
+  // The round's listeners first: a hand on the hero is a hand all the same.
   stageExtras(stage);
+  stageHero(stage, ids);
 }

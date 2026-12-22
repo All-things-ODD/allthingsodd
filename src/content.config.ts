@@ -483,6 +483,9 @@ const pages = defineCollection({
         stage: z
           .object({
             line: z.string(),
+            // What ODD is, before the first scene: three lines shown one at a
+            // time, the third stays (ScrollStage.astro, stage-hero.ts).
+            hero: z.object({ lines: z.array(z.string()).length(3), scroll: z.string() }).optional(),
             panels: z.record(
               z.string(),
               z.object({ eyebrow: z.string(), statement: z.string(), cta: z.string() }),

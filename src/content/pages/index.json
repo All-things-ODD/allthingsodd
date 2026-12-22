@@ -3,6 +3,14 @@
   "stageHint": "Hold the picture to see what's next.",
   "stage": {
     "line": "Everything here exists for one reason: creative expertise deserves a bigger job.",
+    "hero": {
+      "lines": [
+        "ODD brings creative expertise closer to business and society.",
+        "We make events, spaces and projects.",
+        "We work with the people who make things and the organisations that need them."
+      ],
+      "scroll": "Scroll"
+    },
     "panels": {
       "oddfest": {
         "eyebrow": "Helsinki’s creative week · 19–25 April 2027",

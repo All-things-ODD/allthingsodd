@@ -22,6 +22,7 @@ import { filmFile } from './film-file';
 import { framesOf, playFilm } from './film-frames';
 import { keepMoving } from './film-watch';
 import { stageExtras } from './stage-extras';
+import { heroOn, stageHero } from './stage-hero';
 import { stageHint, stageHintSeen } from './stage-hint';
 import { stageHold } from './stage-hold';
 import { beat, lightAt } from './stage-story';
@@ -362,6 +363,8 @@ export function touchStage(stage: HTMLElement) {
     drive();
     const link = caps[goal].querySelector<HTMLAnchorElement>('[data-stage-link]');
     if (link && !saveData) void warm(link.href)?.catch(() => {});
+    // Under the hero the address is still the front door's.
+    if (heroOn()) return;
     if (location.hash !== `#${ids[goal]}`) history.replaceState(history.state, '', `#${ids[goal]}`);
   };
 
@@ -573,7 +576,9 @@ export function touchStage(stage: HTMLElement) {
   if (moving()) stageHint(stage);
   draw();
   if (first && moving()) open(stage);
+  // The round's listeners first: a hand on the hero is a hand all the same.
   stageExtras(stage);
+  stageHero(stage, ids);
   // Not in the way of the first picture.
   setTimeout(() => !frame && !finger && arrive(), 1200);
 }
