@@ -1397,6 +1397,9 @@ const pages = defineCollection({
           // `{n}` is the number of days to the deadline.
           dayLeft: z.string(),
           daysLeft: z.string(),
+          closed: z.string(),
+          closedShort: z.string(),
+          closedLinkLabel: z.string(),
           // The pill on iPhones that asks to use the tilt sensor; it appears only there.
           tilt: z.string(),
           // Under Reduce Motion the page holds still: the note says so, the

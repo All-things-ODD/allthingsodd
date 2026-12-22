@@ -408,16 +408,19 @@ if (left) {
     const days = Math.ceil(remaining / 86_400_000);
     if (remaining <= 0) {
       left!.hidden = true;
+      const closed = left!.dataset.closed ?? '';
+      const closedShort = left!.dataset.closedShort ?? closed;
+      const closedLinkLabel = left!.dataset.closedLinkLabel ?? closed;
       const label = document.querySelector('[data-sod-deadline-label]');
-      if (label) label.textContent = 'Applications closed';
+      if (label) label.textContent = closed;
       const line = document.querySelector('[data-sod-deadline-cta]');
-      if (line) line.textContent = 'Applications closed';
+      if (line) line.textContent = closed;
       for (const link of document.querySelectorAll<HTMLElement>('[data-apply-from]')) {
         const label = link.querySelector<HTMLElement>('[data-t]') ?? link;
-        const text = link.dataset.applyFrom === 'header' ? 'Closed' : 'Applications closed';
+        const text = link.dataset.applyFrom === 'header' ? closedShort : closed;
         label.textContent = text;
         if (label.hasAttribute('data-t')) label.dataset.t = text;
-        link.setAttribute('aria-label', 'Applications closed — view application');
+        link.setAttribute('aria-label', closedLinkLabel);
       }
       return;
     }

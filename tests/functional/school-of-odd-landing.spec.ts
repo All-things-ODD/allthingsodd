@@ -1,5 +1,6 @@
 import { test, expect } from '../base';
 import { suppressInterruptions } from '../mobile/helpers';
+import { page as content } from '../content';
 
 test('programme overview reveals three weekly assignments per phase', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -47,13 +48,14 @@ test('application deadline is displayed as closed at midnight Helsinki time whil
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await suppressInterruptions(page);
   await page.goto('/school-of-odd/');
-  await expect(page.locator('[data-sod-deadline-label]')).toHaveText('Applications closed');
-  await expect(page.locator('[data-sod-deadline-cta]')).toHaveText('Applications closed');
+  const hud = content('school-of-odd').hud;
+  await expect(page.locator('[data-sod-deadline-label]')).toHaveText(hud.closed);
+  await expect(page.locator('[data-sod-deadline-cta]')).toHaveText(hud.closed);
   await expect(page.locator('[data-sod-left]')).toBeHidden();
   const links = page.locator('[data-apply-from]');
   await expect(links).toHaveCount(4);
   for (const link of await links.all()) {
     await expect(link).toHaveAttribute('href', '/school-of-odd/apply/');
-    await expect(link).toHaveAttribute('aria-label', 'Applications closed — view application');
+    await expect(link).toHaveAttribute('aria-label', hud.closedLinkLabel);
   }
 });
