@@ -36,11 +36,11 @@ const prepare = (a: HTMLAnchorElement): Picture => {
   img.src = (tall && a.dataset.posterMobile) || a.dataset.poster!;
   box.append(img);
   let film: HTMLVideoElement | null = null;
-  if (a.dataset.film) {
+  if (a.dataset.stageFilm) {
     film = document.createElement('video');
     film.muted = film.loop = film.playsInline = true;
-    film.dataset.src = a.dataset.film;
-    film.src = filmFile((tall && a.dataset.filmMobile) || a.dataset.film);
+    film.dataset.src = a.dataset.stageFilm;
+    film.src = filmFile((tall && a.dataset.stageFilmMobile) || a.dataset.stageFilm);
     film.preload = 'auto';
     const v = film;
     v.addEventListener('timeupdate', () => v.currentTime > 0 && v.classList.add('is-playing'));

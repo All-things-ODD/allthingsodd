@@ -27,8 +27,9 @@ const links = await Promise.all(
       'data-poster-mobile': p.posterMobile
         ? (await getImage({ src: p.posterMobile, width: Math.min(1000, p.posterMobile.width) })).src
         : undefined,
-      'data-film': p.video,
-      'data-film-mobile': p.videoMobile,
+      // Not `data-film`: film-player.ts opens any link with that in the dialog.
+      'data-stage-film': p.video,
+      'data-stage-film-mobile': p.videoMobile,
     },
   })),
 );
@@ -137,7 +138,9 @@ const links = await Promise.all(
   :global(.stage-jump) {
     position: fixed;
     inset: 0;
-    z-index: 60;
+    /* Over the page and what floats on it (ODDfest's bar at the foot, 150);
+       under the menu (200) and the cookie question (300). */
+    z-index: 160;
     background: var(--swatch-ink);
   }
   :global(.stage-jump > :is(img, video)) {
@@ -155,5 +158,14 @@ const links = await Promise.all(
   }
   :global(.stage-jump > video.is-playing) {
     opacity: 1;
+  }
+  /* The Ink comes on as it opens: the page it becomes stands under the same
+     one (--film-scrim), so the picture does not darken at the change. */
+  :global(.stage-jump::after) {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--film-scrim);
+    opacity: var(--t, 0);
   }
 </style>

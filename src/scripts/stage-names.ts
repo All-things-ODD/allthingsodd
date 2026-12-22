@@ -24,12 +24,16 @@ const place = (name: HTMLElement) => {
   name.toggleAttribute('data-one-line', at[0].y === at[2].y);
 };
 
-export function sayName(caps: HTMLElement[], isOn: (i: number) => boolean) {
+/**
+ * `there`: the name has been on screen all along (the page was put in place of
+ * the one before it, soft-nav.ts), so it does not arrive a second time.
+ */
+export function sayName(caps: HTMLElement[], isOn: (i: number) => boolean, there = false) {
   fullStops(caps.flatMap((c) => [...c.querySelectorAll<HTMLElement>('.stage-statement')]));
   caps.forEach((cap, i) => {
     const name = cap.querySelector<HTMLElement>('[data-stage-logo]');
     if (!name) return;
-    const on = isOn(i);
+    const on = isOn(i) && !there;
     if (on && !name.classList.contains('is-said')) place(name);
     name.classList.toggle('is-said', on);
   });

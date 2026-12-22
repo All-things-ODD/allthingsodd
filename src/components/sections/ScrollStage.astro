@@ -35,6 +35,10 @@ const shown = loop ? [...panels, panels[0]] : panels;
 // First visit in this tab: the opening runs (scroll-stage.ts), so the films
 // wait under Ink instead of flashing before it. If the script never comes, the
 // stage-wait animation shows them anyway.
+// /#oddspace, before the script has run: the stack stands on that panel and
+// not on the first one. On a phone the first one showed for a moment whenever
+// you came back from another's page.
+const placeScript = `(function(){try{var c=location.hash&&document.getElementById('stage-'+location.hash.slice(1));if(c&&!document.documentElement.classList.contains('stage-js'))scrollTo({top:c.getBoundingClientRect().top+scrollY,behavior:'instant'})}catch(e){}})();`;
 const introScript = `(function(){try{if(location.hash||sessionStorage.getItem('odd-stage-seen')||matchMedia('(prefers-reduced-motion: reduce)').matches||!window.WebGL2RenderingContext)return;document.documentElement.classList.add('stage-intro')}catch(e){}})();`;
 // Photographs that take turns on a panel without a film (stage-gl.ts).
 const sized = async (images: StagePanel['reel'], width: number) =>
@@ -178,6 +182,7 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
     }
   </div>
 </section>
+<script is:inline set:html={placeScript} />
 
 <script src="../../scripts/scroll-stage.ts"></script>
 
@@ -597,12 +602,18 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
   .stage-scrim--gl {
     display: none;
   }
-  :global(html.stage-gl) .stage-canvas {
+  /* Laid out before it is shown: its first picture is then drawn at its real
+     size. Drawn for a canvas without one, the first frame was black. */
+  :global(html.stage-js) .stage-canvas {
     position: absolute;
     inset: 0;
     display: block;
     width: 100%;
     height: 100%;
+    visibility: hidden;
+  }
+  :global(html.stage-gl) .stage-canvas {
+    visibility: visible;
   }
   :global(html.stage-gl) .stage-scrim--gl {
     display: block;

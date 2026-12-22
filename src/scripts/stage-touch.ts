@@ -28,6 +28,7 @@ import { beat, lightAt } from './stage-story';
 import { sayName } from './stage-names';
 import { markAt, markClip } from './stage-mark';
 import { LEAVE_MS, handOffPicture, nameLeft, plainClick, takeHandOff } from './stage-leave';
+import { scope } from './page-scope';
 
 const REST = 260; // a finger that stays this long without moving holds the film, ms
 const HOLD = 2800; // a photograph's turn, ms
@@ -134,6 +135,8 @@ export function touchStage(stage: HTMLElement) {
   let goal = p;
   let current = -1;
   let pair = '';
+  // Put in place of a page (soft-nav.ts): the name on it has been read already.
+  let there = !!scope?.soft;
   // Held, the mark opens above the finger: a window into the next world.
   const eye = { x: 0, y: 0, toX: 0, toY: 0, k: 0 };
 
@@ -203,7 +206,8 @@ export function touchStage(stage: HTMLElement) {
     });
     if (count)
       count.textContent = `${String(active + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
-    sayName(caps, (i) => i === active);
+    sayName(caps, (i) => i === active, there);
+    there = false;
     drive();
   };
 

@@ -323,6 +323,23 @@ select:focus-visible {
   }
 }
 
+/* A page put in place of another without a new document (soft-nav.ts), with
+   no picture to carry over: the whole screen fades from one to the other. The
+   heroes' own names above are for a new document and stay out of this one. */
+html.soft-change * {
+  view-transition-name: none !important;
+}
+html.soft-change [data-soft-name] {
+  view-transition-name: soft-name !important;
+}
+html.soft-change::view-transition-group(soft-name),
+html.soft-change::view-transition-old(soft-name),
+html.soft-change::view-transition-new(soft-name),
+html.soft-change::view-transition-old(root),
+html.soft-change::view-transition-new(root) {
+  animation-duration: 0.4s;
+}
+
 /* concept/scroll-home (2026-12-21): the homepage has no site nav, only the
    Menu pill in the top corner (Layout.astro `menu`). Under the open menu. */
 /* In the very place the pages' own Menu has (Nav.astro's row: 0.9rem from the

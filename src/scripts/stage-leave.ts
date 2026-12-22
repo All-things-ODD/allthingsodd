@@ -73,14 +73,16 @@ let from: { top: number; at: number } | null = null;
 export const nameLeft = (name: Element | null | undefined) => {
   from = name ? { top: name.getBoundingClientRect().top, at: performance.now() } : null;
 };
+/** False when no name was on screen before this one: it is new here. */
 export function nameArrives(name: HTMLElement | null | undefined) {
   const was = from;
   from = null;
-  if (!name || !was || performance.now() - was.at > 6000) return;
+  if (!name || !was || performance.now() - was.at > 6000) return false;
   const by = was.top - name.getBoundingClientRect().top;
-  if (Math.abs(by) < 2 || Math.abs(by) > innerHeight) return;
+  if (Math.abs(by) < 2 || Math.abs(by) > innerHeight) return true;
   name.animate([{ translate: `0 ${by}px` }, { translate: '0 0' }], {
     duration: 700,
     easing: 'cubic-bezier(0.6, 0, 0.1, 1)',
   });
+  return true;
 }

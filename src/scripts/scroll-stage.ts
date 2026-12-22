@@ -30,6 +30,7 @@ import { wheelPush } from './wheel-push';
 import { TOUCH, setVar } from './screen';
 import { touchStage } from './stage-touch';
 import { createStageGL, drawable, frameOf, type Shot } from './stage-gl';
+import { scope } from './page-scope';
 
 const stage = document.querySelector<HTMLElement>('[data-stage]');
 
@@ -97,6 +98,8 @@ else if (stage) {
     (l) => JSON.parse(l.dataset.reelWide ?? l.dataset.reel ?? '[]') as string[],
   );
   const reelImages: HTMLImageElement[][] = reels.map(() => []);
+  // When each panel's photographs began to take turns, on the reel's clock.
+  const reelFrom: (number | undefined)[] = reels.map(() => undefined);
   const loadReel = (i: number) => {
     if (reelImages[i].length || !reels[i].length || saveData) return;
     reelImages[i] = reels[i].map((url) => {
@@ -109,6 +112,8 @@ else if (stage) {
   };
   /** The photograph on screen now, as its place in the reel. */
   const reelAt = (now: number, len: number) => {
+    // Before the first turn: the first photograph, as if it had just come.
+    if (now < 0) return { from: 0, to: 1 % len, mix: 0, age: now / HOLD };
     const k = now / HOLD;
     const mix = clamp((k % 1) * (HOLD / FADE) - (HOLD / FADE - 1), 0, 1);
     return { from: Math.floor(k) % len, to: (Math.floor(k) + 1) % len, mix, age: k % 1 };
@@ -140,7 +145,10 @@ else if (stage) {
       return { from: film, to: film, mix: 0, fromZoom: near(), toZoom: near() };
     const photos = reelImages[i];
     if (photos.length > 1 && photos.every(drawable)) {
-      const at = reelAt(now, photos.length);
+      // The first of them is the poster the panel has stood on until now, and
+      // it starts as close as the poster was: their arrival cannot be seen.
+      reelFrom[i] ??= now + FADE;
+      const at = reelAt(now - reelFrom[i]!, photos.length);
       const fade = FADE / HOLD;
       return {
         from: photos[at.from],
@@ -232,6 +240,8 @@ else if (stage) {
   // ---- frame
   let current = -1;
   let ticking = false;
+  // Put in place of a page (soft-nav.ts): the name on it has been read already.
+  let there = !!scope?.soft;
 
   const render = () => {
     ticking = false;
@@ -293,7 +303,8 @@ else if (stage) {
         if (i === active) c.removeAttribute('inert');
         else c.setAttribute('inert', '');
       });
-      sayName(caps, (i) => (loop && i === n - 1 ? 0 : i) === shownActive);
+      sayName(caps, (i) => (loop && i === n - 1 ? 0 : i) === shownActive, there);
+      there = false;
       if (count)
         count.textContent = `${String(shownActive + 1).padStart(2, '0')} / ${String(real).padStart(2, '0')}`;
       if (filmsAllowed()) [active, active + 1].forEach(load);

@@ -14,7 +14,7 @@
 import { hasConsent } from './consent';
 import { framesOf } from './film-frames';
 import { scope } from './page-scope';
-import { nameArrives } from './stage-leave';
+import { nameArrives, nameLeft } from './stage-leave';
 
 const SCHOOL = '/school-of-odd/';
 const PAGES = ['/', '/oddfest/', '/oddference/', SCHOOL, '/oddspace/', '/work-with-odd/'];
@@ -31,6 +31,13 @@ const wasSchool = () => slash(here) === SCHOOL;
 let here = location.pathname;
 let place = 0;
 let runs = 0;
+/**
+ * A module address runs once per document, so a page's scripts get a new one
+ * each time the page is put in: the page's number and which time this is.
+ * Known before the page is opened, so the files can be fetched under it ahead.
+ */
+const turns = new Map<string, number>();
+const turn = (key: string) => `${PAGES.indexOf(key)}.${(turns.get(key) ?? 0) + 1}`;
 let schoolSeen = wasSchool();
 let busy = false;
 
@@ -58,13 +65,36 @@ const known = (like: Element) =>
       : l.getAttribute('href') === like.getAttribute('href'),
   );
 
+/**
+ * The page's scripts, fetched under the address they will run from (revive):
+ * they start at the change and not a round trip after it, when the homepage
+ * stood for a second without its script and a page's name came in late.
+ */
+const ahead = (key: string, { doc }: Page) =>
+  doc.querySelectorAll<HTMLScriptElement>('script[src]').forEach((s) => {
+    const src = s.getAttribute('src')!;
+    const href = s.closest('body') ? `${src}?p=${turn(key)}` : src;
+    if ([...document.head.querySelectorAll('link')].some((l) => l.getAttribute('href') === href))
+      return;
+    const link = document.createElement('link');
+    const module = s.getAttribute('type') === 'module';
+    link.rel = module ? 'modulepreload' : 'preload';
+    if (!module) link.as = 'script';
+    link.href = href;
+    document.head.append(link);
+  });
+
 /** Fetches a page and its styles and scripts, once. Costs nothing on screen. */
 export function warm(href: string): Promise<Page> | null {
   const url = new URL(href, location.href);
   if (!can(url)) return null;
   const key = slash(url.pathname);
   let page = fetched.get(key);
-  if (page) return page;
+  if (page) {
+    // Opened once already: its scripts have a new address since.
+    page.then((p) => ahead(key, p)).catch(() => {});
+    return page;
+  }
   page = (async () => {
     const res = await fetch(key, { credentials: 'same-origin' });
     if (!res.ok) throw new Error(`${key} ${res.status}`);
@@ -90,14 +120,7 @@ export function warm(href: string): Promise<Page> | null {
         );
       return made;
     });
-    doc.querySelectorAll('script[src]').forEach((s) => {
-      const link = document.createElement('link');
-      const module = s.getAttribute('type') === 'module';
-      link.rel = module ? 'modulepreload' : 'preload';
-      if (!module) link.as = 'script';
-      link.href = s.getAttribute('src')!;
-      document.head.append(link);
-    });
+    ahead(key, { doc, sheets });
     await Promise.all(loaded);
     return { doc, sheets };
   })();
@@ -107,19 +130,45 @@ export function warm(href: string): Promise<Page> | null {
 }
 
 /** A parsed script does not run; a new one with the same content does. */
-const revive = (old: HTMLScriptElement, fresh: boolean) => {
+const revive = (old: HTMLScriptElement, fresh = '') => {
   const s = document.createElement('script');
   for (const { name, value } of old.attributes) s.setAttribute(name, value);
-  // A module address runs once per document, so each page gets its own.
-  if (old.src && fresh) s.src = `${old.getAttribute('src')}?p=${runs}`;
+  if (old.src && fresh) s.src = `${old.getAttribute('src')}?p=${fresh}`;
   s.async = false;
   s.textContent = old.textContent;
   return s;
 };
 const runnable = (s: HTMLScriptElement) => !s.type || s.type === 'module';
 
-async function swap(url: URL, page: Page, back: number | null) {
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** Data Saver: nothing is fetched before it is asked for. */
+const lean =
+  (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+
+/** The name standing on the picture: a page's hero's, or the homepage panel's. */
+const nameOn = (body: HTMLElement) =>
+  body.classList.contains('past-film')
+    ? null
+    : ([...body.querySelectorAll<HTMLElement>('[data-stage-logo]')].find((n) => {
+        const r = n.getBoundingClientRect();
+        return (
+          r.height > 0 &&
+          r.bottom > 0 &&
+          r.top < innerHeight &&
+          getComputedStyle(n).visibility !== 'hidden'
+        );
+      }) ?? null);
+
+async function swap(url: URL, page: Page, back: number | null, shown?: () => Promise<unknown>) {
   const root = document.documentElement;
+  const left = location.origin + slash(here);
+  // Where the name stands now: on the next page it sets off from there
+  // (stage-leave.ts), whichever way the change goes. Not from under the menu
+  // or a picture that has opened over it: nobody saw it there.
+  const covered =
+    document.body.classList.contains('menu-open') ||
+    !!document.body.querySelector(':scope > .stage-jump');
+  if (!calm()) nameLeft(covered ? null : nameOn(document.body));
   const doc = page.doc.cloneNode(true) as Document;
   // Every film that has started, the one on top first.
   const films = [...document.querySelectorAll('video')].filter((v) => v.currentTime > 0).reverse();
@@ -137,7 +186,7 @@ async function swap(url: URL, page: Page, back: number | null) {
   const files = headScripts.filter((s) => s.src);
   for (const old of files)
     await new Promise((resolve, reject) => {
-      const s = revive(old, false);
+      const s = revive(old);
       s.onload = resolve;
       s.onerror = reject;
       document.head.append(s);
@@ -149,7 +198,7 @@ async function swap(url: URL, page: Page, back: number | null) {
   headScripts
     .filter((s) => !s.src)
     .forEach((old) => {
-      const s = revive(old, false);
+      const s = revive(old);
       document.head.append(s);
       s.remove();
     });
@@ -165,6 +214,15 @@ async function swap(url: URL, page: Page, back: number | null) {
   const body = document.adoptNode(doc.body);
   const scripts = [...body.querySelectorAll('script')].filter(runnable);
   root.append(body);
+  // The drawn pointer stays under the hand; cursor.ts has it again at the
+  // next move. Without this the browser's own arrow stood in for it.
+  const pointer = old.querySelector<HTMLElement>(':scope > .cursor');
+  const next = body.querySelector<HTMLElement>(':scope > .cursor');
+  if (pointer && next) {
+    next.className = pointer.className;
+    next.style.transform = pointer.style.transform;
+    body.classList.toggle('cursor-ready', old.classList.contains('cursor-ready'));
+  }
   // The film moves over while both pages are in the document, so it plays on.
   const slots = [...body.querySelectorAll<HTMLVideoElement>('video[data-src]')];
   for (const film of films) {
@@ -226,13 +284,45 @@ async function swap(url: URL, page: Page, back: number | null) {
   here = url.pathname;
   if (wasSchool()) schoolSeen = true;
   scrollTo({ top: back ?? 0, behavior: 'instant' });
-  // The name rises from where it stood to its place on this page now, not
-  // when the page's own script has arrived: on a slow line that was a second
-  // later, and it jumped there and back first.
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
-    nameArrives(body.querySelector<HTMLElement>('.roll-hold .say'));
   scope!.enter();
-  scripts.forEach((s) => s.replaceWith(revive(s, true)));
+  // The inline ones run here and now: the picture handed over
+  // (stage-handoff.ts), the homepage panel the address names (ScrollStage).
+  const key = slash(here);
+  const fresh = turn(key);
+  turns.set(key, (turns.get(key) ?? 0) + 1);
+  scripts.filter((s) => !s.src).forEach((s) => s.replaceWith(revive(s, fresh)));
+  // The files wait until the page has been drawn, or until the two pages have
+  // faded into each other: setting the homepage up takes the browser a third
+  // of a second, and taken at once it held the change itself back that long.
+  const rest = () =>
+    scripts.forEach((s) => s.src && s.isConnected && s.replaceWith(revive(s, fresh)));
+  if (shown) shown().then(rest, rest);
+  else requestAnimationFrame(() => requestAnimationFrame(rest));
+  // The name goes from where it stood to its place on this page now, not when
+  // the page's own script has arrived: on a slow line that was a second later,
+  // and it jumped there and back first.
+  if (!calm()) {
+    const name = nameOn(body);
+    // New here, over a picture that came along: it comes in before the words.
+    if (!nameArrives(name) && root.classList.contains('from-stage'))
+      name?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease' });
+    // So does Menu, where the picture had opened over it (stage-jump.ts).
+    if (covered)
+      body
+        .querySelector('#menuToggle')
+        ?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease' });
+    // The homepage's words follow it in, as a page's do (one-edge.css).
+    const cap = name?.closest('[data-cap]');
+    if (cap)
+      for (const el of cap.children)
+        if (el !== name)
+          el.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: 450,
+            delay: 350,
+            easing: 'ease',
+            fill: 'backwards',
+          });
+  }
   // The homepage is nothing without its script: if it has not started, load anew.
   if (slash(here) === '/')
     setTimeout(() => root.classList.contains('stage-js') || scope!.again(), 6000);
@@ -248,6 +338,67 @@ async function swap(url: URL, page: Page, back: number | null) {
     main.focus({ preventScroll: true });
   }
   if (hasConsent('marketing')) window.fbq?.('track', 'PageView');
+  // Back is the likeliest way on from here: the page just left is fetched
+  // while this one is read, so going back does not wait for the line.
+  if (!lean) setTimeout(() => void warm(left)?.catch(() => {}), 1200);
+}
+
+const seen = (el: Element) => {
+  const r = el.getBoundingClientRect();
+  return r.width > 0 && r.bottom > 0 && r.top < innerHeight;
+};
+/** One panel of a homepage's stage, by its place in the row. */
+const layer = (stage: Element, at: number) => [
+  ...(stage.querySelectorAll('[data-layer]')[at]?.querySelectorAll('video') ?? []),
+];
+
+/** True when nothing of this page's picture goes along to the next. */
+const parts = (url: URL, { doc }: Page) => {
+  try {
+    const h = JSON.parse(sessionStorage.getItem('odd-stage-handoff') ?? 'null');
+    if (h && Date.now() - h.at < 15000) return false;
+  } catch {
+    /* no storage: nothing was handed over */
+  }
+  // The films on screen here: on the homepage, the panel whose name is up.
+  const stage = document.querySelector('[data-stage]');
+  const cap = stage && nameOn(document.body)?.closest('[data-cap]');
+  const now = stage
+    ? layer(stage, cap ? [...stage.querySelectorAll('[data-cap]')].indexOf(cap) : -1)
+    : [...document.querySelectorAll('video')].filter(seen);
+  // The films the next page opens on: on the homepage, the panel the address names.
+  const next = doc.querySelector<HTMLElement>('[data-stage]');
+  const then = next
+    ? layer(next, Math.max(0, (next.dataset.ids ?? '').split(' ').indexOf(url.hash.slice(1))))
+    : [...doc.querySelectorAll('video')];
+  return !now.some((v) => v.currentTime > 0 && then.some((s) => s.dataset.src === v.dataset.src));
+};
+
+/**
+ * Puts the page in. Where no film and no still carries over, the two pages
+ * fade into each other instead of cutting (global.css `soft-change`).
+ */
+async function change(url: URL, page: Page, back: number | null) {
+  if (calm() || !document.startViewTransition || !parts(url, page)) return swap(url, page, back);
+  const root = document.documentElement;
+  // The name is one thing that moves across, not one fading out as another
+  // fades in a little further down.
+  const name = () => nameOn(document.body)?.setAttribute('data-soft-name', '');
+  root.classList.add('soft-change');
+  name();
+  const fade = document.startViewTransition(async () => {
+    await swap(url, page, back, () => fade.finished);
+    // swap() gives <html> the new page's classes.
+    root.classList.add('soft-change');
+    name();
+  });
+  const done = () => {
+    root.classList.remove('soft-change');
+    document.querySelector('[data-soft-name]')?.removeAttribute('data-soft-name');
+  };
+  fade.ready.catch(() => {});
+  fade.finished.then(done, done);
+  await fade.updateCallbackDone;
 }
 
 /** Goes there: without a new document if it can be done, with one if not. */
@@ -270,7 +421,7 @@ export async function go(href: string) {
     history.replaceState({ ...history.state, odd: place }, '');
     place = Math.max(place, ...scrolls.keys()) + 1;
     history.pushState({ odd: place }, '', url.href);
-    await swap(url, page, null);
+    await change(url, page, null);
   } catch {
     location.href = url.href;
     if (location.pathname === url.pathname) location.reload();
@@ -289,7 +440,7 @@ if (scope) {
     try {
       scrolls.set(place, scrollY);
       place = (e.state as { odd?: number } | null)?.odd ?? 0;
-      await swap(url, await page, scrolls.get(place) ?? 0);
+      await change(url, await page, scrolls.get(place) ?? 0);
     } catch {
       location.reload();
     } finally {
