@@ -226,9 +226,11 @@ const categories = togglableCategories(buildDeclaration(GA_MEASUREMENT_ID, META_
       transform 0.3s var(--ease-out-expo);
   }
   /* On the homepage's wide stage the words stand bottom left and the index
-     bottom right: the question waits under Menu instead, off both. */
+     bottom right: the question waits under Menu instead, off both. The pages
+     that open in the same composition keep it there, so it does not jump. */
   @media (min-width: 900px) {
-    :global(body:has(.stage)) .consent-banner {
+    :global(body:has(.stage)) .consent-banner,
+    :global(body.film-top:has(.roll-hold)) .consent-banner {
       left: auto;
       right: var(--gutter-wide);
       bottom: auto;

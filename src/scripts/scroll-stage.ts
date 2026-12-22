@@ -518,7 +518,11 @@ else if (stage) {
             : reelImages[src(i)].indexOf(photo as HTMLImageElement),
           shot.mix > 0.5 ? shot.toZoom : shot.fromZoom,
         );
-      } else if (film) handOffPicture(film);
+      } else if (film) {
+        // A film that has not started yet: the poster it still stands on.
+        const poster = layers[src(i)].querySelector<HTMLImageElement>('.stage-poster');
+        handOffPicture(film.classList.contains('is-playing') || !poster ? film : poster);
+      }
       nameLeft(logo);
       void goTo(link.href);
     };

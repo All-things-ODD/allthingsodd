@@ -192,7 +192,11 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
       document.head.append(s);
     });
   const added = [...root.classList].filter((c) => !before.has(c));
+  // The room the cookie question takes stays through the change: its script
+  // comes back late on a slow line, and the words would stand too low, then jump.
+  const room = root.style.getPropertyValue('--consent');
   root.getAttributeNames().forEach((a) => attrs.has(a) && a !== 'class' && root.removeAttribute(a));
+  if (room) root.style.setProperty('--consent', room);
   root.setAttribute('lang', doc.documentElement.lang);
   root.className = added.join(' ');
   headScripts

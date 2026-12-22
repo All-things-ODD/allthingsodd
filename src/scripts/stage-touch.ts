@@ -296,6 +296,8 @@ export function touchStage(stage: HTMLElement) {
   setInterval(() => {
     const set = photos[current];
     if (!set || set.length < 2 || !resting() || document.hidden || !moving()) return;
+    // The photograph handed to the page stays up while the page is fetched.
+    if (root.classList.contains('is-leaving')) return;
     const was = turn[current];
     let next = was;
     do next = (next + 1) % set.length;
@@ -533,7 +535,13 @@ export function touchStage(stage: HTMLElement) {
       () => {
         const film = films[i];
         if (film && (framesOf(film) || film.classList.contains('is-playing'))) handOffPicture(film);
-        else if (!film) {
+        else if (film) {
+          // A film that has not started yet: the poster it still stands on.
+          const poster = film
+            .closest('[data-layer]')
+            ?.querySelector<HTMLImageElement>('.stage-poster');
+          if (poster) handOffPicture(poster);
+        } else {
           const photo = photos[i][turn[i]];
           const zoom = new DOMMatrix(getComputedStyle(photo).transform).a;
           handOffPicture(photo, turn[i], zoom);
