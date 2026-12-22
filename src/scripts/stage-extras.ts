@@ -125,11 +125,7 @@ export function stageExtras(stage: HTMLElement) {
     const cap = stage.querySelector<HTMLElement>(`#stage-${ids[i]}`);
     if (cap?.querySelector('.stage-figures')) count(cap);
   });
-  // Opened straight on the scene with the numbers; under the hero they wait
-  // until it has left (stage-hero.ts says when).
+  // Opened straight on the closing scene.
   const first = stage.querySelector<HTMLElement>(`#stage-${ids[at]}`);
-  const counted = () => first?.querySelector('.stage-figures') && count(first);
-  if (document.documentElement.classList.contains('stage-hero-on'))
-    stage.addEventListener('stage:hero-left', counted, { once: true });
-  else counted();
+  if (first?.querySelector('.stage-figures')) count(first);
 }
