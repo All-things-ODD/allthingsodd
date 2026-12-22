@@ -476,6 +476,8 @@ const pages = defineCollection({
     return z.discriminatedUnion('_template', [
       z.object({
         _template: z.literal('home'),
+        // concept/scroll-home: the line that says a stage picture can be held.
+        stageHint: z.string().optional(),
         seo,
         hero: z.object({ mosaicAlt: z.string() }),
         // The page's real proposition line, rendered directly under the logo

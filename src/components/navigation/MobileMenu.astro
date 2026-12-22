@@ -1,24 +1,40 @@
 ---
-// The fullscreen menu overlay. The original built this via innerHTML JS purely
-// because it was one hand-authored file; as real markup it's just another
-// component, which also means its links are indexable/accessible without JS.
+// The fullscreen menu: every world at once (concept/scroll-home, 2026-12-22,
+// Aki). MENU draws the camera back: the world you are in becomes one window of
+// five, the others stand beside it, and choosing one goes into it. Side by side
+// on a wide screen, one under another on a phone. The sixth window is Ink and
+// holds everything that is not a world.
 //
-// 2026-08-30 revision: items with `children` (currently just "Info") flatten
-// straight into their real children here instead of showing a grouped
-// "Info" heading that hides About/Media/Contact behind an extra tap — same
-// flattening Footer.astro already does for the identical reason, see its own
-// comment. Newsletter no longer has a form here either — see Footer.astro
-// (the one persistent newsletter UI) and NewsletterPopup.astro (the timed
-// exception) for where it lives instead.
+// Each window is a whole screen, laid over the one before it and slid along by
+// `transform` alone, so nothing is cut, resized or painted again on the way.
+// Pictures are fetched when the menu is likely to be opened, films only once it
+// is (scripts/worlds.ts). Real links in real markup, as before.
+//
+// Items with `children` (currently just "Info") flatten straight into their
+// children, as in Footer.astro.
 import { getEntry } from 'astro:content';
+import { getImage } from 'astro:assets';
 import Logo from '../primitives/Logo.astro';
 import SocialIcon from '../primitives/SocialIcon.astro';
 import { socialLinkLabel } from '../primitives/social-handle';
+import { stagePanels } from '../../lib/stage-panels';
 
 const site = await getEntry('site', 'global');
 if (!site) throw new Error('Missing site/global.json content entry');
-const { nav, social, footerTag, supportedBy } = site.data;
-const menuLinks = nav.flatMap((item) => item.children ?? [item]);
+const { nav, social, supportedBy } = site.data;
+const worlds = await Promise.all(
+  (await stagePanels()).map(async (p) => ({
+    ...p,
+    wide:
+      typeof p.poster === 'string'
+        ? p.poster
+        : (await getImage({ src: p.poster, width: 1920 })).src,
+    tall: p.posterMobile?.src,
+  })),
+);
+const rest = nav
+  .flatMap((item) => item.children ?? [item])
+  .filter((item) => !worlds.some((w) => w.href === item.href));
 ---
 
 <div
@@ -30,58 +46,95 @@ const menuLinks = nav.flatMap((item) => item.children ?? [item]);
   data-suppress-newsletter-popup
 >
   <div class="menu-topbar">
-    <a href="/" class="mark-ink" aria-label="ODD"><Logo /></a>
+    <a href="/" class="menu-mark" aria-label="ODD"><Logo /></a>
     <button type="button" class="menu-close" id="menuClose">Close</button>
   </div>
-  <nav class="menu-links">
+  <nav class="menu-links" data-worlds>
     {
-      menuLinks.map((item) => (
-        <a
-          href={item.href}
-          target={item.external ? '_blank' : undefined}
-          rel={item.external ? 'noreferrer' : undefined}
-        >
-          {item.label}
+      worlds.map((w) => (
+        <a class="world" href={w.href} data-world={w.id}>
+          <span class="world-pic" aria-hidden="true">
+            <img alt="" data-wide={w.wide} data-tall={w.tall} data-joined={w.reelWide && ''} />
+            {w.video && (
+              <video
+                muted
+                loop
+                playsinline
+                preload="none"
+                data-film={w.video}
+                data-film-mobile={w.videoMobile}
+              />
+            )}
+          </span>
+          <span class="world-words">
+            <span class="eyebrow">{w.eyebrow}</span>
+            <span class="world-name">
+              {w.id === 'school-of-odd' ? (
+                <Fragment>
+                  School <span class="world-of">of</span> ODD
+                </Fragment>
+              ) : (
+                w.name
+              )}
+            </span>
+          </span>
         </a>
       ))
     }
-  </nav>
-  <div class="menu-bottom">
-    <div class="menu-social">
-      {
-        social.map((s) => (
-          <a
-            href={s.href}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={socialLinkLabel(s.platform, s.href)}
-          >
-            <SocialIcon platform={s.platform} />
-          </a>
-        ))
-      }
-    </div>
-    {
-      supportedBy && supportedBy.length > 0 && (
-        <div class="menu-supported">
-          <span class="menu-supported-label">Supported by</span>
-          {supportedBy.map((item) => (
-            <img src={item.logo.src} alt={item.name} loading="lazy" />
-          ))}
+    <div class="world world--rest" data-world-rest>
+      <div class="world-words">
+        <div class="menu-rest">
+          {
+            rest.map((item) => (
+              <a
+                href={item.href}
+                target={item.external ? '_blank' : undefined}
+                rel={item.external ? 'noreferrer' : undefined}
+              >
+                {item.label}
+              </a>
+            ))
+          }
         </div>
-      )
-    }
-    <span class="menu-tag">{footerTag}</span>
-  </div>
+        <div class="menu-social">
+          {
+            social.map((s) => (
+              <a
+                href={s.href}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={socialLinkLabel(s.platform, s.href)}
+              >
+                <SocialIcon platform={s.platform} />
+              </a>
+            ))
+          }
+        </div>
+        {
+          supportedBy && supportedBy.length > 0 && (
+            <div class="menu-supported">
+              <span class="menu-supported-label">Supported by</span>
+              {supportedBy.map((item) => (
+                <img src={item.logo.src} alt={item.name} loading="lazy" />
+              ))}
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </nav>
 </div>
 
 <script>
+  import { worldsMenu } from '../../scripts/worlds';
+
   const toggle = document.getElementById('menuToggle');
   const overlay = document.getElementById('menuOverlay');
   const closeBtn = document.getElementById('menuClose');
   const toggleLabel = document.getElementById('menuToggleLabel');
   if (toggle && overlay && closeBtn && toggleLabel) {
     let open = false;
+    const worlds = worldsMenu(overlay, toggle, () => setOpen(false));
 
     // Set once at load, not just inside setOpen() — without this, a
     // screen reader gets no aria-expanded/aria-controls at all until the
@@ -136,7 +189,11 @@ const menuLinks = nav.flatMap((item) => item.children ?? [item]);
     }
 
     const setOpen = (v: boolean) => {
+      if (open === v) return;
       open = v;
+      // The picture first closes in again on the world you are in.
+      if (open) worlds.open();
+      else worlds.close();
       overlay.classList.toggle('is-open', open);
       document.body.classList.toggle('menu-open', open);
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -164,221 +221,286 @@ const menuLinks = nav.flatMap((item) => item.children ?? [item]);
     toggle.addEventListener('click', () => setOpen(!open));
     closeBtn.addEventListener('click', () => setOpen(false));
     overlay
-      .querySelectorAll('.menu-links a')
+      .querySelectorAll('.menu-rest a')
       .forEach((a) => a.addEventListener('click', () => setOpen(false)));
   }
 </script>
 
 <style>
   .menu-overlay {
-    /* Pinned to the true light/dark swatches, not the inherited
-       --color-paper/--color-ink — this overlay is always a light panel
-       regardless of the underlying page's theme (see tokens.css's
-       .theme-light), so on ODDspace it must NOT inherit the inverted
-       tokens the rest of that page uses. */
+    /* The same dark ground on every page, ODDspace's light one too. */
     --color-paper: var(--swatch-paper);
     --color-ink: var(--swatch-ink);
+    --go: 0.85s cubic-bezier(0.65, 0, 0.12, 1);
     position: fixed;
     inset: 0;
     z-index: 200;
-    background: var(--color-paper);
-    color: var(--color-ink);
-    display: flex;
-    flex-direction: column;
-    overflow-y: auto;
-    opacity: 0;
+    overflow: hidden;
+    color: var(--color-paper);
     visibility: hidden;
-    transform: translateY(-10px);
-    transition:
-      opacity 0.3s ease,
-      transform 0.3s ease,
-      visibility 0s linear 0.3s;
   }
-  .menu-overlay.is-open {
-    opacity: 1;
+  .menu-overlay.is-open,
+  .menu-overlay.is-moving {
     visibility: visible;
-    transform: translateY(0);
-    transition:
-      opacity 0.3s ease,
-      transform 0.3s ease;
   }
   :global(body.menu-open) {
     overflow: hidden;
   }
   .menu-topbar {
+    position: absolute;
+    z-index: 2;
+    inset: 0 0 auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    /* Height-aware — see .menu-links's own comment below on why 100dvh
-       fitting needs every section's vertical rhythm to respond to viewport
-       height, not just the links themselves. Unchanged on genuinely tall
-       viewports (2svh only undercuts 0.85rem below ~680px tall), tightens
-       on short ones. */
-    padding: clamp(0.6rem, 2svh, 0.85rem) 2rem;
-    /* This fullscreen overlay sits flush against inset:0, so on a notched
-       phone the close button/logo need their own safe-area clearance —
-       nothing else on the site needs this (every other fixed/sticky
-       surface leaves the very top of the viewport alone). */
-    padding-top: max(clamp(0.6rem, 2svh, 0.85rem), env(safe-area-inset-top));
-    border-bottom: 1px solid var(--color-ink-12);
-    flex-shrink: 0;
+    padding: var(--space-5) var(--gutter-wide) 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
   }
-  .menu-topbar .mark-ink {
-    color: var(--color-ink);
+  .menu-overlay.is-set .menu-topbar {
+    opacity: 1;
+  }
+  .menu-topbar > * {
+    pointer-events: auto;
+  }
+  .menu-mark {
+    color: var(--color-paper);
     display: flex;
     align-items: center;
-    /* Same hit-slop as Nav.astro's `.mark`, for the same reason: the mark is
-       ~22px tall, two pixels under WCAG 2.2 SC 2.5.8, and this one is inside
-       an overlay where it is one of only two controls. Padding grows the
-       target, the negative margin keeps the rendering identical. */
-    padding: 3px 4px;
-    margin: -3px -4px;
+    min-height: 44px;
   }
-  .menu-topbar .mark-ink :global(svg) {
+  .menu-mark :global(svg) {
     height: 1.35rem;
     width: auto;
     display: block;
   }
   .menu-close {
-    border: 1px solid var(--color-ink-35);
-    background: transparent;
-    color: var(--color-ink);
-    border-radius: var(--radius-pill);
-    padding: 0.5rem 1.1rem;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-paper);
     font: var(--text-small);
-    font-weight: 600;
+    font-family: var(--font-display);
     letter-spacing: var(--tracking-caps);
     text-transform: uppercase;
     cursor: pointer;
-    transition: border-color var(--duration-fast) ease;
   }
-  .menu-close:hover {
-    border-color: var(--color-ink);
-  }
-  /* Requirement 30: the whole overlay (topbar + links + bottom bar) needs to
-     fit 100dvh with no scrolling at normal phone/tablet/laptop heights — it
-     didn't (a real bug, not hypothetical: 7 links at the old flat
-     2.1-4.6rem/6.5vw sizing ran 600-630px tall on their own, before topbar/
-     bottom chrome, which already overflows a ~700px-tall browser window).
-     Fixed by making every section's vertical rhythm height-aware — padding
-     responds to svh, and the link type steps down from Display to Heading on
-     short viewports (below) — so a short screen tightens instead of the menu
-     only ever growing with width.
-     overflow-y:auto stays on .menu-overlay itself as the safety fallback
-     for genuinely extreme heights/zoom levels this can't fully solve (see
-     the file-level comment above), not the primary fit strategy. */
-  .menu-links {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: clamp(1rem, 3.5svh, 2rem) 2.5rem;
-  }
-  .menu-links a {
-    display: block;
-    /* Display: the open menu is a full-screen typographic moment, one step
-       below a hero. */
-    font: var(--text-display);
-    letter-spacing: var(--tracking-display);
-    text-transform: uppercase;
-    color: var(--color-ink);
-    text-decoration: none;
-    padding: clamp(0.05rem, 0.6svh, 0.15rem) 0.6rem;
-    margin: 0 -0.6rem;
-    transition:
-      background var(--duration-fast) ease,
-      color var(--duration-fast) ease,
-      padding-left 0.25s ease;
-  }
-  .menu-links a:hover {
+
+  /* --at and --size: where this window starts and how much of the screen it
+     has, in per cent (worlds.ts). */
+  .world {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
     background: var(--color-ink);
     color: var(--color-paper);
-    padding-left: 1.4rem;
+    text-decoration: none;
+    transform: translate3d(calc(var(--at, 100) * 1%), 0, 0);
+    transition: transform var(--go);
+    will-change: transform;
   }
-  .menu-bottom {
-    border-top: 1px solid var(--color-ink-12);
-    padding: clamp(1rem, 3svh, 1.8rem) 2.5rem;
-    flex-shrink: 0;
+  /* The middle of the picture stays in the middle of its window. */
+  .world-pic {
+    position: absolute;
+    inset: 0;
+    transform: translate3d(calc((var(--size, 100) / 2 - 50) * 1%), 0, 0);
+    transition: transform var(--go);
+    will-change: transform;
+  }
+  .world-pic > * {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .world-pic video {
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  .world-pic video.is-playing {
+    opacity: 1;
+  }
+  .world-words {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(var(--size, 100) * 1%);
     display: flex;
-    flex-wrap: wrap;
-    gap: 1.6rem 2.5rem;
-    align-items: center;
-    justify-content: space-between;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding: var(--space-6) var(--space-5) var(--space-8);
+    background: linear-gradient(
+      180deg,
+      rgb(14 9 11 / 30%) 0,
+      rgb(14 9 11 / 0%) 30%,
+      rgb(14 9 11 / 0%) 45%,
+      rgb(14 9 11 / 85%) 100%
+    );
+    opacity: 0;
+    transition: opacity 0.25s ease;
   }
-  /* Short viewports (landscape phone, a small laptop window, a cramped zoom
-     level). Seven Display-size links plus the top and bottom bars run taller
-     than the screen here, so the links take the next step down the ladder —
-     Heading — rather than a height-scaled size of their own. overflow-y:auto
-     on the overlay stays the fallback for anything shorter still. From 1300px
-     wide the desktop scale in global.css makes the links and both bars
-     taller (the stack needs ~613px at 1366, ~645px at 1440 and ~707px at
-     1920), so there the step comes at 710px of height rather than 560px. */
-  @media (max-height: 560px), (min-width: 1300px) and (max-height: 710px) {
-    .menu-links a {
-      font: var(--text-heading);
-      letter-spacing: var(--tracking-heading);
-    }
+  .menu-overlay.is-set .world-words {
+    opacity: 1;
+    transition: opacity 0.4s 0.3s ease;
+  }
+  .world:first-child .world-words {
+    padding-left: var(--gutter-wide);
+  }
+  .world .eyebrow {
+    color: var(--color-paper-80);
+  }
+  .world-name,
+  .menu-rest a {
+    font-family: var(--font-display);
+    font-size: var(--font-size-heading);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--tracking-heading);
+    text-transform: uppercase;
+  }
+  /* The one colour on the way round (school-of-odd.astro). */
+  .world-of {
+    color: #e5341b;
+  }
+  /* The strike that marks a place everywhere on the site. */
+  .world-name {
+    background: linear-gradient(currentcolor, currentcolor) 0 50% / 0 2.5px no-repeat;
+    transition: background-size 0.3s ease;
+  }
+  .world[aria-current='page'] .world-name {
+    background-size: 100% 2.5px;
+  }
+  .world:focus-visible {
+    outline: none;
+  }
+  .world:focus-visible .world-name {
+    outline: 2px solid var(--color-paper);
+    outline-offset: 6px;
+  }
+
+  .world--rest .world-words {
+    background: none;
+    gap: var(--space-6);
+    padding-right: var(--gutter-wide);
+  }
+  .menu-rest {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .menu-rest a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-paper);
+    text-decoration: none;
+  }
+  .menu-rest a:hover {
+    text-decoration: line-through 2.5px;
   }
   .menu-social {
     display: flex;
-    align-items: center;
-    gap: 1.1rem;
+    gap: var(--space-2);
+    margin-inline-start: calc(-1 * var(--space-2));
   }
   .menu-social a {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--color-ink);
-    opacity: 0.55;
-    text-decoration: none;
-    transition:
-      opacity var(--duration-fast) ease,
-      transform var(--duration-fast) ease;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 44px;
+    color: var(--color-paper);
   }
   .menu-social a :global(svg) {
     width: 22px;
     height: 22px;
   }
-  .menu-social a:hover {
-    opacity: 1;
-    transform: translateY(-2px);
-  }
-  .menu-tag {
-    font: var(--text-small);
-    color: var(--color-ink-40);
-    white-space: nowrap;
-  }
-  /* The funders, between the social icons and the tag: one line with them
-     on a wide window (so the menu still fits 100dvh), their own wrapped
-     line on a phone. */
   .menu-supported {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0 1rem;
+    gap: 0 var(--space-3);
   }
   .menu-supported-label {
     font: var(--text-small);
-    font-weight: 600;
-    letter-spacing: var(--tracking-eyebrow);
-    text-transform: uppercase;
-    color: var(--color-ink-40);
+    color: var(--color-paper-60);
     flex-basis: 100%;
   }
-  /* 84-unit frames, as in Footer.astro: this is the frame's height. */
   .menu-supported img {
-    height: 2.5rem;
+    height: 2rem;
     width: auto;
-    filter: brightness(0);
+    filter: brightness(0) invert(1);
     opacity: 0.6;
   }
-  @media (max-width: 640px) {
-    .menu-links {
-      padding: 1.5rem;
+
+  /* An upright screen: one under another. */
+  @media (max-aspect-ratio: 1/1) {
+    .world {
+      transform: translate3d(0, calc(var(--at, 100) * 1%), 0);
     }
-    .menu-bottom {
-      padding: 1.5rem;
-      padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+    .world-pic {
+      transform: translate3d(0, calc((var(--size, 100) / 2 - 50) * 1%), 0);
+    }
+    .world-words,
+    .world:first-child .world-words,
+    .world--rest .world-words {
+      inset: 0 0 auto;
+      width: auto;
+      height: calc(var(--size, 100) * 1%);
+      padding: var(--space-3) var(--gutter-wide) var(--space-4);
+      gap: var(--space-1);
+    }
+    .world .world-words {
+      background: linear-gradient(0deg, rgb(14 9 11 / 80%) 0, rgb(14 9 11 / 0%) 90%);
+    }
+    .world--rest .world-words {
+      background: none;
+    }
+    .menu-rest {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 0 var(--space-6);
+    }
+    .menu-supported-label {
+      flex-basis: auto;
+    }
+    .menu-supported img {
+      height: 1.6rem;
+    }
+  }
+  @media (max-width: 760px) {
+    .menu-topbar {
+      padding: var(--space-4) var(--gutter) 0;
+    }
+    .menu-topbar {
+      padding-top: max(var(--space-4), env(safe-area-inset-top));
+    }
+    .world-words,
+    .world:first-child .world-words,
+    .world--rest .world-words {
+      padding-inline: var(--gutter);
+    }
+    .world--rest .world-words {
+      padding-bottom: max(var(--space-3), env(safe-area-inset-bottom));
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .menu-overlay.is-set .world-pic img {
+      animation: world-near 14s ease-in-out infinite alternate;
+    }
+    @keyframes world-near {
+      to {
+        transform: scale(1.12);
+      }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .world,
+    .world-pic {
+      transition: none;
     }
   }
 </style>

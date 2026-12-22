@@ -45,6 +45,10 @@ export function stageHold(film: () => HTMLVideoElement | null | undefined, wait 
     get held() {
       return want === 1;
     },
+    /** Pressed, but not for long enough yet. */
+    get waiting() {
+      return since > 0;
+    },
     down() {
       window.clearTimeout(timer);
       long = false;

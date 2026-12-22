@@ -6,7 +6,10 @@
  * play again, a small step forward, and in the end the file anew from the same
  * place. A film that is only waiting for the network gets longer.
  */
+import { drawFilm } from './film-frames';
+
 const watched = new WeakMap<HTMLVideoElement, { at: number; still: number }>();
+const renewed = new WeakSet<HTMLVideoElement>();
 
 export function keepMoving(film: HTMLVideoElement) {
   const was = watched.get(film);
@@ -30,6 +33,13 @@ export function keepMoving(film: HTMLVideoElement) {
 function renew(film: HTMLVideoElement, at: number) {
   // Ten seconds' grace before it is looked at again.
   watched.set(film, { at: -1, still: -10 });
+  // Not even that helped the last time: it is drawn instead.
+  if (renewed.has(film)) {
+    film.pause();
+    drawFilm(film);
+    return;
+  }
+  renewed.add(film);
   film.addEventListener('loadedmetadata', () => (film.currentTime = at % (film.duration || 1)), {
     once: true,
   });

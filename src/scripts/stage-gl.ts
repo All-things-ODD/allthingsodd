@@ -34,6 +34,9 @@ export interface Frame {
   t: number;
   /** What fills the mark before the picture does, and how much of it is left. */
   light?: { color: readonly [number, number, number]; k: number };
+  /** A look into b through the mark, held open under the hand: its middle, 0..1
+   * across the canvas, and its height in screens. */
+  peek?: { x: number; y: number; tall: number };
   /** Scroll speed in screens per second, smoothed. */
   velocity: number;
   /** 0..1 across the canvas, y down, and how hard it is moving (0..1). */
@@ -52,6 +55,7 @@ uniform vec2 uA0s,uA1s,uB0s,uB1s,uRes;
 uniform float uMixA,uMixB,uT,uInk,uVel,uForce,uMarkW;
 uniform vec2 uPtr;
 uniform vec4 uLight;
+uniform vec3 uPeek;
 const vec3 INK = vec3(14.,9.,11.)/255.;
 
 vec3 pic(sampler2D s, vec2 uv, vec2 k){ return texture(s, clamp((uv-.5)*k+.5, .001, .999)).rgb; }
@@ -86,7 +90,23 @@ void main(){
   uv -= q/vec2(asp,1.)*exp(-dot(q,q)*14.)*uForce*.16;
 
   vec3 col;
-  if (uT <= .0005) col = uInk > .5 ? INK : grade(shot(uA0,uA1,uA0s,uA1s,uMixA,uv));
+  if (uPeek.z > .001) {
+    float h = uPeek.z*uRes.y;
+    vec2 m = (st-uPeek.xy)*uRes/h;
+    float d = sdf(m);
+    float e = .012;
+    vec2 g = vec2(sdf(m+vec2(e,0.))-sdf(m-vec2(e,0.)), sdf(m+vec2(0.,e))-sdf(m-vec2(0.,e)));
+    g /= max(length(g), 1e-4);
+    float px = d*h;
+    // Outside, the world you are in gives way a little; inside, the next one
+    // stands behind thick glass and moves less than the window does.
+    vec2 ua = uv - g/uRes*18.*exp(px/70.)*step(px,0.);
+    vec3 A = mix(grade(shot(uA0,uA1,uA0s,uA1s,uMixA,ua)), INK, .4*smoothstep(0.,.3,uPeek.z));
+    vec2 ub = uv + (uPeek.xy-.5)*.1 + g/uRes*40.*exp(-max(px,0.)/30.);
+    vec3 B = grade(shot(uB0,uB1,uB0s,uB1s,uMixB,ub));
+    col = mix(A, B, smoothstep(-.75,.75,px));
+  }
+  else if (uT <= .0005) col = uInk > .5 ? INK : grade(shot(uA0,uA1,uA0s,uA1s,uMixA,uv));
   else if (uT >= .9995) col = grade(shot(uB0,uB1,uB0s,uB1s,uMixB,uv));
   else {
     // Height of the mark in px. The curve keeps it readable as the mark
@@ -361,7 +381,7 @@ export function createStageGL(canvas: HTMLCanvasElement) {
       gl.viewport(0, 0, w, h);
       // At rest only one of the two shows, so only one is sent to the GPU.
       if (f.t < 0.9995 && f.a) bindShot(0, 'uA', f.a);
-      if (f.t > 0.0005 || !f.a) bindShot(2, 'uB', f.b);
+      if (f.t > 0.0005 || !f.a || f.peek) bindShot(2, 'uB', f.b);
       gl.uniform1f(u('uMixA'), (f.a ?? f.b).mix);
       gl.uniform1f(u('uMixB'), f.b.mix);
       gl.uniform1f(u('uInk'), f.a ? 0 : 1);
@@ -369,6 +389,7 @@ export function createStageGL(canvas: HTMLCanvasElement) {
       gl.uniform1f(u('uVel'), f.velocity);
       const [r, g, b] = f.light?.color ?? [0, 0, 0];
       gl.uniform4f(u('uLight'), r / 255, g / 255, b / 255, f.light?.k ?? 0);
+      gl.uniform3f(u('uPeek'), f.peek?.x ?? 0, f.peek?.y ?? 0, f.peek?.tall ?? 0);
       gl.uniform2f(u('uPtr'), f.pointer.x, f.pointer.y);
       gl.uniform1f(u('uForce'), f.pointer.force);
       gl.uniform2f(u('uRes'), w, h);

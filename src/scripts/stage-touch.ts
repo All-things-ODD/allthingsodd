@@ -19,11 +19,13 @@
  */
 import { go as goTo, warm } from './soft-nav';
 import { filmFile } from './film-file';
+import { framesOf, playFilm } from './film-frames';
 import { keepMoving } from './film-watch';
+import { stageHint, stageHintSeen } from './stage-hint';
 import { stageHold } from './stage-hold';
 import { beat, lightAt } from './stage-story';
 import { sayName } from './stage-names';
-import { markClip } from './stage-mark';
+import { markAt, markClip } from './stage-mark';
 import { LEAVE_MS, handOffPicture, nameLeft, plainClick, takeHandOff } from './stage-leave';
 
 const REST = 260; // a finger that stays this long without moving holds the film, ms
@@ -66,6 +68,10 @@ export function touchStage(stage: HTMLElement) {
     true;
   const moving = () => !REDUCED.matches && !saveData;
   const mod = (i: number) => ((i % n) + n) % n;
+  /** A jump: from place `at` on, the panels are counted from `to` instead, so
+   *  the one that was chosen stands next to the one it was chosen on. */
+  let via: { at: number; to: number } | null = null;
+  const panel = (k: number) => mod(via && k >= via.at ? via.to + k - via.at : k);
   const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 
   let height = stage.offsetHeight || innerHeight;
@@ -83,19 +89,34 @@ export function touchStage(stage: HTMLElement) {
   let goal = p;
   let current = -1;
   let pair = '';
+  // Held, the mark opens above the finger: a window into the next world.
+  const eye = { x: 0, y: 0, toX: 0, toY: 0, k: 0 };
 
   // ---- one frame
   const draw = () => {
     const base = Math.floor(p + 1e-4);
     const t = clamp(p - base);
-    const a = mod(base);
-    const b = mod(base + 1);
+    const a = panel(base);
+    const b = panel(base + 1);
+    const peek = t < 1e-3 ? eye.k : 0;
     layers.forEach((layer, i) => {
-      const on = i === a || (i === b && t > 0);
+      const on = i === a || (i === b && (t > 0 || peek > 0));
       layer.style.visibility = on ? 'visible' : 'hidden';
       if (!on) return;
       const next = i === b && t > 0;
       layer.style.zIndex = next ? '2' : '1';
+      if (peek > 0) {
+        const tall = Math.max(1, width * 0.36 * peek);
+        layer.style.zIndex = i === b ? '2' : '1';
+        layer.style.transform = '';
+        layer.style.clipPath = i === b ? markAt(eye.x, eye.y, tall) : '';
+        medias[i].style.transform =
+          i === b
+            ? `translate3d(${((width / 2 - eye.x) * 0.12).toFixed(1)}px,${((height / 2 - eye.y) * 0.12).toFixed(1)}px,0) scale(1.16)`
+            : '';
+        if (lights[i]) lights[i]!.style.opacity = '0';
+        return;
+      }
       const light = lights[i];
       if (light) light.style.opacity = next && through ? lightAt(t).toFixed(3) : '0';
       if (through) {
@@ -118,7 +139,7 @@ export function touchStage(stage: HTMLElement) {
       cap.style.opacity = seen.toFixed(3);
       cap.style.transform = `translate3d(0,${(-d * height * 0.45).toFixed(1)}px,0)`;
     });
-    const active = mod(Math.round(p));
+    const active = panel(Math.round(p));
     // The one coming in runs from the first glimpse of it, not from halfway.
     const now = t > 1e-3 ? `${a} ${b}` : `${a}`;
     const turned = now !== pair;
@@ -143,11 +164,11 @@ export function touchStage(stage: HTMLElement) {
   let refused = false;
   const seen = (i: number) => {
     const base = Math.floor(p + 1e-4);
-    return i === mod(base) || (p - base > 1e-3 && i === mod(base + 1));
+    return i === panel(base) || ((p - base > 1e-3 || eye.k > 0) && i === panel(base + 1));
   };
   const near = (i: number) => [current, mod(current + 1), mod(current - 1)].includes(i);
   const start = (v: HTMLVideoElement) =>
-    v.play().catch((e: DOMException) => {
+    playFilm(v).catch((e: DOMException) => {
       if (e.name === 'NotAllowedError') refused = true;
     });
   const wired = new Set<number>();
@@ -170,7 +191,10 @@ export function touchStage(stage: HTMLElement) {
     });
   };
   const drive = () => {
-    const awake = moving() && document.visibilityState === 'visible';
+    const awake =
+      moving() &&
+      document.visibilityState === 'visible' &&
+      !document.body.classList.contains('menu-open');
     films.forEach((v, i) => {
       if (!v) return;
       if (!awake) {
@@ -190,7 +214,7 @@ export function touchStage(stage: HTMLElement) {
   // Whatever stopped a film (a call, a lost connection), it goes on again.
   setInterval(() => {
     drive();
-    if (!moving() || document.hidden) return;
+    if (!moving() || document.hidden || document.body.classList.contains('menu-open')) return;
     films.forEach((v, i) => v?.src && seen(i) && keepMoving(v));
   }, 1000);
   document.addEventListener('visibilitychange', drive);
@@ -240,7 +264,7 @@ export function touchStage(stage: HTMLElement) {
     cancelAnimationFrame(frame);
     goal = to;
     const x0 = p - to;
-    const SPRING = beat(ids[mod(to)]).spring;
+    const SPRING = beat(ids[panel(to)]).spring;
     if (REDUCED.matches || Math.abs(x0) < 0.0008) return arrive();
     // Critically damped, and never thrown past the panel it is going to.
     const v = clamp(v0, -SPRING * Math.abs(x0), SPRING * Math.abs(x0));
@@ -279,7 +303,8 @@ export function touchStage(stage: HTMLElement) {
   const arrive = () => {
     frame = 0;
     // Back to a small number; the panel, and so the picture, is the same.
-    p = goal = mod(goal);
+    p = goal = panel(goal);
+    via = null;
     draw();
     drive();
     const link = caps[goal].querySelector<HTMLAnchorElement>('[data-stage-link]');
@@ -291,11 +316,34 @@ export function touchStage(stage: HTMLElement) {
   let finger: { y: number; p: number; dragging: boolean } | null = null;
   let trail: [number, number][] = [];
   let queued = false;
-  const breath = stageHold(() => films[mod(goal)], REST);
+  const breath = stageHold(() => films[panel(goal)], REST);
   const hold = (on: boolean) => {
     if (!moving()) return;
     if (on) breath.down();
     else breath.up();
+  };
+  let looking = 0;
+  const look = () => {
+    cancelAnimationFrame(looking);
+    let last = performance.now();
+    const step = (now: number) => {
+      const f = 1 - Math.exp((-(now - last) / 1000) * 14);
+      last = now;
+      eye.x += (eye.toX - eye.x) * f;
+      eye.y += (eye.toY - eye.y) * f;
+      const was = eye.k;
+      // Gone at once if a swipe or a jump takes over.
+      eye.k = frame || finger?.dragging ? 0 : breath.k > 0.01 ? breath.k : 0;
+      if (eye.k || was) draw();
+      if (!was !== !eye.k) drive();
+      looking = eye.k || (finger && !finger.dragging) ? requestAnimationFrame(step) : 0;
+    };
+    looking = requestAnimationFrame(step);
+  };
+  /** Where the finger is, and the window clear of it. */
+  const aim = (t: Touch) => {
+    eye.toX = t.clientX;
+    eye.toY = Math.max(width * 0.24, t.clientY - width * 0.3);
   };
   stage.addEventListener(
     'touchstart',
@@ -308,7 +356,15 @@ export function touchStage(stage: HTMLElement) {
       finger = { y, p, dragging: false };
       hold(true);
       window.clearTimeout(lean);
-      if (moving()) lean = window.setTimeout(() => finger && root.classList.add('is-held'), REST);
+      if (moving())
+        lean = window.setTimeout(() => {
+          if (!finger) return;
+          root.classList.add('is-held');
+          eye.x = eye.toX;
+          eye.y = eye.toY;
+          look();
+        }, REST);
+      aim(e.touches[0]);
       trail = [[e.timeStamp, y]];
     },
     { passive: true },
@@ -318,6 +374,9 @@ export function touchStage(stage: HTMLElement) {
     (e) => {
       if (!finger || e.touches.length > 1) return;
       if (e.cancelable) e.preventDefault();
+      aim(e.touches[0]);
+      // Looking: the finger moves the window, not the world.
+      if (eye.k > 0 || breath.held) return;
       const y = e.touches[0].clientY;
       trail.push([e.timeStamp, y]);
       if (trail.length > 6) trail.shift();
@@ -344,6 +403,7 @@ export function touchStage(stage: HTMLElement) {
   const release = (e?: TouchEvent) => {
     window.clearTimeout(lean);
     root.classList.remove('is-held');
+    stageHintSeen(eye.k > 0.5);
     hold(false);
     if (refused) {
       refused = false;
@@ -372,8 +432,9 @@ export function touchStage(stage: HTMLElement) {
 
   // ---- without one: the index, a keyboard, a tablet's trackpad
   const go = (i: number) => {
-    const by = mod(i - goal);
-    land(goal + (by > n / 2 ? by - n : by));
+    if (frame || finger || i === goal) return;
+    via = { at: goal + 1, to: i };
+    land(goal + 1);
   };
   jumps.forEach((j, i) => j.addEventListener('click', () => go(i)));
   addEventListener('keydown', (e) => {
@@ -396,7 +457,7 @@ export function touchStage(stage: HTMLElement) {
   );
   addEventListener('hashchange', () => {
     const i = ids.indexOf(location.hash.slice(1));
-    if (i >= 0 && i !== mod(goal)) go(i);
+    if (i >= 0 && i !== panel(goal)) go(i);
   });
   new ResizeObserver(() => {
     height = stage.offsetHeight || innerHeight;
@@ -413,14 +474,14 @@ export function touchStage(stage: HTMLElement) {
     // Letting go of a held film is not opening its page.
     if (breath.wasLong()) return;
     const i = caps.findIndex((c) => c.contains(link));
-    if (leaving || i !== mod(goal) || Math.abs(p - goal) > 0.05) return;
+    if (leaving || i !== panel(goal) || Math.abs(p - goal) > 0.05) return;
     leaving = true;
     breath.drop();
     root.classList.add('is-leaving');
     window.setTimeout(
       () => {
         const film = films[i];
-        if (film?.classList.contains('is-playing')) handOffPicture(film);
+        if (film && (framesOf(film) || film.classList.contains('is-playing'))) handOffPicture(film);
         else if (!film) {
           const photo = photos[i][turn[i]];
           const zoom = new DOMMatrix(getComputedStyle(photo).transform).a;
@@ -450,6 +511,7 @@ export function touchStage(stage: HTMLElement) {
     });
   }
 
+  if (moving()) stageHint(stage);
   draw();
   // Not in the way of the first picture.
   setTimeout(() => !frame && !finger && arrive(), 1200);

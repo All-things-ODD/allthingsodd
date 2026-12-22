@@ -55,6 +55,7 @@
   nothing: these are the heaviest files on the site.
 */
 
+import { drawFilm } from './film-frames';
 import { keepMoving } from './film-watch';
 import { filmFile } from './film-file';
 import { onPage } from './page-scope';
@@ -231,8 +232,12 @@ async function play(stage: Stage) {
     await stage.video.play();
   } catch (e) {
     const name = (e as DOMException | null)?.name;
-    if (name === 'NotAllowedError') waitForGesture(stage);
-    else if (!stage.confirmed && name !== 'AbortError' && stage.video.error) markFailed(stage);
+    if (name === 'NotAllowedError') {
+      waitForGesture(stage);
+      // Until then it moves all the same, and can be paused.
+      drawFilm(stage.video, () => wanted(stage));
+      if (stage.toggle) stage.toggle.hidden = false;
+    } else if (!stage.confirmed && name !== 'AbortError' && stage.video.error) markFailed(stage);
     return;
   }
 }

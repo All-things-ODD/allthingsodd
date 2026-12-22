@@ -8,6 +8,7 @@
  * carries on with this page's film.
  */
 import { handOffPicture, plainClick } from './stage-leave';
+import { framesOf, playFilm } from './film-frames';
 import { filmFile } from './film-file';
 import { go as goTo, warm } from './soft-nav';
 import { markClip } from './stage-mark';
@@ -70,9 +71,9 @@ document.querySelectorAll<HTMLAnchorElement>('[data-stage-go]').forEach((a) => {
     const { box, img, film } = prepare(a);
     box.style.clipPath = markClip(innerWidth, innerHeight, 0);
     document.body.append(box);
-    film?.play().catch(() => {});
+    if (film) playFilm(film).catch(() => {});
     const go = () => {
-      const running = film?.classList.contains('is-playing');
+      const running = !!framesOf(film) || film?.classList.contains('is-playing');
       // Several photographs in one picture have no single place on the page.
       const joined = !film && !!a.dataset.posterMobile && img.naturalWidth > img.naturalHeight;
       handOffPicture(running ? film! : img, running || joined ? -1 : 0);

@@ -5,14 +5,18 @@
  * handed to the next page (stage-handoff.ts picks it up before first paint),
  * and only then does the address change: the film never stops.
  */
+import { framesOf } from './film-frames';
+
 const KEY = 'odd-stage-handoff';
 
 /** Leaves the picture on screen, and a film's time, for the next page. */
 export function handOffPicture(p: HTMLVideoElement | HTMLImageElement, still = -1, zoom = 1) {
   const film = p instanceof HTMLVideoElement;
-  const w0 = film ? p.videoWidth : p.naturalWidth;
-  const h0 = film ? p.videoHeight : p.naturalHeight;
-  if (!w0 || (film && p.readyState < 2)) return;
+  // A film that is drawn (film-frames.ts) is handed over from its canvas.
+  const drawn = film ? framesOf(p) : undefined;
+  const w0 = drawn ? drawn.canvas.width : film ? p.videoWidth : p.naturalWidth;
+  const h0 = drawn ? drawn.canvas.height : film ? p.videoHeight : p.naturalHeight;
+  if (!w0 || (film && !drawn && p.readyState < 2)) return;
   try {
     const canvas = document.createElement('canvas');
     canvas.width = Math.min(1600, w0);
@@ -20,13 +24,15 @@ export function handOffPicture(p: HTMLVideoElement | HTMLImageElement, still = -
     // As close as it was on screen, so the cut to the next page cannot jump.
     const w = canvas.width * zoom;
     const h = canvas.height * zoom;
-    canvas.getContext('2d')?.drawImage(p, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+    canvas
+      .getContext('2d')
+      ?.drawImage(drawn?.canvas ?? p, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
     sessionStorage.setItem(
       KEY,
       JSON.stringify({
         src: film ? p.dataset.src : '',
         still,
-        t: film ? p.currentTime : 0,
+        t: drawn ? drawn.time : film ? p.currentTime : 0,
         at: Date.now(),
         frame: canvas.toDataURL('image/jpeg', 0.82),
       }),

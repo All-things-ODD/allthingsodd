@@ -27,8 +27,10 @@ interface Props {
   // last, and arriving on that copy is the top of the page again (one cut on
   // one picture, see scroll-stage.ts).
   loop?: boolean;
+  /** One line that says the picture can be held (stage-hint.ts). */
+  hint?: string;
 }
-const { panels, loop = false } = Astro.props;
+const { panels, loop = false, hint } = Astro.props;
 const shown = loop ? [...panels, panels[0]] : panels;
 // First visit in this tab: the opening runs (scroll-stage.ts), so the films
 // wait under Ink instead of flashing before it. If the script never comes, the
@@ -148,6 +150,13 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
       }
     </nav>
     <p class="stage-count" aria-hidden="true" data-count></p>
+    {
+      hint && (
+        <p class="stage-hint" aria-hidden="true" data-stage-hint>
+          {hint}
+        </p>
+      )
+    }
   </div>
 </section>
 
@@ -202,6 +211,28 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
   .stage-index,
   .stage-count {
     display: none;
+  }
+  /* On the same line as Menu, from the words' own edge. */
+  .stage-hint {
+    position: absolute;
+    z-index: 4;
+    left: var(--gutter-wide);
+    top: 0;
+    margin: 0;
+    padding-top: var(--hint-top, 1.75rem);
+    font: var(--text-small);
+    font-weight: 600;
+    letter-spacing: var(--tracking-caps);
+    color: var(--color-paper);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+  }
+  .stage-hint.is-on {
+    opacity: 1;
+  }
+  :global(html.is-leaving) .stage-hint {
+    opacity: 0;
   }
   .stage-scrim {
     position: absolute;
@@ -592,6 +623,9 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
     .stage-cap {
       left: var(--gutter);
       right: var(--gutter);
+    }
+    .stage-hint {
+      left: var(--gutter);
     }
   }
   /* No room beside the longest button. */

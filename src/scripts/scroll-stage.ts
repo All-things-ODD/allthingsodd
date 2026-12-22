@@ -17,6 +17,7 @@
   scroll left halfway settles on the nearest panel, and the first visit in a
   tab opens from Ink through the mark.
 */
+import { stageHint, stageHintSeen } from './stage-hint';
 import { stageHold } from './stage-hold';
 import { sayName } from './stage-names';
 import { LEAVE_MS, handOffPicture, nameLeft, plainClick, takeHandOff } from './stage-leave';
@@ -117,9 +118,19 @@ else if (stage) {
   const near = () => 1 + 0.05 * breath.k;
   let reelNow = performance.now();
   stage.addEventListener('pointerdown', (e) => {
-    if (e.button === 0 && !leaving && filmsAllowed()) breath.down();
+    if (e.button !== 0 || leaving || !filmsAllowed()) return;
+    breath.down();
+    // The next world's film is running by the time the window to it opens.
+    if (!flying) {
+      peeking = true;
+      request();
+    }
   });
+  // Held, the mark opens under the hand: a window into the next world.
+  let peeking = false;
+  const window_ = { x: 0.5, y: 0.5 };
   ['pointerup', 'pointercancel', 'blur'].forEach((t) => addEventListener(t, () => breath.up()));
+  ['pointerup', 'blur'].forEach((t) => addEventListener(t, () => stageHintSeen(breath.k > 0.5)));
   stage.addEventListener('dragstart', (e) => e.preventDefault());
   const shotOf = (panel: number, now: number): Shot | null => {
     const i = src(panel);
@@ -175,6 +186,48 @@ else if (stage) {
     });
   };
 
+  // ---- a jump. From one world straight to another, whichever it is: the one
+  // that was chosen opens through the mark, and nothing between the two is
+  // passed on the way. The page itself moves once it has landed.
+  let leap: { from: number; to: number; k: number } | null = null;
+  const leapTo = (to: number) => {
+    if (leaving || leap) return;
+    const from = Math.round(progress()) % real;
+    stopGlide();
+    nextBy = 0;
+    const land = () => {
+      leap = null;
+      flying = false;
+      const top = stageTop - navH() + to * step();
+      lastY = top;
+      scrollTo({ top, behavior: 'instant' });
+      render();
+      landed();
+      settle();
+    };
+    if (from === to) return go(to);
+    // Reduce Motion, or nothing to draw it with: a plain cut.
+    if (!gl || REDUCED.matches) return land();
+    flying = true;
+    leap = { from, to, k: 0 };
+    breath.drop();
+    render();
+    const pace = beat(ids[to]).pace * 1.1;
+    let t0 = 0;
+    const frame = (now: number) => {
+      if (!leap) return;
+      // Not into the dark: its picture first, but never a long wait.
+      if (!shotOf(to, now) && now - asked < 1500) return requestAnimationFrame(frame);
+      t0 ||= now;
+      leap.k = clamp((now - t0) / pace, 0, 1);
+      if (leap.k >= 1) return land();
+      render();
+      requestAnimationFrame(frame);
+    };
+    const asked = performance.now();
+    requestAnimationFrame(frame);
+  };
+
   // ---- frame
   let current = -1;
   let ticking = false;
@@ -200,7 +253,13 @@ else if (stage) {
     });
 
     caps.forEach((cap, i) => {
-      const d = clamp(p - i, -1, 1);
+      const d = leap
+        ? i === leap.from
+          ? ease(leap.k)
+          : i === leap.to
+            ? ease(leap.k) - 1
+            : 1
+        : clamp(p - i, -1, 1);
       const a = clamp(1 - (Math.abs(d) - 0.16) / 0.26, 0, 1);
       setVar(cap, '--d', reduced ? 0 : d);
       setVar(cap, '--sg', d < 0 ? -1 : 1);
@@ -211,12 +270,20 @@ else if (stage) {
 
     // The strike in the index slides off one name as it reaches the next.
     jumps.forEach((b, i) => {
-      const d = i === 0 && loop && p > n - 2 ? p - (n - 1) : p - i;
+      const d = leap
+        ? i === leap.from
+          ? leap.k
+          : i === leap.to
+            ? leap.k - 1
+            : 1
+        : i === 0 && loop && p > n - 2
+          ? p - (n - 1)
+          : p - i;
       setVar(b, '--on', reduced ? Number(Math.abs(d) < 0.5) : clamp(1 - Math.abs(d) * 1.6, 0, 1));
       setVar(b, '--from', d < 0 ? '0%' : '100%');
     });
 
-    const active = Math.round(p);
+    const active = leap ? (leap.k < 0.5 ? leap.from : leap.to) : Math.round(p);
     if (active !== current) {
       current = active;
       const shownActive = loop && active === n - 1 ? 0 : active;
@@ -231,10 +298,13 @@ else if (stage) {
       if (filmsAllowed()) [active, active + 1].forEach(load);
     }
 
-    const playing = new Set([src(Math.floor(p)), src(Math.ceil(p))]);
+    const playing = leap
+      ? new Set([leap.from, leap.to])
+      : new Set([src(Math.floor(p)), src(Math.ceil(p))]);
+    if (peeking) playing.add(src(Math.min(n - 1, Math.round(p) + 1)));
     setPlaying(playing);
 
-    if (loop) wrap();
+    if (loop && !leap) wrap();
   };
 
   // ---- the loop. Arriving on the copy of the first panel is the top of the
@@ -357,7 +427,7 @@ else if (stage) {
     }
     go(at + by, easeOut);
   };
-  jumps.forEach((b, i) => b.addEventListener('click', () => go(i)));
+  jumps.forEach((b, i) => b.addEventListener('click', () => leapTo(i)));
   addEventListener('keydown', (e) => {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
     if (document.body.classList.contains('menu-open')) return;
@@ -394,7 +464,7 @@ else if (stage) {
   );
   const fromHash = () => ids.indexOf(location.hash.slice(1));
   addEventListener('hashchange', () => {
-    if (fromHash() >= 0) go(fromHash());
+    if (fromHash() >= 0) leapTo(fromHash());
   });
 
   // ---- into the page. The words step aside, the picture on screen and its
@@ -482,6 +552,7 @@ else if (stage) {
         return;
       }
       requestAnimationFrame(paint);
+      if (document.body.classList.contains('menu-open')) return;
       const dt = Math.min(0.1, (now - before) / 1000) || 0.016;
       before = now;
       const v = clamp((scrollY - lastY) / innerHeight / dt, -3, 3);
@@ -489,11 +560,13 @@ else if (stage) {
       velocity += (v - velocity) * Math.min(1, dt * 9);
       pointer.force *= Math.exp(-dt * 2.6);
 
-      const p = progress();
-      const i = Math.min(n - 1, Math.floor(p + 1e-4));
+      // Between two that are not neighbours the change is the leap's own.
+      const p = leap ? leap.from + leap.k : progress();
+      const i = leap ? leap.from : Math.min(n - 1, Math.floor(p + 1e-4));
+      const j = leap ? leap.to : i + 1;
       reelNow += dt * 1000 * (1 - breath.k);
       const here = shotOf(i, reelNow);
-      const next = i < n - 1 ? shotOf(i + 1, reelNow) : here;
+      const next = j < n ? shotOf(j, reelNow) : here;
       if (!here || !next) return;
       if (!opened) {
         openFrom ||= now;
@@ -512,7 +585,20 @@ else if (stage) {
         // times a second; the photographs' slow push gets thirty.
         const speed = Math.abs(velocity) < 0.004 ? 0 : velocity;
         const stir = pointer.force > 0.002;
-        const still = t === 0 && !speed && !stir;
+        const held = t === 0 && !leap && i < n - 1 ? breath.k : 0;
+        if (!held) {
+          window_.x = pointer.x;
+          window_.y = pointer.y;
+          if (peeking && !breath.held && !breath.waiting) {
+            peeking = false;
+            request();
+          }
+        } else {
+          window_.x += (pointer.x - window_.x) * (1 - Math.exp(-dt * 12));
+          window_.y += (pointer.y - window_.y) * (1 - Math.exp(-dt * 12));
+        }
+        const peek = held > 0.01 ? { ...window_, tall: 0.36 * held } : undefined;
+        const still = t === 0 && !speed && !stir && !peek;
         const shown = [
           gl.size,
           i,
@@ -528,9 +614,9 @@ else if (stage) {
         }
         drawn = still ? key : '';
         drawnAt = now;
-        const color = beat(ids[(i + 1) % real]).light;
+        const color = beat(ids[j % real]).light;
         const light = color && { color, k: lightAt(t) };
-        gl.draw({ a: here, b: next, t, light, velocity: speed, pointer });
+        gl.draw({ a: here, b: next, t, light, peek, velocity: speed, pointer });
         // The scrim is for the words; it lifts while there are none.
         setVar(stage, '--scrim', 1 - 0.7 * Math.sin(Math.PI * t));
       }
@@ -558,6 +644,7 @@ else if (stage) {
     });
   }
   lastY = scrollY;
+  if (gl) stageHint(stage);
 
   render();
 }

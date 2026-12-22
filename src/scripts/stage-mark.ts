@@ -14,10 +14,15 @@ const PARTS = MARK_PATH.split(/(-?[\d.]+)/);
  */
 export function markClip(w: number, h: number, t: number) {
   const tall = Math.max(1, Math.hypot(w, h) * 1.18 * t ** (w < h ? 3.5 : 2.7));
+  const off = 17 * Math.min(1, Math.max(0, (t - 0.45) / 0.45));
+  return markAt(w / 2 - (off * tall) / MARK_H, h / 2, tall);
+}
+
+/** The mark, `tall` px high, with its middle at cx, cy. */
+export function markAt(cx: number, cy: number, tall: number) {
   const k = tall / MARK_H;
-  const pivot = MARK_W / 2 + 17 * Math.min(1, Math.max(0, (t - 0.45) / 0.45));
-  const x = w / 2 - pivot * k;
-  const y = h / 2 - tall / 2;
+  const x = cx - (MARK_W / 2) * k;
+  const y = cy - tall / 2;
   let across = true;
   let d = '';
   for (let i = 0; i < PARTS.length; i++) {

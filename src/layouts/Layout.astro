@@ -288,6 +288,9 @@ const revealOptIn = `(function(){var d=document.documentElement;try{if(!window.m
     <script src="../scripts/magnetic.ts"></script>
     <script src="../scripts/nav-height.ts"></script>
     {softPage && <script src="../scripts/soft-nav.ts" />}
+    <script>
+      if (new URLSearchParams(location.search).has('films')) void import('../scripts/film-check');
+    </script>
     {stagePage && <script src="../scripts/roll.ts" />}
     <script>
       // The nav lies on the film at both ends of a stage page (its own hero,
