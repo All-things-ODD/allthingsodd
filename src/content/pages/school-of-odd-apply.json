@@ -237,7 +237,7 @@
   "boardCount": "{n} of {total}",
   "groups": {
     "eligibility": {
-      "legend": "Five things we want to check",
+      "legend": "Five things we want to check first",
       "why": "Bring a concrete B2B offer, approach potential customers yourself and take part in person, in English. Share what you learn with your peers. We only publish content about you with your permission."
     },
     "start": {
@@ -304,16 +304,16 @@
       "label": "I have a concrete creative offer I want to sell to companies."
     },
     "eligibility.approachCustomers": {
-      "label": "I’m ready to approach potential customers and share what I’m building with my peers."
+      "label": "I’m ready to approach potential customers myself."
     },
     "eligibility.inPerson": {
-      "label": "I can be at {place} in person on {schedule}."
-    },
-    "eligibility.english": {
-      "label": "I can take part in English."
+      "label": "I can take part in English and in person at {place} on {schedule}."
     },
     "eligibility.onePerson": {
       "label": "One person will represent the business throughout the programme."
+    },
+    "eligibility.buildInPublic": {
+      "label": "I’m ready to build in public and share what I’m making as I go."
     },
     "personal.fullName": {
       "label": "Full name",
@@ -455,7 +455,7 @@
     "work.whatYouDo": {
       "label": "What do you do?",
       "short": "What you do",
-      "hint": "Explain your creative work as concretely as you can, to someone outside your field.",
+      "hint": "Explain your creative work as briefly and concretely as you can, to someone outside your field.",
       "placeholder": "I make…"
     },
     "work.samples": {
@@ -780,7 +780,7 @@
       },
       {
         "term": "Experience",
-        "text": "You need professional creative or cultural experience, but not a registered company or previous B2B clients."
+        "text": "You need professional creative or cultural experience and, in most cases, a registered business. Previous B2B clients aren’t required."
       },
       {
         "term": "Who reads it",

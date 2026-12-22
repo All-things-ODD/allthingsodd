@@ -33,6 +33,7 @@ function build(over: (app: SooApplication) => void): SooApplication {
     inPerson: true,
     english: true,
     onePerson: true,
+    buildInPublic: true,
   };
   app.work = {
     whatYouDo: sentence('We make things.'),

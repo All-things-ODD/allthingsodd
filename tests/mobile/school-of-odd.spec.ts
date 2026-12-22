@@ -149,4 +149,20 @@ test.describe('/school-of-odd/ moves', () => {
     await page.mouse.click(2, 2);
     await expect(card).not.toHaveAttribute('open', /.*/);
   });
+
+  // A browser with its bars showing leaves a short screen. The film has a dark
+  // border of its own (92 of the frame's 720 rows), and the two lines over it
+  // once sat across that border's edge there.
+  for (const height of [560, 664, 844]) {
+    test(`hero lines stay above the film's edge at ${height}px tall`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height });
+      await settle(page);
+      const gap = await page.evaluate(() => {
+        const lines = document.querySelector('.sod-hero-top')!.getBoundingClientRect();
+        const film = document.querySelector('.sod-hero > img')!.getBoundingClientRect();
+        return film.top + (film.height * 92) / 720 - lines.bottom;
+      });
+      expect(gap).toBeGreaterThanOrEqual(4);
+    });
+  }
 });

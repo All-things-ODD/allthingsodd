@@ -1,7 +1,8 @@
 # School of ODD — launch readiness backlog
 >
 > 22 December 2026. Working launch checklist; not a new product brief.
-> Website baseline: main b6ddcc3424cb87ee35a08169f3c5c69b0ba35048.
+> Website baseline: last successful deployment 1111273; main rollback 9357cc3.
+> The launch branch is reconciled to that baseline; rerun all checks for this head.
 > Keep the application hidden until the release owner has verified the Worker
 > and approved launch. This file complements LAUNCH_RUNBOOK.md for this
 > particular programme. Growth OS operations belong in the separate private repo.
@@ -9,13 +10,17 @@
 ## 1. Release gate
 
 - [x] Hardened website main PR #307: build, functional shards and production deploy passed (run 51107162154).
-- [x] Activation draft PR #308: build, all 10 functional shards and preview published (run 51114447064, head 3c4570d). Production deploy skipped by design.
+- [ ] Activation draft PR #308: previous build, functional shards and preview passed (run 51114447064); the reconciled branch needs a fresh full CI pass. Production deploy skipped by design.
+- [ ] Main's two form-polish commits 3539731 and 6f5404d were reverted to the exact tested tree of 1111273 in 9357cc3 after Firefox and WebKit failed again in #311 (run 51163276040). Confirm the rollback CI and deployment. The polish work remains on its separate draft branch.
 - [x] Confirmed current site form is schema v2: one offer, two named buyers
   (optional third), one actual market test, two answers in one required video.
   Do not use the older five-customer/written-answer selection guide unchanged.
-- [x] Growth OS CURRENT_STATE records matching v2 deployed to production and
-  staging 22 Dec, migrations 0013+0014 and 598 backend tests. Compared the
-  schema files byte-for-byte; identical apart from the Worker's header.
+- [x] Growth OS CURRENT_STATE records v2 deployed to production and staging
+  22 Dec; PR #52 merged, migration 0015 applied and 601 backend tests.
+- [ ] The newest site five-checkbox UI now sends six keys; the deployed Worker
+  does not yet retain or require buildInPublic. The final word limits and
+  required fields must match both schema copies. Deploy and verify the Worker
+  before the matching website release.
 - [x] Run the non-mutating CORS contract tests against the deployed Worker:
   `npm run test:contract -- tests/contract/school-of-odd.spec.ts`.
   All four expected browser preflights and untrusted-origin rejection must pass.
@@ -31,7 +36,7 @@
   this result is inconclusive, not a proof of CORS failure or acceptance.
   Re-run in the real release environment. For staging use:
   `CONTRACT_API_BASE=https://odd-growth-os-staging.ronny-507.workers.dev CONTRACT_ORIGIN=https://allthingsodd-preview.surge.sh npm run test:contract -- tests/contract/school-of-odd.spec.ts`.
-- [ ] Run an actual application on staging, with synthetic professional details.
+- [ ] Run an actual application on staging, with synthetic professional details; the evening handover reports production test SOO-27-0001 exists. Delete only that verified synthetic record through the authorised owner before launch.
   Verify draft creation; online save; reload and resume on another browser;
   mandatory video URL and two customers accepted; final receipt and reference;
   one stored submitted record; same email/double click does not create duplicates.
@@ -60,13 +65,14 @@
   back/next, link to video, offline/local saved state, online save, review,
   receipt, worksheet download, keyboard focus and no horizontal overflow.
 - [x] Desktop activation preview: title, canonical, OG image references,
-  all four landing CTAs, company-page contact CTA, and no broken visible images
+  all four landing CTAs and no broken visible images
   or horizontal overflow in the tested view. Mobile device and social-share
   rendering still need a real-device check.
 - [x] Activation implementation prepared in HOLD PR #308 (not merged): promote School of ODD in shared primary nav (mobile menu
   and footer derive from the same content); remove noindex and include the
-  public landing and company page in sitemap. Keep the application transaction
-  and invitation-only welcome page noindex and out of sitemap. No change until
+  public landing in sitemap. Aki retired the separate company page: the old
+  URL redirects to the landing, with no nav link and no sitemap entry. Keep the
+  application transaction and invitation-only welcome page noindex and out of sitemap. No change until
   the release gate passes. Verify desktop, mobile, footer, canonical and sitemap.
 - [ ] Verify GA4 funnel with statistics consent: apply CTA, start, step, submit
   and error. Verify none of these includes names, email, application answers,

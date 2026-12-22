@@ -18,6 +18,10 @@
  * concrete offer, and a required video answer given as a link. Every key of
  * version 1 is still read, so drafts and earlier hand-ins keep their answers;
  * the keys the form no longer asks for are optional here.
+ *
+ * Still 2 (2026-12-22): a sixth eligibility key, buildInPublic. The form shows
+ * five tick boxes: one stands for both inPerson and english, which are still
+ * stored and sent as two keys, and one is buildInPublic.
  */
 export const SOO_SCHEMA_VERSION = 2;
 export const SOO_PROGRAMME = 'school-of-odd-2027-batch-1';
@@ -92,13 +96,18 @@ export const ACTION_TYPES = [
   'previous-experiment',
   'other',
 ] as const;
-/** Eligibility statements in the order the form shows them. All five must be true to hand in. */
+/**
+ * Eligibility keys in the order the form shows them. All must be true to hand
+ * in. The form has five tick boxes for the six (2026-12-22): one box sets both
+ * inPerson and english.
+ */
 export const ELIGIBILITY = [
   'buildBusiness',
   'approachCustomers',
   'inPerson',
   'english',
   'onePerson',
+  'buildInPublic',
 ] as const;
 export type SooEligibilityKey = (typeof ELIGIBILITY)[number];
 
@@ -391,6 +400,7 @@ export function normalizeApplication(input: unknown): SooApplication {
       inPerson: bool(el.inPerson),
       english: bool(el.english),
       onePerson: bool(el.onePerson),
+      buildInPublic: bool(el.buildInPublic),
     },
     personal: {
       fullName: str(p.fullName),

@@ -11,10 +11,6 @@
       {
         "label": "how it works",
         "href": "/school-of-odd/#how"
-      },
-      {
-        "label": "for companies",
-        "href": "/school-of-odd/companies/"
       }
     ]
   },
@@ -41,7 +37,7 @@
   "ticker": [
     "Applications close {deadline}",
     "25 participants",
-    "Starts March 2027",
+    "12 weeks / March–May 2027",
     "In person / In English"
   ],
   "brief": {
@@ -266,10 +262,6 @@
       {
         "q": "Will ODD introduce me to clients?",
         "a": "You choose the companies and approach them yourself. Our team, guest experts and your peers help you decide who to contact, how to present your offer and what to do next."
-      },
-      {
-        "q": "How will we use AI?",
-        "a": "Learn to leverage AI for client research, proposals and follow-ups. The point is to spend less time on admin and more time on your creative work."
       },
       {
         "q": "What’s in the application?",

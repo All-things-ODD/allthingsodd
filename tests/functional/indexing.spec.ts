@@ -16,7 +16,7 @@ test('every sitemap page is indexable', async ({ request }) => {
   }
   expect(routes).toContain('/oddspace/membership/');
   expect(routes).toContain('/school-of-odd/');
-  expect(routes).toContain('/school-of-odd/companies/');
+  expect(routes).not.toContain('/school-of-odd/companies/');
   expect(routes).not.toContain('/membership/');
 
   const noindexed: string[] = [];

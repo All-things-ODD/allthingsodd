@@ -72,5 +72,9 @@
       "label": "Get involved",
       "href": "mailto:hello@oddfest.co?subject=School%20of%20ODD%2C%20from%20a%20company"
     }
-  }
+  },
+  "notes": [
+    "⚑ Invitation to express interest in feedback. No booked buyer meetings, demo day arrangements, paid pilots or named buyer-circle members are promised."
+  ],
+  "notesLabel": "draft notes"
 }

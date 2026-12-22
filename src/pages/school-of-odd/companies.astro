@@ -1,24 +1,15 @@
 ---
-// /school-of-odd/companies/ — public information for potential buyers. Copy in
-// src/content/pages/school-of-odd-companies.json; the shape is SchoolSubpage.
-import { getEntry } from 'astro:content';
-import Layout from '../../layouts/Layout.astro';
-import SchoolSubpage from '../../components/sections/SchoolSubpage.astro';
-
-const entry = await getEntry('pages', 'school-of-odd-companies');
-if (!entry || entry.data._template !== 'school-of-odd-sub')
-  throw new Error('school-of-odd-companies.json content entry missing or malformed');
-const page = entry.data;
-
-const school = await getEntry('pages', 'school-of-odd');
-if (!school || school.data._template !== 'school-of-odd')
-  throw new Error('school-of-odd.json content entry missing or malformed');
+// Retired at the 22 December review: no separate companies page.
+// Keep previously shared links working, using the same metadata redirect as
+// /membership/. This redirect is deliberately omitted from the sitemap.
+const target = '/school-of-odd/';
+const canonical = new URL(target, Astro.site);
 ---
 
-<Layout
-  title={page.seo.title}
-  description={page.seo.description}
-  ogImage={page.seo.ogImage}
->
-  <SchoolSubpage nav={school.data.nav} current="/school-of-odd/companies/" page={page} />
-</Layout>
+<!doctype html>
+<title>Redirecting to: {target}</title>
+<meta http-equiv="refresh" content={`0;url=${target}`} />
+<link rel="canonical" href={canonical} />
+<body>
+  <a href={target}>School of ODD</a>
+</body>

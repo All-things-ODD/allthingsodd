@@ -3049,6 +3049,20 @@ const drops = Array.from({ length: 10 }, () => {
     .sod-hero-top > span:last-child {
       display: none;
     }
+    /* The film has its own dark border. Under `cover` on an upright phone
+       its top edge lands 11.3% of the hero's height down (92/720 of the
+       frame, times the 1.04 scale, less the 2% that scale pushes off the
+       top). The two lines sit in the middle of that band (1.22rem is half
+       their height), so a short screen, such as a browser with its bars
+       showing, no longer draws the second line across the film's edge. */
+    @media (orientation: portrait) {
+      .sod-hero-in {
+        padding-top: max(var(--space-3), calc(var(--pin-h) * 0.0565 - 1.22rem));
+      }
+      .sod-hero-top {
+        margin-top: 0;
+      }
+    }
     :global(html.sod-js) .sod-hero-in::after {
       inset: calc(27% - var(--o)) calc(8% - var(--o));
     }
@@ -3208,7 +3222,8 @@ const drops = Array.from({ length: 10 }, () => {
     font-weight: 600;
   }
   .sod-fund-mission {
-    max-width: 48ch;
+    /* Three even lines on a laptop: the sentence is about 170 characters. */
+    max-width: min(66ch, 100%);
     margin: clamp(2.5rem, 6vw, 5rem) auto 0;
     text-align: center;
     font: var(--text-heading);
