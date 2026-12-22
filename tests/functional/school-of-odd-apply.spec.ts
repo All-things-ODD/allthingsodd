@@ -276,21 +276,24 @@ test('typed answers reach storage, and the registered-only fields follow the sta
   const a = musician();
   await seed(page, a, '01');
   await open(page, '#step-01');
-  await page
-    .locator('input[name="business.applyingAs"][value="individual"]')
-    .check({ force: true });
-  await page
-    .locator('input[name="business.status"][value="not-registered"]')
-    .check({ force: true });
+  // Scroll a real control into the unobstructed middle of the viewport.
+  // A forced click on a partially visible radio can hit the sticky bar
+  // instead (Firefox/WebKit). Keep Playwright's normal hit-testing enabled.
+  const checkChoice = async (name: string, value: string) => {
+    const input = page.locator(`input[name="${name}"][value="${value}"]`);
+    await input.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+    await input.check();
+    await expect(input).toBeChecked();
+  };
+  await checkChoice('business.applyingAs', 'individual');
+  await checkChoice('business.status', 'not-registered');
   await expect(page.locator(field('business.businessId'))).toBeHidden();
   await expect(page.locator(field('business.yearEstablished'))).toBeHidden();
   await expect(page.locator(field('business.teamMembers'))).toBeHidden();
-  await page
-    .locator('input[name="business.status"][value="limited-company"]')
-    .check({ force: true });
+  await checkChoice('business.status', 'limited-company');
   await expect(page.locator(field('business.businessId'))).toBeVisible();
   await expect(page.locator(field('business.yearEstablished'))).toBeVisible();
-  await page.locator('input[name="business.applyingAs"][value="team"]').check({ force: true });
+  await checkChoice('business.applyingAs', 'team');
   await expect(page.locator(field('business.teamMembers'))).toBeVisible();
   await expect.poll(async () => (await stored(page)).app.business.status).toBe('limited-company');
   expect((await stored(page)).app.business.applyingAs).toBe('team');
@@ -430,6 +433,8 @@ test('submit sends exactly the normalised application and lands on the receipt',
   await open(page, '#step-05');
   await page.locator('[data-soa-action="submit"]').click();
   await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '06');
+  await expect(page.locator('.soa-received-word')).toHaveText(copy.done.stamp);
+  await expect(page.locator('.soa-received svg')).toHaveCount(0);
   const sent = api.drafts.find((d) => d.url.endsWith('/submit'));
   expect(sent?.body.application).toEqual(normalizeApplication(a));
   expect(sent?.body.rev).toBe(1);
@@ -788,18 +793,82 @@ test('a draft from the longer form keeps every answer, moved into the questions 
   expect(saved.why.worthIt).toContain(a.why.willingToChange);
 });
 
-test('two customers are enough, a third can be added, and a draft with five keeps five', async ({
-  page,
-}) => {
-  const a = musician();
-  await seed(page, a, '03-customers');
+test('the customers list stops at two', async ({ page }) => {
+  await seed(page, musician(), '03-customers');
   await open(page, '#step-03-customers');
   const board = page.locator('[data-soa-repeat="assignment.customers"]');
   await expect(board.locator('[data-soa-item]')).toHaveCount(2);
-  await board.locator(':scope > [data-soa-action="add"]').click();
-  await expect(board.locator('[data-soa-item]')).toHaveCount(3);
   await expect(board.locator(':scope > [data-soa-action="add"]')).toBeHidden();
 });
+
+test('a draft saved with three customers still loads and hands in all three', async ({ page }) => {
+  const a = musician();
+  a.assignment.customers = studio().assignment.customers.slice(0, 3);
+  a.assignment.pickedCustomerId = a.assignment.customers[2]!.id;
+  await seed(page, a, '03-customers');
+  const api = await mockApi(page);
+  await open(page, '#step-03-customers');
+  const board = page.locator('[data-soa-repeat="assignment.customers"]');
+  await expect(board.locator('[data-soa-item]')).toHaveCount(3);
+  await expect(board.locator(':scope > [data-soa-action="add"]')).toBeHidden();
+  await open(page, '#step-05');
+  await page.locator('[data-soa-action="submit"]').click();
+  await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '06');
+  const sent = api.drafts.find((d) => d.url.endsWith('/submit'));
+  expect(sent?.body.application.assignment.customers).toHaveLength(3);
+});
+
+test('the offer sentence and standalone customer value keep their own punctuation', async ({
+  page,
+}) => {
+  const a = musician();
+  a.assignment.offer = {
+    ...a.assignment.offer,
+    price: '2,500 euros.',
+    value: 'The result is a calmer shop. Staff can find their tools.',
+  };
+  await seed(page, a, '03-offer');
+  await open(page, '#step-03-offer');
+  const sentence = page.locator(`${step('03-offer')} .soa-offer-sentence`);
+  await expect(sentence.locator('[data-soa-slot="assignment.offer.price"]')).toHaveText(
+    '2,500 euros',
+  );
+  expect(((await sentence.textContent()) ?? '').replace(/\s+/g, ' ').trim()).toContain(
+    '2,500 euros.',
+  );
+  const value = page.locator(`${step('03-offer')} .soa-offer-value`);
+  await expect(value.locator('.soa-offer-label')).toHaveText(copy.offerCard.get);
+  await expect(value.locator('[data-soa-slot="assignment.offer.value"]')).toHaveText(
+    a.assignment.offer.value,
+  );
+  expect((await stored(page)).app.assignment.offer.value).toBe(a.assignment.offer.value);
+});
+
+test('the offer fields use their full column on a 1440px viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await seed(page, musician(), '03-offer');
+  await open(page, '#step-03-offer');
+  const width = await page.locator('.soa-split-fields').evaluate((column) => {
+    const input = column.querySelector<HTMLTextAreaElement>('textarea');
+    return (input?.getBoundingClientRect().width ?? 0) / column.getBoundingClientRect().width;
+  });
+  expect(width).toBeGreaterThan(0.9);
+});
+
+for (const n of [1, 2]) {
+  test(`the summary counts ${n} logged step${n === 1 ? ' in the singular' : 's in the plural'}`, async ({
+    page,
+  }) => {
+    const a = musician();
+    const first = a.assignment.actions[0]!;
+    a.assignment.actions = Array.from({ length: n }, () => ({ ...first }));
+    await seed(page, a, '03-learn');
+    await open(page, '#step-03-learn');
+    await expect(page.locator('[data-soa-slot="summary.actions"]')).toHaveText(
+      n === 1 ? client.summary.actionsOne : fillTokens(client.summary.actions, { n }),
+    );
+  });
+}
 
 test('a draft that already holds five customers keeps all five', async ({ page }) => {
   await seed(page, studio(), '03-customers');

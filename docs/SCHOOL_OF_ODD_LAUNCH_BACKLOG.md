@@ -18,9 +18,11 @@
 - [x] Growth OS CURRENT_STATE records v2 deployed to production and staging
   22 Dec; PR #52 merged, migration 0015 applied and 601 backend tests.
 - [ ] The newest site five-checkbox UI now sends six keys; the deployed Worker
-  does not yet retain or require buildInPublic. The final word limits and
-  required fields must match both schema copies. Deploy and verify the Worker
-  before the matching website release.
+  does not yet retain or require buildInPublic. Growth OS draft PR #56 and
+  this launch PR now contain byte-identical schema copies (below the Worker
+  header); Worker check and test passed. Deploy and verify the Worker first.
+  This remote candidate must be reconciled with any unpushed local
+  checks-and-limits/word-limits branches before deployment.
 - [x] Run the non-mutating CORS contract tests against the deployed Worker:
   `npm run test:contract -- tests/contract/school-of-odd.spec.ts`.
   All four expected browser preflights and untrusted-origin rejection must pass.
@@ -103,11 +105,16 @@
   onboarding and next-steps messages.
 - [x] Exact closing instant confirmed by Aki: 1 Feb 2027 00:00 Helsinki
   (31 Jan 22:00 UTC). Frontend and Worker share the instant and have boundary
-  regression tests. Worker PR #52 must be deployed before this frontend; it
+  regression tests. Worker PR #52 was deployed on 22 Dec; it
   refuses new drafts, saves and first hand-ins after cutoff while preserving
   existing receipts. The closed-state landing links still allow receipt access.
 - [ ] Final copy/storytelling approval; preserve schema unless Growth OS is
   changed in lockstep. No last-minute feature expansion.
+- [ ] Integrated form-polish draft #311 after the radio click fix. The previously
+  failing Firefox and WebKit shards pass in run 51166506742. This launch
+  candidate also separates customer value from the offer sentence, restores
+  the full desktop question column and uses a typographic receipt instead of
+  a decorative stain. Verify all browser checks for the combined revision.
 
 ## Asset / funder rights check
 
