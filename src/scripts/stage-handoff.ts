@@ -11,8 +11,13 @@
  */
 const read = `var h=JSON.parse(sessionStorage.getItem('odd-stage-handoff')||'null');if(!h)return;sessionStorage.removeItem('odd-stage-handoff');if(Date.now()-h.at>15000)return;`;
 
-/** A film: paint the frame as the poster, leave the time for autoplay-video.ts. */
-export const STAGE_HANDOFF_SCRIPT = `(function(){try{var s=document.currentScript,st=s&&s.closest('[data-video-stage]');if(!st)return;${read}var v=st.querySelector('video[data-autoplay-video]');if(!v||v.dataset.src!==h.src)return;document.documentElement.classList.add('from-stage');var img=st.querySelector('[data-video-poster]');if(img){[].forEach.call(img.parentNode.querySelectorAll('source'),function(e){e.remove()});img.removeAttribute('srcset');img.removeAttribute('sizes');img.src=h.frame;}v.dataset.handoffT=String(h.t);}catch(e){}})();`;
+/**
+ * A film: paint the frame as the poster, leave the time for autoplay-video.ts.
+ * A film that had not started when its page was opened comes as the still it
+ * stood on (no `src`): that is the poster here too, and the film starts over
+ * it. Without this the page opened on the dark until its own poster arrived.
+ */
+export const STAGE_HANDOFF_SCRIPT = `(function(){try{var s=document.currentScript,st=s&&s.closest('[data-video-stage]');if(!st)return;${read}var v=st.querySelector('video[data-autoplay-video]');if(!v||(h.src&&v.dataset.src!==h.src))return;document.documentElement.classList.add('from-stage');var img=st.querySelector('[data-video-poster]');if(img){[].forEach.call(img.parentNode.querySelectorAll('source'),function(e){e.remove()});img.removeAttribute('srcset');img.removeAttribute('sizes');img.src=h.frame;}if(h.src)v.dataset.handoffT=String(h.t);}catch(e){}})();`;
 
 /**
  * A photograph into a page whose hero is a grid of them: it starts full
