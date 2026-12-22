@@ -1438,8 +1438,8 @@ const pages = defineCollection({
           }),
         ),
         ask: z.object({ body: z.string(), cta: linkCta }),
-        notesLabel: z.string(),
-        notes: z.array(z.string()),
+        notesLabel: z.string().optional(),
+        notes: z.array(z.string()).optional(),
       }),
       // /school-of-odd/apply/ (2026-12-17): "Assignment Zero", the School of ODD
       // application. Every word the page and its script show lives here: the
