@@ -1,5 +1,7 @@
 /** Typed door to public/page-scope.js, which only the stage pages load. */
 interface Scope {
+  /** Loads the page anew, at most once in half a minute. */
+  again(): void;
   keep(target: EventTarget, type: string, fn: (e: never) => void, options?: unknown): void;
   onPage(name: string, fn: () => void): void;
   /** This page came in without a new document. */

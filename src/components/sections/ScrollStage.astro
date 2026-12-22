@@ -247,7 +247,8 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
     letter-spacing: var(--tracking-heading);
     max-width: 26ch;
   }
-  /* The whole stage is the link: the anchor's ::after covers it. */
+  /* The whole panel is the link: the anchor's ::after covers it, and before
+     the script runs never more than its own panel. */
   .stage-link {
     pointer-events: auto;
     align-self: flex-start;
@@ -258,6 +259,9 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
   .stage-link::after {
     content: '';
     position: absolute;
+    inset: 0;
+  }
+  :global(html.stage-js) .stage-link::after {
     inset: -100vh -100vw;
   }
   /* White on the picture. The whole panel is the link. */

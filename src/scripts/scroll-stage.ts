@@ -23,6 +23,7 @@ import { LEAVE_MS, handOffPicture, plainClick, takeHandOff } from './stage-leave
 import { filmFile } from './film-file';
 import { go as goTo, warm } from './soft-nav';
 import { scrollableInside } from './wheel-loop';
+import { wheelPush } from './wheel-push';
 import { TOUCH, setVar } from './screen';
 import { touchStage } from './stage-touch';
 import { createStageGL, drawable, frameOf, type Shot } from './stage-gl';
@@ -199,7 +200,7 @@ else if (stage) {
 
     caps.forEach((cap, i) => {
       const d = clamp(p - i, -1, 1);
-      const a = clamp(1 - (Math.abs(d) - 0.06) / 0.3, 0, 1);
+      const a = clamp(1 - (Math.abs(d) - 0.16) / 0.26, 0, 1);
       setVar(cap, '--d', reduced ? 0 : d);
       setVar(cap, '--sg', d < 0 ? -1 : 1);
       setVar(cap, '--a', reduced ? (Math.abs(d) < 0.5 ? 1 : 0) : a);
@@ -255,28 +256,16 @@ else if (stage) {
     }
     stopGlide();
     lastY -= end - start;
-    // A wheel glide in flight moves with the page, so the flick carries on.
-    wheelPos += start - end;
-    wheelGoal += start - end;
     scrollTo({ top: start + Math.max(0, scrollY - end), behavior: 'instant' });
     request();
+    landed();
   };
 
-  // ---- the wheel, as on /school-of-odd/. A trackpad's momentum (Safari
-  // especially) keeps scrolling from where it was and fights the loop's jump,
-  // so with data-loop a mouse or trackpad drives the page itself: each frame
-  // closes a share of the gap to where the wheel asked to be. Touch and keys
-  // stay native; wrap() handles them.
-  let wheelPos = scrollY;
-  let wheelGoal = wheelPos;
-  let wheeling = 0;
-  const wheelFrame = () => {
-    wheelPos += (wheelGoal - wheelPos) * 0.14;
-    const done = Math.abs(wheelGoal - wheelPos) < 0.5;
-    if (done) wheelPos = wheelGoal;
-    wheeling = done ? 0 : requestAnimationFrame(wheelFrame);
-    scrollTo({ top: wheelPos, behavior: 'instant' });
-  };
+  // ---- the wheel. One push is one world, as one flick is on a phone: it
+  // always lands with the picture whole and the words on it. What a trackpad
+  // sends after the push (its momentum) is not a new one; a wheel that keeps
+  // turning at the same pace is, once the world has been seen.
+  const push = wheelPush();
   if (loop && window.matchMedia('(pointer: fine)').matches)
     addEventListener(
       'wheel',
@@ -284,20 +273,8 @@ else if (stage) {
         if (e.ctrlKey || REDUCED.matches || scrollableInside(e.target, e.deltaY)) return;
         if (!(e.target as Element).closest?.('[data-stage]')) return;
         e.preventDefault();
-        stopGlide();
-        if (!wheeling) wheelPos = wheelGoal = scrollY;
-        const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1;
-        const max = document.documentElement.scrollHeight - innerHeight;
-        wheelGoal += e.deltaY * unit;
-        if (wheelGoal < 0 && e.deltaY < 0) {
-          // Up from the top is the end of the loop: same picture, other end.
-          const span = (n - 1) * step();
-          wheelGoal += span;
-          wheelPos = Math.min(wheelPos + span, span - 1);
-          lastY += span;
-        }
-        wheelGoal = Math.min(max, Math.max(0, wheelGoal));
-        wheeling ||= requestAnimationFrame(wheelFrame);
+        const by = push(e);
+        if (by && !leaving) stepBy(by);
       },
       { passive: false },
     );
@@ -323,14 +300,24 @@ else if (stage) {
   // scroll can stall or be cancelled), so a jump animates scrollY itself.
   // Any wheel, touch or key from the visitor cancels it.
   let gliding = 0;
-  const stopGlide = () => cancelAnimationFrame(gliding);
-  ['wheel', 'touchstart', 'keydown'].forEach((t) =>
-    addEventListener(t, stopGlide, { passive: true }),
-  );
-  const glide = (to: number) => {
+  let flying = false;
+  let nextBy = 0;
+  const stopGlide = () => {
+    cancelAnimationFrame(gliding);
+    flying = false;
+  };
+  addEventListener('touchstart', stopGlide, { passive: true });
+  /** A push made on the way is taken when the panel it was made on has landed. */
+  const landed = () => {
+    flying = false;
+    const by = nextBy;
+    nextBy = 0;
+    if (by && !leaving) requestAnimationFrame(() => stepBy(by));
+  };
+  // Off at once and softly down: the hand is answered in the same frame.
+  const easeOut = (k: number) => 1 - (1 - k) ** 3;
+  const glide = (to: number, by = ease) => {
     stopGlide();
-    cancelAnimationFrame(wheeling);
-    wheeling = 0;
     const from = scrollY;
     const dist = to - from;
     if (Math.abs(dist) < 1) return;
@@ -338,20 +325,36 @@ else if (stage) {
       scrollTo({ top: to, behavior: 'instant' });
       return;
     }
-    const dur = Math.min(1400, 500 + Math.abs(dist) * 0.25);
+    const dur = by === ease ? Math.min(1400, 500 + Math.abs(dist) * 0.25) : 950;
     const t0 = performance.now();
+    flying = true;
     const frame = (now: number) => {
-      const k = Math.min(1, (now - t0) / dur);
-      scrollTo({ top: from + dist * ease(k), behavior: 'instant' });
+      const k = clamp((now - t0) / dur, 0, 1);
+      scrollTo({ top: from + dist * by(k), behavior: 'instant' });
       if (k < 1) gliding = requestAnimationFrame(frame);
+      else landed();
     };
     gliding = requestAnimationFrame(frame);
   };
 
   // ---- jumping: the index, and the arrow / page keys while on the stage.
-  const go = (i: number) => {
+  const go = (i: number, by = ease) => {
     const top = stageTop - navH() + clamp(i, 0, n - 1) * step();
-    glide(top);
+    glide(top, by);
+  };
+  const stepBy = (by: number) => {
+    if (flying) {
+      nextBy = by;
+      return;
+    }
+    let at = Math.round(progress());
+    if (loop && at === 0 && by < 0) {
+      // Up from the top is the end of the loop: same picture, other end.
+      at = n - 1;
+      lastY += at * step();
+      scrollTo({ top: stageTop - navH() + at * step() - 1, behavior: 'instant' });
+    }
+    go(at + by, easeOut);
   };
   jumps.forEach((b, i) => b.addEventListener('click', () => go(i)));
   addEventListener('keydown', (e) => {
@@ -360,15 +363,7 @@ else if (stage) {
     const by = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key];
     if (!by || (e.target as Element).closest?.('input, textarea, select, [role="dialog"]')) return;
     e.preventDefault();
-    let at = Math.round(progress());
-    if (loop && at === 0 && by < 0) {
-      // Up from the top is the end of the loop: same picture, other end.
-      at = n - 1;
-      stopGlide();
-      lastY += at * step();
-      scrollTo({ top: stageTop - navH() + at * step() - 1, behavior: 'instant' });
-    }
-    go(at + by);
+    stepBy(by);
   });
 
   // ---- coming to rest. The scroll is free, but the middle of a change has no
@@ -379,7 +374,7 @@ else if (stage) {
   const settle = () => {
     window.clearTimeout(resting);
     resting = window.setTimeout(() => {
-      if (touching || leaving) return settle();
+      if (touching || leaving || flying) return settle();
       const p = progress();
       const at = Math.round(p);
       if (Math.abs(p - at) > 0.002) return go(at);
@@ -416,8 +411,7 @@ else if (stage) {
     leaving = true;
     breath.drop();
     root.classList.add('is-leaving');
-    cancelAnimationFrame(wheeling);
-    wheeling = 0;
+    nextBy = 0;
     go(i);
     const logo = caps[i].querySelector<HTMLElement>('[data-stage-logo]');
     if (logo) logo.style.viewTransitionName = 'hero-logo';

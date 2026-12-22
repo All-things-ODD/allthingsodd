@@ -105,7 +105,7 @@ const [head, ...rest] = lines;
   }
   /* A soft edge about six words wide travels through the text. */
   :global(html.roll-js) .w {
-    opacity: clamp(0.16, (var(--p, 0) * (var(--n) + 6) - var(--i)) / 6, 1);
+    opacity: clamp(0.6, (var(--p, 0) * (var(--n) + 6) - var(--i)) / 6, 1);
   }
   @media (max-width: 640px) {
     h2 {

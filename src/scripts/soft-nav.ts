@@ -203,6 +203,9 @@ async function swap(url: URL, page: Page, back: number | null) {
   scrollTo({ top: back ?? 0, behavior: 'instant' });
   scope!.enter();
   scripts.forEach((s) => s.replaceWith(revive(s, true)));
+  // The homepage is nothing without its script: if it has not started, load anew.
+  if (slash(here) === '/')
+    setTimeout(() => root.classList.contains('stage-js') || scope!.again(), 6000);
   // Its images and forms can change the height above: say where again.
   if (back) requestAnimationFrame(() => scrollTo({ top: back, behavior: 'instant' }));
   if (url.hash && slash(here) !== '/')

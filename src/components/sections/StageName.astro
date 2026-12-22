@@ -125,148 +125,100 @@ const storeys = [0, 1, 2, 3];
       animation-play-state: paused !important;
     }
 
+    /* Every letter is there from the first frame, near its place, and home in
+       well under a second: a name is read, not waited for. */
+
     /* ---- ODDfest: a crowd */
     .is-said.say--oddfest .say-bit {
-      animation: say-crowd var(--l, 0.6s) var(--s, 0s) cubic-bezier(0.3, 0, 0.3, 1) both;
+      animation: say-crowd 0.55s var(--s, 0s) cubic-bezier(0.3, 0, 0.3, 1) both;
     }
     .say--oddfest .say-bit:nth-child(1) {
-      --l: 0.7s;
-      --dy: 0.5;
+      --dy: 0.12;
     }
     .say--oddfest .say-bit:nth-child(2) {
-      --s: 0.38s;
-      --l: 0.5s;
-      --dx: 0.5;
-      --dy: 0.9;
+      --s: 0.12s;
+      --dy: 0.34;
     }
     .say--oddfest .say-bit:nth-child(3) {
-      --s: 0.16s;
-      --l: 0.85s;
-      --dy: -1;
+      --s: 0.04s;
+      --dy: -0.3;
     }
     .say--oddfest .say-bit:nth-child(4) {
-      --s: 0.62s;
-      --l: 0.45s;
-      --dx: -0.2;
-      --dy: 1;
+      --s: 0.18s;
+      --dy: 0.26;
     }
     /* Always one who is late. */
     .say--oddfest .say-bit:nth-child(5) {
-      --s: 1.25s;
-      --l: 0.8s;
-      --dx: 2.4;
+      --s: 0.3s;
+      --dx: 0.7;
     }
     @keyframes say-crowd {
       0% {
-        opacity: 0;
         translate: calc(var(--dx, 0) * var(--h)) calc(var(--dy, 0) * var(--h));
       }
-      30% {
-        opacity: 1;
-      }
       62% {
-        translate: 0 calc(var(--h) * -0.13);
-      }
-      84% {
-        translate: 0 calc(var(--h) * 0.03);
+        translate: 0 calc(var(--h) * -0.09);
       }
       100% {
-        opacity: 1;
         translate: 0 0;
       }
     }
 
     /* ---- ODDference: two sides, one line */
     .is-said.say--oddference .say-bit {
-      animation: say-meet 1.25s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-      --dx: -1.6;
-      --dy: -0.42;
+      animation: say-meet 0.75s cubic-bezier(0.3, 0, 0.1, 1) both;
+      --dy: -0.3;
     }
     .is-said.say--oddference .say-bit + .say-bit {
-      --dx: 2.2;
-      --dy: 0.42;
+      --dy: 0.3;
     }
     @keyframes say-meet {
       0% {
-        opacity: 0;
-        translate: calc(var(--dx) * var(--h)) calc(var(--dy) * var(--h));
-      }
-      18% {
-        opacity: 1;
-      }
-      /* Face to face, and not agreed yet. */
-      48%,
-      62% {
         translate: 0 calc(var(--dy) * var(--h));
-        animation-timing-function: cubic-bezier(0.6, 0, 0.1, 1);
       }
       100% {
-        opacity: 1;
         translate: 0 0;
       }
     }
 
     /* ---- School of ODD: a storey at a time */
     .is-said.say--school-of-odd .say-storey {
-      animation: say-storey 0.42s calc(0.1s + var(--k) * 0.2s) cubic-bezier(0.5, 0, 0.9, 0.6) both;
+      animation: say-storey 0.4s calc(var(--k) * 0.09s) cubic-bezier(0.5, 0, 0.9, 0.6) both;
     }
     @keyframes say-storey {
       0% {
-        opacity: 0;
-        translate: 0 -0.9em;
-      }
-      25% {
-        opacity: 1;
+        translate: 0 calc(var(--k) * -0.1em);
       }
       72% {
         translate: 0 0;
         animation-timing-function: ease-out;
       }
       84% {
-        translate: 0 -0.05em;
+        translate: 0 -0.03em;
         animation-timing-function: ease-in;
       }
       100% {
-        opacity: 1;
         translate: 0 0;
       }
     }
 
-    /* ---- ODDspace: put down, looked at, nudged */
+    /* ---- ODDspace: put down wide, nudged into place */
     .is-said.say--oddspace .say-bit {
-      animation: say-settle 1.5s calc(var(--k) * 0.09s) linear both;
-      --dx: calc(var(--k) * 0.16);
-    }
-    .is-said.say--oddspace .say-bit:first-child {
-      --dx: 0;
-    }
-    .is-said.say--oddspace .say-bit:nth-child(4) {
-      --dx: 0.34;
+      animation: say-settle 0.75s calc(var(--k) * 0.04s) cubic-bezier(0.7, 0, 0.15, 1) both;
+      --dx: calc(var(--k) * 0.1);
     }
     @keyframes say-settle {
       0% {
-        opacity: 0;
-        translate: calc(var(--dx) * var(--h)) calc(var(--h) * -0.4);
-        animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
-      }
-      8% {
-        opacity: 1;
-      }
-      22%,
-      56% {
         translate: calc(var(--dx) * var(--h)) 0;
-        animation-timing-function: cubic-bezier(0.7, 0, 0.15, 1);
       }
-      80%,
       100% {
-        opacity: 1;
         translate: 0 0;
       }
     }
 
     /* ---- Work with ODD: the wrong way round, then right (stage-names.ts) */
     .is-said.say--work-with-odd .say-word {
-      animation: say-trade 1.7s cubic-bezier(0.6, 0, 0.2, 1) both;
+      animation: say-trade 0.85s cubic-bezier(0.5, 0, 0.1, 1) both;
       --mx: 0em;
       --my: 0em;
     }
@@ -275,59 +227,23 @@ const storeys = [0, 1, 2, 3];
     .is-said.say--work-with-odd .say-word:first-child {
       --mx: 1.7em;
     }
-    .is-said.say--work-with-odd[data-one-line] .say-word {
-      animation-name: say-trade-line;
-      animation-duration: 1.9s;
-    }
     .is-said.say--work-with-odd[data-one-line] .say-word:first-child {
+      --mx: 0em;
       --my: -0.92em;
     }
     .is-said.say--work-with-odd[data-one-line] .say-word:last-child {
       --my: 0.86em;
     }
-    @keyframes say-trade-line {
-      0% {
-        opacity: 0;
-        translate: var(--x, 0) 0;
-      }
-      10% {
-        opacity: 1;
-      }
-      42% {
-        translate: var(--x, 0) 0;
-        animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
-      }
-      56% {
-        translate: var(--x, 0) var(--my);
-        animation-timing-function: cubic-bezier(0.6, 0, 0.3, 1);
-      }
-      84% {
-        translate: 0 var(--my);
-        animation-timing-function: cubic-bezier(0.5, 0, 0.6, 1);
-      }
-      100% {
-        opacity: 1;
-        translate: 0 0;
-      }
-    }
     @keyframes say-trade {
       0% {
-        opacity: 0;
         translate: var(--x, 0) var(--y, 0);
+        animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.7);
       }
-      12% {
-        opacity: 1;
-      }
-      50% {
-        translate: var(--x, 0) var(--y, 0);
-        animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.7);
-      }
-      72% {
+      45% {
         translate: calc(var(--x, 0px) / 2 + var(--mx)) calc(var(--y, 0px) / 2 + var(--my));
         animation-timing-function: cubic-bezier(0.1, 0.4, 0.2, 1);
       }
       100% {
-        opacity: 1;
         translate: 0 0;
       }
     }

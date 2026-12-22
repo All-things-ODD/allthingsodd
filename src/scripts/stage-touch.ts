@@ -8,9 +8,9 @@
  * nothing for the browser's own momentum or address bar to fight with. A new
  * touch takes over a change in flight at any moment.
  *
- * Only transform and opacity change per frame, and the films are plain
- * <video> elements (no WebGL, no clip-path, no filter), so the phone's
- * compositor does the work.
+ * The films are plain <video> elements (no WebGL, no filter). The next one
+ * opens inside the ODD mark, a clip-path on one layer; where that costs frames
+ * the panels slide instead and only transform and opacity change.
  *
  * Films: the panel's own film plays; its neighbours are started once and held
  * on a frame, so a swipe never waits for one. A refused play() (Low Power
@@ -21,6 +21,7 @@ import { go as goTo, warm } from './soft-nav';
 import { filmFile } from './film-file';
 import { stageHold } from './stage-hold';
 import { sayName } from './stage-names';
+import { markClip } from './stage-mark';
 import { LEAVE_MS, handOffPicture, plainClick, takeHandOff } from './stage-leave';
 
 const HOLD = 2800; // a photograph's turn, ms
@@ -57,6 +58,16 @@ export function touchStage(stage: HTMLElement) {
   const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 
   let height = stage.offsetHeight || innerHeight;
+  let width = stage.offsetWidth || innerWidth;
+  // Cutting a film to a shape is more work than moving it. A phone that cannot
+  // keep up with it gets the plain slide from then on.
+  let through = true;
+  try {
+    through = sessionStorage.getItem('odd-slide') !== '1';
+  } catch {
+    /* no storage: it is found out again on every visit */
+  }
+  let slow = 0;
   let p = Math.max(0, ids.indexOf(location.hash.slice(1)));
   let goal = p;
   let current = -1;
@@ -73,13 +84,21 @@ export function touchStage(stage: HTMLElement) {
       if (!on) return;
       const next = i === b && t > 0;
       layer.style.zIndex = next ? '2' : '1';
+      if (through) {
+        // The next world opens inside the mark, the one before leans towards it.
+        layer.style.transform = '';
+        layer.style.clipPath = next ? markClip(width, height, t ** 0.8) : '';
+        medias[i].style.transform = `scale(${(next ? 1.22 - 0.22 * t : 1 + 0.1 * t).toFixed(4)})`;
+        return;
+      }
+      layer.style.clipPath = '';
       layer.style.transform = `translate3d(0,${next ? (1 - t) * height : 0}px,0)`;
       medias[i].style.transform =
         `translate3d(0,${next ? (t - 1) * height * 0.72 : t * height * -0.16}px,0)`;
     });
     caps.forEach((cap, i) => {
       const d = i === a ? t : i === b && t > 0 ? t - 1 : 2;
-      const seen = clamp(1 - (Math.abs(d) - 0.04) / 0.36);
+      const seen = clamp(1 - (Math.abs(d) - 0.12) / 0.3);
       cap.style.visibility = seen > 0 ? 'visible' : 'hidden';
       if (!seen) return;
       cap.style.opacity = seen.toFixed(3);
@@ -200,10 +219,29 @@ export function touchStage(stage: HTMLElement) {
     // Critically damped, and never thrown past the panel it is going to.
     const v = clamp(v0, -SPRING * Math.abs(x0), SPRING * Math.abs(x0));
     const t0 = performance.now();
+    let before = 0;
+    let late = 0;
+    let frames = 0;
     const step = (now: number) => {
+      if (before) {
+        frames++;
+        if (now - before > 34) late++;
+      }
+      before = now;
       const t = Math.max(0, now - t0) / 1000;
       const x = (x0 + (v + SPRING * x0) * t) * Math.exp(-SPRING * t);
-      if (t > 0.05 && Math.abs(x) < 0.0015) return arrive();
+      if (t > 0.05 && Math.abs(x) < 0.0015) {
+        slow = through && late > Math.max(3, frames * 0.25) ? slow + 1 : 0;
+        if (slow > 1) {
+          through = false;
+          try {
+            sessionStorage.setItem('odd-slide', '1');
+          } catch {
+            /* as above */
+          }
+        }
+        return arrive();
+      }
       p = to + x;
       draw();
       frame = requestAnimationFrame(step);
@@ -330,6 +368,7 @@ export function touchStage(stage: HTMLElement) {
   });
   new ResizeObserver(() => {
     height = stage.offsetHeight || innerHeight;
+    width = stage.offsetWidth || innerWidth;
     draw();
   }).observe(stage);
 

@@ -123,8 +123,38 @@ function close(y: number, vh: number) {
   return true;
 }
 
+/** Left between two pictures, the page goes on to the nearer one. */
+function toPicture() {
+  if (reduced.matches) return;
+  const vh = screenH();
+  for (const s of stacks) {
+    if (scrollY <= s.top || scrollY >= s.top + s.height - vh) continue;
+    const p = stackAt(s, vh);
+    const at = Math.round(p);
+    // At rest already: the words are whole and nothing is opening.
+    if (Math.abs(p - at) < 0.3) return;
+    const each = (s.height - vh) / (s.panels.length - 1);
+    const to = s.top + each * (at - Math.sign(at - p) * 0.2);
+    if (TOUCH) scrollTo({ top: to, behavior: 'smooth' });
+    else glideTo(to);
+    return;
+  }
+}
+function glideTo(to: number) {
+  const from = scrollY;
+  const t0 = performance.now();
+  const step = (now: number) => {
+    const k = clamp((now - t0) / 900);
+    if (k < 1) gliding = requestAnimationFrame(step);
+    scrollTo({ top: from + (to - from) * k * k * (3 - 2 * k), behavior: 'instant' });
+  };
+  cancelAnimationFrame(gliding);
+  gliding = requestAnimationFrame(step);
+}
+
 /** Left halfway, the mark opens the rest of the way by itself. */
 function finish() {
+  toPicture();
   if (!hold?.classList.contains('is-closing') || reduced.matches) return;
   if (opened()) {
     if (TOUCH) wrap();
@@ -137,13 +167,7 @@ function finish() {
     scrollTo({ top: to, behavior: 'smooth' });
     return;
   }
-  const t0 = performance.now();
-  const step = (now: number) => {
-    const k = clamp((now - t0) / 900);
-    if (k < 1) gliding = requestAnimationFrame(step);
-    scrollTo({ top: from + (to - from) * k * k * (3 - 2 * k), behavior: 'instant' });
-  };
-  gliding = requestAnimationFrame(step);
+  glideTo(to);
 }
 function settle() {
   clearTimeout(resting);
@@ -193,7 +217,7 @@ function frame() {
     setVar(s.el, '--out', clamp((vh - s.top - s.height + y) / (vh * 0.35)));
     s.panels.forEach((panel, i) => {
       // Each picture rests before it gives way.
-      const k = i === 0 ? 1 : clamp((p - (i - 1) - 0.22) / 0.72);
+      const k = i === 0 ? 1 : clamp((p - (i - 1) - 0.34) / 0.36);
       const t = k * k * (3 - 2 * k);
       const next = clamp(p - i);
       const seen = t > 0 && next < 1;
@@ -205,8 +229,9 @@ function frame() {
     });
     s.caps.forEach((cap, i) => {
       const d = clamp(p - i, -1, 1);
-      setVar(cap, '--a', clamp(1 - (Math.abs(d) - 0.24) / 0.2));
-      setVar(cap, '--d', d);
+      setVar(cap, '--a', clamp(1 - (Math.abs(d) - 0.36) / 0.12));
+      // Still while it is read, and only then on its way.
+      setVar(cap, '--d', Math.sign(d) * Math.max(0, Math.abs(d) - 0.32));
     });
     if (now !== s.now) {
       s.now = now;

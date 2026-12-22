@@ -57,7 +57,7 @@ import { setLine } from './school-of-odd-type';
 
 const INK = 0x0e090b;
 const PAPER = 0xe2dfde;
-const RED = 0xe2dfde;
+const RED = 0xe5341b;
 const FOV = 38;
 const HALF_TAN = Math.tan(MathUtils.degToRad(FOV / 2));
 
@@ -265,7 +265,7 @@ function buildDoor(name: string, stacked: boolean, film: HTMLVideoElement | null
   board.position.set(0, boardY, 0.1);
   group.add(board);
   // Faces in the colour, sides a shade down, so the letters read as solid.
-  const sides = [flat(0x8d8a89), flat(0x8d8a89)];
+  const sides = [flat(0x8d8a89), flat(0x8f2011)];
   for (const letter of line.letters) {
     const tone = line.widths.length === 3 && letter.word === 1 ? 1 : 0;
     const mesh = new Mesh(letter.geometry, [tone ? red : paper, sides[tone] ?? paper]);
@@ -283,8 +283,8 @@ function buildDoor(name: string, stacked: boolean, film: HTMLVideoElement | null
   if (g) {
     const fade = g.createRadialGradient(64, 64, 0, 64, 64, 64);
     fade.addColorStop(0, 'rgb(255 236 214 / 90%)');
-    fade.addColorStop(0.22, 'rgb(226 223 222 / 34%)');
-    fade.addColorStop(1, 'rgb(226 223 222 / 0%)');
+    fade.addColorStop(0.22, 'rgb(229 52 27 / 34%)');
+    fade.addColorStop(1, 'rgb(229 52 27 / 0%)');
     g.fillStyle = fade;
     g.fillRect(0, 0, 128, 128);
   }

@@ -69,7 +69,7 @@ const { label, items } = Astro.props;
     color: var(--color-paper-80);
   }
   :global(html.roll-js) li {
-    opacity: calc(0.2 + 0.8 * var(--on, 0));
+    opacity: calc(0.6 + 0.4 * var(--on, 0));
   }
   :global(html.roll-js) .number {
     transform: translate3d(calc((1 - var(--on, 0)) * -1.5rem), 0, 0);
@@ -78,6 +78,9 @@ const { label, items } = Astro.props;
     li {
       grid-template-columns: 1fr;
       gap: var(--space-2);
+    }
+    :global(html.roll-js) .number {
+      transform: none;
     }
     .number,
     h3 {

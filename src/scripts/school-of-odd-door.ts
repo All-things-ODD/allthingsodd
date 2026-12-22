@@ -10,7 +10,7 @@ const APPLY_PATH = '/school-of-odd/apply/';
 const DURATION_MS = 380;
 const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)'; // --ease-out-expo
 // The page-local red; the fallback only matters if the page stops declaring it.
-const FALLBACK_RED = 'rgb(226 223 222)';
+const FALLBACK_RED = 'rgb(229 52 27)';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 // A visitor who asked for motion under Reduce Motion (boot.js adds this).

@@ -63,7 +63,31 @@
     };
   });
 
+  // A page whose own script did not arrive (a new version was published while
+  // this one was open) stands still and its links lie on each other. A fresh
+  // copy names the right files. Once, so that it can never go round.
+  var again = function () {
+    try {
+      if (Date.now() - Number(sessionStorage.getItem('odd-again') || 0) < 30000) return;
+      sessionStorage.setItem('odd-again', String(Date.now()));
+    } catch (e) {
+      return;
+    }
+    location.reload();
+  };
+  add.call(
+    window,
+    'error',
+    function (e) {
+      var s = e.target;
+      if (s && s.tagName === 'SCRIPT' && s.src && s.src.indexOf(location.origin + '/') === 0)
+        again();
+    },
+    true,
+  );
+
   window.oddScope = {
+    again: again,
     /** A listener that outlives the page. */
     keep: function (target, type, fn, options) {
       add.call(target, type, fn, options);
