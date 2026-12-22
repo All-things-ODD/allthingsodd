@@ -43,6 +43,12 @@ let loaded = false;
 // Exported: meta-pixel.ts refuses to load at all on a page carrying one.
 export const SECRET_QUERY_PARAMS = ['order_token', 'session_id'];
 
+// A School of ODD resume link is also a bearer capability. Fragments are not
+// sent in HTTP requests, but analytics can explicitly send the entire URL.
+export function hasSecretFragment(url: URL): boolean {
+  return url.hash.startsWith('#resume=');
+}
+
 function withoutSecrets(raw: string): string {
   if (!raw) return raw;
   try {
@@ -53,6 +59,10 @@ function withoutSecrets(raw: string): string {
         url.searchParams.delete(param);
         stripped = true;
       }
+    }
+    if (hasSecretFragment(url)) {
+      url.hash = '';
+      stripped = true;
     }
     return stripped ? url.toString() : raw;
   } catch {

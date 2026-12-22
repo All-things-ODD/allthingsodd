@@ -24,7 +24,7 @@
       "href": "/"
     },
     "left": "A creative business residency",
-    "right": "ODDspace · Vallila, Helsinki",
+    "right": "ODDspace / Vallila, Helsinki",
     "apply": {
       "label": "Apply",
       "href": "/school-of-odd/apply/"
@@ -41,8 +41,8 @@
   "ticker": [
     "Applications close {deadline}",
     "25 participants",
-    "Starts March 2027",
-    "In person · In English"
+    "12 weeks / March–May 2027",
+    "In person / In English"
   ],
   "brief": {
     "lines": [
@@ -66,7 +66,7 @@
     },
     "note": "No fee to participate. You keep all your equity.",
     "schedule": "Tuesdays & Thursdays, 15:00–17:00",
-    "place": "ODDspace, Helsinki · In English",
+    "place": "ODDspace, Helsinki / In English",
     "prompt": "Where could your expertise take you?",
     "more": "FAQ",
     "routes": [
@@ -268,10 +268,6 @@
         "a": "You choose the companies and approach them yourself. Our team, guest experts and your peers help you decide who to contact, how to present your offer and what to do next."
       },
       {
-        "q": "How will we use AI?",
-        "a": "Learn to leverage AI for client research, proposals and follow-ups. The point is to spend less time on admin and more time on your creative work."
-      },
-      {
         "q": "What’s in the application?",
         "a": "Show us your creative work and one concrete business opportunity. Research two potential clients, draft a message to one and describe a real step you’ve taken to test your offer. Record a two-minute video answering two questions about your motivation and initiative. Set aside 90 minutes, plus time for a test if needed. You can save and return."
       },
@@ -374,7 +370,7 @@
     "end": "Share what you’ve learnt, celebrate and plan how to keep building your business after the residency.",
     "rhythm": "One workshop and one guest masterclass each week. Work on your own business and talk to potential clients from week one.",
     "hint": "Explore each phase for sample assignments.",
-    "run": "12 weeks · 4 phases",
+    "run": "12 weeks / 4 phases",
     "modules": [
       {
         "title": "Find your market",
@@ -449,7 +445,7 @@
         "dates": "10–28 May"
       }
     ],
-    "calendar": "Provisional dates · 2027",
+    "calendar": "Provisional dates / 2027",
     "introDate": "1–5 March",
     "outroDate": "31 May – 4 June"
   },

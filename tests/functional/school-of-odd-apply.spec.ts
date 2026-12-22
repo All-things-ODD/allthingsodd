@@ -141,7 +141,9 @@ test('the gate shows one statement at a time and says so when all five are ticke
   await expect(doneLine).toHaveText(copy.hello.gateDone);
   await next(page, '00');
   await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '01');
-  expect((await stored(page)).app.eligibility.english).toBe(true);
+  const ticked = (await stored(page)).app.eligibility;
+  expect(ticked.english).toBe(true);
+  expect(ticked.buildInPublic).toBe(true);
 });
 
 test('on a narrow screen the next action does not cover the revealed fit statements', async ({
@@ -180,15 +182,58 @@ test('the fit check keeps the next action hidden until all five statements are t
 
 test('a draft with three ticks comes back with four statements showing', async ({ page }) => {
   const a = musician();
-  a.eligibility = { ...a.eligibility, english: false, onePerson: false };
+  a.eligibility = { ...a.eligibility, onePerson: false, buildInPublic: false };
   await seed(page, a, '00');
   await open(page, '#step-00');
   expect(await visibleCount(page)).toBe(4);
 });
 
+// One tick box stands for two stored keys, eligibility.inPerson and
+// eligibility.english (2026-12-22); the Worker still stores and requires both.
+test('one box answers for in person and in English, and sets both keys', async ({ page }) => {
+  await startGate(page);
+  await expect(page.locator(control('eligibility.english'))).toHaveCount(0);
+  const box = page.locator(control('eligibility.inPerson'));
+  const keys = async () => {
+    const e = (await stored(page)).app.eligibility;
+    return [e.inPerson, e.english];
+  };
+  // The box is the third statement: tick up to and including it.
+  await expect(statements(page).nth(2).locator('input')).toHaveAttribute(
+    'name',
+    'eligibility.inPerson',
+  );
+  for (let n = 0; n < 3; n++) {
+    await expect.poll(() => visibleCount(page)).toBe(n + 1);
+    await statements(page).nth(n).locator('input').check({ force: true });
+  }
+  await expect.poll(keys).toEqual([true, true]);
+  await box.uncheck({ force: true });
+  await expect.poll(keys).toEqual([false, false]);
+});
+
+test('a draft where in person and in English disagree comes back unticked, the gate shut', async ({
+  page,
+}) => {
+  const a = musician();
+  a.eligibility = { ...a.eligibility, english: false };
+  await seed(page, a, '02-work');
+  await open(page, '#step-02-work');
+  await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '00');
+  const box = page.locator(control('eligibility.inPerson'));
+  await expect(box).not.toBeChecked();
+  await expect(page.locator(`${step('00')} [data-soa-action="next"]`)).toBeHidden();
+  const e = (await stored(page)).app.eligibility;
+  expect([e.inPerson, e.english]).toEqual([false, false]);
+  await box.check({ force: true });
+  await next(page, '00');
+  await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '01');
+  expect((await stored(page)).app.eligibility.english).toBe(true);
+});
+
 test('a link past step 00 with a statement unticked lands back on 00', async ({ page }) => {
   const a = musician();
-  a.eligibility = { ...a.eligibility, english: false, onePerson: false };
+  a.eligibility = { ...a.eligibility, onePerson: false };
   await seed(page, a, '00');
   await open(page, '#step-02-work');
   await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '00');
@@ -229,21 +274,24 @@ test('typed answers reach storage, and the registered-only fields follow the sta
   const a = musician();
   await seed(page, a, '01');
   await open(page, '#step-01');
-  await page
-    .locator('input[name="business.applyingAs"][value="individual"]')
-    .check({ force: true });
-  await page
-    .locator('input[name="business.status"][value="not-registered"]')
-    .check({ force: true });
+  // Scroll a real control into the unobstructed middle of the viewport.
+  // A forced click on a partially visible radio can hit the sticky bar
+  // instead (Firefox/WebKit). Keep Playwright's normal hit-testing enabled.
+  const checkChoice = async (name: string, value: string) => {
+    const input = page.locator(`input[name="${name}"][value="${value}"]`);
+    await input.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+    await input.check();
+    await expect(input).toBeChecked();
+  };
+  await checkChoice('business.applyingAs', 'individual');
+  await checkChoice('business.status', 'not-registered');
   await expect(page.locator(field('business.businessId'))).toBeHidden();
   await expect(page.locator(field('business.yearEstablished'))).toBeHidden();
   await expect(page.locator(field('business.teamMembers'))).toBeHidden();
-  await page
-    .locator('input[name="business.status"][value="limited-company"]')
-    .check({ force: true });
+  await checkChoice('business.status', 'limited-company');
   await expect(page.locator(field('business.businessId'))).toBeVisible();
   await expect(page.locator(field('business.yearEstablished'))).toBeVisible();
-  await page.locator('input[name="business.applyingAs"][value="team"]').check({ force: true });
+  await checkChoice('business.applyingAs', 'team');
   await expect(page.locator(field('business.teamMembers'))).toBeVisible();
   await expect.poll(async () => (await stored(page)).app.business.status).toBe('limited-company');
   expect((await stored(page)).app.business.applyingAs).toBe('team');
@@ -537,7 +585,7 @@ test('the start step comes before the fit gate, and the gate before the chapters
   page,
 }) => {
   const a = musician();
-  a.eligibility = { ...a.eligibility, english: false };
+  a.eligibility = { ...a.eligibility, onePerson: false };
   await seed(page, { ...a, personal: { ...a.personal, fullName: '' } }, '03-offer');
   await open(page, '#step-03-offer');
   await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', 'start');
@@ -683,18 +731,62 @@ test('a draft from the longer form keeps every answer, moved into the questions 
   expect(saved.why.worthIt).toContain(a.why.willingToChange);
 });
 
-test('two customers are enough, a third can be added, and a draft with five keeps five', async ({
-  page,
-}) => {
-  const a = musician();
-  await seed(page, a, '03-customers');
+test('the customers list stops at two', async ({ page }) => {
+  await seed(page, musician(), '03-customers');
   await open(page, '#step-03-customers');
   const board = page.locator('[data-soa-repeat="assignment.customers"]');
   await expect(board.locator('[data-soa-item]')).toHaveCount(2);
-  await board.locator(':scope > [data-soa-action="add"]').click();
-  await expect(board.locator('[data-soa-item]')).toHaveCount(3);
   await expect(board.locator(':scope > [data-soa-action="add"]')).toBeHidden();
 });
+
+test('a draft saved with three customers still loads and hands in all three', async ({ page }) => {
+  const a = musician();
+  a.assignment.customers = studio().assignment.customers.slice(0, 3);
+  a.assignment.pickedCustomerId = a.assignment.customers[2]!.id;
+  await seed(page, a, '03-customers');
+  const api = await mockApi(page);
+  await open(page, '#step-03-customers');
+  const board = page.locator('[data-soa-repeat="assignment.customers"]');
+  await expect(board.locator('[data-soa-item]')).toHaveCount(3);
+  await expect(board.locator(':scope > [data-soa-action="add"]')).toBeHidden();
+  await open(page, '#step-05');
+  await page.locator('[data-soa-action="submit"]').click();
+  await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '06');
+  const sent = api.drafts.find((d) => d.url.endsWith('/submit'));
+  expect(sent?.body.application.assignment.customers).toHaveLength(3);
+});
+
+test('the offer card reads as one sentence, whatever ends each answer', async ({ page }) => {
+  const a = musician();
+  a.assignment.offer = { ...a.assignment.offer, price: '2,500 euros.', value: 'a calmer shop.' };
+  await seed(page, a, '03-offer');
+  await open(page, '#step-03-offer');
+  const sentence = page.locator(`${step('03-offer')} .soa-offer-sentence`);
+  await expect(sentence.locator('[data-soa-slot="assignment.offer.price"]')).toHaveText(
+    '2,500 euros',
+  );
+  await expect(sentence.locator('[data-soa-slot="assignment.offer.value"]')).toHaveText(
+    'a calmer shop',
+  );
+  const words = ((await sentence.textContent()) ?? '').replace(/\s+/g, ' ').trim();
+  expect(words).toContain(`2,500 euros, ${copy.offerCard.get} a calmer shop.`);
+  expect((await stored(page)).app.assignment.offer.value).toBe(a.assignment.offer.value);
+});
+
+for (const n of [1, 2]) {
+  test(`the summary counts ${n} logged step${n === 1 ? ' in the singular' : 's in the plural'}`, async ({
+    page,
+  }) => {
+    const a = musician();
+    const first = a.assignment.actions[0]!;
+    a.assignment.actions = Array.from({ length: n }, () => ({ ...first }));
+    await seed(page, a, '03-learn');
+    await open(page, '#step-03-learn');
+    await expect(page.locator('[data-soa-slot="summary.actions"]')).toHaveText(
+      n === 1 ? client.summary.actionsOne : fillTokens(client.summary.actions, { n }),
+    );
+  });
+}
 
 test('a draft that already holds five customers keeps all five', async ({ page }) => {
   await seed(page, studio(), '03-customers');

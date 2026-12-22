@@ -199,6 +199,11 @@ function migrate(app: SooApplication): SooApplication {
   y.tried = '';
   y.worthIt = join('\n\n', y.worthIt, y.willingToChange);
   y.willingToChange = '';
+  // 'In English' and 'in person' are one tick box (2026-12-22). A draft where
+  // the two keys disagree comes back unticked, so nobody is held behind a key
+  // that has no box of its own.
+  const e = app.eligibility;
+  if (e.inPerson !== e.english) e.inPerson = e.english = false;
   return app;
 }
 const load = (raw: unknown): SooApplication => migrate(normalizeApplication(raw));
@@ -758,8 +763,14 @@ function boot(root: HTMLElement, copy: Copy): void {
   const fieldEl = (path: string): HTMLElement | null => $(`[data-soa-field="${esc(path)}"]`);
   const stepOf = (path: string): string | undefined =>
     fieldEl(path)?.closest<HTMLElement>('[data-soa-step]')?.dataset.soaStep;
+  // An error on eligibility.english belongs to the box that sets it
+  // (eligibility.inPerson, 2026-12-22): shown there, and once.
+  const onBoxes = (errors: SooFieldError[]): SooFieldError[] =>
+    errors
+      .map((e) => (e.path === 'eligibility.english' ? { ...e, path: 'eligibility.inPerson' } : e))
+      .filter((e, i, all) => all.findIndex((x) => x.path === e.path && x.code === e.code) === i);
   const allErrors = (): SooFieldError[] =>
-    validateApplication(normalizeApplication(state.app), todayIso());
+    onBoxes(validateApplication(normalizeApplication(state.app), todayIso()));
 
   function errorText(e: SooFieldError): string {
     const key =
@@ -881,7 +892,10 @@ function boot(root: HTMLElement, copy: Copy): void {
         return app.assignment.message;
       case 'summary.actions': {
         const n = app.assignment.actions.filter((a) => a.what.trim()).length;
-        return n ? fill(copy.summary?.actions ?? '', { n }) : '';
+        if (!n) return '';
+        return n === 1
+          ? (copy.summary?.actionsOne ?? '')
+          : fill(copy.summary?.actions ?? '', { n });
       }
       case 'firstName':
         return firstNameOf(app.personal.fullName);
@@ -896,7 +910,10 @@ function boot(root: HTMLElement, copy: Copy): void {
       }
       default: {
         const v = getAt(app, key);
-        return typeof v === 'string' ? v : '';
+        if (typeof v !== 'string') return '';
+        // The offer card joins these into one sentence and ends it itself, so an
+        // answer's own closing full stop or comma would double the punctuation.
+        return key.startsWith('assignment.offer.') ? v.trim().replace(/[\s.,;:]+$/, '') : v;
       }
     }
   }
@@ -1471,7 +1488,7 @@ function boot(root: HTMLElement, copy: Copy): void {
     try {
       clearAllErrors();
       const app = normalizeApplication(state.app);
-      const errors = validateApplication(app, todayIso());
+      const errors = onBoxes(validateApplication(app, todayIso()));
       if (errors.length) {
         errors.forEach(showError);
         renderMissing(errors);
@@ -1528,8 +1545,8 @@ function boot(root: HTMLElement, copy: Copy): void {
     const d = res.data ?? {};
     if (res.status === 200 && typeof d.ref === 'string') return succeed(d.ref, d.submittedAt, app);
     if (res.status === 422 && Array.isArray(d.fields)) {
-      const errors: SooFieldError[] = d.fields.filter(
-        (f: Loose) => typeof f?.path === 'string' && ERROR_CODES.includes(f.code),
+      const errors: SooFieldError[] = onBoxes(
+        d.fields.filter((f: Loose) => typeof f?.path === 'string' && ERROR_CODES.includes(f.code)),
       );
       errors.forEach(showError);
       renderMissing(errors);
@@ -1962,6 +1979,9 @@ function boot(root: HTMLElement, copy: Copy): void {
     // Applying alone, the team is one person: not asked, just recorded.
     if (el.name === 'business.applyingAs')
       state.app.business.teamSize = el.value === 'individual' ? '1' : '';
+    // One box says 'in English and in person' (2026-12-22): it sets both keys.
+    if (el.name === 'eligibility.inPerson')
+      state.app.eligibility.english = state.app.eligibility.inPerson;
     clearError(el.closest<HTMLElement>('[data-soa-field]'));
     if (el.closest('.soa-field')?.querySelector('[data-soa-count]'))
       updateCounters(el.closest('.soa-field') as HTMLElement);

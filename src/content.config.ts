@@ -1580,6 +1580,8 @@ const pages = defineCollection({
           sell: z.string(),
           to: z.string(),
           for: z.string(),
+          // Joins the value to the sentence: "… for [price], so they get [value]."
+          get: z.string(),
           because: z.string(),
           stamp: z.string(),
           note: z.string(),

@@ -8,7 +8,7 @@
 // navigation, so there is no per-navigation PageView to mirror, and
 // disablePushState keeps the dialogs' hash changes from sending one.
 import { META_PIXEL_ID } from './analytics-config';
-import { SECRET_QUERY_PARAMS } from './analytics';
+import { hasSecretFragment, SECRET_QUERY_PARAMS } from './analytics';
 import { hasConsent, onConsentChange } from './consent';
 
 declare global {
@@ -28,16 +28,22 @@ function loadPixel(): void {
   // page reached from one (referrer, below). The confirmation page scrubs those
   // parameters from the address bar as soon as it starts, which can happen
   // before this runs, so that page is skipped by path as well.
-  const params = new URLSearchParams(window.location.search);
-  if (SECRET_QUERY_PARAMS.some((param) => params.has(param))) return;
-  if (window.location.pathname.startsWith('/tickets/confirmation')) return;
+  const current = new URL(window.location.href);
+  if (SECRET_QUERY_PARAMS.some((param) => current.searchParams.has(param))) return;
+  if (hasSecretFragment(current)) return;
+  if (current.pathname.startsWith('/tickets/confirmation')) return;
+  // Unlike GA4, the pixel controls its own URL and form-page collection.
+  // Keep the private application flow free of it, even after the resume
+  // script has removed the bearer link from the address bar.
+  if (current.pathname.replace(/\/$/, '') === '/school-of-odd/apply') return;
   // fbevents.js also sends document.referrer. If the confirmation page could not
   // scrub its URL (no session storage), the next page's referrer is that full
   // token URL.
   if (document.referrer) {
     try {
-      const referred = new URL(document.referrer, window.location.origin).searchParams;
-      if (SECRET_QUERY_PARAMS.some((param) => referred.has(param))) return;
+      const referred = new URL(document.referrer, window.location.origin);
+      if (SECRET_QUERY_PARAMS.some((param) => referred.searchParams.has(param))) return;
+      if (hasSecretFragment(referred)) return;
     } catch {
       // Unparsable: no parameter to read, so nothing to refuse on.
     }

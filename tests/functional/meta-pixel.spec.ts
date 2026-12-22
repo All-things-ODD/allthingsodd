@@ -189,6 +189,41 @@ test('a page reached from an order-token address gets no pixel, even with consen
   expect(await page.evaluate(() => typeof window.fbq)).toBe('undefined');
 });
 
+
+test('a School of ODD resume link and the private application page never load Meta Pixel', async ({
+  page,
+  context,
+}) => {
+  await context.addInitScript(() => {
+    localStorage.setItem(
+      'odd_consent_v3',
+      JSON.stringify({
+        necessary: true,
+        preferences: false,
+        statistics: true,
+        marketing: true,
+        decidedAt: '2026-12-15T09:30:00.000Z',
+        v: 3,
+      }),
+    );
+  });
+  const requests = trackRequests(page);
+  await page.goto('/contact/#resume=synthetic-draft.synthetic-token');
+  await settle(page);
+  expect(requests.filter((url) => META.test(url))).toEqual([]);
+  expect(await page.evaluate(() => typeof window.fbq)).toBe('undefined');
+
+  // Never create a draft or send an application in this regression test.
+  await page.route(/\/api\/school-of-odd\//, (route) => route.abort());
+  await page.goto('/school-of-odd/apply/');
+  await settle(page);
+  expect(requests.filter((url) => META.test(url))).toEqual([]);
+  expect(await page.evaluate(() => typeof window.fbq)).toBe('undefined');
+
+  await page.goto('/about/');
+  await expect.poll(() => page.evaluate(() => typeof window.fbq)).toBe('function');
+});
+
 test('accepting marketing loads the pixel and queues init + PageView', async ({ page }) => {
   const requests = trackRequests(page);
   await page.goto('/');

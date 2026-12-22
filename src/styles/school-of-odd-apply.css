@@ -208,12 +208,32 @@
   font-variant-numeric: tabular-nums;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  font-size: 0;
 }
 
-.soa-back > span {
+.soa-back-arrow {
   font-size: 1.25rem;
   line-height: 1;
+}
+
+/* The landing bar's lockup (.sod-mark there): the name in the display face with
+   the ODD mark as its last word. A phone's bar has room for the arrow only. */
+.soa-back-lockup {
+  display: none;
+  align-items: center;
+  gap: 0.3em;
+  font: 400 var(--font-size-body) / 1 var(--font-display);
+  letter-spacing: -0.01em;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.soa-back-logo {
+  display: inline-block;
+  flex: none;
+  /* An explicit width: with `auto`, Firefox and WebKit give an inline SVG its
+     300px default instead of the width its viewBox implies. */
+  width: calc(0.95em * 3.15);
+  height: 0.95em;
 }
 
 .soa-title {
@@ -319,9 +339,10 @@
   }
   .soa-back {
     gap: var(--space-3);
-    font-size: var(--font-size-small);
     padding-right: var(--space-5);
-    border-right: 1px solid var(--color-paper-20);
+  }
+  .soa-back-lockup {
+    display: inline-flex;
   }
   .soa-save-status {
     padding-inline: var(--space-5);
@@ -1794,11 +1815,23 @@
   letter-spacing: 0.08em;
 }
 
+/* A sheet of plain paper laid on the grid, so no grid line runs through the words. */
 .soa-summary {
   display: grid;
-  gap: var(--space-5);
-  padding: var(--space-5);
+  gap: var(--space-8);
+  padding: var(--space-6);
   border: 1px solid var(--color-paper-20);
+  background: var(--color-bg);
+}
+
+.soa .soa-step[data-soa-ground='grid'] .soa-summary {
+  background: var(--swatch-paper);
+}
+
+.soa-summary-part {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
 }
 
 .soa-summary-title {
@@ -1814,7 +1847,8 @@
   font-variant-numeric: tabular-nums;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--color-paper-60);
+  font-weight: 700;
+  color: var(--color-paper);
 }
 
 .soa-summary-customers {
@@ -1856,12 +1890,15 @@
   padding-left: var(--space-4);
   border-left: 2px solid var(--red);
   white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 
 .soa-summary-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
+  margin: 0;
+}
+
+.soa-summary :is(.soa-summary-message, .soa-summary-actions).is-empty {
+  color: var(--color-paper-60);
 }
 
 /* ---------- review, missing, error summary (05) ---------- */
@@ -2843,4 +2880,31 @@
 .soa .soa-offer .soa-slot {
   overflow-wrap: anywhere;
   word-break: normal;
+}
+
+/* One rhythm for every question (2026-12-22): label, hint and control sit
+   var(--space-2) apart through the field's own grid gap. A <legend> is not a
+   grid item, so a choice group's question carries that gap itself, and the
+   chips, which have no padding of their own above the first row, get a little
+   more than an input does. */
+.soa-fieldset > legend.soa-label {
+  margin-bottom: var(--space-3);
+}
+
+.soa-field > .soa-hint,
+.soa-repeat > .soa-hint {
+  max-width: 44rem;
+  line-height: 1.45;
+}
+
+.soa-field > .soa-count {
+  padding-top: var(--space-1);
+}
+
+/* A choice scrolled into view (keyboard focus, a jump from a summary) stops
+   clear of the sticky bar instead of underneath it. */
+.soa-chip input,
+.soa-check input,
+.soa-pick input {
+  scroll-margin-block: calc(var(--bar-h, 3.5rem) + var(--space-6));
 }
