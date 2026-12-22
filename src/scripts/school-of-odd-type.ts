@@ -25,16 +25,36 @@ export interface Letter {
 }
 
 /** Solid letters for a line of text, set with the font's own spacing. */
-export function setLine(text: string, size: number, depth: number, bevel = 0) {
+export function setLine(
+  text: string,
+  size: number,
+  depth: number,
+  bevel = 0,
+  replacement?: { word: string; geometry: ExtrudeGeometry; width: number },
+) {
   const scale = size / data.resolution;
   const wide = (ch: string) => (advance[ch]?.ha ?? 0) * scale;
   // three.js throws on a letter the font file lacks, so those are dropped.
   const words = text.split(' ').map((w) => [...w].filter((ch) => advance[ch]).join(''));
-  const widths = words.map((w) => [...w].reduce((sum, ch) => sum + wide(ch), 0));
+  const widths = words.map((w) =>
+    replacement && w === replacement.word
+      ? replacement.width
+      : [...w].reduce((sum, ch) => sum + wide(ch), 0),
+  );
   const width = widths.reduce((a, b) => a + b, 0) + wide(' ') * (words.length - 1);
   const letters: Letter[] = [];
   let cursor = -width / 2;
   words.forEach((w, word) => {
+    if (replacement && w === replacement.word) {
+      letters.push({
+        geometry: replacement.geometry,
+        word,
+        x: cursor + replacement.width / 2,
+        wx: 0,
+      });
+      cursor += replacement.width + wide(' ');
+      return;
+    }
     let own = -(widths[word] ?? 0) / 2;
     for (const ch of w) {
       const cw = wide(ch);

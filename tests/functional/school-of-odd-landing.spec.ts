@@ -25,3 +25,18 @@ test('programme overview reveals three weekly assignments per phase', async ({ p
     );
   }
 });
+
+test('the official ODD mark is part of the hero and header lockup in still mode', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await suppressInterruptions(page);
+  await page.goto('/school-of-odd/');
+  const hero = page.locator('.sod-title');
+  const header = page.locator('.sod-mark');
+  const path = hero.locator('svg path');
+  await expect(hero).toBeVisible();
+  await expect(path).toHaveCount(1);
+  await expect(header.locator('svg path')).toHaveAttribute('d', (await path.getAttribute('d'))!);
+  await expect(header).toHaveAttribute('aria-label', (await hero.getAttribute('aria-label'))!);
+});

@@ -28,6 +28,7 @@
 import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
+import Logo from '../components/primitives/Logo.astro';
 
 const entry = await getEntry('pages', 'school-of-odd');
 if (!entry || entry.data._template !== 'school-of-odd')
@@ -57,10 +58,10 @@ const ext = (l: { external?: boolean }) =>
   l.external ? { target: '_blank', rel: 'noopener noreferrer' } : {};
 const two = (n: number) => String(n).padStart(2, '0');
 
-// The name, letter by letter, for the hero and the footer.
+// The name, letter by letter, with the ODD mark as one piece.
 let c = 0;
 const mark = nav.name.split(' ').map((word) => ({
-  small: word === 'of',
+  logo: word === 'ODD',
   chars: [...word].map((ch) => ({ ch, i: c++ })),
 }));
 
@@ -136,7 +137,12 @@ const drops = Array.from({ length: 10 }, () => {
         ><span aria-hidden="true">←</span><span class="sod-home-t">{bar.home.label}</span></a
       >
       <span class="sod-cell sod-mono sod-meta">{bar.left}</span>
-      <a class="sod-cell sod-mark" href="/school-of-odd/"><span data-sod-slot>{nav.name}</span></a>
+      <a class="sod-cell sod-mark" href="/school-of-odd/" aria-label={nav.name}>
+        <span class="sod-slot-lockup" data-sod-slot aria-hidden="true">
+          <span>{nav.name.replace(/\s+ODD$/, '')}</span>
+          <Logo class="sod-brand-logo" ariaHidden />
+        </span>
+      </a>
       <span class="sod-cell sod-mono sod-meta">
         <span class="sod-static">{why.schedule}</span>
         <span class="sod-live" aria-hidden="true">
@@ -179,12 +185,16 @@ const drops = Array.from({ length: 10 }, () => {
             {
               mark.map((word) => (
                 <Fragment>
-                  <span class:list={['sod-word', { 'is-red': word.small }]} aria-hidden="true">
-                    {word.chars.map((ch) => (
-                      <span class="sod-ch" style={`--c:${ch.i}`}>
-                        {ch.ch}
-                      </span>
-                    ))}
+                  <span class:list={['sod-word', { 'is-red': word.logo }]} aria-hidden="true">
+                    {word.logo ? (
+                      <Logo class="sod-brand-logo sod-ch" ariaHidden />
+                    ) : (
+                      word.chars.map((ch) => (
+                        <span class="sod-ch" style={`--c:${ch.i}`}>
+                          {ch.ch}
+                        </span>
+                      ))
+                    )}
                   </span>{' '}
                 </Fragment>
               ))
@@ -991,6 +1001,23 @@ const drops = Array.from({ length: 10 }, () => {
   }
   .sod-ch {
     display: inline-block;
+  }
+  .sod :global(.sod-brand-logo) {
+    display: inline-block;
+    height: 0.95em;
+    width: auto;
+    vertical-align: middle;
+    flex: none;
+  }
+  .sod-title :global(.sod-brand-logo) {
+    --c: 8;
+    vertical-align: bottom;
+  }
+  .sod-slot-lockup {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.24em;
+    white-space: nowrap;
   }
   :global(html.sod-js) .sod-title .sod-ch {
     animation: sod-rise 1s var(--ease-out-expo) calc(0.82s + var(--c) * 40ms) both;
