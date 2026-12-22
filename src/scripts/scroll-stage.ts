@@ -350,15 +350,7 @@ else if (stage) {
   // always lands with the picture whole and the words on it. What a trackpad
   // sends after the push (its momentum) is not a new one; a wheel that keeps
   // turning at the same pace is, once the world has been seen.
-  const push = wheelPush(
-    () => {
-      if (leaving) return 'busy';
-      if (leap) return leap.k > LATE ? 'late' : 'busy';
-      if (flying) return (performance.now() - glideT0) / glideDur > LATE ? 'late' : 'busy';
-      return performance.now() - landedAt < DWELL ? 'late' : 'free';
-    },
-    () => performance.now() - landedAt,
-  );
+  const push = wheelPush();
   if (loop && window.matchMedia('(pointer: fine)').matches)
     addEventListener(
       'wheel',
@@ -395,38 +387,17 @@ else if (stage) {
   let gliding = 0;
   let flying = false;
   let nextBy = 0;
-  // One push is one scene (wheel-push.ts). A push made while a change is
-  // nearly over is kept, and taken when the scene has stood whole for a
-  // moment: nobody is carried past a scene they have not seen.
-  const LATE = 0.6; // of a change: from here on a new push is kept
-  const DWELL = 220; // ms a scene stands before a kept push moves on
-  let glideT0 = 0;
-  let glideDur = 1;
-  let landedAt = -Infinity;
-  let kept = 0;
   const stopGlide = () => {
     cancelAnimationFrame(gliding);
-    window.clearTimeout(kept);
     flying = false;
   };
   addEventListener('touchstart', stopGlide, { passive: true });
   /** A push made on the way is taken when the panel it was made on has landed. */
   const landed = () => {
     flying = false;
-    landedAt = performance.now();
-    keep();
-  };
-  const keep = () => {
-    window.clearTimeout(kept);
-    if (!nextBy) return;
-    kept = window.setTimeout(
-      () => {
-        const by = nextBy;
-        nextBy = 0;
-        if (by && !leaving && !flying) stepBy(by);
-      },
-      Math.max(0, landedAt + DWELL - performance.now()),
-    );
+    const by = nextBy;
+    nextBy = 0;
+    if (by && !leaving) requestAnimationFrame(() => stepBy(by));
   };
   // Off at once and softly down: the hand is answered in the same frame.
   const easeOut = (k: number) => 1 - (1 - k) ** 3;
@@ -441,8 +412,6 @@ else if (stage) {
     }
     const dur = by === ease ? Math.min(1400, 500 + Math.abs(dist) * 0.25) : pace;
     const t0 = performance.now();
-    glideT0 = t0;
-    glideDur = dur;
     flying = true;
     const frame = (now: number) => {
       const k = clamp((now - t0) / dur, 0, 1);
@@ -463,10 +432,6 @@ else if (stage) {
       nextBy = by;
       return;
     }
-    if (performance.now() - landedAt < DWELL) {
-      nextBy = by;
-      return keep();
-    }
     let at = Math.round(progress());
     if (loop && at === 0 && by < 0) {
       // Up from the top is the end of the loop: same picture, other end.
@@ -480,18 +445,9 @@ else if (stage) {
   addEventListener('keydown', (e) => {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
     if (document.body.classList.contains('menu-open')) return;
-    const by =
-      e.key === ' '
-        ? e.shiftKey
-          ? -1
-          : 1
-        : { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key];
+    const by = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key];
     if (!by || (e.target as Element).closest?.('input, textarea, select, [role="dialog"]')) return;
-    // Space on a button or a link is that button's.
-    if (e.key === ' ' && (e.target as Element).closest?.('a, button, summary')) return;
     e.preventDefault();
-    // A key held down is one press: one scene, not one for every repeat.
-    if (e.repeat) return;
     stepBy(by);
   });
 
