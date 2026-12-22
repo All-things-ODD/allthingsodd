@@ -335,12 +335,16 @@ function boot(root: HTMLElement, copy: Copy): void {
 
   let syncState: 'idle' | 'saving' | 'ok' | 'offline' | 'missing' = 'idle';
   let syncDirty = false;
+  let applicationsClosed = false;
 
   function updateStatus(): void {
     if (!statusEl) return;
     let kind = 'saved';
     let text = statusCopy.savedLocal ?? '';
-    if (syncState === 'missing') {
+    if (applicationsClosed && !state.submitted) {
+      kind = 'error';
+      text = statusCopy.closed;
+    } else if (syncState === 'missing') {
       kind = 'error';
       text = statusCopy.onlineMissing;
     } else if (state.server && syncState === 'saving') {
@@ -423,6 +427,11 @@ function boot(root: HTMLElement, copy: Copy): void {
         signal: ctl.signal,
       });
       const data = (await res.json().catch(() => null)) as Loose | null;
+      if (res.status === 410 && data?.error === 'applications_closed') {
+        applicationsClosed = true;
+        window.clearTimeout(syncTimer);
+        updateStatus();
+      }
       return { status: res.status, data };
     } catch {
       return { status: 0, data: null };
@@ -1467,6 +1476,10 @@ function boot(root: HTMLElement, copy: Copy): void {
 
   async function submit(button: HTMLElement): Promise<void> {
     if (submitting) return;
+    if (applicationsClosed) {
+      say(fill(submitCopy.closed ?? '', contactVars));
+      return;
+    }
     submitting = true;
     try {
       clearAllErrors();
@@ -1498,6 +1511,7 @@ function boot(root: HTMLElement, copy: Copy): void {
 
   async function send(app: SooApplication): Promise<ApiResult> {
     if (creating) await creating;
+    if (applicationsClosed) return { status: 410, data: { error: 'applications_closed' } };
     const slot = $('[data-soa-turnstile]') ?? root;
     if (!state.server) {
       const made = await call(
@@ -1527,6 +1541,11 @@ function boot(root: HTMLElement, copy: Copy): void {
   async function settle(res: ApiResult, app: SooApplication): Promise<void> {
     const d = res.data ?? {};
     if (res.status === 200 && typeof d.ref === 'string') return succeed(d.ref, d.submittedAt, app);
+    if (res.status === 410 && d.error === 'applications_closed') {
+      say(fill(submitCopy.closed ?? '', contactVars));
+      trackEvent('school_of_odd_apply_error', { code: 'applications_closed' });
+      return;
+    }
     if (res.status === 422 && Array.isArray(d.fields)) {
       const errors: SooFieldError[] = d.fields.filter(
         (f: Loose) => typeof f?.path === 'string' && ERROR_CODES.includes(f.code),
@@ -1618,7 +1637,7 @@ function boot(root: HTMLElement, copy: Copy): void {
   }
 
   function syncSoon(delay = SYNC_MS): void {
-    if ((!state.server && !state.begun) || state.submitted || conflict) return;
+    if (applicationsClosed || (!state.server && !state.begun) || state.submitted || conflict) return;
     window.clearTimeout(syncTimer);
     syncDirty = true;
     syncTimer = window.setTimeout(() => void syncNow(), delay);
@@ -1626,7 +1645,7 @@ function boot(root: HTMLElement, copy: Copy): void {
   }
 
   async function syncNow(): Promise<void> {
-    if ((!state.server && !state.begun) || state.submitted || conflict) return;
+    if (applicationsClosed || (!state.server && !state.begun) || state.submitted || conflict) return;
     if (syncing) {
       syncDirty = true;
       return;
@@ -1644,7 +1663,7 @@ function boot(root: HTMLElement, copy: Copy): void {
         syncState = 'idle';
         updateStatus();
         window.clearTimeout(syncTimer);
-        syncTimer = window.setTimeout(() => void syncNow(), RETRY_MS);
+        if (!applicationsClosed) syncTimer = window.setTimeout(() => void syncNow(), RETRY_MS);
         return;
       }
       lastSaved = JSON.stringify([normalizeApplication(first), null]);
@@ -1674,6 +1693,8 @@ function boot(root: HTMLElement, copy: Copy): void {
       if (JSON.stringify(normalizeApplication(state.app)) === JSON.stringify(application))
         state.pending = false;
       persistSoon();
+    } else if (r.status === 410 && d.error === 'applications_closed') {
+      syncState = 'idle';
     } else if (r.status === 409 && d.error === 'stale') {
       conflictRev = Number(d.rev) || 0;
       syncState = 'idle';
@@ -1723,7 +1744,7 @@ function boot(root: HTMLElement, copy: Copy): void {
   window.addEventListener('pagehide', () => {
     flush();
     const server = state.server;
-    if (!server || state.submitted || conflict || syncing || !navigator.onLine) return;
+    if (!server || applicationsClosed || state.submitted || conflict || syncing || !navigator.onLine) return;
     const application = normalizeApplication(state.app);
     if (JSON.stringify([application, current]) === lastSaved) return;
     const body = JSON.stringify({ application, rev: server.rev, step: current });
@@ -1880,6 +1901,10 @@ function boot(root: HTMLElement, copy: Copy): void {
   async function createLink(): Promise<void> {
     if (creating) await creating;
     if (!state.server) {
+      if (applicationsClosed) {
+        dialogSay(fill(submitCopy.closed ?? '', contactVars));
+        return;
+      }
       dialogSay(copy.dialog?.creating ?? '');
       const slot = $('[data-soa-turnstile]') ?? root;
       const r = await call(
@@ -1889,7 +1914,7 @@ function boot(root: HTMLElement, copy: Copy): void {
         await turnstileHeaders(slot),
       );
       if (r.status !== 201 || !r.data?.id) {
-        dialogSay(copy.dialog?.failed ?? '');
+        dialogSay(applicationsClosed ? fill(submitCopy.closed ?? '', contactVars) : (copy.dialog?.failed ?? ''));
         return;
       }
       state.server = {

@@ -15,12 +15,14 @@
 /**
  * 2 (2026-12-21): the launch question set. Two customers instead of five, one
  * question where three overlapped, four maturity stages for people with a
- * concrete offer, and an optional video answer given as a link. Every key of
+ * concrete offer, and a required video answer given as a link. Every key of
  * version 1 is still read, so drafts and earlier hand-ins keep their answers;
  * the keys the form no longer asks for are optional here.
  */
 export const SOO_SCHEMA_VERSION = 2;
 export const SOO_PROGRAMME = 'school-of-odd-2027-batch-1';
+/** Exclusive cutoff: 1 February 2027, 00:00 Europe/Helsinki. */
+export const SOO_APPLICATION_CLOSES_AT = '2027-01-31T22:00:00.000Z';
 /** Version of the privacy and AI notice shown at hand-in, stored with the consent record. */
 export const SOO_NOTICE_VERSION = '2026-12-17';
 

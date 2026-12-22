@@ -905,6 +905,7 @@
       "savedOnline": "Synced",
       "saving": "Saving",
       "notSaved": "Not saved",
+      "closed": "Applications closed",
       "offline": "Offline",
       "onlineMissing": "Local only"
     },
@@ -916,6 +917,7 @@
       "invalid": "A few answers still need attention. They're listed above.",
       "duplicate": "There's already an application with this email address. If that wasn't you, write to {contactEmail}.",
       "tooMany": "Too many tries from this connection. Wait a little, then try again.",
+      "closed": "Applications are closed. Your application has not been submitted. If you have questions, write to {contactEmail}.",
       "previewNote": "This is a preview build. Nothing can be sent from here.",
       "previewStamp": "Preview: nothing was sent"
     },

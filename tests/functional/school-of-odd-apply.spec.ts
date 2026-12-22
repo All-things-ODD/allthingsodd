@@ -383,6 +383,31 @@ test('a double click submits once', async ({ page }) => {
   );
 });
 
+test('a closed application window preserves the answers and does not retry or show a receipt', async ({ page }) => {
+  await seed(page, soloTrader(), '05');
+  const api = await mockApi(page, async (route, url, method) => {
+    if (method !== 'POST' || !url.endsWith('/submit')) return false;
+    await route.fulfill({
+      status: 410,
+      contentType: 'application/json',
+      body: JSON.stringify({ error: 'applications_closed', closesAt: '2027-01-31T22:00:00.000Z' }),
+    });
+    return true;
+  });
+  await open(page, '#step-05');
+  const button = page.locator('[data-soa-action="submit"]');
+  await button.click();
+  await expect(page.locator('[data-soa-submit-status]')).toContainText(
+    fillTokens(client.submit.closed, { contactEmail: copy.facts.contactEmail }),
+  );
+  await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '05');
+  await button.click();
+  expect(api.drafts.filter((d) => d.url.endsWith('/submit'))).toHaveLength(1);
+  const local = await stored(page);
+  expect(local.submitted).toBeUndefined();
+  expect(local.app.personal.email).toBe(soloTrader().personal.email);
+});
+
 test('an address already used gets its own message and keeps the form', async ({ page }) => {
   await seed(page, soloTrader(), '05');
   await mockApi(page, async (route, url, method) => {
