@@ -24,6 +24,8 @@ interface Movie {
   samples: Sample[];
   length: number;
   config: VideoDecoderConfig;
+  /** Can only be decoded from its beginning. */
+  whole?: boolean;
 }
 
 const hex = (n: number) => n.toString(16).padStart(2, '0');
@@ -225,16 +227,27 @@ export function drawFilm(video: HTMLVideoElement, on: () => boolean = () => true
         clock = 0;
         round = 0;
         next = 0;
-        m.samples.forEach((s, i) => {
-          if (s.key && s.t <= time) next = i;
-        });
+        if (!m.whole)
+          m.samples.forEach((s, i) => {
+            if (s.key && s.t <= time) next = i;
+          });
+        const first = next;
         decoder = new VideoDecoder({
           output: (f) => {
             // The way there from the last whole picture is not shown.
             if (f.timestamp / 1e6 < time - 0.02) f.close();
             else ready.push(f);
           },
-          error: end,
+          error: (e) => {
+            // Safari takes only the film's first picture as a beginning, not
+            // the ones further in: from there, then, quickly past the rest.
+            if (!first || m.whole) {
+              console.warn('film-frames', e.message);
+              return end();
+            }
+            m.whole = true;
+            stop();
+          },
         });
         decoder.configure(m.config);
       };
