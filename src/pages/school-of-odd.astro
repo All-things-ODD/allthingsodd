@@ -3227,9 +3227,18 @@ const drops = Array.from({ length: 10 }, () => {
     line-height: 1.35;
     text-wrap: pretty;
   }
+  :global(html.sod-js) .sod-panel-top span:first-child {
+    white-space: nowrap;
+  }
   @media (max-width: 760px) {
+    /* A phone has room for the count and a two-line section name, not three columns. */
     :global(html.sod-js) .sod-panel-top {
-      grid-template-columns: 1fr auto 1fr;
+      grid-template-columns: auto 1fr;
+    }
+    :global(html.sod-js) .sod-panel-h {
+      justify-self: end;
+      text-align: right;
+      text-wrap: balance;
     }
     .sod-fund-mission {
       font: var(--text-body);
