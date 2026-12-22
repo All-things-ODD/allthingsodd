@@ -8,7 +8,8 @@
 
 ## 1. Release gate
 
-- [x] Latest website CI passed build, functional shards and production deploy (run 51086550863).
+- [x] Hardened website main PR #307: build, functional shards and production deploy passed (run 51107162154).
+- [x] Activation draft PR #308: build, all 10 functional shards and preview published (run 51114447064, head 3c4570d). Production deploy skipped by design.
 - [x] Confirmed current site form is schema v2: one offer, two named buyers
   (optional third), one actual market test, two answers in one required video.
   Do not use the older five-customer/written-answer selection guide unchanged.
@@ -18,6 +19,11 @@
 - [ ] Run the non-mutating CORS contract tests against the deployed Worker:
   `npm run test:contract -- tests/contract/school-of-odd.spec.ts`.
   All four expected browser preflights and untrusted-origin rejection must pass.
+  The private one-off Growth OS runner preflight returned HTTP 403 text/plain
+  for every request in both environments (including unauthenticated admin GET);
+  this result is inconclusive, not a proof of CORS failure or acceptance.
+  Re-run in the real release environment. For staging use:
+  `CONTRACT_API_BASE=https://odd-growth-os-staging.ronny-507.workers.dev CONTRACT_ORIGIN=https://allthingsodd-preview.surge.sh npm run test:contract -- tests/contract/school-of-odd.spec.ts`.
 - [ ] Run an actual application on staging, with synthetic professional details.
   Verify draft creation; online save; reload and resume on another browser;
   mandatory video URL and two customers accepted; final receipt and reference;
@@ -46,8 +52,10 @@
   (not just mocked functional tests). Check hero poster/motion, fit check,
   back/next, link to video, offline/local saved state, online save, review,
   receipt, worksheet download, keyboard focus and no horizontal overflow.
-- [ ] Check title, canonical, Open Graph preview image, social-share preview,
-  all CTA anchors and contacts; no stale dates or duplicate customer count.
+- [x] Desktop activation preview: title, canonical, OG image references,
+  all four landing CTAs, company-page contact CTA, and no broken visible images
+  or horizontal overflow in the tested view. Mobile device and social-share
+  rendering still need a real-device check.
 - [x] Activation implementation prepared in HOLD PR #308 (not merged): promote School of ODD in shared primary nav (mobile menu
   and footer derive from the same content); remove noindex and include the
   public landing and company page in sitemap. Keep the application transaction
@@ -72,13 +80,52 @@
 - [ ] Confirm capacity and reviewers, private access/permissions, applicant
   inbox ownership, response time, clarification process, review calibration,
   waitlist and decision email workflow. No automatic AI score or ranking.
-- [ ] Check funder acknowledgement requirements and film/image usage rights
-  against the current assets; keep unconfirmed guests and promises hidden.
+- [ ] Check funder acknowledgement requirements and film/image usage rights.
+  The specific rights evidence and safe fallback are recorded below.
+  Keep unconfirmed guests and promises hidden.
 - [ ] Prepare and approve applicant communications: receipt behaviour,
   access help, technical failure response, acceptance, waitlist, rejection,
   onboarding and next-steps messages.
+- [x] Exact closing instant confirmed by Aki: 1 Feb 2027 00:00 Helsinki
+  (31 Jan 22:00 UTC). Frontend and Worker share the instant and have boundary
+  regression tests. Worker PR #52 must be deployed before this frontend; it
+  refuses new drafts, saves and first hand-ins after cutoff while preserving
+  existing receipts. The closed-state landing links still allow receipt access.
 - [ ] Final copy/storytelling approval; preserve schema unless Growth OS is
   changed in lockstep. No last-minute feature expansion.
+
+## Asset / funder rights check
+
+- Helsinki's [grant applicant guidance](https://avustukset.hel.fi/fi/ohjeita-hakijalle)
+  encourages recipients to mention support and use the supported-by mark;
+  the [brand guidelines](https://www.hel.fi/fi/paatoksenteko-ja-hallinto/tietoa-helsingista/muotoilu-ja-digitaalisuus/helsingin-brandi-ja-visuaalinen-ilme/visuaalisen-ilmeen-ohjeisto/kayta-peruselementteja)
+  specify the supported-by mark in the material's language for grant recipients.
+  Do not distort, animate, recolour or approximate an official mark. The current
+  city name is text; obtain the official asset and check the actual award terms.
+- [Helsinki 3D](https://www.hel.fi/en/decision-making/information-on-helsinki/maps-and-geospatial-data/helsinki-3d)
+  identifies the mesh licence as CC BY 4.0. Credit the City, link the licence
+  and indicate crop/adaptation. Confirm that the actual source is the
+  2024 mesh used in the page.
+- Current film files are `intro-v2.mp4`, `intro-v2-mobile.mp4` and
+  `intro-v2-poster.jpg`. The four underlying archive item identifiers are not
+  present in the repository. [Prelinger Archives licensing guidance](https://www.panix.com/~footage/prelarch.html)
+  states that the collection is not generally public domain and permission
+  must be evaluated per item. Retrieve the edit/source list, confirm each
+  item's specific public-domain dedication/permission and retain evidence;
+  silence or a broad collection label is not sufficient. If the owner cannot
+  confirm rights, publish the existing typographic wordmark on the ink
+  background instead: remove archive poster/video references and preloads,
+  remove unused archive files from the build and verify that the social OG
+  image is independent of the reel (replace if not). Preserve the ticker,
+  headline, CTA and remaining layout. Do not equate any previous preview
+  publication with a rights determination.
+- Guest/host cards remain hidden. If they return, verify photo licence,
+  credit, link to licence, edits and permission for commissioned portraits.
+  Confirm the actual ODDspace photo sources and permission for marketing,
+  not just the presence of a photographer credit.
+- Yksityisyrittäjäin Säätiö: confirm the award's current scope and permitted
+  logo use/placement with the programme owner. Do not claim motives or
+  programme-wide backing beyond confirmed terms.
 
 ## 4. Launch / rollback
 

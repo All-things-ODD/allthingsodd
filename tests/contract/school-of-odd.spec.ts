@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
 // OPTIONS requests only. No draft ID, personal data or real token is sent.
 // Preflight success is necessary, not proof of persistence or schema parity.
 const API = process.env.CONTRACT_API_BASE || 'https://odd-field-guide.ronny-507.workers.dev';
-const ORIGIN = 'https://allthingsodd.co';
+const ORIGIN = process.env.CONTRACT_ORIGIN || 'https://allthingsodd.co';
 const DRAFT = '/api/school-of-odd/drafts/00000000-0000-4000-8000-000000000000';
 
 const routes = [
