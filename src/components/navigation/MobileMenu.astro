@@ -235,7 +235,8 @@ const rest = nav
     position: fixed;
     inset: 0;
     z-index: 200;
-    overflow: hidden;
+    /* Not hidden: that can still be scrolled, by the tab key for one. */
+    overflow: clip;
     color: var(--color-paper);
     visibility: hidden;
   }
@@ -253,7 +254,7 @@ const rest = nav
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: var(--space-5) var(--gutter-wide) 0;
+    padding: var(--space-5) var(--gutter-wide) 0 var(--space-5);
     pointer-events: none;
     opacity: 0;
     transition: opacity 0.3s ease;
@@ -333,13 +334,8 @@ const rest = nav
     align-items: flex-start;
     gap: var(--space-2);
     padding: var(--space-6) var(--space-5) var(--space-8);
-    background: linear-gradient(
-      180deg,
-      rgb(14 9 11 / 30%) 0,
-      rgb(14 9 11 / 0%) 30%,
-      rgb(14 9 11 / 0%) 45%,
-      rgb(14 9 11 / 85%) 100%
-    );
+    container-type: inline-size;
+    background: var(--film-scrim);
     opacity: 0;
     transition: opacity 0.25s ease;
   }
@@ -347,11 +343,17 @@ const rest = nav
     opacity: 1;
     transition: opacity 0.4s 0.3s ease;
   }
-  .world:first-child .world-words {
-    padding-left: var(--gutter-wide);
-  }
   .world .eyebrow {
-    color: var(--color-paper-80);
+    color: var(--color-paper);
+  }
+  /* A narrow window has its name, whole, and nothing else. */
+  .world .world-name {
+    font-size: clamp(0.875rem, 15cqi, var(--font-size-heading));
+  }
+  @container (max-width: 15rem) {
+    .world .eyebrow {
+      display: none;
+    }
   }
   .world-name,
   .menu-rest a {
@@ -437,6 +439,9 @@ const rest = nav
 
   /* An upright screen: one under another. */
   @media (max-aspect-ratio: 1/1) {
+    .menu-topbar {
+      padding-left: var(--gutter-wide);
+    }
     .world {
       transform: translate3d(0, calc(var(--at, 100) * 1%), 0);
     }
@@ -444,7 +449,6 @@ const rest = nav
       transform: translate3d(0, calc((var(--size, 100) / 2 - 50) * 1%), 0);
     }
     .world-words,
-    .world:first-child .world-words,
     .world--rest .world-words {
       inset: 0 0 auto;
       width: auto;
@@ -453,7 +457,7 @@ const rest = nav
       gap: var(--space-1);
     }
     .world .world-words {
-      background: linear-gradient(0deg, rgb(14 9 11 / 80%) 0, rgb(14 9 11 / 0%) 90%);
+      background: linear-gradient(0deg, rgb(14 9 11 / 84%) 0, rgb(14 9 11 / 68%) 72%, transparent);
     }
     .world--rest .world-words {
       background: none;
@@ -478,7 +482,6 @@ const rest = nav
       padding-top: max(var(--space-4), env(safe-area-inset-top));
     }
     .world-words,
-    .world:first-child .world-words,
     .world--rest .world-words {
       padding-inline: var(--gutter);
     }

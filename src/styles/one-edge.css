@@ -91,13 +91,7 @@ body.film-top.film-top.film-top .roll-hold .pill {
 body.film-top.film-top.film-top
   .roll-hold
   :is(.oddfest-hero-scrim, .space-hero-scrim, .hero-centered-scrim) {
-  background: linear-gradient(
-    180deg,
-    rgb(14 9 11 / 20%) 0,
-    rgb(14 9 11 / 0%) 30%,
-    rgb(14 9 11 / 0%) 45%,
-    rgb(14 9 11 / 85%) 100%
-  );
+  background: var(--film-scrim);
 }
 /* The page says more than the homepage did, so the dark reaches higher. */
 body.film-top.film-top.film-top
@@ -106,7 +100,7 @@ body.film-top.film-top.film-top
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(0deg, rgb(14 9 11 / 62%) 0, rgb(14 9 11 / 46%) 38%, transparent 72%);
+  background: linear-gradient(0deg, transparent 20%, rgb(14 9 11 / 50%) 52%, transparent 82%);
 }
 /* A film or a photograph is a dark ground, on ODDspace's light page too. */
 body.film-top.film-top.film-top .roll-hold .say {

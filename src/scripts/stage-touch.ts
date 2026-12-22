@@ -106,10 +106,11 @@ export function touchStage(stage: HTMLElement) {
       const next = i === b && t > 0;
       layer.style.zIndex = next ? '2' : '1';
       if (peek > 0) {
-        const tall = Math.max(1, width * 0.36 * peek);
+        const tall = Math.max(1, width * 0.28 * peek);
         layer.style.zIndex = i === b ? '2' : '1';
         layer.style.transform = '';
-        layer.style.clipPath = i === b ? markAt(eye.x, eye.y, tall) : '';
+        layer.style.clipPath =
+          i === b ? markAt(clamp(eye.x, width * 0.46, width * 0.54), eye.y, tall) : '';
         medias[i].style.transform =
           i === b
             ? `translate3d(${((width / 2 - eye.x) * 0.12).toFixed(1)}px,${((height / 2 - eye.y) * 0.12).toFixed(1)}px,0) scale(1.16)`

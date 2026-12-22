@@ -588,3 +588,19 @@ body:not(:has(.bb)) .cursor {
   height: 100%;
   object-fit: cover;
 }
+
+/* The Ink under words on a film, one and the same on the homepage and on the
+   pages it opens. 66 % is what small Paper text needs to be read on a pure
+   white picture (4.5:1), so it holds from the top line of the words down, and behind Menu. */
+:root {
+  --film-scrim: linear-gradient(
+    180deg,
+    rgb(14 9 11 / 72%) 0,
+    rgb(14 9 11 / 64%) 6%,
+    rgb(14 9 11 / 6%) 18%,
+    rgb(14 9 11 / 6%) 30%,
+    rgb(14 9 11 / 66%) 54%,
+    rgb(14 9 11 / 74%) 76%,
+    rgb(14 9 11 / 88%) 100%
+  );
+}

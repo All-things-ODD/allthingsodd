@@ -237,13 +237,7 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
   .stage-scrim {
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-      180deg,
-      rgb(14 9 11 / 20%) 0,
-      rgb(14 9 11 / 0%) 30%,
-      rgb(14 9 11 / 0%) 45%,
-      rgb(14 9 11 / 85%) 100%
-    );
+    background: var(--film-scrim);
   }
   .stage-caps {
     list-style: none;

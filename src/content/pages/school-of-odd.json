@@ -24,7 +24,7 @@
       "href": "/"
     },
     "left": "A creative business residency",
-    "right": "ODDspace / Vallila, Helsinki",
+    "right": "ODDspace · Vallila, Helsinki",
     "apply": {
       "label": "Apply",
       "href": "/school-of-odd/apply/"
@@ -42,7 +42,7 @@
     "Applications close {deadline}",
     "25 participants",
     "Starts March 2027",
-    "In person / In English"
+    "In person · In English"
   ],
   "brief": {
     "lines": [
@@ -66,7 +66,7 @@
     },
     "note": "No fee to participate. You keep all your equity.",
     "schedule": "Tuesdays & Thursdays, 15:00–17:00",
-    "place": "ODDspace, Helsinki / In English",
+    "place": "ODDspace, Helsinki · In English",
     "prompt": "Where could your expertise take you?",
     "more": "FAQ",
     "routes": [
@@ -374,7 +374,7 @@
     "end": "Share what you’ve learnt, celebrate and plan how to keep building your business after the residency.",
     "rhythm": "One workshop and one guest masterclass each week. Work on your own business and talk to potential clients from week one.",
     "hint": "Explore each phase for sample assignments.",
-    "run": "12 weeks / 4 phases",
+    "run": "12 weeks · 4 phases",
     "modules": [
       {
         "title": "Find your market",
@@ -449,7 +449,7 @@
         "dates": "10–28 May"
       }
     ],
-    "calendar": "Provisional dates / 2027",
+    "calendar": "Provisional dates · 2027",
     "introDate": "1–5 March",
     "outroDate": "31 May – 4 June"
   },
