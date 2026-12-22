@@ -322,7 +322,7 @@
     },
     "personal.email": {
       "label": "Email",
-      "hint": "You’ll hear from us at this address {hearBackBy}, whatever we decide.",
+      "hint": "We’ll review all applications and get in touch with you {hearBackBy}.",
       "placeholder": "you@example.com"
     },
     "personal.phone": {

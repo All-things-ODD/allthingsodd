@@ -312,7 +312,10 @@ function start() {
   // the answer. Android and desktop never see it.
   guard('tilt', () => {
     const tiltPill = document.querySelector<HTMLButtonElement>('[data-sod-tilt]');
-    if (!tiltPill || !canAskTilt()) return;
+    // Off since 2026-12-23: on Aki's phone the pill did nothing anyone could see.
+    // Back when a tilt visibly moves the mark (BACKLOG, sprint 2).
+    const TILT_PILL = false;
+    if (!TILT_PILL || !tiltPill || !canAskTilt()) return;
     tiltPill.hidden = false;
     const done = () => {
       tiltPill.hidden = true;

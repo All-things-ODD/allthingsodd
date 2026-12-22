@@ -2908,3 +2908,31 @@
 .soa-pick input {
   scroll-margin-block: calc(var(--bar-h, 3.5rem) + var(--space-6));
 }
+
+/* The cover's name is the landing page's lockup: the words, then the ODD mark. */
+.soa-cover-logo {
+  display: block;
+  width: calc(0.74em * 3.15);
+  height: 0.74em;
+  margin: 0.12em auto 0;
+}
+
+/* A text box grows with what is written in it, so the line being typed stays
+   in view above a phone's keyboard (school-of-odd-apply.ts sets the height
+   where field-sizing is not supported). */
+.soa .soa-field textarea {
+  field-sizing: content;
+  max-height: none;
+}
+
+/* The page's smooth scrolling fights a phone's keyboard when it brings the box
+   being typed in into view, so the form scrolls at once. */
+html:has(.soa) {
+  scroll-behavior: auto;
+}
+
+/* While the keyboard is up the Back and Continue bar lies in the flow, where it
+   cannot sit on top of the box being typed in (.soa-kbd: school-of-odd-apply.ts). */
+.soa.soa-kbd .soa-nav {
+  position: static;
+}
