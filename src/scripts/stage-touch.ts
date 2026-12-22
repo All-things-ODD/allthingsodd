@@ -30,6 +30,7 @@ import { sayName } from './stage-names';
 import { markAt, markClip } from './stage-mark';
 import { LEAVE_MS, handOffPicture, nameLeft, plainClick, takeHandOff } from './stage-leave';
 import { scope } from './page-scope';
+import { wheelPush } from './wheel-push';
 
 const REST = 260; // a finger that stays this long without moving holds the film, ms
 const HOLD = 2800; // a photograph's turn, ms
@@ -356,6 +357,7 @@ export function touchStage(stage: HTMLElement) {
   };
   const arrive = () => {
     frame = 0;
+    stoodFrom = performance.now();
     // Back to a small number; the panel, and so the picture, is the same.
     p = goal = panel(goal);
     via = null;
@@ -495,19 +497,31 @@ export function touchStage(stage: HTMLElement) {
   jumps.forEach((j, i) => j.addEventListener('click', () => go(i)));
   addEventListener('keydown', (e) => {
     if (e.defaultPrevented || document.body.classList.contains('menu-open')) return;
-    const by = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key];
+    const by =
+      e.key === ' '
+        ? e.shiftKey
+          ? -1
+          : 1
+        : { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key];
     if (!by) return;
+    if (e.key === ' ' && (e.target as Element).closest?.('a, button, summary')) return;
     e.preventDefault();
+    // A key held down is one press, and one press is one scene.
+    if (e.repeat || frame) return;
     land(goal + by);
   });
-  let wheeled = 0;
+  // A tablet's trackpad or a mouse: one push is one scene (wheel-push.ts).
+  let stoodFrom = performance.now();
+  const push = wheelPush(
+    () => (frame || finger ? 'busy' : 'free'),
+    () => performance.now() - stoodFrom,
+  );
   stage.addEventListener(
     'wheel',
     (e) => {
       e.preventDefault();
-      if (e.timeStamp - wheeled < 600 || Math.abs(e.deltaY) < 8) return;
-      wheeled = e.timeStamp;
-      land(goal + Math.sign(e.deltaY));
+      const by = push(e);
+      if (by) land(goal + by);
     },
     { passive: false },
   );
