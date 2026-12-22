@@ -16,7 +16,7 @@ const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
 const saveData =
   (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
 
-const FIRST_MS = 8000; // before the trailer starts
+const FIRST_MS = 10000; // before the trailer starts
 const EACH_MS = 6500; // a scene's turn in it
 
 export function stageExtras(stage: HTMLElement) {
@@ -49,11 +49,21 @@ export function stageExtras(stage: HTMLElement) {
     }
     timer = window.setTimeout(next, EACH_MS);
   };
-  if (!REDUCED.matches && !saveData && jumps.length > 1) {
-    timer = window.setTimeout(next, FIRST_MS);
+  // Not for someone sent straight to a scene, and not before the page is
+  // whole: on a slow line the wait starts when the first picture is there.
+  // A moving mouse is somebody reading, so the wait starts over.
+  if (!REDUCED.matches && !saveData && jumps.length > 1 && !location.hash) {
+    const wait = () => {
+      if (own) return;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(next, FIRST_MS);
+    };
+    if (document.readyState === 'complete') wait();
+    else addEventListener('load', wait, { once: true });
     (['pointerdown', 'touchstart', 'wheel', 'keydown'] as const).forEach((t) =>
       addEventListener(t, (e) => e.isTrusted && stop(), { passive: true, capture: true }),
     );
+    addEventListener('pointermove', (e) => e.isTrusted && !played && wait(), { passive: true });
   }
 
   // ---- 1 to 6
