@@ -17,169 +17,203 @@
  * Everything is complete and readable without this file and with Reduce
  * Motion: all of it is gated on html.roll-js (global.css and the components).
  */
-import { markClip, markTransform } from './stage-mark';
+import { TOUCH, onRest, screenH, setVar } from './screen';
+import { markClip } from './stage-mark';
 import { wheelLoop } from './wheel-loop';
 
 const root = document.documentElement;
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+
+/** Something on the page and where it is, measured once and not while scrolling. */
+interface Box {
+  el: HTMLElement;
+  top: number;
+  height: number;
+}
+const box = (el: HTMLElement): Box => ({ el, top: 0, height: 0 });
 const all = (s: string, from: ParentNode = document) => [...from.querySelectorAll<HTMLElement>(s)];
 
-const lit = all('[data-roll="lit"]');
-const pinned = all('[data-roll="pinned"]');
-const steps = all('[data-roll="step"]');
-const films = all('.af-still');
+const lit = all('[data-roll="lit"]').map(box);
+const pinned = all('[data-roll="pinned"]').map(box);
+const steps = all('[data-roll="step"]').map(box);
+const films = all('.af-still').map(box);
 const hold = document.querySelector<HTMLElement>('.roll-hold');
-const over = document.querySelector<HTMLElement>('[data-roll-over]');
+const overEl = document.querySelector<HTMLElement>('[data-roll-over]');
+const over = overEl && box(overEl);
 
-interface Stack {
-  el: HTMLElement;
+interface Stack extends Box {
   panels: HTMLElement[];
   caps: HTMLElement[];
   count: HTMLElement | null;
-  path: SVGPathElement;
-  clip: string;
+  w: number;
+  h: number;
+  now: number;
 }
-const stacks: Stack[] = all('[data-roll-stack]').map((el, i) => {
-  const { path, url } = markClip(`roll-mark-${i}`, el);
-  return {
-    el,
-    panels: all('[data-roll-panel]', el),
-    caps: all('[data-roll-cap]', el),
-    count: el.querySelector<HTMLElement>('[data-roll-count]'),
-    path,
-    clip: url,
-  };
-});
+const stacks: Stack[] = all('[data-roll-stack]').map((el) => ({
+  ...box(el),
+  panels: all('[data-roll-panel]', el),
+  caps: all('[data-roll-cap]', el),
+  count: el.querySelector<HTMLElement>('[data-roll-count]'),
+  w: 0,
+  h: 0,
+  now: -1,
+}));
 
 // ---- the loop
-const end = document.querySelector<HTMLElement>('[data-roll-end]');
-const endMark = end && markClip('roll-mark-end', end);
+const endEl = document.querySelector<HTMLElement>('[data-roll-end]');
+const end = endEl && box(endEl);
 const START = 0.35; // the end's top edge, in screens, when the mark appears
 /** The scroll position that is the top of the page again. */
-const span = () =>
-  end ? end.getBoundingClientRect().top + scrollY + (1 - START) * innerHeight : Infinity;
+const span = () => (end ? end.top + (1 - START) * screenH() : Infinity);
 const wheel = end ? wheelLoop(span, () => reduced.matches) : null;
 let gliding = 0;
 let resting = 0;
-let touching = false;
+let holdH = 0;
+
+/** Every place on the page, read in one go. */
+function places() {
+  const y = scrollY;
+  for (const b of [...lit, ...pinned, ...steps, ...films, ...stacks, over, end]) {
+    if (!b) continue;
+    const r = b.el.getBoundingClientRect();
+    b.top = r.top + y;
+    b.height = r.height;
+  }
+  for (const s of stacks) {
+    s.w = s.panels[0].clientWidth;
+    s.h = s.panels[0].clientHeight;
+  }
+}
+
+/** From the open hero to the same hero at the top. */
+function wrap() {
+  if (!hold) return;
+  const by = -span();
+  hold.classList.remove('is-closing');
+  hold.style.clipPath = '';
+  wheel?.shift(by);
+  cancelAnimationFrame(gliding);
+  // A finger's scroll ran out on the open hero, so that is where it goes on.
+  scrollTo({ top: TOUCH ? 0 : Math.max(0, scrollY + by), behavior: 'instant' });
+}
+const opened = () => !!hold?.classList.contains('is-closing') && scrollY >= span() - 1;
 
 /** The hero opens over the end of the page. True while it does. */
-function close(vh: number) {
-  if (!end || !hold || !endMark) return false;
-  const top = end.getBoundingClientRect().top;
+function close(y: number, vh: number) {
+  if (!end || !hold) return false;
+  const top = end.top - y;
   const t = clamp(START - top / vh);
   const closing = top < vh * START;
   if (closing !== hold.classList.contains('is-closing')) {
-    hold.parentElement!.style.setProperty('--hold-h', `${hold.offsetHeight}px`);
+    if (closing) setVar(hold.parentElement!, '--hold-h', `${holdH}px`);
     hold.classList.toggle('is-closing', closing);
     if (!closing) hold.style.clipPath = '';
   }
   if (!closing) return false;
-  if (t >= 1) {
-    const by = -span();
-    hold.classList.remove('is-closing');
-    hold.style.clipPath = '';
-    wheel?.shift(by);
-    cancelAnimationFrame(gliding);
-    scrollTo({ top: Math.max(0, scrollY + by), behavior: 'instant' });
+  // Under a finger the page may not jump: Safari's momentum would carry on
+  // from where it was. The hero stays open and the jump waits for rest.
+  if (t >= 1 && !TOUCH) {
+    wrap();
     return false;
   }
-  endMark.path.setAttribute('transform', markTransform(innerWidth, vh, t));
-  hold.style.clipPath = endMark.url;
-  hold.style.setProperty('--hero', String(clamp((t - 0.72) * 5)));
-  hold.style.setProperty('--dim', '0');
+  hold.style.clipPath = t >= 1 ? '' : markClip(innerWidth, holdH, t);
+  setVar(hold, '--hero', clamp((t - 0.72) * 5));
+  setVar(hold, '--dim', 0);
   return true;
 }
 
 /** Left halfway, the mark opens the rest of the way by itself. */
+function finish() {
+  if (!hold?.classList.contains('is-closing') || reduced.matches) return;
+  if (opened()) {
+    if (TOUCH) wrap();
+    return;
+  }
+  const from = scrollY;
+  const to = span() + 1;
+  if (to - from > screenH() * 0.65) return;
+  if (TOUCH) {
+    scrollTo({ top: to, behavior: 'smooth' });
+    return;
+  }
+  const t0 = performance.now();
+  const step = (now: number) => {
+    const k = clamp((now - t0) / 900);
+    if (k < 1) gliding = requestAnimationFrame(step);
+    scrollTo({ top: from + (to - from) * k * k * (3 - 2 * k), behavior: 'instant' });
+  };
+  gliding = requestAnimationFrame(step);
+}
 function settle() {
   clearTimeout(resting);
-  resting = window.setTimeout(() => {
-    if (!hold?.classList.contains('is-closing') || reduced.matches) return;
-    if (touching || wheel?.moving()) return settle();
-    const from = scrollY;
-    const to = span() + 1;
-    if (to - from > innerHeight * 0.65) return;
-    const t0 = performance.now();
-    const step = (now: number) => {
-      const k = clamp((now - t0) / 900);
-      if (k < 1) gliding = requestAnimationFrame(step);
-      scrollTo({ top: from + (to - from) * k * k * (3 - 2 * k), behavior: 'instant' });
-    };
-    gliding = requestAnimationFrame(step);
-  }, 320);
+  resting = window.setTimeout(() => (wheel?.moving() ? settle() : finish()), 320);
 }
 
 /** Where a stack is: 0 on its first picture, n − 1 on its last. */
-const stackAt = (s: Stack, vh: number) => {
-  const r = s.el.getBoundingClientRect();
-  return clamp(-r.top / Math.max(1, r.height - vh)) * (s.panels.length - 1);
-};
+const stackAt = (s: Stack, vh: number) =>
+  clamp((scrollY - s.top) / Math.max(1, s.height - vh)) * (s.panels.length - 1);
 
 function frame() {
-  const vh = innerHeight;
-  if (!close(vh) && hold && over) {
-    const top = over.getBoundingClientRect().top;
+  const vh = screenH();
+  const y = scrollY;
+  const away = (b: Box) => b.top + b.height < y || b.top > y + vh;
+  if (!close(y, vh) && hold && over) {
+    const top = over.top - y;
     // The hero's words are gone before the statement reaches them.
-    hold.style.setProperty('--hero', String(clamp((top / vh - 0.55) / 0.4)));
-    hold.style.setProperty('--dim', String(clamp((1 - top / vh) * 1.1) * 0.58));
+    setVar(hold, '--hero', clamp((top / vh - 0.55) / 0.4));
+    setVar(hold, '--dim', clamp((1 - top / vh) * 1.1) * 0.58);
   }
-  for (const el of pinned) {
-    const r = el.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > vh) continue;
+  for (const b of pinned) {
+    if (away(b)) continue;
     // Starts as the words come in, done with a little of the pin to spare.
-    const end = Math.max(1, r.height - vh) - vh * 0.15;
-    el.style.setProperty('--p', String(clamp((vh * 0.45 - r.top) / (vh * 0.45 + end))));
+    const pin = Math.max(1, b.height - vh) - vh * 0.15;
+    setVar(b.el, '--p', clamp((vh * 0.45 - b.top + y) / (vh * 0.45 + pin)));
     // Read, then gone, before the words can slide under the nav.
-    el.style.setProperty('--out', String(clamp((vh - r.bottom) / (vh * 0.3))));
+    setVar(b.el, '--out', clamp((vh - b.top - b.height + y) / (vh * 0.3)));
   }
-  for (const el of lit) {
-    const r = el.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > vh) continue;
+  for (const b of lit) {
+    if (away(b)) continue;
     // From the first line at 85% of the screen to the last at 55%.
-    el.style.setProperty('--p', String(clamp((vh * 0.85 - r.top) / (r.height + vh * 0.3))));
+    setVar(b.el, '--p', clamp((vh * 0.85 - b.top + y) / (b.height + vh * 0.3)));
   }
-  for (const el of steps) {
-    const r = el.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > vh) continue;
-    const off = Math.abs(r.top + r.height / 2 - vh * 0.5) / vh;
-    el.style.setProperty('--on', String(clamp(1.35 - off * 3.2)));
+  for (const b of steps) {
+    if (away(b)) continue;
+    const off = Math.abs(b.top - y + b.height / 2 - vh * 0.5) / vh;
+    setVar(b.el, '--on', clamp(1.35 - off * 3.2));
   }
-  for (const el of films) {
-    const r = el.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > vh) continue;
-    el.style.setProperty('--p', String(clamp((vh - r.top) / (vh * 0.85))));
+  for (const b of films) {
+    if (away(b)) continue;
+    setVar(b.el, '--p', clamp((vh - b.top + y) / (vh * 0.85)));
   }
   for (const s of stacks) {
-    const r = s.el.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > vh) continue;
+    if (away(s)) continue;
     const p = stackAt(s, vh);
-    const w = s.panels[0].clientWidth;
-    const h = s.panels[0].clientHeight;
     const now = Math.round(p);
-    s.el.style.setProperty('--out', String(clamp((vh - r.bottom) / (vh * 0.35))));
+    setVar(s.el, '--out', clamp((vh - s.top - s.height + y) / (vh * 0.35)));
     s.panels.forEach((panel, i) => {
       // Each picture rests before it gives way.
       const k = i === 0 ? 1 : clamp((p - (i - 1) - 0.22) / 0.72);
       const t = k * k * (3 - 2 * k);
       const next = clamp(p - i);
-      panel.style.visibility = t > 0 && next < 1 ? 'visible' : 'hidden';
-      panel.style.setProperty('--t', String(t));
-      panel.style.setProperty('--next', String(next));
-      if (t > 0 && t < 1) {
-        s.path.setAttribute('transform', markTransform(w, h, t));
-        panel.style.clipPath = s.clip;
-      } else panel.style.clipPath = '';
+      const seen = t > 0 && next < 1;
+      panel.style.visibility = seen ? 'visible' : 'hidden';
+      if (!seen) return;
+      setVar(panel, '--t', t);
+      setVar(panel, '--next', next);
+      panel.style.clipPath = t < 1 ? markClip(s.w, s.h, t) : '';
     });
     s.caps.forEach((cap, i) => {
-      const d = p - i;
-      cap.style.setProperty('--a', String(clamp(1 - (Math.abs(d) - 0.24) / 0.2)));
-      cap.style.setProperty('--d', String(d));
-      cap.classList.toggle('is-now', i === now);
+      const d = clamp(p - i, -1, 1);
+      setVar(cap, '--a', clamp(1 - (Math.abs(d) - 0.24) / 0.2));
+      setVar(cap, '--d', d);
     });
-    if (s.count)
-      s.count.textContent = `${String(now + 1).padStart(2, '0')} / ${String(s.panels.length).padStart(2, '0')}`;
+    if (now !== s.now) {
+      s.now = now;
+      s.caps.forEach((cap, i) => cap.classList.toggle('is-now', i === now));
+      if (s.count)
+        s.count.textContent = `${String(now + 1).padStart(2, '0')} / ${String(s.panels.length).padStart(2, '0')}`;
+    }
   }
 }
 
@@ -196,15 +230,19 @@ const request = () => {
 /** A statement too tall for the screen scrolls by instead of being pinned. */
 function measure() {
   // A hero taller than the screen is held by its foot, so all of it is seen.
-  hold?.style.setProperty('--hold-top', `${Math.min(0, innerHeight - hold.offsetHeight)}px`);
-  for (const el of pinned) {
+  if (hold) {
+    holdH = hold.offsetHeight;
+    setVar(hold, '--hold-top', `${Math.min(0, screenH() - holdH)}px`);
+  }
+  for (const { el } of pinned) {
     const kids = el.querySelector<HTMLElement>('[data-roll-inner]')?.children;
     if (!kids?.length) continue;
     // The words themselves, not the full-screen box they are centred in.
     const words =
       kids[kids.length - 1].getBoundingClientRect().bottom - kids[0].getBoundingClientRect().top;
-    el.classList.toggle('is-tall', words > innerHeight - 170);
+    el.classList.toggle('is-tall', words > screenH() - 170);
   }
+  places();
 }
 
 function start() {
@@ -227,42 +265,44 @@ function start() {
 if (hold || lit.length || pinned.length || steps.length || stacks.length) {
   addEventListener('scroll', request, { passive: true });
   if (end) {
-    addEventListener('scroll', settle, { passive: true });
+    if (TOUCH) {
+      onRest(finish);
+      // Straight on from the open hero: the jump goes before the finger moves.
+      addEventListener('touchstart', () => opened() && !reduced.matches && wrap(), {
+        passive: true,
+      });
+    } else addEventListener('scroll', settle, { passive: true });
     ['wheel', 'touchstart', 'keydown'].forEach((t) =>
       addEventListener(t, () => cancelAnimationFrame(gliding), { passive: true }),
-    );
-    addEventListener('touchstart', () => (touching = true), { passive: true });
-    ['touchend', 'touchcancel'].forEach((t) =>
-      addEventListener(t, () => ((touching = false), settle()), { passive: true }),
     );
     // End means the end of the page, the footer, not once round the loop.
     addEventListener('keydown', (e) => {
       if (e.key !== 'End' || e.defaultPrevented || reduced.matches) return;
       if ((e.target as Element).closest?.('input, textarea, select, [role="dialog"]')) return;
       e.preventDefault();
-      const top = end.getBoundingClientRect().top + scrollY - innerHeight;
-      scrollTo({ top, behavior: 'instant' });
+      scrollTo({ top: end.top - innerHeight, behavior: 'instant' });
     });
   }
-  addEventListener('resize', () => {
+  // Anything that moves the page (a picture arriving, an answer opening) and a
+  // turned phone; not the address bar, which changes neither.
+  new ResizeObserver(() => {
     if (!reduced.matches) measure();
     request();
-  });
+  }).observe(document.body);
   addEventListener('load', () => (start(), request()));
   reduced.addEventListener('change', start);
   // Tabbing back into the hero brings the hero back.
   hold?.addEventListener('focusin', () => {
     if (hold.classList.contains('is-closing')) return;
-    if (!reduced.matches && over && over.getBoundingClientRect().top < innerHeight * 0.55)
+    if (!reduced.matches && over && over.top - scrollY < screenH() * 0.55)
       scrollTo({ top: 0, behavior: 'instant' });
   });
   // Tabbing to a picture's link brings that picture up.
   for (const s of stacks)
     s.caps.forEach((cap, i) =>
       cap.addEventListener('focusin', () => {
-        if (reduced.matches || Math.round(stackAt(s, innerHeight)) === i) return;
-        const r = s.el.getBoundingClientRect();
-        const top = r.top + scrollY + ((r.height - innerHeight) * i) / (s.panels.length - 1);
+        if (reduced.matches || Math.round(stackAt(s, screenH())) === i) return;
+        const top = s.top + ((s.height - screenH()) * i) / (s.panels.length - 1);
         scrollTo({ top, behavior: 'instant' });
       }),
     );

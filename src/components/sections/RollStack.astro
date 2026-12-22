@@ -198,12 +198,12 @@ const { items, label } = Astro.props;
   }
 
   :global(html.roll-js) .roll-stack {
-    height: calc(100svh + (var(--n) - 1) * 95svh);
+    height: calc(100lvh + (var(--n) - 1) * 95lvh);
   }
   :global(html.roll-js) .roll-stack-pin {
     position: sticky;
     top: 0;
-    height: 100svh;
+    height: 100lvh;
     overflow: hidden;
   }
   :global(html.roll-js) .roll-item {
@@ -218,6 +218,8 @@ const { items, label } = Astro.props;
   }
   :global(html.roll-js) .roll-cap {
     z-index: 2;
+    /* Clear of the address bar, which the picture runs under. */
+    bottom: calc(100lvh - 100svh);
     opacity: calc(var(--a, 0) * (1 - var(--out, 0)));
     transform: translate3d(0, calc(var(--d, 0) * -22svh), 0);
     pointer-events: none;
@@ -230,11 +232,19 @@ const { items, label } = Astro.props;
     position: absolute;
     z-index: 2;
     right: var(--gutter-wide);
-    bottom: clamp(2.5rem, 8svh, 5.5rem);
+    bottom: calc(clamp(2.5rem, 8svh, 5.5rem) + 100lvh - 100svh);
     margin: 0;
     font: var(--text-small);
     font-weight: 600;
     letter-spacing: var(--tracking-eyebrow);
+  }
+  /* On a phone the picture is moved by the GPU. A filter would have every
+     pixel of it painted again for each frame. */
+  @media (hover: none) and (pointer: coarse) {
+    :global(html.roll-js) .roll-panel :global(img) {
+      filter: none;
+      will-change: transform;
+    }
   }
   @media (max-width: 760px) {
     .roll-cap {
@@ -247,7 +257,7 @@ const { items, label } = Astro.props;
     }
     :global(html.roll-js) .roll-count {
       right: var(--gutter);
-      bottom: var(--space-6);
+      bottom: calc(var(--space-6) + 100lvh - 100svh);
     }
   }
 </style>

@@ -369,11 +369,19 @@ body:has(.roll-hold.is-closing) .oddf-rail {
 }
 @media (min-height: 621px) {
   body.film-top :is(.oddfest-hero, .space-hero) {
-    height: 100svh;
+    height: 100lvh;
   }
 }
 body.film-top .hero-centered {
-  min-height: 100svh;
+  min-height: 100lvh;
+}
+/* The picture runs under a phone's address bar; the words and the pause
+   button stay clear of it, and nothing moves when the bar does. */
+body.film-top :is(.oddfest-hero-overlay, .space-hero-overlay) {
+  bottom: calc(100lvh - 100svh);
+}
+body.film-top .roll-hold [data-video-toggle] {
+  translate: 0 calc(100svh - 100lvh);
 }
 
 /* Arriving with the picture already on screen (stage-handoff.ts puts
@@ -440,6 +448,12 @@ html.roll-js .roll-end {
   padding: 0;
   height: 230svh;
   background: var(--color-ink);
+}
+/* A finger's scroll runs out exactly where the hero is fully open (roll.ts). */
+@media (hover: none) and (pointer: coarse) {
+  html.roll-js .roll-end {
+    height: calc(165lvh + 4px);
+  }
 }
 /* The index is the way on, as on the homepage: the bar keeps only the mark
    and the menu. */

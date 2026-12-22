@@ -316,12 +316,12 @@ const reels = await Promise.all(
 
   /* ---- With JS: one sticky stage, layers stacked, scroll drives --t. */
   :global(html.stage-js) .stage {
-    height: calc(var(--n) * (100svh - var(--nav-h, 4.5rem)));
+    height: calc(var(--n) * (100lvh - var(--nav-h, 4.5rem)));
   }
   :global(html.stage-js) .stage-sticky {
     position: sticky;
     top: var(--nav-h, 4.5rem);
-    height: calc(100svh - var(--nav-h, 4.5rem));
+    height: calc(100lvh - var(--nav-h, 4.5rem));
     overflow: hidden;
   }
   :global(html.stage-js) .stage-layer {
@@ -335,9 +335,11 @@ const reels = await Promise.all(
   :global(html.stage-js) .stage-media {
     transform: translate3d(0, calc(var(--o, 0) * -18%), 0) scale(calc(1.14 - 0.14 * var(--t, 0)));
   }
+  /* The stage is as tall as the screen with the address bar away, so the bar
+     never moves it; the words stay clear of the bar while it is there. */
   :global(html.stage-js) .stage-cap {
     top: 0;
-    height: 100%;
+    height: calc(100% - (100lvh - 100svh));
     visibility: var(--v, hidden);
   }
   /* The words are gone by the time the mark is fully open, so the middle of
@@ -430,12 +432,29 @@ const reels = await Promise.all(
     z-index: 2;
     position: absolute;
     right: var(--gutter);
-    bottom: var(--space-6);
+    bottom: calc(var(--space-6) + 100lvh - 100svh);
     margin: 0;
     font: var(--text-small);
     font-weight: 600;
     letter-spacing: var(--tracking-eyebrow);
     color: var(--color-paper-60);
+  }
+
+  /* ---- With a finger: one flick, one panel (scroll-stage.ts). */
+  :global(html.stage-snaps) {
+    scroll-snap-type: y mandatory;
+    scroll-behavior: auto;
+    overscroll-behavior-y: none;
+  }
+  .stage > :global(.stage-snap) {
+    position: absolute;
+    top: calc(var(--i) * (100lvh - var(--nav-h, 4.5rem)));
+    left: 0;
+    width: 1px;
+    height: calc(100lvh - var(--nav-h, 4.5rem));
+    pointer-events: none;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
   }
 
   /* ---- On WebGL (stage-gl.ts): one canvas over the layers draws every film
@@ -462,6 +481,7 @@ const reels = await Promise.all(
   }
   :global(html.stage-gl) .stage-media {
     transform: none;
+    will-change: auto;
   }
   :global(html.stage-intro) .stage-layers {
     display: block;

@@ -19,7 +19,8 @@
 */
 import { LEAVE_MS, handOffPicture, plainClick, takeHandOff } from './stage-leave';
 import { scrollableInside } from './wheel-loop';
-import { createStageGL, drawable, type Shot } from './stage-gl';
+import { TOUCH, onRest, setVar } from './screen';
+import { createStageGL, drawable, frameOf, type Shot } from './stage-gl';
 
 const stage = document.querySelector<HTMLElement>('[data-stage]');
 
@@ -54,9 +55,35 @@ if (stage) {
   const sticky = stage.querySelector<HTMLElement>('.stage-sticky')!;
   // The stage sticks under the site nav, so "on the stage" starts at the
   // nav's bottom edge, not the viewport's top.
-  const navH = () => parseFloat(getComputedStyle(sticky).top) || 0;
-  const step = () => stage.getBoundingClientRect().height / n;
-  const progress = () => clamp((navH() - stage.getBoundingClientRect().top) / step(), 0, n - 1);
+  // Measured when the page changes size, never while it scrolls.
+  let nav = 0;
+  let stageTop = 0;
+  let stepPx = 1;
+  const measure = () => {
+    const r = stage.getBoundingClientRect();
+    nav = parseFloat(getComputedStyle(sticky).top) || 0;
+    stageTop = r.top + scrollY;
+    stepPx = r.height / n || 1;
+  };
+  measure();
+  const navH = () => nav;
+  const step = () => stepPx;
+  const progress = () => clamp((navH() + scrollY - stageTop) / step(), 0, n - 1);
+
+  // With a finger the browser does all of the moving: one flick, one panel,
+  // on its own snap points and off the main thread. Nothing here scrolls the
+  // page while it is touched, or while its momentum lasts.
+  const snaps = () => TOUCH && !REDUCED.matches;
+  if (TOUCH)
+    for (let i = 0; i < n; i++) {
+      const s = document.createElement('i');
+      s.className = 'stage-snap';
+      s.style.setProperty('--i', String(i));
+      stage.append(s);
+    }
+  const setSnap = () => root.classList.toggle('stage-snaps', snaps());
+  setSnap();
+  REDUCED.addEventListener('change', setSnap);
 
   // ---- pictures drawn by WebGL. The copy at the end of the loop has no film
   // of its own there: it is the first panel's, so the join cannot show.
@@ -78,6 +105,7 @@ if (stage) {
       const img = new Image();
       img.decoding = 'async';
       img.src = url;
+      img.decode().catch(() => {});
       return img;
     });
   };
@@ -147,7 +175,7 @@ if (stage) {
     ticking = false;
     const p = progress();
     const reduced = REDUCED.matches;
-    stage.style.setProperty('--step', `${step()}px`);
+    setVar(stage, '--step', `${step()}px`);
 
     layers.forEach((layer, i) => {
       let t = i === 0 ? 1 : clamp(p - (i - 1), 0, 1);
@@ -159,28 +187,25 @@ if (stage) {
         t = ease(t);
         o = ease(o);
       }
-      layer.style.setProperty('--t', String(t));
-      layer.style.setProperty('--o', String(o));
+      setVar(layer, '--t', t);
+      setVar(layer, '--o', o);
     });
 
     caps.forEach((cap, i) => {
-      const d = p - i;
+      const d = clamp(p - i, -1, 1);
       const a = clamp(1 - (Math.abs(d) - 0.06) / 0.3, 0, 1);
-      cap.style.setProperty('--d', reduced ? '0' : String(d));
-      cap.style.setProperty('--sg', d < 0 ? '-1' : '1');
-      cap.style.setProperty('--a', String(reduced ? (Math.abs(d) < 0.5 ? 1 : 0) : a));
-      cap.style.setProperty('--v', a > 0.01 ? 'visible' : 'hidden');
-      cap.style.setProperty('--pe', Math.abs(d) < 0.5 ? 'auto' : 'none');
+      setVar(cap, '--d', reduced ? 0 : d);
+      setVar(cap, '--sg', d < 0 ? -1 : 1);
+      setVar(cap, '--a', reduced ? (Math.abs(d) < 0.5 ? 1 : 0) : a);
+      setVar(cap, '--v', a > 0.01 ? 'visible' : 'hidden');
+      setVar(cap, '--pe', Math.abs(d) < 0.5 ? 'auto' : 'none');
     });
 
     // The strike in the index slides off one name as it reaches the next.
     jumps.forEach((b, i) => {
       const d = i === 0 && loop && p > n - 2 ? p - (n - 1) : p - i;
-      b.style.setProperty(
-        '--on',
-        String(reduced ? Number(Math.abs(d) < 0.5) : clamp(1 - Math.abs(d) * 1.6, 0, 1)),
-      );
-      b.style.setProperty('--from', d < 0 ? '0%' : '100%');
+      setVar(b, '--on', reduced ? Number(Math.abs(d) < 0.5) : clamp(1 - Math.abs(d) * 1.6, 0, 1));
+      setVar(b, '--from', d < 0 ? '0%' : '100%');
     });
 
     const active = Math.round(p);
@@ -200,7 +225,7 @@ if (stage) {
     const playing = new Set([src(Math.floor(p)), src(Math.ceil(p))]);
     setPlaying(playing);
 
-    if (loop) wrap();
+    if (loop && !TOUCH) wrap();
   };
 
   // ---- the loop. Arriving on the copy of the first panel is the top of the
@@ -208,9 +233,10 @@ if (stage) {
   // moment, so the jump is invisible. Whatever the scroll overshot past the
   // copy carries on from the top, so a flick keeps its momentum.
   const wrap = () => {
-    const r = stage.getBoundingClientRect();
-    const end = r.top + scrollY - navH() + (n - 1) * step();
-    if (scrollY < end - 0.5) return;
+    const start = stageTop - navH();
+    const end = start + (n - 1) * step();
+    // A phone's screen has three pixels to one of these: near is there.
+    if (scrollY < end - (TOUCH ? 2 : 0.5)) return;
     const first = videos[0];
     const copy = videos[n - 1];
     if (!gl && first && copy && copy.src) {
@@ -222,12 +248,11 @@ if (stage) {
       }
     }
     stopGlide();
-    const start = r.top + scrollY - navH();
     lastY -= end - start;
     // A wheel glide in flight moves with the page, so the flick carries on.
     wheelPos += start - end;
     wheelGoal += start - end;
-    scrollTo({ top: start + (scrollY - end), behavior: 'instant' });
+    scrollTo({ top: start + Math.max(0, scrollY - end), behavior: 'instant' });
     request();
   };
 
@@ -279,8 +304,11 @@ if (stage) {
   };
 
   addEventListener('scroll', request, { passive: true });
-  addEventListener('scroll', () => settle(), { passive: true });
-  addEventListener('resize', request);
+  if (!TOUCH) addEventListener('scroll', () => settle(), { passive: true });
+  new ResizeObserver(() => {
+    measure();
+    request();
+  }).observe(stage);
   document.addEventListener('visibilitychange', request);
   REDUCED.addEventListener('change', request);
 
@@ -316,8 +344,10 @@ if (stage) {
 
   // ---- jumping: the index, and the arrow / page keys while on the stage.
   const go = (i: number) => {
-    const top = stage.getBoundingClientRect().top + scrollY - navH() + clamp(i, 0, n - 1) * step();
-    glide(top);
+    const top = stageTop - navH() + clamp(i, 0, n - 1) * step();
+    // Scrolling by hand would fight the snap points.
+    if (snaps()) scrollTo({ top, behavior: 'smooth' });
+    else glide(top);
   };
   jumps.forEach((b, i) => b.addEventListener('click', () => go(i)));
   addEventListener('keydown', (e) => {
@@ -341,13 +371,28 @@ if (stage) {
       const p = progress();
       const at = Math.round(p);
       if (Math.abs(p - at) > 0.002) return go(at);
-      const id = ids[at % real];
-      if (id && location.hash !== `#${id}`) history.replaceState(history.state, '', `#${id}`);
+      address(at);
     }, 320);
   };
+  const address = (at: number) => {
+    const id = ids[at % real];
+    if (id && location.hash !== `#${id}`) history.replaceState(history.state, '', `#${id}`);
+  };
+  // A finger's scroll at rest is on a panel already. On the copy of the first
+  // one it becomes the first; or sooner, when the next flick starts there.
+  if (TOUCH) {
+    onRest(() => {
+      if (leaving) return;
+      if (loop) wrap();
+      const p = progress();
+      if (Math.abs(p - Math.round(p)) < 0.02) address(Math.round(p));
+      else if (!snaps()) settle();
+    });
+    if (loop) addEventListener('touchstart', () => !leaving && wrap(), { passive: true });
+  }
   addEventListener('touchstart', () => (touching = true), { passive: true });
   ['touchend', 'touchcancel'].forEach((t) =>
-    addEventListener(t, () => ((touching = false), settle()), { passive: true }),
+    addEventListener(t, () => (touching = false), { passive: true }),
   );
   const fromHash = () => ids.indexOf(location.hash.slice(1));
   addEventListener('hashchange', () => {
@@ -422,6 +467,8 @@ if (stage) {
       );
     let before = performance.now();
     const OPEN = 1700;
+    let drawn = '';
+    let drawnAt = 0;
     const paint = (now: number) => {
       if (!gl) return;
       if (gl.lost || REDUCED.matches) {
@@ -449,7 +496,7 @@ if (stage) {
         openFrom ||= now;
         const k = clamp((now - openFrom) / OPEN, 0, 1);
         gl.draw({ a: null, b: here, t: ease(k), velocity: 0, pointer });
-        stage.style.setProperty('--scrim', String(clamp(k * 2 - 1, 0, 1)));
+        setVar(stage, '--scrim', clamp(k * 2 - 1, 0, 1));
         if (k >= 1) {
           opened = true;
           root.classList.remove('stage-intro');
@@ -458,9 +505,23 @@ if (stage) {
         // A little rest at each end, so a panel holds before it gives way.
         const k = clamp((p - i - 0.05) / 0.9, 0, 1);
         const t = k * k * (3 - 2 * k);
-        gl.draw({ a: here, b: next, t, velocity, pointer });
+        // At rest a frame is drawn when the film has a new one, not sixty
+        // times a second; the photographs' slow push gets thirty.
+        const speed = Math.abs(velocity) < 0.004 ? 0 : velocity;
+        const stir = pointer.force > 0.002;
+        const still = t === 0 && !speed && !stir;
+        const shown = [i, frameOf(here.from), here.mix.toFixed(3), here.fromZoom.toFixed(5)];
+        const key = shown.join();
+        if (still && (key === drawn || (here.fromZoom > 1 && now - drawnAt < 30))) {
+          // Nothing to draw: send the next photographs ahead instead.
+          if (now - drawnAt > 8) reelImages[src(Math.min(n - 1, i + 1))].some((q) => gl!.warm(q));
+          return;
+        }
+        drawn = still ? key : '';
+        drawnAt = now;
+        gl.draw({ a: here, b: next, t, velocity: speed, pointer });
         // The scrim is for the words; it lifts while there are none.
-        stage.style.setProperty('--scrim', String(1 - 0.7 * Math.sin(Math.PI * t)));
+        setVar(stage, '--scrim', 1 - 0.7 * Math.sin(Math.PI * t));
       }
       root.classList.add('stage-gl');
     };

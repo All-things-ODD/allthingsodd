@@ -4,28 +4,28 @@ export const MARK_PATH =
 export const MARK_W = 434.41;
 export const MARK_H = 137.892;
 
-/** The mark centred on a w x h screen, open by t: 0 a point, 1 past the corners. */
-export function markTransform(w: number, h: number, t: number) {
+const PARTS = MARK_PATH.split(/(-?[\d.]+)/);
+
+/**
+ * The mark centred on a w x h screen, open by t (0 a point, 1 past the
+ * corners), as a `clip-path`. A path() and not a reference to an SVG clip:
+ * Safari cuts a path on the GPU but paints a referenced clip as a mask, a
+ * full screen of pixels for every frame of the scroll.
+ */
+export function markClip(w: number, h: number, t: number) {
   const tall = Math.max(1, Math.hypot(w, h) * 1.18 * t ** (w < h ? 3.5 : 2.7));
   const k = tall / MARK_H;
   const pivot = MARK_W / 2 + 17 * Math.min(1, Math.max(0, (t - 0.45) / 0.45));
-  return `translate(${w / 2 - pivot * k} ${h / 2 - tall / 2}) scale(${k})`;
-}
-
-/** An SVG clip in the shape of the mark: set `path`'s transform, use `url`. */
-export function markClip(id: string, parent: Element) {
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  const clip = document.createElementNS(ns, 'clipPath');
-  const path = document.createElementNS(ns, 'path');
-  svg.setAttribute('width', '0');
-  svg.setAttribute('height', '0');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.style.position = 'absolute';
-  clip.id = id;
-  path.setAttribute('d', MARK_PATH);
-  clip.append(path);
-  svg.append(clip);
-  parent.append(svg);
-  return { path, url: `url(#${id})` };
+  const x = w / 2 - pivot * k;
+  const y = h / 2 - tall / 2;
+  let across = true;
+  let d = '';
+  for (let i = 0; i < PARTS.length; i++) {
+    if (i % 2 === 0) d += PARTS[i];
+    else {
+      d += (Number(PARTS[i]) * k + (across ? x : y)).toFixed(1);
+      across = !across;
+    }
+  }
+  return `path("${d}")`;
 }

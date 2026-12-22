@@ -11,6 +11,7 @@
  * WebGL2 or with Reduce Motion it is never created and the CSS wipe remains.
  */
 
+import { TOUCH } from './screen';
 import { MARK_PATH as MARK, MARK_W, MARK_H } from './stage-mark';
 
 /** Empty border round the mark in the distance field, in mark heights. */
@@ -162,7 +163,8 @@ function distances(on: Uint8Array, w: number, h: number) {
 
 /** The mark as a distance field, in mark heights: smooth at any size. */
 function markField() {
-  const unit = 224; // px per mark height while measuring; stored at half that
+  // px per mark height while measuring; stored at half that
+  const unit = TOUCH ? 144 : 224;
   const w = Math.ceil(((MARK_W / MARK_H + 2 * PAD) * unit) / 2) * 2;
   const h = Math.ceil(((1 + 2 * PAD) * unit) / 2) * 2;
   const c = document.createElement('canvas');
@@ -207,6 +209,33 @@ export const drawable = (p: Picture | null | undefined): p is Picture =>
   (p instanceof HTMLVideoElement
     ? p.readyState >= 2 && p.videoWidth > 0
     : p.complete && p.naturalWidth > 0);
+
+/**
+ * Which frame of a film is on now. `currentTime` moves on every call in
+ * Safari, new picture or not, so a phone would send the same frame to the GPU
+ * two or three times over; the browser's own frame callback does not.
+ */
+const counts = new WeakMap<HTMLVideoElement, { n: number; t: number }>();
+export function frameOf(p: Picture): number {
+  if (!(p instanceof HTMLVideoElement)) return 0;
+  if (!p.requestVideoFrameCallback) return p.currentTime;
+  let c = counts.get(p);
+  if (!c) {
+    const own = (c = { n: 1, t: p.currentTime });
+    counts.set(p, own);
+    const next = () => {
+      own.n++;
+      own.t = p.currentTime;
+      p.requestVideoFrameCallback(next);
+    };
+    p.requestVideoFrameCallback(next);
+  } else if (Math.abs(p.currentTime - c.t) > 0.15) {
+    // The callback went quiet: never hold on to an old picture.
+    c.n++;
+    c.t = p.currentTime;
+  }
+  return c.n;
+}
 
 export function createStageGL(canvas: HTMLCanvasElement) {
   const gl = canvas.getContext('webgl2', {
@@ -261,17 +290,20 @@ export function createStageGL(canvas: HTMLCanvasElement) {
   gl.uniform1f(u('uMarkW'), MARK_W / MARK_H);
 
   const textures = new Map<Picture, { tex: WebGLTexture | null; time: number }>();
-  const bind = (slot: number, name: string, p: Picture, zoom: number) => {
-    gl.activeTexture(gl.TEXTURE0 + slot);
+  const upload = (p: Picture) => {
     let e = textures.get(p);
     if (e) gl.bindTexture(gl.TEXTURE_2D, e.tex);
     else textures.set(p, (e = { tex: texture(), time: -1 }));
     // A photograph is uploaded once, a film only when its frame has moved.
-    const time = p instanceof HTMLVideoElement ? p.currentTime : 0;
+    const time = frameOf(p);
     if (time !== e.time && drawable(p)) {
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, p);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, p);
       e.time = time;
     }
+  };
+  const bind = (slot: number, name: string, p: Picture, zoom: number) => {
+    gl.activeTexture(gl.TEXTURE0 + slot);
+    upload(p);
     // object-fit: cover
     const [w, h] = sizeOf(p);
     const pic = w / h;
@@ -284,8 +316,16 @@ export function createStageGL(canvas: HTMLCanvasElement) {
   };
   const bindShot = (slot: number, name: string, s: Shot) => {
     bind(slot, `${name}0`, s.from, s.fromZoom);
-    bind(slot + 1, `${name}1`, s.to, s.toZoom);
+    // The second picture only while it shows.
+    if (s.mix > 0) bind(slot + 1, `${name}1`, s.to, s.toZoom);
   };
+
+  let W = canvas.clientWidth;
+  let H = canvas.clientHeight;
+  new ResizeObserver(() => {
+    W = canvas.clientWidth;
+    H = canvas.clientHeight;
+  }).observe(canvas);
 
   let lost = false;
   canvas.addEventListener('webglcontextlost', () => (lost = true));
@@ -294,17 +334,25 @@ export function createStageGL(canvas: HTMLCanvasElement) {
     get lost() {
       return lost;
     },
+    /** Sends a photograph ahead, in a quiet moment. True if there was one to send. */
+    warm(p: Picture) {
+      if (p instanceof HTMLVideoElement || textures.has(p) || !drawable(p)) return false;
+      gl.activeTexture(gl.TEXTURE0);
+      upload(p);
+      return true;
+    },
     draw(f: Frame) {
       const dpr = Math.min(devicePixelRatio || 1, 1.5);
-      const w = Math.round(canvas.clientWidth * dpr);
-      const h = Math.round(canvas.clientHeight * dpr);
+      const w = Math.round((W || canvas.clientWidth) * dpr);
+      const h = Math.round((H || canvas.clientHeight) * dpr);
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
       }
       gl.viewport(0, 0, w, h);
-      bindShot(0, 'uA', f.a ?? f.b);
-      bindShot(2, 'uB', f.b);
+      // At rest only one of the two shows, so only one is sent to the GPU.
+      if (f.t < 0.9995 && f.a) bindShot(0, 'uA', f.a);
+      if (f.t > 0.0005 || !f.a) bindShot(2, 'uB', f.b);
       gl.uniform1f(u('uMixA'), (f.a ?? f.b).mix);
       gl.uniform1f(u('uMixB'), f.b.mix);
       gl.uniform1f(u('uInk'), f.a ? 0 : 1);

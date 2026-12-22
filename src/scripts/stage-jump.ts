@@ -8,7 +8,7 @@
  * carries on with this page's film.
  */
 import { handOffPicture, plainClick } from './stage-leave';
-import { markClip, markTransform } from './stage-mark';
+import { markClip } from './stage-mark';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 const root = document.documentElement;
@@ -65,9 +65,7 @@ document.querySelectorAll<HTMLAnchorElement>('[data-stage-go]').forEach((a) => {
     }
     leaving = true;
     const { box, img, film } = prepare(a);
-    const mark = markClip('stage-jump-mark', box);
-    mark.path.setAttribute('transform', markTransform(innerWidth, innerHeight, 0));
-    box.style.clipPath = mark.url;
+    box.style.clipPath = markClip(innerWidth, innerHeight, 0);
     document.body.append(box);
     film?.play().catch(() => {});
     const go = () => {
@@ -80,7 +78,7 @@ document.querySelectorAll<HTMLAnchorElement>('[data-stage-go]').forEach((a) => {
       t0 ||= now;
       const k = Math.min(1, (now - t0) / OPEN);
       const t = k * k * (3 - 2 * k);
-      mark.path.setAttribute('transform', markTransform(innerWidth, innerHeight, t));
+      box.style.clipPath = markClip(innerWidth, innerHeight, t);
       box.style.setProperty('--t', String(t));
       if (k < 1) requestAnimationFrame(step);
       else {
