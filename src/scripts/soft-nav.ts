@@ -174,6 +174,7 @@ async function swap(url: URL, page: Page, back: number | null) {
       if (name !== 'src') film.setAttribute(name, value);
     if (film.src !== src) film.src = src;
     film.muted = true;
+    film.playbackRate = 1;
     film.dataset.live = '';
     film.classList.add('is-playing');
     const stage = slot.closest<HTMLElement>('[data-video-stage]');

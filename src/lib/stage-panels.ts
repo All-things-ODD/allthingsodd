@@ -7,8 +7,11 @@
 import type { ImageMetadata } from 'astro';
 import { getEntry } from 'astro:content';
 import oddfestWordmark from '../assets/logos/oddfest-wordmark.svg';
+import oddfestSvg from '../assets/logos/oddfest-wordmark.svg?raw';
 import oddferenceWordmark from '../assets/logos/oddference-wordmark.svg';
+import oddferenceSvg from '../assets/logos/oddference-wordmark.svg?raw';
 import oddspaceWordmark from '../assets/logos/oddspace-wordmark.svg';
+import oddspaceSvg from '../assets/logos/oddspace-wordmark.svg?raw';
 import workWide1 from '../assets/work-with-odd/stage-wide-1.jpg';
 import workWide2 from '../assets/work-with-odd/stage-wide-2.jpg';
 
@@ -20,6 +23,8 @@ export interface StagePanel {
   cta: string;
   name: string;
   logo?: ImageMetadata;
+  /** The same as source, for the letters to move (StageName.astro). */
+  logoSvg?: string;
   poster: ImageMetadata | string;
   posterAlt?: string;
   video?: string;
@@ -56,6 +61,7 @@ export async function stagePanels(): Promise<StagePanel[]> {
       statement: fest.heroMedia.sub,
       cta: festCard.goLabel,
       logo: oddfestWordmark,
+      logoSvg: oddfestSvg,
       poster: fest.heroMedia.poster,
       video: fest.heroMedia.video,
       videoMobile: fest.heroMedia.videoMobile,
@@ -70,6 +76,7 @@ export async function stagePanels(): Promise<StagePanel[]> {
       statement: firstSentence(ferenceCard.body),
       cta: ferenceCard.goLabel,
       logo: oddferenceWordmark,
+      logoSvg: oddferenceSvg,
       poster: ference.heroMedia.poster,
       video: ference.heroMedia.video,
       videoMobile: ference.heroMedia.videoMobile,
@@ -94,6 +101,7 @@ export async function stagePanels(): Promise<StagePanel[]> {
       statement: space.title,
       cta: spaceCard.goLabel,
       logo: oddspaceWordmark,
+      logoSvg: oddspaceSvg,
       poster: space.heroPhotos[0].image,
       reel: space.heroPhotos.map((p: { image: ImageMetadata }) => p.image),
     },

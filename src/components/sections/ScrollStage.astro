@@ -18,6 +18,7 @@
     gated on html.stage-js, which scroll-stage.ts adds itself.
 */
 import { Image, getImage } from 'astro:assets';
+import StageName from './StageName.astro';
 import type { StagePanel } from '../../lib/stage-panels';
 
 interface Props {
@@ -125,20 +126,7 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
             style={`--i: ${i}`}
           >
             <span class="eyebrow stage-eyebrow">{p.eyebrow}</span>
-            {p.logo ? (
-              <Image
-                data-stage-logo
-                class="stage-logo"
-                src={p.logo}
-                alt={p.name}
-                width={960}
-                loading={i === 0 ? 'eager' : 'lazy'}
-              />
-            ) : (
-              <span class="stage-name" data-stage-logo>
-                {p.name}
-              </span>
-            )}
+            <StageName id={p.id} name={p.name} svg={p.logoSvg} />
             <p class="stage-statement" data-stage-title>
               {p.statement}
             </p>
@@ -251,18 +239,6 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
   .stage-eyebrow {
     color: var(--color-paper-80);
   }
-  .stage-logo {
-    display: block;
-    height: clamp(2.75rem, 7vw, 5.5rem);
-    width: auto;
-    max-width: 100%;
-  }
-  .stage-name {
-    font-family: var(--font-display);
-    font-size: var(--font-size-hero);
-    line-height: var(--line-height-hero);
-    letter-spacing: var(--tracking-hero);
-  }
   .stage-statement {
     margin: 0;
     font-family: var(--font-display);
@@ -350,8 +326,7 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
   .stage-eyebrow {
     --j: 0.12;
   }
-  .stage-logo,
-  .stage-name {
+  .stage-cap > :global(.say) {
     --j: 0.04;
   }
   .stage-statement {
@@ -458,10 +433,17 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
   }
   :global(html.stage-touch) .stage-layer {
     clip-path: none;
+    overflow: clip;
     will-change: transform;
   }
   :global(html.stage-touch) .stage-media {
     transform: none;
+    transition: scale 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  /* The film holds its breath (stage-hold.ts), and the picture leans in. */
+  :global(html.stage-touch.is-held) .stage-media {
+    scale: 1.06;
+    transition: scale 3s cubic-bezier(0.1, 0.5, 0.3, 1);
   }
   :global(html.stage-touch) .stage-cap {
     z-index: 3;

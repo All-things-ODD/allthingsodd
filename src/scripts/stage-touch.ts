@@ -19,6 +19,8 @@
  */
 import { go as goTo, warm } from './soft-nav';
 import { filmFile } from './film-file';
+import { stageHold } from './stage-hold';
+import { sayName } from './stage-names';
 import { LEAVE_MS, handOffPicture, plainClick, takeHandOff } from './stage-leave';
 
 const HOLD = 2800; // a photograph's turn, ms
@@ -93,6 +95,7 @@ export function touchStage(stage: HTMLElement) {
     });
     if (count)
       count.textContent = `${String(active + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
+    sayName(caps, (i) => i === active);
     drive();
   };
 
@@ -222,6 +225,12 @@ export function touchStage(stage: HTMLElement) {
   let finger: { y: number; p: number; dragging: boolean } | null = null;
   let trail: [number, number][] = [];
   let queued = false;
+  const breath = stageHold(() => films[mod(goal)]);
+  const hold = (on: boolean) => {
+    if (!moving()) return;
+    if (on) breath.down();
+    else breath.up();
+  };
   stage.addEventListener(
     'touchstart',
     (e) => {
@@ -231,6 +240,9 @@ export function touchStage(stage: HTMLElement) {
       frame = 0;
       const y = e.touches[0].clientY;
       finger = { y, p, dragging: false };
+      hold(true);
+      window.clearTimeout(lean);
+      if (moving()) lean = window.setTimeout(() => finger && root.classList.add('is-held'), 110);
       trail = [[e.timeStamp, y]];
     },
     { passive: true },
@@ -258,7 +270,11 @@ export function touchStage(stage: HTMLElement) {
     },
     { passive: false },
   );
+  let lean = 0;
   const release = (e?: TouchEvent) => {
+    window.clearTimeout(lean);
+    root.classList.remove('is-held');
+    hold(false);
     if (refused) {
       refused = false;
       films.forEach((v) => v?.src && v.paused && void start(v));
@@ -281,6 +297,8 @@ export function touchStage(stage: HTMLElement) {
   };
   stage.addEventListener('touchend', release, { passive: true });
   stage.addEventListener('touchcancel', () => release(), { passive: true });
+  // A long press holds the film; it does not ask what to do with a link.
+  stage.addEventListener('contextmenu', (e) => e.preventDefault());
 
   // ---- without one: the index, a keyboard, a tablet's trackpad
   const go = (i: number) => {
@@ -321,9 +339,12 @@ export function touchStage(stage: HTMLElement) {
     const link = (e.target as Element).closest<HTMLAnchorElement>('[data-stage-link]');
     if (!link || !plainClick(e)) return;
     e.preventDefault();
+    // Letting go of a held film is not opening its page.
+    if (breath.wasLong()) return;
     const i = caps.findIndex((c) => c.contains(link));
     if (leaving || i !== mod(goal) || Math.abs(p - goal) > 0.05) return;
     leaving = true;
+    breath.drop();
     root.classList.add('is-leaving');
     window.setTimeout(
       () => {

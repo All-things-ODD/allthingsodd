@@ -17,6 +17,8 @@
   scroll left halfway settles on the nearest panel, and the first visit in a
   tab opens from Ink through the mark.
 */
+import { stageHold } from './stage-hold';
+import { sayName } from './stage-names';
 import { LEAVE_MS, handOffPicture, plainClick, takeHandOff } from './stage-leave';
 import { filmFile } from './film-file';
 import { go as goTo, warm } from './soft-nav';
@@ -107,11 +109,21 @@ else if (stage) {
     const mix = clamp((k % 1) * (HOLD / FADE) - (HOLD / FADE - 1), 0, 1);
     return { from: Math.floor(k) % len, to: (Math.floor(k) + 1) % len, mix, age: k % 1 };
   };
+  // ---- pressed: the film holds its breath, the photographs stop taking turns
+  // and the picture leans in (stage-hold.ts).
+  const breath = stageHold(() => videos[src(Math.round(progress()) % real)]);
+  const near = () => 1 + 0.05 * breath.k;
+  let reelNow = performance.now();
+  stage.addEventListener('pointerdown', (e) => {
+    if (e.button === 0 && !leaving && filmsAllowed()) breath.down();
+  });
+  ['pointerup', 'pointercancel', 'blur'].forEach((t) => addEventListener(t, () => breath.up()));
+  stage.addEventListener('dragstart', (e) => e.preventDefault());
   const shotOf = (panel: number, now: number): Shot | null => {
     const i = src(panel);
     const film = videos[i];
     if (film && film.currentTime > 0 && drawable(film))
-      return { from: film, to: film, mix: 0, fromZoom: 1, toZoom: 1 };
+      return { from: film, to: film, mix: 0, fromZoom: near(), toZoom: near() };
     const photos = reelImages[i];
     if (photos.length > 1 && photos.every(drawable)) {
       const at = reelAt(now, photos.length);
@@ -120,8 +132,8 @@ else if (stage) {
         from: photos[at.from],
         to: photos[at.to],
         mix: at.mix,
-        fromZoom: 1 + 0.07 * (at.age + fade),
-        toZoom: 1 + 0.07 * Math.max(0, at.age - 1 + fade),
+        fromZoom: near() + 0.07 * (at.age + fade),
+        toZoom: near() + 0.07 * Math.max(0, at.age - 1 + fade),
       };
     }
     const still = posters[i];
@@ -211,6 +223,7 @@ else if (stage) {
         if (i === active) c.removeAttribute('inert');
         else c.setAttribute('inert', '');
       });
+      sayName(caps, (i) => (loop && i === n - 1 ? 0 : i) === shownActive);
       if (count)
         count.textContent = `${String(shownActive + 1).padStart(2, '0')} / ${String(real).padStart(2, '0')}`;
       if (filmsAllowed()) load(active + 1);
@@ -398,8 +411,10 @@ else if (stage) {
     const i = caps.findIndex((c) => c.contains(link));
     if (i < 0) return;
     e.preventDefault();
-    if (leaving) return;
+    // Letting go of a held film is not opening its page.
+    if (leaving || breath.wasLong()) return;
     leaving = true;
+    breath.drop();
     root.classList.add('is-leaving');
     cancelAnimationFrame(wheeling);
     wheeling = 0;
@@ -413,7 +428,7 @@ else if (stage) {
         requestAnimationFrame(leave);
         return;
       }
-      const shot = gl && shotOf(i, performance.now());
+      const shot = gl && shotOf(i, reelNow);
       const film = videos[src(i)];
       if (shot) {
         const photo = shot.mix > 0.5 ? shot.to : shot.from;
@@ -480,8 +495,9 @@ else if (stage) {
 
       const p = progress();
       const i = Math.min(n - 1, Math.floor(p + 1e-4));
-      const here = shotOf(i, now);
-      const next = i < n - 1 ? shotOf(i + 1, now) : here;
+      reelNow += dt * 1000 * (1 - breath.k);
+      const here = shotOf(i, reelNow);
+      const next = i < n - 1 ? shotOf(i + 1, reelNow) : here;
       if (!here || !next) return;
       if (!opened) {
         openFrom ||= now;
