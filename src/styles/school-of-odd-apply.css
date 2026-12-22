@@ -2886,11 +2886,7 @@
    chips, which have no padding of their own above the first row, get a little
    more than an input does. */
 .soa-fieldset > legend.soa-label {
-  padding: 0 0 var(--space-2);
-}
-
-.soa-fieldset > .soa-choices {
-  padding-top: var(--space-1);
+  margin-bottom: var(--space-3);
 }
 
 .soa-field > .soa-hint,
