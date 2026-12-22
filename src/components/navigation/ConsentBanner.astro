@@ -113,9 +113,24 @@ const categories = togglableCategories(buildDeclaration(GA_MEASUREMENT_ID, META_
   const detail = document.getElementById('consentDetail');
 
   if (banner && accept && reject && customise && save && detail) {
-    const show = () => banner.classList.add('is-visible');
+    // How much of the bottom edge the question takes: the homepage lifts its
+    // text and button above it on a phone (ScrollStage.astro).
+    const root = document.documentElement;
+    const room = () => {
+      if (!detail.hidden) return;
+      const px = banner.offsetHeight + parseFloat(getComputedStyle(banner).bottom);
+      root.style.setProperty('--consent', `${Math.ceil(px)}px`);
+    };
+    const show = () => {
+      room();
+      banner.classList.add('is-visible');
+    };
+    window.addEventListener('resize', () => {
+      if (banner.classList.contains('is-visible')) room();
+    });
     const hide = () => {
       banner.classList.remove('is-visible');
+      root.style.removeProperty('--consent');
       // Collapse the detail panel too, so reopening from the footer starts
       // at the same simple two-button state a first-time visitor sees.
       detail.hidden = true;
@@ -366,7 +381,11 @@ const categories = togglableCategories(buildDeclaration(GA_MEASUREMENT_ID, META_
          the bottom edge instead of falling back to the same space-3 every
          other viewport gets. */
       bottom: max(var(--space-3), env(safe-area-inset-bottom));
-      padding: var(--space-4) var(--space-3);
+      padding: var(--space-3);
+      gap: var(--space-2);
+    }
+    .consent-intro p {
+      font: var(--text-small);
     }
     /* Keeps Choose / Reject all / Accept all on one row from a 390px phone
        up, so the banner costs one row of buttons rather than two. */
@@ -374,7 +393,23 @@ const categories = togglableCategories(buildDeclaration(GA_MEASUREMENT_ID, META_
       gap: var(--space-2);
     }
     .consent-btn {
-      padding-inline: 0.8rem;
+      padding: 0.5rem 0.8rem;
+    }
+    .consent-btn-quiet {
+      padding-inline: 0;
+    }
+  }
+  /* The smallest phones: still one row of buttons. */
+  @media (max-width: 350px) {
+    .consent-actions {
+      gap: var(--space-1);
+    }
+    .consent-btn {
+      padding-inline: 0.6rem;
+      letter-spacing: 0.02em;
+    }
+    .consent-btn-quiet {
+      padding-inline: 0;
     }
   }
 </style>

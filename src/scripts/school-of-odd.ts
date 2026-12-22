@@ -360,9 +360,12 @@ function start() {
       failIfMajorPerformanceCaveat: true,
     });
     if (!context) return plain();
+    canvas!.dataset.gl = ''; // let go of in soft-nav.ts
     const open = scrubs.find((s) => s.el.classList.contains('sod-open'));
     import('./school-of-odd-mark')
       .then((m) => {
+        // Left for another page meanwhile (soft-nav.ts).
+        if (!sod.isConnected) return;
         seated = m.DOCK_TO;
         m.mountMark(sod, context, () => Math.max(open?.cur ?? 0, hold));
       })
@@ -382,7 +385,9 @@ function start() {
       asked = true;
       near.disconnect();
       import('./school-of-odd-scene')
-        .then((m) => m.mountScene(scene, () => Math.max(0, sceneScrub.cur)))
+        .then((m) => {
+          if (scene.isConnected) m.mountScene(scene, () => Math.max(0, sceneScrub.cur));
+        })
         .catch(() => scene.setAttribute('data-scene-state', 'poster'));
     };
     // Start several viewports before the final scene. A visitor who only

@@ -577,7 +577,8 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
 
   @media (max-width: 760px) {
     .stage {
-      --foot: var(--space-10);
+      /* Above the cookie question for as long as it is there. */
+      --foot: max(var(--space-10), calc(var(--consent, 0px) + var(--space-4)));
     }
     /* Still there for a screen reader, which cannot flick. */
     :global(html.stage-js) .stage-index {
@@ -593,6 +594,12 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
     .stage-cap {
       left: var(--gutter);
       right: var(--gutter);
+    }
+  }
+  /* No room beside the longest button. */
+  @media (max-width: 380px) {
+    :global(html.stage-js) .stage-count {
+      display: none;
     }
   }
 </style>

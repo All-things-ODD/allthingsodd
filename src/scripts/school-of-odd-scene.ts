@@ -331,6 +331,7 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
     // Software WebGL (no GPU) throws here, and the caller keeps the poster.
     failIfMajorPerformanceCaveat: true,
   });
+  canvas.dataset.gl = ''; // let go of in soft-nav.ts
   // A lost context cannot be drawn to: the poster shows, and the loop stops.
   // Listened for from the start: the build below takes a while to finish.
   let lost = false;

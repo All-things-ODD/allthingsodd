@@ -42,9 +42,9 @@ const can = (url: URL) =>
   // Each page's modules hold on to it for as long as the document lives, so a
   // long visit gets a clean one now and then.
   runs < 12 &&
-  // The School's 3D modules set themselves up once in a document, and a loaded
-  // Turnstile has listeners of its own that must not be taken down.
-  !wasSchool() &&
+  // The School's 3D modules set themselves up once in a document: in and out,
+  // but not in again. A loaded Turnstile has listeners of its own that must
+  // not be taken down.
   !(slash(url.pathname) === SCHOOL && schoolSeen) &&
   !('turnstile' in window);
 
@@ -186,6 +186,10 @@ async function swap(url: URL, page: Page, back: number | null) {
     slot.remove();
     if (film.paused) film.play().catch(() => {});
   }
+  // A browser keeps only so many 3D pictures alive: this page's are done.
+  old.querySelectorAll<HTMLCanvasElement>('canvas[data-gl]').forEach((c) => {
+    c.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
+  });
   old.remove();
   document.querySelectorAll<Sheet>(SHEETS).forEach((l) => {
     if (page.sheets.includes(l)) return;

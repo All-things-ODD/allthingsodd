@@ -244,6 +244,7 @@ export function createStageGL(canvas: HTMLCanvasElement) {
     powerPreference: 'high-performance',
   });
   if (!gl) return null;
+  canvas.dataset.gl = ''; // let go of in soft-nav.ts
 
   const shader = (type: number, src: string) => {
     const s = gl.createShader(type)!;
