@@ -42,6 +42,8 @@ interface Opening {
   at?: () => DOMRect | undefined;
   /** The hero: seconds the whole mark stands before it turns into a window. */
   hold?: number;
+  /** The hero: the whole mark stands until `go()` is called on what this returns. */
+  stay?: boolean;
   /** The mark is whole. */
   whole?: () => void;
   /** The mark starts to open. */
@@ -49,12 +51,14 @@ interface Opening {
 }
 const BAR = 64; // the corner's mark and Menu
 
-/** Runs the opening over `host`. Returns the way to cut it short. */
+/** Runs the opening over `host`. Returns the way to cut it short, and `go` to let a standing mark open. */
 export function coverOpening(
   host: HTMLElement,
-  { ready, clear, words, done, at, hold = 0, whole, opens }: Opening,
+  { ready, clear, words, done, at, hold = 0, stay = false, whole, opens }: Opening,
 ) {
   const wait = hold * PACE;
+  // A mark that stands for a while is looked at before it is looked through.
+  const stands = hold > 0 || stay;
   const T = {
     ...BASE,
     look: BASE.look + wait,
@@ -67,7 +71,7 @@ export function coverOpening(
   if (!g) {
     words();
     done();
-    return () => {};
+    return Object.assign(() => {}, { go: () => {} });
   }
   canvas.setAttribute('aria-hidden', 'true');
   canvas.style.cssText =
@@ -159,6 +163,14 @@ export function coverOpening(
       LOBES.forEach((p, n) => {
         const k = inOut(span(t, T.go + n * 0.13, T.meet - (2 - n) * 0.05));
         const pop = out(span(t, 0.1 + n * 0.12, 0.9 + n * 0.12));
+        // The hero's line stands above and below the mark's place, so nothing
+        // crosses it: the middle shape grows where it stands, and the outer
+        // two come in from the sides along the mark's own line.
+        if (at) {
+          const home = ox + p.c * s;
+          const x = mix(n === 1 ? home : n ? vw + R * s : -R * s, home, k);
+          return lobe(p, x, oy + R * s, k, s * mix(0.62, 1, k) * (n === 1 ? pop : 1));
+        }
         const x = mix(from[n][0] * vw, ox + p.c * s, k);
         const y =
           mix(
@@ -202,7 +214,7 @@ export function coverOpening(
     };
     // A window only once it is looked through: a whole mark that stands for a
     // while has no rim of the picture round it.
-    const see = hold ? inOut(span(t, T.look, T.seen)) : 1;
+    const see = stands ? inOut(span(t, T.look, T.seen)) : 1;
     if (see > 0) {
       g.globalCompositeOperation = 'destination-out';
       put();
@@ -213,7 +225,7 @@ export function coverOpening(
     if (g.globalAlpha > 0) put();
     // The hero's window keeps the mark's outline until it opens: over a dark
     // moment of the film the mark is still the mark.
-    if (hold && see > 0 && e < 0.5) {
+    if (stands && see > 0 && e < 0.5) {
       g.globalAlpha = see * (1 - e * 2);
       g.strokeStyle = PAPER;
       g.lineWidth = 2 / (z * dip);
@@ -232,7 +244,7 @@ export function coverOpening(
     if (over) return;
     over = true;
     canvas.remove();
-    removeEventListener('resize', size);
+    removeEventListener('resize', fit);
     words();
     done();
   };
@@ -240,6 +252,21 @@ export function coverOpening(
   let last = 0;
   let waited = 0;
   let started = false;
+  // The hero's whole mark stands, and nothing is drawn, until it is let go.
+  let free = !stay;
+  let parked = false;
+  const go = () => {
+    free = true;
+    if (!parked || over) return;
+    parked = false;
+    last = 0;
+    requestAnimationFrame(step);
+  };
+  // A new size empties the canvas, and a standing mark has no next frame.
+  const fit = () => {
+    size();
+    if (parked) draw(t);
+  };
   const step = (now: number) => {
     if (over) return;
     // The clock is the wall's down to ten frames a second: a slow screen gets
@@ -248,6 +275,7 @@ export function coverOpening(
     last = now;
     // The mark waits for the picture, never the other way round.
     if (t >= T.look - 0.1 && !started) {
+      if (!free) return void (parked = true);
       if (ready() || waited > 3) started = true;
       else {
         waited += dt;
@@ -265,8 +293,8 @@ export function coverOpening(
     requestAnimationFrame(step);
   };
   size();
-  addEventListener('resize', size);
+  addEventListener('resize', fit);
   draw(0);
   requestAnimationFrame(step);
-  return finish;
+  return Object.assign(finish, { go });
 }

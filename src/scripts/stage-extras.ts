@@ -6,7 +6,8 @@
  *   - left alone, the round plays itself once, like a trailer; any touch, key
  *     or click and it is the visitor's again. After the hero (StageCover.astro)
  *     it starts by itself: the hero was the wait (2026-12-23, Aki: after the
- *     mark and the line, the things ODD does start to roll)
+ *     mark and the line, the things ODD does start to roll), and what sends
+ *     the hero on does not count as taking over
  *   - 1 to 6 go straight to a scene, Home and End to the first and last,
  *     Enter into the one on screen
  *   - the tab says which scene is on
@@ -78,10 +79,15 @@ export function stageExtras(stage: HTMLElement) {
       addEventListener('stage:uncovered', () => wait(EACH_MS), { once: true });
     else if (document.readyState === 'complete') wait(FIRST_MS);
     else addEventListener('load', () => wait(FIRST_MS), { once: true });
-    // A scroll, key or press takes it over, and so does one that lets the
-    // hero go early: whoever does that is driving already.
+    // A scroll, key or press takes it over. Not the one that sends the hero
+    // on, though: the hero waits for exactly that, and it says go on, not
+    // that the visitor will drive.
+    const covered = () => document.documentElement.classList.contains('stage-covered');
     (['pointerdown', 'touchstart', 'wheel', 'keydown'] as const).forEach((t) =>
-      addEventListener(t, (e) => e.isTrusted && stop(), { passive: true, capture: true }),
+      addEventListener(t, (e) => e.isTrusted && !covered() && stop(), {
+        passive: true,
+        capture: true,
+      }),
     );
     addEventListener(
       'pointermove',

@@ -15,12 +15,12 @@
   /* The opening's pace. Bigger is faster: at 1.3 the mark forms and opens in
      under five seconds, and the hold below comes on top of that. */
   --tune-hero-pace: 1.3;
-  /* The whole mark stands this long before it opens. */
-  --tune-hero-hold: 2600ms;
-  /* The hero's length where motion is reduced. */
-  --tune-hero-still: 4200ms;
-  /* Let go early by a press, a key or a scroll: how fast it steps aside. */
-  --tune-hero-away: 380ms;
+  /* The hero stays until it is sent on. A time here makes it open by itself
+     after the mark has stood that long; 0 is never. */
+  --tune-hero-hold: 0ms;
+  /* How far a scroll must go, in px, before it sends the hero on. One notch
+     of a mouse wheel is about 100. */
+  --tune-hero-push: 80;
 
   /* ---- The scenes */
   /* A photograph's turn on a scene without a film: laptop, phone. */

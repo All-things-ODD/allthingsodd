@@ -56,5 +56,6 @@ const stagePreload = await mosaicImage((panels[0].poster as ImageMetadata) ?? fi
     line={page.opening.headline}
     kinds={page.stage?.kinds}
     film={page.stage?.film}
+    on={page.opening.primaryCta?.label}
   />
 </Layout>

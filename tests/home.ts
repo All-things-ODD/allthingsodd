@@ -1,22 +1,24 @@
 import { expect, type Page } from '@playwright/test';
 
 /*
-  The homepage opens under its hero (StageCover.astro): the ODD mark and one
-  line, over the stage. It lets go by itself after a few seconds, and at once
-  on a key, a press or a scroll. While it is up the stage under it is inert
-  and the cookie question waits.
+  The homepage opens under its hero (StageCover.astro): the ODD mark at the
+  centre of one line, over the stage. It stays until it is sent on by a
+  scroll, a swipe, a key or its own button, and never ends by itself. While it
+  is up the stage under it is inert and the cookie question waits.
 
-  A test that is not about the hero lets it go the way a visitor in a hurry
+  A test that is not about the hero sends it on the way a visitor in a hurry
   does, with a key. Escape, because nothing else on the page listens to it at
-  that point: the menu is closed and the cookie box is not up yet. The wait is
-  long enough for the hero to end by itself, so a key pressed before the
-  page's scripts were listening costs seconds, not the test.
+  that point: the menu is closed and the cookie box is not up yet. Pressed
+  again until it is heard: the page's scripts may not be listening yet at the
+  first one, and the mark takes a few seconds to open once they are.
 */
 export async function pastTheHero(page: Page) {
   const html = page.locator('html');
-  if (/\bstage-covered\b/.test((await html.getAttribute('class')) ?? ''))
-    await page.keyboard.press('Escape');
-  await expect(html).not.toHaveClass(/stage-covered/, { timeout: 15_000 });
+  await expect(async () => {
+    if (/\bstage-covered\b/.test((await html.getAttribute('class')) ?? ''))
+      await page.keyboard.press('Escape');
+    await expect(html).not.toHaveClass(/stage-covered/, { timeout: 6_000 });
+  }).toPass({ timeout: 30_000 });
 }
 
 /** Opens the homepage and lets its hero go. */

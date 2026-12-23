@@ -17,17 +17,20 @@
  * button is pressed.
  *
  * The hero (the cover since later the same day; the film cover stays at
- * /?hero=film): the mark comes together on Ink over a line that says why ODD
- * is there, stands for a moment, turns into a window on the first scene and
- * opens. Nothing to choose: any key, press or scroll lets it go at once.
- * Reduce Motion: the mark and the line stand still, and then the stage is
+ * /?hero=film): the mark comes together on Ink at the centre of a line that
+ * says why ODD is there, and stands. It stays until it is sent on (Aki that
+ * night: it went away too easily): a scroll that means it, a swipe up, a key
+ * or its own button, and then the mark turns into a window on the first scene
+ * and opens. A press anywhere else does nothing, and it does not open by
+ * itself unless --tune-hero-hold says after how long.
+ * Reduce Motion: the mark and the line stand still, and sent on, the stage is
  * there.
  */
 import { coverOpening } from './cover-opening';
 import { playFilm } from './film-frames';
 import { openFilm } from './film-file';
 import { MARK_H, MARK_W, markClip } from './stage-mark';
-import { ms } from './tuning';
+import { ms, num } from './tuning';
 
 const HOP_MS = 800; // the light's turn on a name
 const FILM_MS = 6000; // a film's turn on the film cover
@@ -36,9 +39,8 @@ const DWELL_MS = 140; // a pointer rests on a name this long before its film com
 const AHEAD_MS = 900; // the next film is moving this long before its turn
 const IDLE_MS = 5200; // left alone this long, the first name opens
 const OPEN_MS = 1150;
-const HERO_HOLD = ms('--tune-hero-hold', 2600) / 1000; // seconds the hero's whole mark stands before it opens
-const HERO_STILL_MS = ms('--tune-hero-still', 4200); // the hero without motion
-const HERO_AWAY_MS = ms('--tune-hero-away', 380); // the hero let go early
+const HERO_HOLD_MS = ms('--tune-hero-hold', 0); // the hero opens by itself after this long; 0: never
+const HERO_PUSH = num('--tune-hero-push', 80); // px of scroll that send the hero on
 
 export function stageCover() {
   const root = document.documentElement;
@@ -287,13 +289,28 @@ export function stageCover() {
   // The wheel is taken before the stage hears it, until a moment after the
   // opening: what a trackpad still sends after the push would otherwise carry
   // the stage straight past its first scene.
+  // Something that lies over the page and is not of it (the tuning panel)
+  // keeps its own wheel and keys.
+  const apart = (e: Event) => !!(e.target as Element | null)?.closest?.('[data-apart]');
+  let pushed = 0;
+  let pushedAt = 0;
   const wheel = (e: WheelEvent) => {
-    if (document.body.classList.contains('menu-open')) return;
+    if (document.body.classList.contains('menu-open') || apart(e)) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     if (opened) return quiet();
+    if (HERO) {
+      // Sent on by a scroll that means it: a notch of a wheel, a push on a
+      // trackpad. What a resting hand sends is not one.
+      if (e.timeStamp - pushedAt > 400) pushed = 0;
+      pushedAt = e.timeStamp;
+      const by = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1;
+      pushed = Math.max(0, pushed + e.deltaY * by);
+      if (pushed > HERO_PUSH) skip?.();
+      return;
+    }
     if (skip) return skip();
-    if (!opening && !HERO && e.deltaY > 8) open(FILM ? Math.max(0, lit) : 0);
+    if (!opening && e.deltaY > 8) open(FILM ? Math.max(0, lit) : 0);
   };
   addEventListener('wheel', wheel, { capture: true, passive: false });
   let touchY = 0;
@@ -301,13 +318,16 @@ export function stageCover() {
   cover.addEventListener(
     'touchend',
     (e) => {
+      const up = touchY - e.changedTouches[0].clientY > 40;
+      // The hero: a swipe up sends it on, a touch does not.
+      if (HERO) return void (up && skip?.());
       if (skip) return skip();
-      if (!HERO && touchY - e.changedTouches[0].clientY > 40) open(FILM ? Math.max(0, lit) : 0);
+      if (up) open(FILM ? Math.max(0, lit) : 0);
     },
     { passive: true },
   );
   const keys = (e: KeyboardEvent) => {
-    if (document.body.classList.contains('menu-open')) return;
+    if (document.body.classList.contains('menu-open') || apart(e)) return;
     const on = ['ArrowDown', 'PageDown', ' ', 'End'];
     // The hero has nothing to choose, so Enter and Escape let it go as well.
     if (!on.includes(e.key) && !(HERO && ['Enter', 'Escape'].includes(e.key))) return;
@@ -327,33 +347,28 @@ export function stageCover() {
     ));
   const seen = () => root.classList.add('cover-seen');
   if (HERO) {
-    // Let go early: the cover fades and the first scene is there.
-    const away = (ms: number) => {
-      if (opening) return;
-      opening = true;
-      skip = null;
-      cover.style.transition = `opacity ${ms}ms ease`;
-      cover.style.opacity = '0';
-      window.setTimeout(done, ms);
-    };
-    skip = () => away(REDUCED ? 0 : HERO_AWAY_MS);
-    cover.addEventListener('pointerdown', () => skip?.(), { once: true });
     const sign = cover.querySelector<SVGElement>('.arrive-mark');
-    const words = cover.querySelector<HTMLElement>('.arrive-words');
     const poster = stage.querySelector<HTMLImageElement>('img.stage-poster');
     if (REDUCED) {
+      // Nothing moves: sent on, the stage is simply there.
       seen();
-      window.setTimeout(() => skip?.(), HERO_STILL_MS);
+      skip = () => {
+        opening = true;
+        done();
+      };
     } else {
       // The canvas draws the mark from here on, and is the Ink as well: what
       // shows through the mark once it is a window is the stage itself.
       root.classList.add('cover-drawn');
-      cut = coverOpening(cover, {
+      const drawn = coverOpening(cover, {
         at: () => sign?.getBoundingClientRect(),
-        hold: HERO_HOLD,
+        stay: true,
         ready: () => !poster || (poster.complete && poster.naturalWidth > 0),
-        clear: () => words?.getBoundingClientRect().top ?? innerHeight,
-        whole: seen,
+        clear: () => innerHeight,
+        whole: () => {
+          seen();
+          if (HERO_HOLD_MS) window.setTimeout(() => skip?.(), HERO_HOLD_MS);
+        },
         opens: () => cover.classList.add('is-open'),
         words: () => {},
         done: () => {
@@ -361,9 +376,17 @@ export function stageCover() {
           done();
         },
       });
+      cut = drawn;
+      // Sent on before the mark is whole, it opens as soon as it is.
+      skip = () => {
+        opening = true;
+        drawn.go();
+      };
       // Without a canvas the opening is over already, and so is the cover.
       if (!left) cover.style.background = 'transparent';
     }
+    // The hero's own way on, for a finger, a mouse and a key alike.
+    cover.querySelector('[data-cover-on]')?.addEventListener('click', () => skip?.());
   } else if (FILM) {
     light(0);
     if (REDUCED) seen();

@@ -25,9 +25,8 @@ const GROUPS: [RegExp, string][] = [
 ];
 const LABELS: Record<string, string> = {
   'hero-pace': 'Pace of the opening, bigger is faster',
-  'hero-hold': 'The whole mark stands',
-  'hero-still': 'Length with reduced motion',
-  'hero-away': 'Steps aside when skipped',
+  'hero-hold': 'Opens by itself after, 0 is never',
+  'hero-push': 'Scroll that sends it on, px',
   'photo-turn': 'A photograph’s turn, laptop',
   'photo-turn-touch': 'A photograph’s turn, phone',
   'photo-fade': 'One photograph over the next',
@@ -110,6 +109,8 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') 
 
 const panel = el('aside', 'tune');
 panel.setAttribute('aria-label', 'Tuning');
+// Its keys and its wheel are its own, not the page's (stage-cover.ts).
+panel.setAttribute('data-apart', '');
 // Open with nothing set yet; out of the picture's way once there is something to look at.
 panel.toggleAttribute('data-shut', next.size > 0);
 const head = el('div', 'tune-head');
