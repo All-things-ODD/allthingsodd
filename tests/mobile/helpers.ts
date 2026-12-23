@@ -129,6 +129,19 @@ const INVISIBLE_BY_DESIGN = [
   'html.sod-js .sod-space-foot',
   'html.sod-arriving .sod-hero-in',
   'html.sod-js .sod-brief .sod-w',
+  // A page's picture stack (RollStack.astro): every picture's words stand in
+  // the same place, and roll.ts lights the ones whose picture is up, by scroll
+  // position. A stack that has been scrolled past has let all of them go.
+  // Without that script, or with Reduce Motion, the class is absent and each
+  // picture simply has its own words under it.
+  // reveal.spec.ts proves the excuse: each is lit when its picture is up.
+  'html.roll-js .roll-cap',
+  // The homepage stage (ScrollStage.astro). Its film layer before the film
+  // plays: the still under it is what is on screen, as with
+  // [data-video-stage] above. The light that passes over a change of scene is
+  // a decoration with nothing in it.
+  '.stage .stage-video',
+  '.stage .stage-light',
 ];
 
 /**

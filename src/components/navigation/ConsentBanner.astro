@@ -32,9 +32,8 @@ const categories = togglableCategories(buildDeclaration(GA_MEASUREMENT_ID, META_
     >
       <div class="consent-intro">
         <p>
-          We use a small number of cookies: some to make the site work, and — only if you agree —
-          anonymous analytics and the Meta Pixel, which tells us whether our ads lead to enquiries
-          and ticket interest. Nothing optional loads before you choose.
+          Cookies make the site work. Only if you agree, we also use anonymous analytics and the
+          Meta Pixel, which measures our ads.
         </p>
       </div>
 
@@ -192,13 +191,17 @@ const categories = togglableCategories(buildDeclaration(GA_MEASUREMENT_ID, META_
     right: var(--space-4);
     bottom: var(--space-4);
     z-index: 300;
-    max-width: 30rem;
+    /* A strip along the bottom edge (2026-12-23): one row of words and the
+       three answers. As a panel it took an eighth of a laptop screen and a
+       third of a phone on its side, over the picture it had just been let
+       into. What each kind of cookie is for is one press away, in Choose. */
+    max-width: 64rem;
     margin: 0 auto;
     background: var(--color-backstage);
     color: var(--color-paper);
     border: 1px solid var(--color-paper-12);
     border-radius: var(--radius-panel);
-    padding: var(--space-5);
+    padding: var(--space-3) var(--space-4);
     /* The whole panel scrolls inside the screen rather than only its list:
        with "Choose" open on a landscape phone the panel was taller than the
        viewport and its opening message sat above the top edge. */
@@ -206,8 +209,9 @@ const categories = togglableCategories(buildDeclaration(GA_MEASUREMENT_ID, META_
     max-height: calc(100svh - 2 * var(--space-4));
     overflow-y: auto;
     display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
+    flex-flow: row wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-5);
     box-shadow: var(--shadow-panel);
     opacity: 0;
     visibility: hidden;
@@ -225,18 +229,30 @@ const categories = togglableCategories(buildDeclaration(GA_MEASUREMENT_ID, META_
       opacity 0.3s var(--ease-out-expo),
       transform 0.3s var(--ease-out-expo);
   }
-  /* On the homepage's wide stage the words stand bottom left and the index
-     bottom right: the question waits under Menu instead, off both. The pages
-     that open in the same composition keep it there, so it does not jump. */
+  /* The words take the room the answers leave; with Choose open the list
+     has a row of its own and the strip is a panel again, at a width its
+     rows read at. */
+  .consent-intro {
+    flex: 1 1 18rem;
+  }
+  .consent-detail {
+    flex: 1 0 100%;
+  }
+  .consent-banner:has(.consent-detail:not([hidden])) {
+    max-width: 30rem;
+    padding: var(--space-5);
+    gap: var(--space-4);
+  }
+  /* Under the homepage's stage and the pages that open in the same
+     composition, the strip runs from the words' left edge to the names'
+     right edge, and both stand just above it (--consent). */
   @media (min-width: 900px) {
-    :global(body:has(.stage)) .consent-banner,
-    :global(body.film-top:has(.roll-hold)) .consent-banner {
-      left: auto;
+    :global(body:has(.stage)) .consent-banner:not(:has(.consent-detail:not([hidden]))),
+    :global(body.film-top:has(.roll-hold))
+      .consent-banner:not(:has(.consent-detail:not([hidden]))) {
+      left: var(--gutter-wide);
       right: var(--gutter-wide);
-      bottom: auto;
-      top: 4.75rem;
-      max-width: 24rem;
-      margin: 0;
+      max-width: none;
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -251,7 +267,7 @@ const categories = togglableCategories(buildDeclaration(GA_MEASUREMENT_ID, META_
     }
   }
   .consent-banner p {
-    font: var(--text-body);
+    font: var(--text-small);
     color: var(--color-paper-80);
     margin: 0;
   }
@@ -338,6 +354,8 @@ const categories = togglableCategories(buildDeclaration(GA_MEASUREMENT_ID, META_
     flex-wrap: wrap;
     gap: var(--space-3);
     justify-content: flex-end;
+    align-items: center;
+    margin-left: auto;
   }
   .consent-btn {
     font: var(--text-small);
@@ -398,8 +416,10 @@ const categories = togglableCategories(buildDeclaration(GA_MEASUREMENT_ID, META_
       padding: var(--space-3);
       gap: var(--space-2);
     }
-    .consent-intro p {
-      font: var(--text-small);
+    /* Two rows: the words, then the answers across the whole width. */
+    .consent-intro,
+    .consent-actions {
+      flex: 1 0 100%;
     }
     /* Keeps Choose / Reject all / Accept all on one row from a 390px phone
        up, so the banner costs one row of buttons rather than two. */

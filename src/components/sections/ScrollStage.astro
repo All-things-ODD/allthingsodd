@@ -211,8 +211,9 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
     /* The homepage renders bare (no site nav, 2026-12-21, Aki): the stage is
        the whole screen and you move only by scrolling and clicking. */
     --nav-h: 0px;
-    /* Where the words on the left and the names on the right both stand. */
-    --foot: clamp(2.5rem, 8svh, 5.5rem);
+    /* Where the words on the left and the names on the right both stand:
+       above the cookie question for as long as it is there. */
+    --foot: max(clamp(2.5rem, 8svh, 5.5rem), calc(var(--consent, 0px) + var(--space-4)));
   }
   .stage-sticky {
     position: relative;
@@ -710,6 +711,21 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
 
   /* Slow drift for panels that have only a still (ODDspace, Work with ODD),
      so every panel moves. Motion-safe only. */
+  /* The cookie question answered, the words and the names settle back down
+     to the edge instead of dropping there. */
+  @media (prefers-reduced-motion: no-preference) {
+    .stage-cap {
+      transition: padding-block-end 0.6s var(--ease-out-expo);
+    }
+    :global(html.stage-js) .stage-index {
+      transition: bottom 0.6s var(--ease-out-expo);
+    }
+    .stage-count {
+      transition:
+        opacity 0.7s ease,
+        bottom 0.6s var(--ease-out-expo);
+    }
+  }
   @media (prefers-reduced-motion: no-preference) {
     .stage-media--still .stage-poster {
       animation: stage-drift 22s ease-in-out infinite alternate;

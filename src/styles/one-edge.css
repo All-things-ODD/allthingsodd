@@ -10,12 +10,21 @@
    has to outrank them without !important. */
 body.film-top {
   --edge: var(--gutter-wide);
-  --foot: clamp(2.5rem, 8svh, 5.5rem);
+  /* Above the cookie question for as long as it is there. */
+  --foot: max(clamp(2.5rem, 8svh, 5.5rem), calc(var(--consent, 0px) + var(--space-4)));
 }
 @media (max-width: 760px) {
   body.film-top {
     --edge: var(--gutter);
     --foot: max(var(--space-10), calc(var(--consent, 0px) + var(--space-4)));
+  }
+}
+/* The cookie question answered, a hero's words settle back down to the edge
+   instead of dropping there. */
+@media (prefers-reduced-motion: no-preference) {
+  body.film-top.film-top.film-top :is(.oddfest-hero-overlay, .space-hero-overlay),
+  body.film-top.film-top.film-top .roll-hold .hero-centered .hero-centered-head {
+    transition: padding-bottom 0.6s var(--ease-out-expo);
   }
 }
 /* ---- the opening screen, as on the stage (ScrollStage.astro) */
