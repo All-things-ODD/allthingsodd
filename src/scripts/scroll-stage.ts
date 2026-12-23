@@ -202,6 +202,7 @@ else if (stage) {
   // that was chosen opens through the mark, and nothing between the two is
   // passed on the way. The page itself moves once it has landed.
   let leap: { from: number; to: number; k: number } | null = null;
+  let wanted: HTMLAnchorElement | null = null; // pressed while its scene was landing
   const leapTo = (to: number) => {
     if (leaving || leap) return;
     const from = Math.round(progress()) % real;
@@ -216,6 +217,9 @@ else if (stage) {
       render();
       landed();
       settle();
+      const link = wanted;
+      wanted = null;
+      link?.click();
     };
     if (from === to) return go(to);
     // Reduce Motion, or nothing to draw it with: a plain cut.
@@ -520,7 +524,12 @@ else if (stage) {
     // Nor is a press that lands while the scene is changing: a page opens only
     // from the scene whose words are on screen (2026-12-23, Aki: a press at
     // ODDference opened ODDfest).
-    if (leap || Math.abs(clamp(progress() - i, -1, 1)) > 0.2) return;
+    if (leap) {
+      // Its own scene, a moment from landing: the page opens as it lands.
+      if (leap.to === i) wanted = link;
+      return;
+    }
+    if (Math.abs(clamp(progress() - i, -1, 1)) > 0.2) return;
     leaving = true;
     breath.drop();
     root.classList.add('is-leaving');

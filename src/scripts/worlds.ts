@@ -46,6 +46,8 @@ export function worldsMenu(overlay: HTMLElement, toggle: HTMLElement, shut: () =
       c.style.setProperty('--at', at(i).toFixed(3));
       c.style.setProperty('--size', size(i).toFixed(3));
     });
+  const bar = overlay.querySelector<HTMLElement>('.menu-topbar')!;
+  const lead = worlds[0].querySelector<HTMLElement>('.world-words')!;
   /** All of them, the one that is looked at with more room. */
   const spread = (big = -1) => {
     const w = cells.map((_, i) => {
@@ -54,6 +56,15 @@ export function worldsMenu(overlay: HTMLElement, toggle: HTMLElement, shut: () =
       const own = i === 0 ? 1.3 : 1;
       return i === big ? own + (UPRIGHT.matches ? 0.5 : 0.9) : own;
     });
+    // On a low screen that is not enough: the bar, and its own words under it.
+    const css = getComputedStyle(lead);
+    const need =
+      bar.offsetHeight +
+      [...lead.children].reduce((h, c) => h + (c as HTMLElement).offsetHeight, 0) +
+      2 * parseFloat(css.rowGap) +
+      parseFloat(css.paddingBottom);
+    const others = w.reduce((a, b) => a + b, 0) - w[0];
+    w[0] = Math.max(w[0], (need * others) / Math.max(1, innerHeight - need));
     const all = w.reduce((a, b) => a + b, 0);
     const starts = w.map((_, i) => (w.slice(0, i).reduce((a, b) => a + b, 0) / all) * 100);
     place(

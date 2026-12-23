@@ -4,10 +4,11 @@
 
   The homepage used to open in the middle of ODDfest: you landed somewhere,
   not at ODD. This is the arrival: one sentence that says what ODD is, and its
-  six names on Ink. In every name the ODD mark is a window onto that name's
-  own world. The light goes from name to name; a name that is chosen opens its
-  window over the whole screen, and that is the stage (stage-cover.ts). Left
-  alone, the first one opens by itself.
+  six names on Ink, each a whole logo. The light goes from name to name, and
+  the mark of the name it is on opens as a window onto that name's own world
+  (2026-12-23, Aki: with a picture in every mark the logos got lost). A name
+  that is chosen opens its window over the whole screen, and that is the stage
+  (stage-cover.ts). Left alone, the first one opens by itself.
 
   It is a state over the stage, not a seventh scene: the stage is whole
   underneath, and it is shown at once if the script never comes (the cover-off
@@ -63,6 +64,7 @@ const rows = await Promise.all(
         d={MARK_PATH}
         transform={`scale(${(1 / MARK_WIDE).toFixed(7)} ${(1 / MARK_H).toFixed(7)})`}></path>
     </clipPath>
+    <path id="cover-mark-shape" d={MARK_PATH}></path>
   </svg>
   <p class="stage-cover-line" aria-hidden="true">{line}</p>
   <ol class="stage-cover-list">
@@ -84,6 +86,14 @@ const rows = await Promise.all(
               )}
               <span class="cover-window" data-cover-window aria-hidden="true">
                 <img src={r.picture} alt="" decoding="async" />
+                <svg
+                  class="cover-rim"
+                  viewBox={`0 0 ${MARK_WIDE} ${MARK_H}`}
+                  preserveAspectRatio="none"
+                  focusable="false"
+                >
+                  <use href="#cover-mark-shape" />
+                </svg>
               </span>
               {r.letters && (
                 <svg
@@ -170,11 +180,6 @@ const rows = await Promise.all(
     display: block;
     color: inherit;
     text-decoration: none;
-    opacity: 0.6;
-    transition: opacity 0.45s ease;
-  }
-  .cover-row:is(.is-lit, :hover, :focus-visible) {
-    opacity: 1;
   }
   .cover-row:focus-visible {
     outline: 2px solid var(--color-paper);
@@ -185,15 +190,28 @@ const rows = await Promise.all(
     align-items: center;
     height: var(--h);
   }
-  /* The window: the mark's own shape, cut out of the Ink. */
+  /* The mark, whole and Paper, as in the logo. On the name the light is on it
+     is a window: the picture shows through its shape. */
   .cover-window {
     flex: none;
     display: block;
+    position: relative;
     height: var(--h);
     width: calc(var(--h) * 3.1503);
     overflow: hidden;
-    background: var(--color-paper-20);
+    background: var(--color-paper);
     clip-path: url(#cover-mark);
+  }
+  /* The window's frame: with a dark picture in it the mark is still the mark.
+     Drawn on the outline, so the window's own shape cuts the outer half. */
+  .cover-rim {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--color-paper);
+    stroke-width: 11;
   }
   .cover-defs {
     position: absolute;
@@ -203,6 +221,11 @@ const rows = await Promise.all(
     width: 100%;
     height: 100%;
     object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.45s ease;
+  }
+  .cover-row:is(.is-lit, :hover, :focus-visible) .cover-window img {
+    opacity: 1;
   }
   .cover-letters {
     flex: none;
@@ -243,18 +266,14 @@ const rows = await Promise.all(
   @media (prefers-reduced-motion: no-preference) {
     /* Only the newest moves. */
     .cover-window img {
-      transition: transform 2.4s cubic-bezier(0.2, 0.6, 0.2, 1);
+      transition:
+        opacity 0.45s ease,
+        transform 2.4s cubic-bezier(0.2, 0.6, 0.2, 1);
     }
     .cover-row:is(.is-lit, :hover, :focus-visible) .cover-window img {
       transform: scale(1.14);
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .cover-row {
-      opacity: 1;
-    }
-  }
-
   @media (max-width: 760px) {
     .stage-cover {
       grid-template-columns: minmax(0, 1fr);

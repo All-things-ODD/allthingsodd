@@ -1,9 +1,10 @@
 ---
 // The fullscreen menu: every world at once (concept/scroll-home, 2026-12-22,
 // Aki). MENU draws the camera back: the world you are in becomes one window of
-// five, the others stand beside it, and choosing one goes into it. Side by side
-// on a wide screen, one under another on a phone. The sixth window is Ink and
-// holds everything that is not a world.
+// five, the others lie with it, and choosing one goes into it. One under
+// another, each across the whole screen, and the sixth window, Ink, holds
+// everything that is not a world along the foot (2026-12-23, Aki: standing
+// side by side on a wide screen was worse).
 //
 // Each window is a whole screen, laid over the one before it and slid along by
 // `transform` alone, so nothing is cut, resized or painted again on the way.
@@ -260,7 +261,7 @@ const rest = nav
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: var(--space-5) var(--gutter-wide) 0 var(--space-5);
+    padding: var(--space-5) var(--gutter-wide) 0;
     pointer-events: none;
     opacity: 0;
     transition: opacity 0.3s ease;
@@ -304,7 +305,7 @@ const rest = nav
     background: var(--color-ink);
     color: var(--color-paper);
     text-decoration: none;
-    transform: translate3d(calc(var(--at, 100) * 1%), 0, 0);
+    transform: translate3d(0, calc(var(--at, 100) * 1%), 0);
     transition: transform var(--go);
     will-change: transform;
   }
@@ -312,7 +313,7 @@ const rest = nav
   .world-pic {
     position: absolute;
     inset: 0;
-    transform: translate3d(calc((var(--size, 100) / 2 - 50) * 1%), 0, 0);
+    transform: translate3d(0, calc((var(--size, 100) / 2 - 50) * 1%), 0);
     transition: transform var(--go);
     will-change: transform;
   }
@@ -332,16 +333,15 @@ const rest = nav
   }
   .world-words {
     position: absolute;
-    inset: 0 auto 0 0;
-    width: calc(var(--size, 100) * 1%);
+    inset: 0 0 auto;
+    height: calc(var(--size, 100) * 1%);
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
     align-items: flex-start;
-    gap: var(--space-2);
-    padding: var(--space-6) var(--space-5) var(--space-8);
-    container-type: inline-size;
-    background: var(--film-scrim);
+    gap: var(--space-1);
+    padding: var(--space-3) var(--gutter-wide) var(--space-4);
+    background: linear-gradient(0deg, rgb(14 9 11 / 84%) 0, rgb(14 9 11 / 68%) 72%, transparent);
     opacity: 0;
     transition: opacity 0.25s ease;
   }
@@ -351,15 +351,6 @@ const rest = nav
   }
   .world .eyebrow {
     color: var(--color-paper);
-  }
-  /* A narrow window has its name, whole, and nothing else. */
-  .world .world-name {
-    font-size: clamp(0.875rem, 15cqi, var(--font-size-heading));
-  }
-  @container (max-width: 15rem) {
-    .world .eyebrow {
-      display: none;
-    }
   }
   .world-name,
   .menu-rest a {
@@ -391,13 +382,11 @@ const rest = nav
 
   .world--rest .world-words {
     background: none;
-    gap: var(--space-6);
-    padding-right: var(--gutter-wide);
   }
   .menu-rest {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 0 var(--space-6);
   }
   .menu-rest a {
     display: flex;
@@ -434,50 +423,35 @@ const rest = nav
   .menu-supported-label {
     font: var(--text-small);
     color: var(--color-paper-60);
-    flex-basis: 100%;
   }
   .menu-supported img {
-    height: 2rem;
+    height: 1.6rem;
     width: auto;
     filter: brightness(0) invert(1);
     opacity: 0.6;
   }
 
-  /* An upright screen: one under another. */
-  @media (max-aspect-ratio: 1/1) {
-    .menu-topbar {
-      padding-left: var(--gutter-wide);
-    }
-    .world {
-      transform: translate3d(0, calc(var(--at, 100) * 1%), 0);
-    }
-    .world-pic {
-      transform: translate3d(0, calc((var(--size, 100) / 2 - 50) * 1%), 0);
-    }
-    .world-words,
-    .world--rest .world-words {
-      inset: 0 0 auto;
-      width: auto;
-      height: calc(var(--size, 100) * 1%);
-      padding: var(--space-3) var(--gutter-wide) var(--space-4);
-      gap: var(--space-1);
-    }
-    .world .world-words {
-      background: linear-gradient(0deg, rgb(14 9 11 / 84%) 0, rgb(14 9 11 / 68%) 72%, transparent);
+  /* A wide screen: the name stands at the left of its strip with the film open
+     beside it, and what is not a world lies in one line along the foot. */
+  @media not all and (max-aspect-ratio: 1/1) {
+    a.world .world-words {
+      background: linear-gradient(
+        90deg,
+        rgb(14 9 11 / 84%) 0,
+        rgb(14 9 11 / 66%) 24%,
+        rgb(14 9 11 / 0%) 62%
+      );
     }
     .world--rest .world-words {
-      background: none;
-    }
-    .menu-rest {
       flex-direction: row;
-      flex-wrap: wrap;
-      gap: 0 var(--space-6);
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-5);
     }
-    .menu-supported-label {
-      flex-basis: auto;
-    }
-    .menu-supported img {
-      height: 1.6rem;
+    /* The links stay on their line; the supporters give way first. */
+    .menu-rest,
+    .menu-social {
+      flex: none;
     }
   }
   @media (max-width: 760px) {

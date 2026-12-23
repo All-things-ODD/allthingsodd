@@ -43,10 +43,12 @@ const shown = loop ? [...panels, panels[0]] : panels;
 // not on the first one. On a phone the first one showed for a moment whenever
 // you came back from another's page.
 const placeScript = `(function(){try{var c=location.hash&&document.getElementById('stage-'+location.hash.slice(1));if(c&&!document.documentElement.classList.contains('stage-js'))scrollTo({top:c.getBoundingClientRect().top+scrollY,behavior:'instant'})}catch(e){}})();`;
-// With a cover (StageCover.astro) an arrival without a scene's address, and
-// not on the way back from a page, starts under it; the cover's opening is
-// then the only one.
-const introScript = `(function(){try{var r=document.documentElement;if(location.hash)return;if(${cover ? 1 : 0}&&!sessionStorage.getItem('odd-cover')){sessionStorage.setItem('odd-cover','1');r.classList.add('stage-covered');return}if(sessionStorage.getItem('odd-stage-seen')||matchMedia('(prefers-reduced-motion: reduce)').matches||!window.WebGL2RenderingContext)return;r.classList.add('stage-intro')}catch(e){}})();`;
+// With a cover (StageCover.astro) an arrival starts under it, and the cover's
+// opening is then the only one. An arrival is this document loading at the
+// bare address from outside the site, or being loaded again; coming back from
+// one of the site's own pages is not one (2026-12-23, Aki: the way home from a
+// page must lead to the stage, not to the start).
+const introScript = `(function(){try{var r=document.documentElement;if(location.hash)return;if(${cover ? 1 : 0}&&document.readyState==='loading'){var n=(performance.getEntriesByType('navigation')[0]||{}).type;if(n==='reload'||(n!=='back_forward'&&document.referrer.indexOf(location.origin+'/')!==0)){r.classList.add('stage-covered');return}}if(sessionStorage.getItem('odd-stage-seen')||matchMedia('(prefers-reduced-motion: reduce)').matches||!window.WebGL2RenderingContext)return;r.classList.add('stage-intro')}catch(e){}})();`;
 // Photographs that take turns on a panel without a film (stage-gl.ts).
 const sized = async (images: StagePanel['reel'], width: number) =>
   images
