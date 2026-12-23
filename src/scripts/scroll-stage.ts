@@ -386,17 +386,27 @@ else if (stage) {
   let gliding = 0;
   let flying = false;
   let nextBy = 0;
+  const DWELL = 320;
+  let dwell = 0;
   const stopGlide = () => {
     cancelAnimationFrame(gliding);
+    clearTimeout(dwell);
     flying = false;
   };
   addEventListener('touchstart', stopGlide, { passive: true });
   /** A push made on the way is taken when the panel it was made on has landed. */
+  // A wheel spun fast queues the next world while this one is still arriving.
+  // Without a beat on the landed picture the eye never gets it and the scene
+  // reads as skipped, so the queued push waits DWELL before it is taken.
   const landed = () => {
     flying = false;
     const by = nextBy;
     nextBy = 0;
-    if (by && !leaving) requestAnimationFrame(() => stepBy(by));
+    clearTimeout(dwell);
+    if (by && !leaving)
+      dwell = window.setTimeout(() => {
+        if (!flying && !leaving) stepBy(by);
+      }, DWELL);
   };
   // Off at once and softly down: the hand is answered in the same frame.
   const easeOut = (k: number) => 1 - (1 - k) ** 3;
