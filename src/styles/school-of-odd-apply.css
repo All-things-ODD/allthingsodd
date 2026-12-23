@@ -3086,3 +3086,10 @@ html:has(.soa) {
 .soa-item-editing span:empty {
   display: none;
 }
+
+/* The Why questions read as questions, not as headlines (Aki, 2026-12-23:
+   they were too large next to the rest of the form). */
+.soa .soa-step[data-soa-step='04'] .soa-field > .soa-label {
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  line-height: 1.2;
+}
