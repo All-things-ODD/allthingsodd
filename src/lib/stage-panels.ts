@@ -72,7 +72,20 @@ export async function stagePanels({ finale = false } = {}): Promise<StagePanel[]
   const school = await pageData('school-of-odd');
   const space = await pageData('oddspace');
   const work = await pageData('work-with-odd');
-  const [festCard, ferenceCard, spaceCard] = page.platforms;
+  // By the page each card opens, never by its place in the list: the homepage
+  // cards were reordered on main on 2026-12-23 (School of ODD first, ODDference
+  // last), and taken by position the ODDfest scene then opened School of ODD
+  // and the ODDference scene opened ODDfest.
+  const card = (path: string) => {
+    const found = (page.platforms as { href: string }[]).find(
+      (p) => p.href.split('#')[0] === path,
+    );
+    if (!found) throw new Error(`index.json platforms has no card that opens ${path}`);
+    return found as Record<string, any>;
+  };
+  const festCard = card('/oddfest/');
+  const ferenceCard = card('/oddference/');
+  const spaceCard = card('/oddspace/');
   const panels: StagePanel[] = [
     {
       id: 'oddfest',
