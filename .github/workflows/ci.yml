@@ -290,10 +290,39 @@ jobs:
             echo "::error::surge did not report a completed publish to $PREVIEW_DOMAIN." >&2; exit 1; }
           echo "### Preview: https://$PREVIEW_DOMAIN (forms use the staging Worker: $PUBLIC_API_BASE)" >> "$GITHUB_STEP_SUMMARY"
 
+  # A run only publishes the commit that is still the head of main. On
+  # 2026-12-23 an older run (2c3c487) was re-run after a failed test, finished
+  # after the newer one (40aad88) had deployed, and put the older build back on
+  # allthingsodd.co for four minutes. Asked last, after the tests, so the
+  # answer is as fresh as it can be. The Deploy button always runs on the head.
+  fresh:
+    name: Still the head of main
+    runs-on: ubuntu-latest
+    needs: [scope, checks, functional]
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main'
+      && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    permissions:
+      contents: read
+    outputs:
+      head: ${{ steps.head.outputs.head }}
+    steps:
+      - id: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          now=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" -q .object.sha)
+          if [ "$now" = "$GITHUB_SHA" ]; then
+            echo "head=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "head=false" >> "$GITHUB_OUTPUT"
+            echo "### Not deployed: main has moved on to $now, and that run deploys it." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   deploy:
     name: Deploy to production
     runs-on: ubuntu-latest
-    needs: [scope, checks, functional]
+    needs: [scope, checks, functional, fresh]
     permissions:
       contents: read
       issues: write
@@ -318,6 +347,7 @@ jobs:
       && needs.scope.result == 'success'
       && needs.checks.result == 'success'
       && (needs.functional.result == 'success' || needs.functional.result == 'skipped')
+      && needs.fresh.outputs.head == 'true'
     env:
       # The canonical production host: Cloudflare static assets plus
       # worker/video-range.js (wrangler.jsonc) since the nameservers moved
@@ -540,7 +570,7 @@ jobs:
   not-live:
     name: Flag an undeployed main
     runs-on: ubuntu-latest
-    needs: [scope, checks, functional, deploy]
+    needs: [scope, checks, functional, fresh, deploy]
     # A push to main that did not deploy used to be silent: the only signal
     # was GitHub's failure email to whoever pushed, and allthingsodd.co kept
     # serving the previous build until someone asked why (#111 on 2026-10-01,
@@ -558,6 +588,7 @@ jobs:
       && ((
         (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         && needs.deploy.result != 'success'
+        && needs.fresh.outputs.head != 'false'
       ) || (
         github.event_name == 'schedule'
         && (needs.checks.result == 'failure' || needs.functional.result == 'failure')
