@@ -1,0 +1,48 @@
+# Is it up? Every 15 minutes, from GitHub, so it does not depend on anyone's
+# laptop or on the Worker it checks. The Worker has its own watch of the site
+# (odd-growth-os worker/src/school-of-odd/monitor.ts) but cannot report its
+# own death; this one can. A red run emails whoever last changed this file's
+# schedule (GitHub's rule for scheduled workflows), and shows in Actions.
+name: Watch
+
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: watch
+  cancel-in-progress: true
+
+jobs:
+  up:
+    name: Site and form backend answer
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          fail=0
+          # One retry after 30 s: a single blip is not an outage.
+          get() { curl -s -m 15 -o "$1" -w '%{http_code}' "$2" || echo 000; }
+          page() {
+            for try in 1 2; do
+              code=$(get body "$1"); size=$(wc -c < body)
+              if [ "$code" = 200 ] && [ "$size" -ge 2000 ]; then echo "ok   $1"; return; fi
+              [ "$try" = 1 ] && sleep 30
+            done
+            echo "DOWN $1 (HTTP $code, $size bytes)"; fail=1
+          }
+          page https://allthingsodd.co/
+          page https://allthingsodd.co/school-of-odd/
+          page https://allthingsodd.co/school-of-odd/apply/
+          # The Worker behind every form. An unknown draft is a 404 from the
+          # Worker's own router: any answer below 500 means it is running.
+          api=https://odd-field-guide.ronny-507.workers.dev/api/school-of-odd/drafts/watch
+          for try in 1 2; do
+            code=$(get body "$api")
+            if [ "$code" != 000 ] && [ "$code" -lt 500 ]; then echo "ok   form backend ($code)"; break; fi
+            if [ "$try" = 2 ]; then echo "DOWN form backend (HTTP $code)"; fail=1; else sleep 30; fi
+          done
+          exit $fail
