@@ -2045,6 +2045,7 @@ function boot(root: HTMLElement, copy: Copy): void {
   let recTick = 0;
   let recCountdown = 0;
   let recBusy = false;
+  let recording = false;
 
   const recSay = (key: string, vars: Record<string, string | number> = {}): void => {
     if (recStatus) recStatus.textContent = key ? fill(recCopy[key] ?? '', vars) : '';
@@ -2059,6 +2060,7 @@ function boot(root: HTMLElement, copy: Copy): void {
     ) ?? '';
 
   function recRelease(): void {
+    recording = false;
     window.clearInterval(recTick);
     window.clearInterval(recCountdown);
     if (recCount) recCount.hidden = true;
@@ -2151,6 +2153,7 @@ function boot(root: HTMLElement, copy: Copy): void {
       if (e.data.size) recChunks.push(e.data);
     };
     recorder.onstop = recDone;
+    recording = true;
     recorder.start(1000);
     const started = performance.now();
     recSeconds = 0;
@@ -2169,10 +2172,17 @@ function boot(root: HTMLElement, copy: Copy): void {
 
   function recStop(): void {
     window.clearInterval(recTick);
-    if (recorder && recorder.state !== 'inactive') recorder.stop();
+    if (recorder && recorder.state !== 'inactive') {
+      recorder.stop();
+      // A browser that never reports the stop still gets its take: what has
+      // arrived so far is the video.
+      window.setTimeout(recDone, 3000);
+    }
   }
 
   function recDone(): void {
+    if (!recording) return;
+    recording = false;
     const type = recorder?.mimeType || recChunks[0]?.type || 'video/webm';
     recRelease();
     recBlob = new Blob(recChunks, { type });

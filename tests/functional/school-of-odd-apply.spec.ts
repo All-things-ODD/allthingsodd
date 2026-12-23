@@ -951,7 +951,7 @@ test('a video recorded in the form is sent to the draft and stands in for the li
   await expect(btn('stop')).toBeVisible({ timeout: 10_000 });
   await page.waitForTimeout(1500);
   await btn('stop').click();
-  await expect(rec.locator('video')).toHaveJSProperty('controls', true);
+  await expect(rec.locator('video')).toHaveJSProperty('controls', true, { timeout: 10_000 });
   await btn('use').click();
   await expect(rec).toHaveAttribute('data-soa-rec-saved', '', { timeout: 15_000 });
   await expect(btn('remove')).toBeVisible();
