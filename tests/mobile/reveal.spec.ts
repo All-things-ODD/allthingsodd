@@ -50,11 +50,15 @@ test.describe('reveal system (normal motion)', () => {
         [],
       );
 
-      const invisible = await invisibleContent(page);
-      expect(
-        invisible,
-        `content left at opacity 0 on ${route}:\n${invisible.map((i) => `${i.cls} h=${i.height}`).join('\n')}`,
-      ).toEqual([]);
+      // Polled: something that has just become ready is still at opacity 0
+      // for the first frames of its fade (the School of ODD building scene's
+      // canvas fades in over 1.2 s and failed a deploy on 2026-12-23).
+      await expect
+        .poll(
+          async () => (await invisibleContent(page)).map((i) => `${i.cls} h=${i.height}`),
+          { timeout: 6_000, message: `content left at opacity 0 on ${route}` },
+        )
+        .toEqual([]);
     });
   }
 
