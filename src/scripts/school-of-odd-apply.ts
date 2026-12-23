@@ -2023,7 +2023,14 @@ function boot(root: HTMLElement, copy: Copy): void {
       (el instanceof HTMLInputElement &&
         !['radio', 'checkbox', 'hidden', 'file', 'button', 'submit'].includes(el.type));
     const keepInView = (): void => {
-      root.classList.toggle('soa-kbd', vv.height < window.innerHeight - 120);
+      // The keyboard's height. The page gets that much room added below it while
+      // the keyboard is up (--soa-kbd-h), because a box near the end of a step
+      // has nowhere to scroll to otherwise: the page ends where the keyboard
+      // begins, and the box stays underneath (Aki's second phone test).
+      const kbd = Math.max(0, window.innerHeight - vv.height);
+      const up = kbd > 120;
+      root.classList.toggle('soa-kbd', up);
+      root.style.setProperty('--soa-kbd-h', up ? `${Math.round(kbd)}px` : '0px');
       const el = document.activeElement;
       if (!typed(el) || !root.contains(el)) return;
       const bar = $<HTMLElement>('.soa-bar')?.getBoundingClientRect().height ?? 56;

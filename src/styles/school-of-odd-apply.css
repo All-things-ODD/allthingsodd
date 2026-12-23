@@ -2937,6 +2937,12 @@ html:has(.soa) {
   position: static;
 }
 
+/* Room under the page for as long as the keyboard is up, so the box being
+   typed in can always be scrolled clear of it, even at the end of a step. */
+.soa.soa-kbd {
+  margin-bottom: var(--soa-kbd-h, 0px);
+}
+
 /* The cookie banner sits at the bottom of the screen, where this form keeps
    Back and Next. On a phone it is lifted clear of that bar; on a wide screen
    it moves to the corner, off the form column. */
