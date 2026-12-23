@@ -1488,6 +1488,7 @@ function boot(root: HTMLElement, copy: Copy): void {
   async function submit(button: HTMLElement): Promise<void> {
     if (submitting) return;
     submitting = true;
+    let slow: number | undefined;
     try {
       clearAllErrors();
       const app = normalizeApplication(state.app);
@@ -1507,9 +1508,14 @@ function boot(root: HTMLElement, copy: Copy): void {
       (button as HTMLButtonElement).disabled = true;
       button.setAttribute('aria-busy', 'true');
       say(fill(submitCopy.sending ?? '', contactVars));
+      // The bot check can take a while on a slow connection. Say so, or the
+      // page looks stuck on "Sending…" and people close it.
+      slow = window.setTimeout(() => say(submitCopy.stillSending ?? ''), 8000);
       const res = await send(app);
+      window.clearTimeout(slow);
       await settle(res, app);
     } finally {
+      window.clearTimeout(slow);
       submitting = false;
       (button as HTMLButtonElement).disabled = false;
       button.removeAttribute('aria-busy');
@@ -2017,7 +2023,14 @@ function boot(root: HTMLElement, copy: Copy): void {
       (el instanceof HTMLInputElement &&
         !['radio', 'checkbox', 'hidden', 'file', 'button', 'submit'].includes(el.type));
     const keepInView = (): void => {
-      root.classList.toggle('soa-kbd', vv.height < window.innerHeight - 120);
+      // The keyboard's height. The page gets that much room added below it while
+      // the keyboard is up (--soa-kbd-h), because a box near the end of a step
+      // has nowhere to scroll to otherwise: the page ends where the keyboard
+      // begins, and the box stays underneath (Aki's second phone test).
+      const kbd = Math.max(0, window.innerHeight - vv.height);
+      const up = kbd > 120;
+      root.classList.toggle('soa-kbd', up);
+      root.style.setProperty('--soa-kbd-h', up ? `${Math.round(kbd)}px` : '0px');
       const el = document.activeElement;
       if (!typed(el) || !root.contains(el)) return;
       const bar = $<HTMLElement>('.soa-bar')?.getBoundingClientRect().height ?? 56;

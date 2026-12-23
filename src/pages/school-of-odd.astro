@@ -29,6 +29,7 @@ import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import Logo from '../components/primitives/Logo.astro';
+import oddspaceWordmark from '../assets/logos/oddspace-wordmark.svg';
 
 const entry = await getEntry('pages', 'school-of-odd');
 if (!entry || entry.data._template !== 'school-of-odd')
@@ -74,6 +75,12 @@ const claim = brief.lines.map((line, li) => ({
 const claimCount = w;
 const subWords = brief.sub.split(' ');
 const beats = [space.heading, ...space.beats];
+// The method heading sets a few of its words in the School of ODD red; which
+// words is content, so the list lives beside the heading in the JSON.
+const accents: string[] = philosophy.headingAccents ?? [];
+const methodHeading = accents.length
+  ? philosophy.heading.split(new RegExp(`(${accents.join('|')})`))
+  : [philosophy.heading];
 
 // A person with no portrait yet gets their initials on the tile.
 const initials = (name: string) => {
@@ -377,7 +384,9 @@ const drops = Array.from({ length: 10 }, () => {
     </section>
 
     <section class="sod-method" aria-labelledby="sod-method-h">
-      <h2 id="sod-method-h">{philosophy.heading}</h2>
+      <h2 id="sod-method-h">
+        {methodHeading.map((part) => (accents.includes(part) ? <span class="sod-hot">{part}</span> : part))}
+      </h2>
       <div class="sod-method-items">
         {
           philosophy.items.map((item) => (
@@ -447,7 +456,9 @@ const drops = Array.from({ length: 10 }, () => {
       <div class="sod-host-head">
         <p class="sod-mono sod-label">{backers.host.label}</p>
         <h2 id="sod-host-title">
-          <a class="sod-host-name" href={backers.host.href}>{backers.host.name}</a>
+          <a class="sod-host-name" href={backers.host.href}>
+            <Image src={oddspaceWordmark} alt={backers.host.name} />
+          </a>
         </h2>
         <p class="sod-gline">{backers.host.line}</p>
       </div>
@@ -1508,7 +1519,16 @@ const drops = Array.from({ length: 10 }, () => {
     text-decoration: none;
     transition: color var(--duration-fast);
   }
-  .sod-host-name:hover {
+  .sod-host-name img {
+    display: block;
+    width: clamp(14rem, 46vw, 44rem);
+    height: auto;
+    transition: opacity var(--duration-fast);
+  }
+  .sod-host-name:hover img {
+    opacity: 0.7;
+  }
+  .sod-method h2 .sod-hot {
     color: var(--red);
   }
   .sod-strip {

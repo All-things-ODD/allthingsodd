@@ -1295,6 +1295,7 @@ const pages = defineCollection({
         }),
         philosophy: z.object({
           heading: z.string(),
+          headingAccents: z.array(z.string()).optional(),
           items: z.array(z.object({ title: z.string(), line: z.string() })).length(3),
         }),
         timeline: z.object({
