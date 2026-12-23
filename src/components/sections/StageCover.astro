@@ -15,6 +15,11 @@
   animation below). Its class is put on <html> by the stage's own first
   script (ScrollStage.astro), before anything is painted.
 
+  /?hero=film is the other cover, to compare (2026-12-23): the worlds' own
+  films fill the screen behind the sentence and the names, as in Aki's hero
+  prototype (the team's open loop T001). Same markup, another skin; the films
+  are only fetched there (stage-cover.ts).
+
   The names: where a name has a lockup, the lockup's own letters stand next
   to the window. School of ODD and Work with ODD are set in type, and the
   window stands where the word ODD would.
@@ -52,6 +57,15 @@ const rows = await Promise.all(
           : null,
       // Set in type: the words before the word ODD.
       words: p.logoSvg ? '' : p.name.replace(/\s*ODD$/, ''),
+      // The film cover's own pictures, the size the menu of worlds uses.
+      wide:
+        typeof p.poster === 'string'
+          ? p.poster
+          : (await getImage({ src: p.poster, width: 1920 })).src,
+      tall: p.posterMobile?.src,
+      video: p.video,
+      videoMobile: p.videoMobile,
+      videoFrom: p.videoFrom,
     };
   }),
 );
@@ -66,6 +80,26 @@ const rows = await Promise.all(
     </clipPath>
     <path id="cover-mark-shape" d={MARK_PATH}></path>
   </svg>
+  <div class="cover-reel" aria-hidden="true">
+    {
+      rows.map((r) => (
+        <span class="cover-shot" data-cover-film>
+          <img alt="" data-wide={r.wide} data-tall={r.tall} decoding="async" />
+          {r.video && (
+            <video
+              muted
+              loop
+              playsinline
+              preload="none"
+              data-film={r.video}
+              data-film-mobile={r.videoMobile}
+              data-from={r.videoFrom}
+            />
+          )}
+        </span>
+      ))
+    }
+  </div>
   <p class="stage-cover-line" aria-hidden="true">{line}</p>
   <ol class="stage-cover-list">
     {
@@ -263,6 +297,103 @@ const rows = await Promise.all(
     transition: opacity 0.3s ease;
   }
 
+  /* ---- /?hero=film: the other cover. The worlds' films fill the screen, the
+     sentence and the names stand low on them. */
+  .cover-reel {
+    display: none;
+  }
+  :global(html.cover-film) .cover-reel {
+    display: block;
+    position: absolute;
+    inset: 0;
+  }
+  :global(html.cover-film) .cover-reel::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(
+        0deg,
+        rgb(14 9 11 / 90%) 0,
+        rgb(14 9 11 / 70%) 28%,
+        rgb(14 9 11 / 52%) 48%,
+        rgb(14 9 11 / 0%) 78%
+      ),
+      linear-gradient(180deg, rgb(14 9 11 / 60%) 0, rgb(14 9 11 / 0%) 18%);
+  }
+  .cover-shot {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.7s ease;
+  }
+  .cover-shot.is-on {
+    opacity: 1;
+  }
+  .cover-shot > * {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .cover-shot video {
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  .cover-shot video.is-playing {
+    opacity: 1;
+  }
+  :global(html.cover-film) .stage-cover {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    --h: clamp(1.5rem, 3.4svh, 2.125rem);
+  }
+  :global(html.cover-film) :is(.stage-cover-line, .stage-cover-list) {
+    position: relative;
+    z-index: 2;
+  }
+  :global(html.cover-film) .stage-cover-list {
+    gap: var(--space-3);
+    transition:
+      opacity 0.9s ease,
+      transform 1.1s ease;
+  }
+  /* While the three shapes are on their way, the names wait. */
+  :global(html.cover-film) .stage-cover.is-arriving .stage-cover-list:not(:focus-within) {
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+  }
+  /* The film is the picture, so the mark stays whole. */
+  :global(html.cover-film) .cover-window img {
+    display: none;
+  }
+  /* What a name is, under the one whose film is on. */
+  :global(html.cover-film) .cover-kind {
+    max-height: 0;
+    margin-top: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition:
+      max-height 0.5s ease,
+      margin-top 0.5s ease,
+      opacity 0.4s ease;
+  }
+  :global(html.cover-film) .cover-row:is(.is-lit, :hover, :focus-visible) .cover-kind {
+    max-height: 2.5em;
+    margin-top: var(--space-1);
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cover-shot,
+    .cover-shot video,
+    :global(html.cover-film) .stage-cover-list,
+    :global(html.cover-film) .cover-kind {
+      transition: none;
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     /* Only the newest moves. */
     .cover-window img {
@@ -293,6 +424,13 @@ const rows = await Promise.all(
     }
     .cover-kind {
       margin-top: var(--space-1);
+    }
+  }
+  @media (max-width: 760px) {
+    :global(html.cover-film) .stage-cover {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: end;
+      --h: clamp(1.25rem, 3.2svh, 1.75rem);
     }
   }
   /* A short phone: the sentence is read, the names are the picture. */

@@ -8,10 +8,19 @@
  * `clip-path` change, both on the stage's one sticky box.
  *
  * Reduce Motion: no light, no opening by itself, and a chosen name is a cut.
+ *
+ * /?hero=film is the other cover, to compare (2026-12-23): the worlds' own
+ * films fill the screen behind the sentence and the names, the light is a
+ * film's turn, and a chosen name's film simply goes on as the stage. It opens
+ * with the three shapes that become the mark (cover-opening.ts).
  */
+import { coverOpening } from './cover-opening';
+import { playFilm } from './film-frames';
+import { openFilm } from './film-file';
 import { MARK_H, MARK_W, markClip } from './stage-mark';
 
 const HOP_MS = 800; // the light's turn on a name
+const FILM_MS = 3600; // a film's turn on the film cover
 const IDLE_MS = 5200; // left alone this long, the first name opens
 const OPEN_MS = 1150;
 
@@ -25,6 +34,36 @@ export function stageCover() {
 
   const rows = [...cover.querySelectorAll<HTMLAnchorElement>('[data-cover-go]')];
   const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const FILM = root.classList.contains('cover-film');
+  const TALL = window.matchMedia('(max-aspect-ratio: 4/5)');
+  const saveData =
+    (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData ===
+    true;
+  const films = FILM ? [...cover.querySelectorAll<HTMLElement>('[data-cover-film]')] : [];
+  let live = -1;
+  let skip: (() => void) | null = null; // the film cover's opening is still running
+  /** The film cover: the world whose turn it is fills the screen. */
+  const show = (i: number) => {
+    if (i === live || !films[i]) return;
+    films[live]?.querySelector('video')?.pause();
+    live = i;
+    films.forEach((f, k) => f.classList.toggle('is-on', k === i));
+    const img = films[i].querySelector('img')!;
+    if (!img.src) img.src = (TALL.matches && img.dataset.tall) || img.dataset.wide!;
+    const v = films[i].querySelector('video');
+    if (!v || REDUCED || saveData) return;
+    if (!v.src) {
+      v.muted = true;
+      openFilm(
+        v,
+        (TALL.matches && v.dataset.filmMobile) || v.dataset.film!,
+        v.dataset.film,
+        v.dataset.from,
+      );
+      v.addEventListener('timeupdate', () => v.currentTime > 0 && v.classList.add('is-playing'));
+    }
+    playFilm(v, () => i === live).catch(() => {});
+  };
   let lit = -1;
   let hop = 0;
   let idle = 0;
@@ -34,11 +73,13 @@ export function stageCover() {
   const light = (i: number) => {
     lit = i;
     rows.forEach((r, k) => r.classList.toggle('is-lit', k === i));
+    if (FILM) show(i);
   };
   const busy = () => document.hidden || document.body.classList.contains('menu-open');
   const rest = () => {
     window.clearTimeout(idle);
-    if (!REDUCED) idle = window.setTimeout(() => (busy() ? rest() : open(0)), IDLE_MS);
+    // The film cover is a reel: it goes on until somebody chooses.
+    if (!REDUCED && !FILM) idle = window.setTimeout(() => (busy() ? rest() : open(0)), IDLE_MS);
   };
 
   const done = () => {
@@ -46,6 +87,7 @@ export function stageCover() {
     window.clearTimeout(idle);
     sticky.style.transform = sticky.style.clipPath = sticky.style.opacity = '';
     stage.style.zIndex = '';
+    films[live]?.querySelector('video')?.pause();
     root.classList.remove('stage-covered');
     cover.classList.remove('is-opening');
     removeEventListener('keydown', keys, true);
@@ -71,6 +113,19 @@ export function stageCover() {
     window.clearTimeout(idle);
     light(i);
     dispatchEvent(new CustomEvent('stage:place', { detail: i }));
+    if (FILM) {
+      // The film is the world already: the cover's words go, the stage's come.
+      cover.style.transition = 'opacity 0.5s ease';
+      cover.style.opacity = '0';
+      window.setTimeout(
+        () => {
+          cover.style.transition = cover.style.opacity = '';
+          done();
+        },
+        REDUCED ? 0 : 500,
+      );
+      return;
+    }
     const win = rows[i]?.querySelector<HTMLElement>('[data-cover-window]')?.getBoundingClientRect();
     if (REDUCED || !win || !win.width) return done();
 
@@ -137,28 +192,51 @@ export function stageCover() {
     e.preventDefault();
     e.stopImmediatePropagation();
     if (opened) return quiet();
-    if (!opening && e.deltaY > 8) open(0);
+    if (skip) return skip();
+    if (!opening && e.deltaY > 8) open(FILM ? Math.max(0, lit) : 0);
   };
   addEventListener('wheel', wheel, { capture: true, passive: false });
   let touchY = 0;
   cover.addEventListener('touchstart', (e) => (touchY = e.touches[0].clientY), { passive: true });
-  cover.addEventListener('touchend', (e) => touchY - e.changedTouches[0].clientY > 40 && open(0), {
-    passive: true,
-  });
+  cover.addEventListener(
+    'touchend',
+    (e) => {
+      if (skip) return skip();
+      if (touchY - e.changedTouches[0].clientY > 40) open(FILM ? Math.max(0, lit) : 0);
+    },
+    { passive: true },
+  );
   const keys = (e: KeyboardEvent) => {
     if (document.body.classList.contains('menu-open')) return;
     if (!['ArrowDown', 'PageDown', ' ', 'End'].includes(e.key)) return;
     if (e.key === ' ' && (e.target as Element).closest('a, button')) return;
     e.preventDefault();
     e.stopPropagation();
-    open(lit > 0 && over ? lit : 0);
+    if (skip) return skip();
+    open(lit > 0 && (over || FILM) ? lit : 0);
   };
   addEventListener('keydown', keys, true);
   addEventListener('pointermove', () => !opening && rest(), { passive: true });
 
-  if (!REDUCED) {
+  const turns = (ms: number) =>
+    (hop = window.setInterval(() => !over && !busy() && light((lit + 1) % rows.length), ms));
+  if (FILM) {
     light(0);
-    hop = window.setInterval(() => !over && !busy() && light((lit + 1) % rows.length), HOP_MS);
+    if (!REDUCED) {
+      const first = films[0]?.querySelector('img');
+      skip = coverOpening(
+        cover,
+        () => !first || (first.complete && first.naturalWidth > 0),
+        () => {
+          skip = null;
+          turns(FILM_MS);
+        },
+      );
+      cover.addEventListener('pointerdown', () => skip?.(), { once: true });
+    }
+  } else if (!REDUCED) {
+    light(0);
+    turns(HOP_MS);
   }
   rest();
 }
