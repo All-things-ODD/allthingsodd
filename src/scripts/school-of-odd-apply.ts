@@ -2016,55 +2016,76 @@ function boot(root: HTMLElement, copy: Copy): void {
   // when it takes focus, when the keyboard comes or goes, and on every keystroke.
   // It never moves the page while the box is already in view, and never on a
   // manual scroll.
-  const vv = window.visualViewport;
-  if (vv && matchMedia('(pointer: coarse)').matches) {
+  // Second version (Aki's screen recording, iPhone, Chrome, 2026-12-23). The
+  // first measured the keyboard through visualViewport and moved the page on
+  // every keystroke. On that phone the numbers it read were wrong: the box
+  // stayed under the keyboard and the page jumped with each letter. This one
+  // reads nothing about the keyboard. A keyboard never covers the upper part of
+  // the screen, so the box being typed in is put there once, when it takes
+  // focus, and a text box that grows is followed line by line. While a box has
+  // focus the page has room below it (.soa-kbd), so even the last box of a
+  // step can be brought up.
+  if (matchMedia('(pointer: coarse)').matches) {
     const typed = (el: Element | null): el is HTMLInputElement | HTMLTextAreaElement =>
       el instanceof HTMLTextAreaElement ||
       (el instanceof HTMLInputElement &&
         !['radio', 'checkbox', 'hidden', 'file', 'button', 'submit'].includes(el.type));
-    const keepInView = (): void => {
-      // The keyboard's height. The page gets that much room added below it while
-      // the keyboard is up (--soa-kbd-h), because a box near the end of a step
-      // has nowhere to scroll to otherwise: the page ends where the keyboard
-      // begins, and the box stays underneath (Aki's second phone test).
-      const kbd = Math.max(0, window.innerHeight - vv.height);
-      const up = kbd > 120;
-      root.classList.toggle('soa-kbd', up);
-      root.style.setProperty('--soa-kbd-h', up ? `${Math.round(kbd)}px` : '0px');
+    const active = (): HTMLInputElement | HTMLTextAreaElement | null => {
       const el = document.activeElement;
-      if (!typed(el) || !root.contains(el)) return;
+      return typed(el) && root.contains(el) ? el : null;
+    };
+    // The part of the screen no keyboard reaches: below the form's own bar, and
+    // down to a little under half the height.
+    const room = (): { top: number; bottom: number } => {
       const bar = $<HTMLElement>('.soa-bar')?.getBoundingClientRect().height ?? 56;
-      const top = vv.offsetTop + bar + 12;
-      const bottom = vv.offsetTop + vv.height - 16;
+      return { top: bar + 12, bottom: Math.round(window.innerHeight * 0.42) };
+    };
+    const move = (dy: number): void => {
+      if (Math.abs(dy) > 6) window.scrollBy({ top: dy, behavior: 'instant' });
+    };
+    // On focus: the box and the question above it go to the top of that room.
+    const place = (): void => {
+      const el = active();
+      if (!el) return;
+      const { top, bottom } = room();
       const r = el.getBoundingClientRect();
-      let dy = 0;
-      if (r.height <= bottom - top) {
-        if (r.bottom > bottom) dy = r.bottom - bottom;
-        else if (r.top < top) dy = r.top - top;
+      const label = 84;
+      if (r.height <= bottom - top - label) {
+        if (r.bottom > bottom || r.top < top + label) move(r.top - top - label);
       } else {
-        // Taller than the room left: follow the end of the text while it is being
-        // added to, and leave the browser alone when the caret is somewhere above.
-        let atEnd = true;
-        try {
-          atEnd = el.selectionStart === null || el.selectionStart >= el.value.length;
-        } catch {
-          atEnd = true;
-        }
-        if (atEnd && (r.bottom > bottom || r.bottom < top + 48)) dy = r.bottom - bottom;
-        else if (!atEnd && r.top > bottom - 48) dy = r.top - top;
+        // Taller than the room: show its last lines, where the writing goes on.
+        move(r.bottom - bottom);
       }
-      if (Math.abs(dy) > 4) window.scrollBy({ top: dy, behavior: 'instant' });
+    };
+    // While typing: only a text box that has grown past the room moves the page,
+    // and only by the line it grew.
+    const follow = (): void => {
+      const el = active();
+      if (!(el instanceof HTMLTextAreaElement)) return;
+      let atEnd = true;
+      try {
+        atEnd = el.selectionStart === null || el.selectionStart >= el.value.length;
+      } catch {
+        atEnd = true;
+      }
+      if (!atEnd) return;
+      const over = el.getBoundingClientRect().bottom - room().bottom;
+      if (over > 6) move(over);
     };
     let kbdTimers: number[] = [];
-    const keepSoon = (): void => {
+    root.addEventListener('focusin', () => {
+      if (!active()) return;
+      root.classList.add('soa-kbd');
       kbdTimers.forEach((t) => window.clearTimeout(t));
-      // The keyboard takes about a third of a second to finish rising.
-      kbdTimers = [60, 380, 700].map((ms) => window.setTimeout(keepInView, ms));
-    };
-    root.addEventListener('focusin', keepSoon);
-    root.addEventListener('focusout', () => window.setTimeout(keepInView, 60));
-    root.addEventListener('input', () => requestAnimationFrame(keepInView));
-    vv.addEventListener('resize', keepSoon);
+      // Twice: at once, and again when the browser has finished its own move.
+      kbdTimers = [80, 450].map((ms) => window.setTimeout(place, ms));
+    });
+    root.addEventListener('focusout', () =>
+      window.setTimeout(() => {
+        if (!active()) root.classList.remove('soa-kbd');
+      }, 150),
+    );
+    root.addEventListener('input', () => requestAnimationFrame(follow));
   }
   form?.addEventListener('submit', (e) => e.preventDefault());
 
