@@ -31,8 +31,10 @@ interface Props {
   hint?: string;
   /** The page's one <h1>, for screen readers and search engines: the stage shows names, not a headline. */
   heading?: string;
+  /** The page has a cover over the stage (StageCover.astro). */
+  cover?: boolean;
 }
-const { panels, loop = false, hint, heading } = Astro.props;
+const { panels, loop = false, hint, heading, cover = false } = Astro.props;
 const shown = loop ? [...panels, panels[0]] : panels;
 // First visit in this tab: the opening runs (scroll-stage.ts), so the films
 // wait under Ink instead of flashing before it. If the script never comes, the
@@ -41,7 +43,10 @@ const shown = loop ? [...panels, panels[0]] : panels;
 // not on the first one. On a phone the first one showed for a moment whenever
 // you came back from another's page.
 const placeScript = `(function(){try{var c=location.hash&&document.getElementById('stage-'+location.hash.slice(1));if(c&&!document.documentElement.classList.contains('stage-js'))scrollTo({top:c.getBoundingClientRect().top+scrollY,behavior:'instant'})}catch(e){}})();`;
-const introScript = `(function(){try{if(location.hash||sessionStorage.getItem('odd-stage-seen')||matchMedia('(prefers-reduced-motion: reduce)').matches||!window.WebGL2RenderingContext)return;document.documentElement.classList.add('stage-intro')}catch(e){}})();`;
+// With a cover (StageCover.astro) an arrival without a scene's address, and
+// not on the way back from a page, starts under it; the cover's opening is
+// then the only one.
+const introScript = `(function(){try{var r=document.documentElement;if(location.hash)return;if(${cover ? 1 : 0}&&!sessionStorage.getItem('odd-stage-handoff')){r.classList.add('stage-covered');return}if(sessionStorage.getItem('odd-stage-seen')||matchMedia('(prefers-reduced-motion: reduce)').matches||!window.WebGL2RenderingContext)return;r.classList.add('stage-intro')}catch(e){}})();`;
 // Photographs that take turns on a panel without a film (stage-gl.ts).
 const sized = async (images: StagePanel['reel'], width: number) =>
   images
@@ -690,6 +695,7 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
   }
   /* The phone's opening (stage-touch.ts): only the picture, in the mark. */
   .stage-caps,
+  .stage-index,
   .stage-count {
     transition: opacity 0.7s ease;
   }

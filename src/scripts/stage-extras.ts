@@ -42,6 +42,7 @@ export function stageExtras(stage: HTMLElement) {
     const busy =
       document.hidden ||
       document.body.classList.contains('menu-open') ||
+      document.documentElement.classList.contains('stage-covered') ||
       document.documentElement.classList.contains('is-leaving');
     if (!busy) {
       if (++played > ids.length) return stop();
@@ -58,7 +59,10 @@ export function stageExtras(stage: HTMLElement) {
       window.clearTimeout(timer);
       timer = window.setTimeout(next, FIRST_MS);
     };
-    if (document.readyState === 'complete') wait();
+    // Under the cover (stage-cover.ts) the wait starts when it has opened.
+    if (document.documentElement.classList.contains('stage-covered'))
+      addEventListener('stage:uncovered', wait, { once: true });
+    else if (document.readyState === 'complete') wait();
     else addEventListener('load', wait, { once: true });
     (['pointerdown', 'touchstart', 'wheel', 'keydown'] as const).forEach((t) =>
       addEventListener(t, (e) => e.isTrusted && stop(), { passive: true, capture: true }),

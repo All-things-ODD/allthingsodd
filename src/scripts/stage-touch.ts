@@ -22,6 +22,7 @@ import { openFilm } from './film-file';
 import { framesOf, playFilm } from './film-frames';
 import { keepMoving } from './film-watch';
 import { stageExtras } from './stage-extras';
+import { stageCover } from './stage-cover';
 import { stageHint, stageHintSeen } from './stage-hint';
 import { stageHold } from './stage-hold';
 import { beat, lightAt } from './stage-story';
@@ -518,6 +519,12 @@ export function touchStage(stage: HTMLElement) {
     const i = ids.indexOf(location.hash.slice(1));
     if (i >= 0 && i !== panel(goal)) go(i);
   });
+  // The cover (stage-cover.ts) puts a scene in place before it opens on it.
+  addEventListener('stage:place', (e) => {
+    if (frame || finger) return;
+    via = { at: goal, to: (e as CustomEvent<number>).detail };
+    arrive();
+  });
   new ResizeObserver(() => {
     height = stage.offsetHeight || innerHeight;
     width = stage.offsetWidth || innerWidth;
@@ -580,6 +587,7 @@ export function touchStage(stage: HTMLElement) {
   draw();
   if (first && moving()) open(stage);
   stageExtras(stage);
+  stageCover();
   // Not in the way of the first picture.
   setTimeout(() => !frame && !finger && arrive(), 1200);
 }

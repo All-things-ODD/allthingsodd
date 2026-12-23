@@ -3,6 +3,14 @@
   "stageHint": "Hold the picture to see what's next.",
   "stage": {
     "line": "Everything here exists for one reason: creative expertise deserves a bigger job.",
+    "kinds": {
+      "oddfest": "Helsinki’s creative week",
+      "oddference": "Business conference",
+      "school-of-odd": "Creative business residency",
+      "oddspace": "Workspace and event space",
+      "work-with-odd": "Partnerships and production",
+      "odd": "About ODD"
+    },
     "panels": {
       "oddfest": {
         "eyebrow": "Helsinki, 19–25 April 2027",

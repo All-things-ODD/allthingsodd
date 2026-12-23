@@ -1,0 +1,278 @@
+---
+/*
+  StageCover — where you arrive (concept/scroll-home, 2026-12-23, Aki).
+
+  The homepage used to open in the middle of ODDfest: you landed somewhere,
+  not at ODD. This is the arrival: one sentence that says what ODD is, and its
+  six names on Ink. In every name the ODD mark is a window onto that name's
+  own world. The light goes from name to name; a name that is chosen opens its
+  window over the whole screen, and that is the stage (stage-cover.ts). Left
+  alone, the first one opens by itself.
+
+  It is a state over the stage, not a seventh scene: the stage is whole
+  underneath, and it is shown at once if the script never comes (the cover-off
+  animation below). Its class is put on <html> by the stage's own first
+  script (ScrollStage.astro), before anything is painted.
+
+  The names: where a name has a lockup, the lockup's own letters stand next
+  to the window. School of ODD and Work with ODD are set in type, and the
+  window stands where the word ODD would.
+*/
+import { getImage } from 'astro:assets';
+import type { StagePanel } from '../../lib/stage-panels';
+import { MARK_H, MARK_PATH, MARK_W as MARK_WIDE } from '../../scripts/stage-mark';
+
+interface Props {
+  panels: StagePanel[];
+  /** What ODD is, in one sentence. */
+  line: string;
+  /** What each name is, in a few plain words, by panel id. */
+  kinds?: Record<string, string>;
+}
+const { panels, line, kinds = {} } = Astro.props;
+
+// The mark is the first path of every lockup and as tall as its box.
+const MARK_W = 434.41;
+const rows = await Promise.all(
+  panels.map(async (p) => {
+    const box = p.logoSvg?.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
+    const letters = p.logoSvg ? [...p.logoSvg.matchAll(/<path d="([^"]+)"/g)].slice(1) : [];
+    return {
+      id: p.id,
+      name: p.name,
+      kind: kinds[p.id],
+      picture:
+        typeof p.poster === 'string'
+          ? p.poster
+          : (await getImage({ src: p.poster, width: Math.min(720, p.poster.width) })).src,
+      letters:
+        box && letters.length
+          ? { w: Number(box[1]) - MARK_W, h: Number(box[2]), paths: letters.map((m) => m[1]) }
+          : null,
+      // Set in type: the words before the word ODD.
+      words: p.logoSvg ? '' : p.name.replace(/\s*ODD$/, ''),
+    };
+  }),
+);
+---
+
+<nav class="stage-cover" data-stage-cover aria-label="What ODD does">
+  <svg class="cover-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <clipPath id="cover-mark" clipPathUnits="objectBoundingBox">
+      <path
+        d={MARK_PATH}
+        transform={`scale(${(1 / MARK_WIDE).toFixed(7)} ${(1 / MARK_H).toFixed(7)})`}></path>
+    </clipPath>
+  </svg>
+  <p class="stage-cover-line" aria-hidden="true">{line}</p>
+  <ol class="stage-cover-list">
+    {
+      rows.map((r, i) => (
+        <li>
+          <a class="cover-row" href={`#${r.id}`} data-cover-go={i}>
+            <span class="cover-name" role="img" aria-label={r.name}>
+              {r.words && (
+                <span class="cover-words" aria-hidden="true">
+                  {r.id === 'school-of-odd' ? (
+                    <>
+                      School <span class="cover-of">of</span>
+                    </>
+                  ) : (
+                    r.words
+                  )}
+                </span>
+              )}
+              <span class="cover-window" data-cover-window aria-hidden="true">
+                <img src={r.picture} alt="" decoding="async" />
+              </span>
+              {r.letters && (
+                <svg
+                  class="cover-letters"
+                  viewBox={`${MARK_W} 0 ${r.letters.w} ${r.letters.h}`}
+                  style={`--r: ${(r.letters.w / r.letters.h).toFixed(4)}`}
+                  aria-hidden="true"
+                >
+                  {r.letters.paths.map((d) => (
+                    <path d={d} />
+                  ))}
+                </svg>
+              )}
+            </span>
+            {r.kind && <span class="cover-kind">{r.kind}</span>}
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  .stage-cover {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    box-sizing: border-box;
+    padding: clamp(3.5rem, 9svh, 5.5rem) var(--gutter-wide) clamp(1.5rem, 5svh, 3rem);
+    background: var(--color-ink);
+    color: var(--color-paper);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: center;
+    gap: var(--space-16);
+    overflow: hidden;
+    /* The mark's height in a name; everything in a row is measured in it. */
+    --h: clamp(2.5rem, 8svh, 5rem);
+  }
+  :global(html.stage-covered) .stage-cover {
+    display: grid;
+  }
+  /* The script never came: the stage is shown anyway. */
+  :global(html.stage-covered:not(.stage-js)) .stage-cover {
+    animation: cover-off 0.01s linear 6s both;
+  }
+  @keyframes cover-off {
+    to {
+      visibility: hidden;
+    }
+  }
+  /* While the cover is up, the stage waits under it without its words, and
+     the cookie question waits for the picture. */
+  :global(html.stage-covered .stage :is(.stage-caps, .stage-index, .stage-count, .stage-hint)) {
+    opacity: 0;
+  }
+  :global(html.stage-covered.stage-js [data-consent-banner]) {
+    visibility: hidden;
+  }
+
+  .stage-cover-line {
+    margin: 0;
+    font: var(--text-display);
+    letter-spacing: var(--tracking-display);
+    max-width: 17ch;
+  }
+  .stage-cover-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    justify-items: start;
+    gap: clamp(0.875rem, 2.6svh, 1.75rem);
+  }
+  .cover-row {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    opacity: 0.6;
+    transition: opacity 0.45s ease;
+  }
+  .cover-row:is(.is-lit, :hover, :focus-visible) {
+    opacity: 1;
+  }
+  .cover-row:focus-visible {
+    outline: 2px solid var(--color-paper);
+    outline-offset: 6px;
+  }
+  .cover-name {
+    display: flex;
+    align-items: center;
+    height: var(--h);
+  }
+  /* The window: the mark's own shape, cut out of the Ink. */
+  .cover-window {
+    flex: none;
+    display: block;
+    height: var(--h);
+    width: calc(var(--h) * 3.1503);
+    overflow: hidden;
+    background: var(--color-paper-20);
+    clip-path: url(#cover-mark);
+  }
+  .cover-defs {
+    position: absolute;
+  }
+  .cover-window img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .cover-letters {
+    flex: none;
+    height: var(--h);
+    width: calc(var(--h) * var(--r));
+    fill: var(--color-paper);
+  }
+  /* Set in type, but drawn as part of a lockup: as tall as a lockup's own
+     letters (half the mark) and as far from the mark as they stand, so the
+     size is measured in the mark and is not one of the text roles. */
+  .cover-words {
+    font-family: var(--font-display);
+    font-size: calc(var(--h) * 0.662);
+    line-height: 1;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    margin-right: calc(var(--h) * 0.3);
+  }
+  /* The School's own colour (school-of-odd.astro). */
+  .cover-of {
+    color: #e5341b;
+  }
+  .cover-kind {
+    display: block;
+    margin-top: var(--space-2);
+    font: var(--text-small);
+    font-weight: 600;
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+  }
+  /* A name was chosen: everything else on the cover steps aside. */
+  .stage-cover.is-opening > * {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Only the newest moves. */
+    .cover-window img {
+      transition: transform 2.4s cubic-bezier(0.2, 0.6, 0.2, 1);
+    }
+    .cover-row:is(.is-lit, :hover, :focus-visible) .cover-window img {
+      transform: scale(1.14);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cover-row {
+      opacity: 1;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .stage-cover {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: center;
+      gap: clamp(1rem, 3svh, 2rem);
+      padding: clamp(3.25rem, 9svh, 4.5rem) var(--gutter) clamp(1rem, 3svh, 2rem);
+      overflow-y: auto;
+      --h: clamp(1.75rem, 5.6svh, 2.75rem);
+    }
+    .stage-cover-line {
+      font: var(--text-heading);
+      letter-spacing: var(--tracking-heading);
+      max-width: none;
+    }
+    .stage-cover-list {
+      gap: clamp(0.5rem, 1.7svh, 1.125rem);
+    }
+    .cover-kind {
+      margin-top: var(--space-1);
+    }
+  }
+  /* A short phone: the sentence is read, the names are the picture. */
+  @media (max-width: 760px) and (max-height: 640px) {
+    .stage-cover-line {
+      font: var(--text-body);
+      letter-spacing: normal;
+    }
+  }
+</style>

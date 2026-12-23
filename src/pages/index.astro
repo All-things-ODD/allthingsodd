@@ -3,6 +3,7 @@ import { getEntry } from 'astro:content';
 import { mosaicImage } from '../components/sections/mosaic-images';
 import Layout from '../layouts/Layout.astro';
 import ScrollStage from '../components/sections/ScrollStage.astro';
+import StageCover from '../components/sections/StageCover.astro';
 import { stagePanels } from '../lib/stage-panels';
 
 // Content file is named index.json (not home.json) so a filename-based
@@ -42,5 +43,6 @@ const stagePreload = await mosaicImage((panels[0].poster as ImageMetadata) ?? fi
   preloadImageSrcset={stagePreload.srcset}
   preloadImageSizes="100vw"
 >
-  <ScrollStage panels={panels} loop hint={page.stageHint} heading={page.opening.headline} />
+  <ScrollStage panels={panels} loop cover hint={page.stageHint} heading={page.opening.headline} />
+  <StageCover panels={panels} line={page.opening.headline} kinds={page.stage?.kinds} />
 </Layout>

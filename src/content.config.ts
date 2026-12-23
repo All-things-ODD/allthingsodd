@@ -487,6 +487,8 @@ const pages = defineCollection({
               z.string(),
               z.object({ eyebrow: z.string(), statement: z.string(), cta: z.string() }),
             ),
+            // What each name is, in a few plain words (StageCover.astro).
+            kinds: z.record(z.string(), z.string()).optional(),
           })
           .optional(),
         seo,

@@ -18,6 +18,7 @@
   tab opens from Ink through the mark.
 */
 import { stageExtras } from './stage-extras';
+import { stageCover } from './stage-cover';
 import { stageHint, stageHintSeen } from './stage-hint';
 import { stageHold } from './stage-hold';
 import { sayName } from './stage-names';
@@ -489,6 +490,14 @@ else if (stage) {
   addEventListener('hashchange', () => {
     if (fromHash() >= 0) leapTo(fromHash());
   });
+  // The cover (stage-cover.ts) puts a scene in place before it opens on it.
+  addEventListener('stage:place', (e) => {
+    const top = stageTop - navH() + (e as CustomEvent<number>).detail * step();
+    lastY = top;
+    scrollTo({ top, behavior: 'instant' });
+    render();
+    settle();
+  });
 
   // ---- into the page. The words step aside, the picture on screen and its
   // time go to the page's hero (stage-leave.ts, stage-handoff.ts), and where
@@ -678,6 +687,7 @@ else if (stage) {
 
   render();
   stageExtras(stage);
+  stageCover();
   // Nothing has been scrolled yet, so nothing has settled: the first scene's
   // page is fetched ahead here, or the first click would wait for it.
   window.setTimeout(() => {
