@@ -130,17 +130,17 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
         shown.map((p, i) => (
           <li
             aria-hidden={i >= panels.length ? 'true' : undefined}
-            class="stage-cap"
+            class:list={['stage-cap', p.figures && 'stage-cap--proof']}
             data-cap
             id={i < panels.length ? `stage-${p.id}` : undefined}
             style={`--i: ${i}`}
           >
-            {!p.figures && <span class="eyebrow stage-eyebrow">{p.eyebrow}</span>}
+            <span class="stage-ground" aria-hidden="true" />
             <StageName id={p.id} name={p.name} svg={p.logoSvg} />
             <p class="stage-statement" data-stage-title>
               {p.statement}
             </p>
-            {p.figures && <span class="eyebrow stage-eyebrow">{p.eyebrow}</span>}
+            <span class="eyebrow stage-eyebrow">{p.eyebrow}</span>
             {p.figures && (
               <ul class="stage-figures">
                 {p.figures.map((f) => (
@@ -262,10 +262,24 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
   :global(html.is-leaving) .stage-hint {
     opacity: 0;
   }
+  /* The picture keeps its light: the Ink is under the words and behind Menu
+     and nowhere else (--stage-scrim, global.css). On the way to a page the
+     page's own Ink comes up over it, so the page opens on the same dark. */
   .stage-scrim {
     position: absolute;
     inset: 0;
+    background: var(--stage-scrim);
+  }
+  .stage-scrim::after {
+    content: '';
+    position: absolute;
+    inset: 0;
     background: var(--film-scrim);
+    opacity: 0;
+    transition: opacity 0.38s ease;
+  }
+  :global(html.is-leaving) .stage-scrim::after {
+    opacity: 1;
   }
   .stage-caps {
     list-style: none;
@@ -288,15 +302,50 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
     gap: var(--space-4);
     max-width: 52rem;
     pointer-events: none;
+    /* The ground below stays under this panel's own words. */
+    isolation: isolate;
+  }
+  /* The Ink follows the words (2026-12-23, AD): one flat ground under the
+     whole group, from a little above its top line to the foot of the screen,
+     so every letter stands on the same dark whatever the picture does. It is
+     the group's first child, so it travels and fades with the words. */
+  .stage-ground {
+    align-self: stretch;
+    position: relative;
+    z-index: -1;
+    height: 0;
+    margin-bottom: calc(-1 * var(--space-4));
+  }
+  .stage-ground::before {
+    content: '';
+    position: absolute;
+    top: calc(-1 * var(--space-16));
+    left: calc(-1 * var(--gutter-wide));
+    right: calc(-1 * var(--space-24));
+    height: 200vh;
+    background: linear-gradient(180deg, rgb(14 9 11 / 0%) 0, rgb(14 9 11 / 78%) var(--space-16));
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - var(--space-24)), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - var(--space-24)), transparent);
+    pointer-events: none;
+  }
+  /* Without the script the panels stand in a column: the ground ends with
+     its own panel. */
+  :global(html:not(.stage-js)) .stage-cap {
+    clip-path: inset(0 -100vw);
   }
   .stage-eyebrow {
-    color: var(--color-paper-80);
+    color: var(--color-paper);
   }
+  /* The line leads: it is what the scene says, so it is the big one. */
   .stage-statement {
     margin: 0;
-    font-family: var(--font-display);
-    font-size: var(--font-size-heading);
-    line-height: var(--line-height-heading);
+    font: var(--text-display);
+    letter-spacing: var(--tracking-display);
+    max-width: 20ch;
+  }
+  /* The closing scene's line is a whole sentence over four figures. */
+  .stage-cap--proof .stage-statement {
+    font: var(--text-heading);
     letter-spacing: var(--tracking-heading);
     max-width: 26ch;
   }
@@ -382,6 +431,10 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
     top: 0;
     height: calc(100% - (100lvh - 100svh));
     visibility: var(--v, hidden);
+    /* As wide as its words, and the ground with it. */
+    right: auto;
+    width: fit-content;
+    max-width: min(52rem, calc(100% - 2 * var(--gutter-wide)));
   }
   /* The words are gone by the time the mark is fully open, so the middle of
      every change is only pictures. The lines part as they travel (--j, and
@@ -394,13 +447,13 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
       0
     );
   }
-  .stage-eyebrow {
+  .stage-cap > :global(.say) {
     --j: 0.12;
   }
-  .stage-cap > :global(.say) {
+  .stage-statement {
     --j: 0.04;
   }
-  .stage-statement {
+  .stage-eyebrow {
     --j: -0.04;
   }
   .stage-link {
@@ -461,13 +514,13 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
     position: absolute;
     inset: -100vh calc(-1 * var(--gutter-wide)) -100vh -10rem;
     z-index: -1;
-    background: linear-gradient(270deg, rgb(14 9 11 / 72%), rgb(14 9 11 / 0%));
+    background: linear-gradient(270deg, rgb(14 9 11 / 78%) 40%, rgb(14 9 11 / 0%));
     pointer-events: none;
   }
   .stage-index button {
     background: none;
     border: 0;
-    color: var(--color-paper-60);
+    color: var(--color-paper);
     font-family: var(--font-display);
     font-size: var(--font-size-small);
     letter-spacing: var(--tracking-caps);
@@ -511,7 +564,7 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
     font: var(--text-small);
     font-weight: 600;
     letter-spacing: var(--tracking-eyebrow);
-    color: var(--color-paper-60);
+    color: var(--color-paper);
   }
 
   /* ---- Under a finger (stage-touch.ts): the page itself does not scroll.
@@ -698,9 +751,24 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
       display: block;
       bottom: calc(var(--foot) + 0.95rem + 100lvh - 100svh);
     }
-    .stage-cap {
+    .stage-cap,
+    :global(html.stage-js) .stage-cap {
       left: var(--gutter);
       right: var(--gutter);
+      width: auto;
+      max-width: none;
+    }
+    /* On a phone the ground is the whole width of the screen. */
+    .stage-ground::before {
+      left: calc(-1 * var(--gutter));
+      right: calc(-1 * var(--gutter));
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+    .stage-statement {
+      font: var(--text-heading);
+      letter-spacing: var(--tracking-heading);
+      max-width: 26ch;
     }
     .stage-hint {
       left: var(--gutter);

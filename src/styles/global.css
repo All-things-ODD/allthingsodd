@@ -633,6 +633,15 @@ body:not(:has(.bb)) .cursor {
     rgb(14 9 11 / 74%) 76%,
     rgb(14 9 11 / 88%) 100%
   );
+  /* The homepage's stage: only behind Menu. Under the words the stage lays
+     its own ground (ScrollStage.astro), so the rest of the picture is itself. */
+  --stage-scrim: linear-gradient(
+    180deg,
+    rgb(14 9 11 / 78%) 0,
+    rgb(14 9 11 / 64%) 6%,
+    rgb(14 9 11 / 10%) 18%,
+    rgb(14 9 11 / 10%) 100%
+  );
 }
 
 /* Selected text is the page's own two colours, turned round. */

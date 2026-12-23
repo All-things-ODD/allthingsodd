@@ -113,7 +113,7 @@ export async function stagePanels({ finale = false } = {}): Promise<StagePanel[]
       name: 'School of ODD',
       href: '/school-of-odd/',
       // The page's own headline, not a label for the programme.
-      eyebrow: `${school.ticker[2].replace('Starts ', '')} · Apply by ${school.deadline.replace(/ \d{4}$/, '')}`,
+      eyebrow: `Apply by ${school.deadline.replace(/ \d{4}$/, '')}`,
       statement: school.brief.lines.join(' '),
       cta: 'Explore School of ODD →',
       poster: school.film.poster,
