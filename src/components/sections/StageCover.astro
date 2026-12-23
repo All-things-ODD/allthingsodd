@@ -135,7 +135,10 @@ const rows = await Promise.all(
   :global(html.stage-covered:not(.stage-js)) .stage-cover {
     animation: cover-off 0.01s linear 6s both;
   }
+  /* Hidden from the half way mark on: at the very end a browser reports a
+     progress a hair under 1, and between visible and hidden that is visible. */
   @keyframes cover-off {
+    50%,
     to {
       visibility: hidden;
     }

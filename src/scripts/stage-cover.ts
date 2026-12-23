@@ -50,7 +50,18 @@ export function stageCover() {
     cover.classList.remove('is-opening');
     removeEventListener('keydown', keys, true);
     dispatchEvent(new Event('stage:uncovered'));
-    window.setTimeout(() => removeEventListener('wheel', wheel, { capture: true }), 500);
+    // The wheel goes back to the stage once it has been still for a moment:
+    // what a trackpad still sends after the push is not a step to the next scene.
+    opened = performance.now();
+    quiet();
+  };
+  let opened = 0;
+  let still = 0;
+  const quiet = () => {
+    window.clearTimeout(still);
+    if (performance.now() - opened > 2500)
+      return removeEventListener('wheel', wheel, { capture: true });
+    still = window.setTimeout(() => removeEventListener('wheel', wheel, { capture: true }), 220);
   };
 
   const open = (i: number) => {
@@ -125,6 +136,7 @@ export function stageCover() {
     if (document.body.classList.contains('menu-open')) return;
     e.preventDefault();
     e.stopImmediatePropagation();
+    if (opened) return quiet();
     if (!opening && e.deltaY > 8) open(0);
   };
   addEventListener('wheel', wheel, { capture: true, passive: false });

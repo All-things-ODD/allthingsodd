@@ -46,7 +46,7 @@ const placeScript = `(function(){try{var c=location.hash&&document.getElementByI
 // With a cover (StageCover.astro) an arrival without a scene's address, and
 // not on the way back from a page, starts under it; the cover's opening is
 // then the only one.
-const introScript = `(function(){try{var r=document.documentElement;if(location.hash)return;if(${cover ? 1 : 0}&&!sessionStorage.getItem('odd-stage-handoff')){r.classList.add('stage-covered');return}if(sessionStorage.getItem('odd-stage-seen')||matchMedia('(prefers-reduced-motion: reduce)').matches||!window.WebGL2RenderingContext)return;r.classList.add('stage-intro')}catch(e){}})();`;
+const introScript = `(function(){try{var r=document.documentElement;if(location.hash)return;if(${cover ? 1 : 0}&&!sessionStorage.getItem('odd-cover')){sessionStorage.setItem('odd-cover','1');r.classList.add('stage-covered');return}if(sessionStorage.getItem('odd-stage-seen')||matchMedia('(prefers-reduced-motion: reduce)').matches||!window.WebGL2RenderingContext)return;r.classList.add('stage-intro')}catch(e){}})();`;
 // Photographs that take turns on a panel without a film (stage-gl.ts).
 const sized = async (images: StagePanel['reel'], width: number) =>
   images
@@ -140,7 +140,6 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
             id={i < panels.length ? `stage-${p.id}` : undefined}
             style={`--i: ${i}`}
           >
-            <span class="stage-ground" aria-hidden="true" />
             <StageName id={p.id} name={p.name} svg={p.logoSvg} />
             <p class="stage-statement" data-stage-title>
               {p.statement}
@@ -267,9 +266,10 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
   :global(html.is-leaving) .stage-hint {
     opacity: 0;
   }
-  /* The picture keeps its light: the Ink is under the words and behind Menu
-     and nowhere else (--stage-scrim, global.css). On the way to a page the
-     page's own Ink comes up over it, so the page opens on the same dark. */
+  /* The picture keeps its light: the Ink is a shade in the corner the words
+     stand in and a band behind Menu (--stage-scrim, global.css), and it has
+     no edge anywhere. On the way to a page the page's own Ink comes up over
+     it, so the page opens on the same dark. */
   .stage-scrim {
     position: absolute;
     inset: 0;
@@ -307,36 +307,11 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
     gap: var(--space-4);
     max-width: 52rem;
     pointer-events: none;
-    /* The ground below stays under this panel's own words. */
-    isolation: isolate;
-  }
-  /* The Ink follows the words (2026-12-23, AD): one flat ground under the
-     whole group, from a little above its top line to the foot of the screen,
-     so every letter stands on the same dark whatever the picture does. It is
-     the group's first child, so it travels and fades with the words. */
-  .stage-ground {
-    align-self: stretch;
-    position: relative;
-    z-index: -1;
-    height: 0;
-    margin-bottom: calc(-1 * var(--space-4));
-  }
-  .stage-ground::before {
-    content: '';
-    position: absolute;
-    top: calc(-1 * var(--space-16));
-    left: calc(-1 * var(--gutter-wide));
-    right: calc(-1 * var(--space-24));
-    height: 200vh;
-    background: linear-gradient(180deg, rgb(14 9 11 / 0%) 0, rgb(14 9 11 / 78%) var(--space-16));
-    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - var(--space-24)), transparent);
-    mask-image: linear-gradient(90deg, #000 calc(100% - var(--space-24)), transparent);
-    pointer-events: none;
-  }
-  /* Without the script the panels stand in a column: the ground ends with
-     its own panel. */
-  :global(html:not(.stage-js)) .stage-cap {
-    clip-path: inset(0 -100vw);
+    /* A breath of Ink round every letter, for the bright patches the shade
+       (--stage-scrim) does not reach. No edge of its own. */
+    text-shadow:
+      0 0 0.5em rgb(14 9 11 / 45%),
+      0 0 1.75em rgb(14 9 11 / 35%);
   }
   .stage-eyebrow {
     color: var(--color-paper);
@@ -763,13 +738,6 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
       right: var(--gutter);
       width: auto;
       max-width: none;
-    }
-    /* On a phone the ground is the whole width of the screen. */
-    .stage-ground::before {
-      left: calc(-1 * var(--gutter));
-      right: calc(-1 * var(--gutter));
-      -webkit-mask-image: none;
-      mask-image: none;
     }
     .stage-statement {
       font: var(--text-heading);

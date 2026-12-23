@@ -265,7 +265,7 @@ const revealOptIn = `(function(){var d=document.documentElement;try{if(!window.m
     {stagePage && <StageIndex current={stagePage} />}
     {!bare && <Footer />}
     {stagePage && <div class="roll-end" data-roll-end aria-hidden="true" />}
-    {(!bare || menu) && <MobileMenu />}
+    {(!bare || menu) && <MobileMenu home={stagePage ? `/#${stagePage}` : '/'} />}
     {
       bare && menu && (
         <div class="bare-menu">

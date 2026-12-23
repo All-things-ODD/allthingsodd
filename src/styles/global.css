@@ -633,15 +633,44 @@ body:not(:has(.bb)) .cursor {
     rgb(14 9 11 / 74%) 76%,
     rgb(14 9 11 / 88%) 100%
   );
-  /* The homepage's stage: only behind Menu. Under the words the stage lays
-     its own ground (ScrollStage.astro), so the rest of the picture is itself. */
-  --stage-scrim: linear-gradient(
-    180deg,
-    rgb(14 9 11 / 78%) 0,
-    rgb(14 9 11 / 64%) 6%,
-    rgb(14 9 11 / 10%) 18%,
-    rgb(14 9 11 / 10%) 100%
-  );
+  /* The homepage's stage: a band behind Menu, and one shade that comes out of
+     the corner the words stand in and thins away with no edge (2026-12-23,
+     Aki: a ground with sides showed as a box on a bright film). The rest of
+     the picture is itself. */
+  --stage-scrim:
+    radial-gradient(
+      ellipse 115% 135% at 0% 100%,
+      rgb(14 9 11 / 78%) 0,
+      rgb(14 9 11 / 72%) 35%,
+      rgb(14 9 11 / 60%) 52%,
+      rgb(14 9 11 / 36%) 68%,
+      rgb(14 9 11 / 14%) 84%,
+      rgb(14 9 11 / 0%) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgb(14 9 11 / 78%) 0,
+      rgb(14 9 11 / 64%) 6%,
+      rgb(14 9 11 / 10%) 18%,
+      rgb(14 9 11 / 10%) 100%
+    );
+}
+/* Under a thumb the words are the whole width of the screen: the shade rises
+   from the foot of it instead. */
+@media (max-width: 760px) {
+  :root {
+    --stage-scrim: linear-gradient(
+      180deg,
+      rgb(14 9 11 / 78%) 0,
+      rgb(14 9 11 / 64%) 6%,
+      rgb(14 9 11 / 10%) 18%,
+      rgb(14 9 11 / 10%) 24%,
+      rgb(14 9 11 / 50%) 38%,
+      rgb(14 9 11 / 68%) 54%,
+      rgb(14 9 11 / 78%) 76%,
+      rgb(14 9 11 / 86%) 100%
+    );
+  }
 }
 
 /* Selected text is the page's own two colours, turned round. */

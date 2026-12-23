@@ -61,6 +61,8 @@ else if (stage) {
   const filmsAllowed = () => !REDUCED.matches && !saveData;
 
   const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
+  /** How much of a scene's words must be there before they take a press. */
+  const PRESSABLE = 0.85;
   // Ease in-out so the wipe starts and lands softly rather than tracking the
   // wheel linearly.
   const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -277,7 +279,10 @@ else if (stage) {
       setVar(cap, '--sg', d < 0 ? -1 : 1);
       setVar(cap, '--a', reduced ? (Math.abs(d) < 0.5 ? 1 : 0) : a);
       setVar(cap, '--v', a > 0.01 ? 'visible' : 'hidden');
-      setVar(cap, '--pe', Math.abs(d) < 0.5 ? 'auto' : 'none');
+      // Only words that are all but whole can be pressed. Every scene's button
+      // stands in the same place, so one that is still coming in must not take
+      // a press meant for the one that is on screen.
+      setVar(cap, '--pe', (reduced ? Math.abs(d) < 0.5 : a > PRESSABLE) ? 'auto' : 'none');
     });
 
     // The strike in the index slides off one name as it reaches the next.
@@ -512,6 +517,10 @@ else if (stage) {
     e.preventDefault();
     // Letting go of a held film is not opening its page.
     if (leaving || breath.wasLong()) return;
+    // Nor is a press that lands while the scene is changing: a page opens only
+    // from the scene whose words are on screen (2026-12-23, Aki: a press at
+    // ODDference opened ODDfest).
+    if (leap || Math.abs(clamp(progress() - i, -1, 1)) > 0.2) return;
     leaving = true;
     breath.drop();
     root.classList.add('is-leaving');

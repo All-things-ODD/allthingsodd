@@ -67,7 +67,11 @@ export function stageExtras(stage: HTMLElement) {
     (['pointerdown', 'touchstart', 'wheel', 'keydown'] as const).forEach((t) =>
       addEventListener(t, (e) => e.isTrusted && stop(), { passive: true, capture: true }),
     );
-    addEventListener('pointermove', (e) => e.isTrusted && !played && wait(), { passive: true });
+    // Once it plays, a moving mouse is a hand on its way to something: the
+    // scene must not change under it.
+    addEventListener('pointermove', (e) => e.isTrusted && (played ? stop() : wait()), {
+      passive: true,
+    });
   }
 
   // ---- 1 to 6

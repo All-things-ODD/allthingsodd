@@ -19,6 +19,11 @@ import SocialIcon from '../primitives/SocialIcon.astro';
 import { socialLinkLabel } from '../primitives/social-handle';
 import { stagePanels } from '../../lib/stage-panels';
 
+interface Props {
+  /** Where the mark leads: from a scene's page, back to that scene. */
+  home?: string;
+}
+const { home = '/' } = Astro.props;
 const site = await getEntry('site', 'global');
 if (!site) throw new Error('Missing site/global.json content entry');
 const { nav, social, supportedBy } = site.data;
@@ -46,7 +51,7 @@ const rest = nav
   data-suppress-newsletter-popup
 >
   <div class="menu-topbar">
-    <a href="/" class="menu-mark" aria-label="ODD"><Logo /></a>
+    <a href={home} class="menu-mark" aria-label="ODD"><Logo /></a>
     <button type="button" class="menu-close" id="menuClose">Close</button>
   </div>
   <nav class="menu-links" data-worlds>
