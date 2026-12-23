@@ -1,0 +1,208 @@
+/**
+ * concept/scroll-home (2026-12-23, Aki: everything should be adjustable as
+ * parameters): `?tune` on any page shows the knobs of src/styles/tuning.css in
+ * a panel. A shade changes as it is typed. The rest is read once by the
+ * scripts, so Apply loads the page again with the values in its address, and
+ * that address is the thing to copy and send. Nothing is stored, and without
+ * `?tune` none of this is loaded.
+ *
+ * The list is read from the stylesheet, so a knob added to the file is here
+ * without anyone adding it. Only its plain-language label is kept below; one
+ * without a label goes by its name.
+ */
+import css from '../styles/tune-panel.css?inline';
+import { onPage } from './page-scope';
+import { tune, tuned, tunedLink } from './tuning';
+
+const GROUPS: [RegExp, string][] = [
+  [/^hero-/, 'The hero'],
+  [/^(photo|drift|trailer|hint|hold)/, 'The scenes'],
+  [/^leave/, 'Leaving a scene'],
+  [/^(arrive|name|page|jump)/, 'Arriving on a page'],
+  [/^menu-/, 'The menu'],
+  [/^shade-/, 'The shades'],
+  [/^settle/, 'The cookie question'],
+];
+const LABELS: Record<string, string> = {
+  'hero-pace': 'Pace of the opening, bigger is slower',
+  'hero-hold': 'The whole mark stands',
+  'hero-still': 'Length with reduced motion',
+  'hero-away': 'Steps aside when skipped',
+  'photo-turn': 'A photograph’s turn, laptop',
+  'photo-turn-touch': 'A photograph’s turn, phone',
+  'photo-fade': 'One photograph over the next',
+  drift: 'A still picture’s drift',
+  'trailer-first': 'Before the scenes run on by themselves',
+  'trailer-each': 'Each scene’s turn then',
+  'trailer-still': 'The mouse is still this long first',
+  'hint-wait': 'Before the hold hint comes',
+  'hold-wait': 'A press shorter than this is a flick',
+  'hold-long': 'A press longer than this is not a click',
+  'hold-slowest': 'Film speed while held, as a share',
+  'hold-rest': 'A finger rests this long to hold',
+  leave: 'Words and shade step aside',
+  'leave-least': 'Page opens no sooner, laptop',
+  'leave-least-touch': 'Page opens no sooner, phone',
+  'leave-over': 'Longest wait for the fades',
+  arrive: 'Words come in',
+  'arrive-wait': 'Wait before the words',
+  'name-rise': 'The name rises to its place',
+  'page-fade': 'Page fades into page, no picture',
+  'jump-open': 'The picture opens, page to page',
+  'menu-move': 'Windows move to their places',
+  'menu-dissolve': 'Menu dissolves in and out',
+  'menu-words': 'Words come in',
+  'menu-words-wait': 'Wait before the words',
+  'menu-words-out': 'Words go out',
+  'menu-go': 'Chosen window takes its page’s shade',
+  'menu-film-fade': 'A window’s film comes up',
+  'menu-film-turn': 'A film’s turn on a phone',
+  'menu-drift': 'Pictures drift closer',
+  'shade-stage': 'Scenes, behind the words and Menu',
+  'shade-page': 'Pages, under the words and Menu',
+  'shade-band': 'Pages, the band across the middle',
+  'shade-menu': 'Menu, under a window’s words',
+  settle: 'Words settle after the cookie answer',
+};
+
+interface Knob {
+  name: string;
+  unit: '' | 'ms' | 's';
+  file: number;
+}
+/** A value as the styles have it (`.38s`, `22s`, `1.3`), in the unit it is shown in. */
+const read = (value: string, unit?: Knob['unit']) => {
+  const m = /^(\d*\.?\d+)(ms|s)?$/.exec(value);
+  if (!m) return null;
+  const n = Number(m[1]);
+  if (!m[2]) return { n, unit: '' as const };
+  const inMs = m[2] === 's' ? n * 1000 : n;
+  const shown = unit || (inMs >= 10000 ? 's' : 'ms');
+  return { n: shown === 's' ? inMs / 1000 : inMs, unit: shown as Knob['unit'] };
+};
+const knobs: Knob[] = [];
+for (const sheet of document.styleSheets) {
+  let rules: CSSRuleList;
+  try {
+    rules = sheet.cssRules;
+  } catch {
+    continue; // another site's sheet
+  }
+  for (const rule of rules) {
+    if (!(rule instanceof CSSStyleRule) || rule.selectorText !== ':root') continue;
+    for (const prop of rule.style) {
+      const name = prop.slice(7);
+      const v = prop.startsWith('--tune-') && read(rule.style.getPropertyValue(prop).trim());
+      if (v && !knobs.some((k) => k.name === name)) knobs.push({ name, unit: v.unit, file: v.n });
+    }
+  }
+}
+
+// What the page runs on now (the link's values), and what the panel would set.
+const next = new Map(tuned());
+const write = (k: Knob, n: number) => `${Math.round(n * 1000) / 1000}${k.unit}`;
+const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text) e.textContent = text;
+  return e;
+};
+
+const panel = el('aside', 'tune');
+panel.setAttribute('aria-label', 'Tuning');
+// Open with nothing set yet; out of the picture's way once there is something to look at.
+panel.toggleAttribute('data-shut', next.size > 0);
+const head = el('div', 'tune-head');
+const title = el('strong', 'tune-title', 'Tuning');
+const toggle = el('button', '', next.size ? 'Tune' : 'Close');
+toggle.type = 'button';
+toggle.addEventListener('click', () => {
+  toggle.textContent = panel.toggleAttribute('data-shut') ? 'Tune' : 'Close';
+});
+head.append(title, toggle);
+const note = el('p', 'tune-note', 'Shades change as you type. The rest when you press Apply.');
+const body = el('div', 'tune-body');
+const apply = el('button', 'tune-go', 'Apply');
+const copy = el('button', '', 'Copy link');
+const reset = el('button', '', 'Reset');
+apply.type = copy.type = reset.type = 'button';
+const same = () => next.size === tuned().size && [...next].every(([k, v]) => tuned().get(k) === v);
+const fresh = () => {
+  apply.disabled = same();
+  reset.disabled = !next.size && !tuned().size;
+};
+
+let group: HTMLElement | null = null;
+let heading = '';
+for (const k of knobs) {
+  const of = GROUPS.find(([re]) => re.test(k.name))?.[1] ?? 'Other';
+  if (of !== heading || !group) {
+    heading = of;
+    group = el('details', 'tune-group');
+    (group as HTMLDetailsElement).open = true;
+    group.append(el('summary', '', of));
+    body.append(group);
+  }
+  const row = el('div', 'tune-row');
+  const label = el('label', '', LABELS[k.name] ?? k.name);
+  const input = el('input');
+  input.type = 'number';
+  input.id = label.htmlFor = `tune-${k.name}`;
+  input.min = '0';
+  input.step = k.unit === 'ms' ? '10' : k.unit === 's' ? '0.5' : '0.05';
+  input.inputMode = 'decimal';
+  const now = next.get(k.name);
+  input.value = String((now && read(now, k.unit)?.n) ?? k.file);
+  input.title = `In the file: ${k.file}${k.unit}`;
+  const mark = () => row.toggleAttribute('data-changed', next.has(k.name));
+  input.addEventListener('input', () => {
+    const n = input.valueAsNumber;
+    if (Number.isNaN(n) || n < 0 || n === k.file) next.delete(k.name);
+    else next.set(k.name, write(k, n));
+    mark();
+    fresh();
+    // A shade is the styles' alone, so it can be seen at once.
+    if (k.name.startsWith('shade-')) {
+      const shades = new Map(tuned());
+      for (const [name, v] of next) if (name.startsWith('shade-')) shades.set(name, v);
+      for (const name of tuned().keys())
+        if (name.startsWith('shade-') && !next.has(name)) shades.delete(name);
+      tune(shades);
+    }
+  });
+  mark();
+  row.append(label, input, el('span', '', k.unit));
+  group.append(row);
+}
+
+const foot = el('div', 'tune-foot');
+apply.addEventListener('click', () => location.assign(tunedLink(next)));
+reset.addEventListener('click', () => location.assign(tunedLink(new Map())));
+copy.addEventListener('click', () => {
+  const link = location.origin + tunedLink(next);
+  const said = (text: string) => {
+    copy.textContent = text;
+    window.setTimeout(() => (copy.textContent = 'Copy link'), 1600);
+  };
+  navigator.clipboard.writeText(link).then(
+    () => said('Copied'),
+    () => window.prompt('Copy the link', link),
+  );
+});
+foot.append(apply, copy, reset);
+panel.append(head, note, body, foot);
+fresh();
+
+// The page under the panel listens to keys and the wheel for its scenes.
+for (const type of ['keydown', 'keyup', 'wheel', 'pointerdown', 'touchstart', 'click'])
+  panel.addEventListener(type, (e) => e.stopPropagation());
+
+try {
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(css);
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+  // The body is a new one on every page put in place of this one (soft-nav.ts).
+  onPage('tune-panel', () => document.body.append(panel));
+} catch {
+  /* a browser without sheets made in script: no panel */
+}

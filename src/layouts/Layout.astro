@@ -294,6 +294,8 @@ const revealOptIn = `(function(){var d=document.documentElement;try{if(!window.m
     {softPage && <script src="../scripts/soft-nav.ts" />}
     <script>
       if (new URLSearchParams(location.search).has('films')) void import('../scripts/film-check');
+      // ?tune: the knobs of src/styles/tuning.css in a panel, for trying values on the page.
+      if (new URLSearchParams(location.search).has('tune')) void import('../scripts/tune-panel');
     </script>
     {stagePage && <script src="../scripts/roll.ts" />}
     <script>
