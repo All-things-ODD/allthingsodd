@@ -51,7 +51,7 @@ const FILL_STACK = 0.62;
 // The words' cap height (the mark is drawn to it) and the space between the
 // two rows of the stacked logo, in scene units.
 const CAP = 1.05;
-const ROW_GAP = 0.32;
+const ROW_GAP = 0.62;
 // The page's loader has lifted by now (ms since the page began).
 const ASSEMBLE_AT = 800;
 // The floor: how bright its lines are as the name assembles, and after.
