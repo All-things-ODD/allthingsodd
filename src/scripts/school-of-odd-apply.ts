@@ -1589,6 +1589,14 @@ function boot(root: HTMLElement, copy: Copy): void {
       say(copy.conflict ?? '', true);
       return;
     }
+    // 403 is the Worker refusing the bot check (Turnstile): the server is
+    // fine, so "couldn't reach the server" would send the applicant the
+    // wrong way (seen 2026-12-23). Point at the box Cloudflare may show.
+    if (res.status === 403) {
+      say(fill(submitCopy.botCheck ?? submitCopy.network ?? '', contactVars), true);
+      trackEvent('school_of_odd_apply_error', { code: 'bot_check' });
+      return;
+    }
     if (res.status === 429) {
       say(submitCopy.tooMany ?? '', true);
       return;

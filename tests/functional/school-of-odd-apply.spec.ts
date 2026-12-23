@@ -294,7 +294,8 @@ test('typed answers reach storage, and the registered-only fields follow the sta
   await checkChoice('business.applyingAs', 'team');
   await expect(page.locator(field('business.teamMembers'))).toBeVisible();
   await expect.poll(async () => (await stored(page)).app.business.status).toBe('limited-company');
-  expect((await stored(page)).app.business.applyingAs).toBe('team');
+  // Storage is written after a short delay: wait for it, as for the line above.
+  await expect.poll(async () => (await stored(page)).app.business.applyingAs).toBe('team');
 });
 
 test('a 51-word answer, a bad link and a blank required answer each stop the step', async ({
@@ -446,6 +447,26 @@ test('an address already used gets its own message and keeps the form', async ({
   await page.locator('[data-soa-action="submit"]').click();
   await expect(page.locator('[data-soa-submit-status]')).toContainText(
     fillTokens(client.submit.duplicate, { contactEmail: copy.facts.contactEmail }),
+  );
+  await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '05');
+  expect((await stored(page)).submitted).toBeUndefined();
+});
+
+test('a refused bot check says so instead of blaming the connection', async ({ page }) => {
+  await seed(page, soloTrader(), '05');
+  await mockApi(page, async (route, url, method) => {
+    if (method !== 'POST' || !url.endsWith('/submit')) return false;
+    await route.fulfill({
+      status: 403,
+      contentType: 'application/json',
+      body: JSON.stringify({ error: 'forbidden' }),
+    });
+    return true;
+  });
+  await open(page, '#step-05');
+  await page.locator('[data-soa-action="submit"]').click();
+  await expect(page.locator('[data-soa-submit-status]')).toContainText(
+    fillTokens(client.submit.botCheck, { contactEmail: copy.facts.contactEmail }),
   );
   await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '05');
   expect((await stored(page)).submitted).toBeUndefined();

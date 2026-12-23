@@ -84,6 +84,10 @@ test('overriding the topic by hand beats the deep link that set it', async ({ pa
 
 test('a failed send tells the visitor instead of pretending', async ({ page }) => {
   await openContact(page);
+  // The form waits for the bot check before it sends. In CI that script can
+  // be slow or refused, and the wait then outlasts the assertion (Firefox,
+  // 2026-12-23). Refuse it outright: the form sends without a token at once.
+  await page.route('https://challenges.cloudflare.com/**', (route) => route.abort());
   await page.route(SUBMIT, (route) =>
     route.fulfill({
       status: 502,

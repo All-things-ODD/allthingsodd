@@ -916,6 +916,7 @@
       "invalid": "A few answers still need attention. They're listed above.",
       "duplicate": "There's already an application with this email address. If that wasn't you, write to {contactEmail}.",
       "tooMany": "Too many tries from this connection. Wait a little, then try again.",
+      "botCheck": "We couldn't confirm you're a person. If a box has appeared just above, tick it, then hand it in again. Still stuck? Try another browser, or write to {contactEmail}. Your answers are safe on this device.",
       "previewNote": "This is a preview build. Nothing can be sent from here.",
       "previewStamp": "Preview: nothing was sent"
     },
