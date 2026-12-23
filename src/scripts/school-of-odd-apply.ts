@@ -1252,7 +1252,7 @@ function boot(root: HTMLElement, copy: Copy): void {
       row(
         `why.${k}`,
         k === 'videoLink' && !y[k] && state.video && src === state.app
-          ? fill(copy.recorder?.review ?? '', { time: clock(state.video.seconds) })
+          ? fill(copy.recorder?.review ?? '', { taken: clock(state.video.seconds) })
           : y[k],
         why.rows,
       );
@@ -2019,13 +2019,14 @@ function boot(root: HTMLElement, copy: Copy): void {
   }
 
   // ---- the recorded video answer ---------------------------------------------
-  // The applicant records up to 90 seconds here, watches it back and keeps it:
+  // The applicant records up to two and a half minutes here, watches it back and keeps it:
   // the file goes to the draft on the server (PUT /drafts/:id/video) and the
   // link field stays as the other way to answer. Nothing is stored in the
   // browser but the fact that a video is there. A browser that cannot record
   // never sees this block.
 
-  const REC_MAX_SECONDS = 90;
+  // The step asks for both answers in one video of around two minutes: half a minute of grace.
+  const REC_MAX_SECONDS = 150;
   const recCopy: Loose = copy.recorder ?? {};
   const recBox = $('[data-soa-recorder]');
   const recStage = $('[data-soa-rec-stage]');
@@ -2085,8 +2086,8 @@ function boot(root: HTMLElement, copy: Copy): void {
     if (recStage) recStage.hidden = true;
     if (state.video) {
       recShow('again', 'remove');
-      recSay('saved', { time: clock(state.video.seconds) });
-      if (!state.video.seconds && recStatus) recStatus.textContent = String(recCopy.saved ?? '').replace(' ({time})', '');
+      recSay('saved', { taken: clock(state.video.seconds) });
+      if (!state.video.seconds && recStatus) recStatus.textContent = String(recCopy.saved ?? '').replace(' ({taken})', '');
     } else {
       recShow('on');
       recSay('');
@@ -2184,7 +2185,7 @@ function boot(root: HTMLElement, copy: Copy): void {
       recView.controls = true;
     }
     recShow('use', 'again');
-    recSay('recorded', { time: clock(recSeconds) });
+    recSay('recorded', { taken: clock(recSeconds) });
   }
 
   /** PUT with progress (fetch cannot report upload progress). Resolves with the HTTP status, 0 when it never arrived. */
