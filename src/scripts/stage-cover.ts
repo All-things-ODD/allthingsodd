@@ -9,10 +9,12 @@
  *
  * Reduce Motion: no light, no opening by itself, and a chosen name is a cut.
  *
- * /?hero=film is the other cover, to compare (2026-12-23): the worlds' own
- * films fill the screen behind the sentence and the names, the light is a
- * film's turn, and a chosen name's film simply goes on as the stage. It opens
- * with the three shapes that become the mark (cover-opening.ts).
+ * The film cover (the cover since 2026-12-23; the names on Ink stay at
+ * /?hero=logos): the worlds' own films fill the screen behind the line and
+ * the names, the light is a film's turn, and a chosen name's film simply goes
+ * on as the stage. It opens with the three shapes that become the mark
+ * (cover-opening.ts). Reduce Motion: no opening and a still, until the film
+ * button is pressed.
  */
 import { coverOpening } from './cover-opening';
 import { playFilm } from './film-frames';
@@ -20,7 +22,9 @@ import { openFilm } from './film-file';
 import { MARK_H, MARK_W, markClip } from './stage-mark';
 
 const HOP_MS = 800; // the light's turn on a name
-const FILM_MS = 3600; // a film's turn on the film cover
+const FILM_MS = 6000; // a film's turn on the film cover
+const FADE_MS = 1200; // one film over another (StageCover.astro)
+const DWELL_MS = 140; // a pointer rests on a name this long before its film comes
 const IDLE_MS = 5200; // left alone this long, the first name opens
 const OPEN_MS = 1150;
 
@@ -32,6 +36,9 @@ export function stageCover() {
   if (!root.classList.contains('stage-covered')) return;
   if (!cover || !stage || !sticky) return root.classList.remove('stage-covered');
 
+  // Under the cover the stage is not there for a key either: Tab goes to the
+  // cover's names, not to a link nobody can see.
+  stage.inert = true;
   const rows = [...cover.querySelectorAll<HTMLAnchorElement>('[data-cover-go]')];
   const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const FILM = root.classList.contains('cover-film');
@@ -40,30 +47,65 @@ export function stageCover() {
     (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData ===
     true;
   const films = FILM ? [...cover.querySelectorAll<HTMLElement>('[data-cover-film]')] : [];
+  const button = FILM ? cover.querySelector<HTMLButtonElement>('[data-cover-pause]') : null;
   let live = -1;
+  let held = REDUCED || saveData; // the films stand still
   let skip: (() => void) | null = null; // the film cover's opening is still running
+  const filmOf = (i: number) => films[i]?.querySelector('video') ?? null;
+  /** A world's still, and its film on the way. */
+  const fetchFilm = (i: number) => {
+    const shot = films[i];
+    if (!shot) return;
+    const img = shot.querySelector('img')!;
+    if (!img.src) img.src = (TALL.matches && img.dataset.tall) || img.dataset.wide!;
+    const v = filmOf(i);
+    if (!v || v.src || held) return;
+    v.muted = true;
+    v.preload = 'auto';
+    openFilm(
+      v,
+      (TALL.matches && v.dataset.filmMobile) || v.dataset.film!,
+      v.dataset.film,
+      v.dataset.from,
+    );
+    v.addEventListener('timeupdate', () => v.currentTime > 0 && v.classList.add('is-playing'));
+  };
+  const play = (i: number) => {
+    const v = filmOf(i);
+    if (v && !held) playFilm(v, () => i === live && !held).catch(() => {});
+  };
   /** The film cover: the world whose turn it is fills the screen. */
   const show = (i: number) => {
     if (i === live || !films[i]) return;
-    films[live]?.querySelector('video')?.pause();
+    const was = live;
     live = i;
-    films.forEach((f, k) => f.classList.toggle('is-on', k === i));
-    const img = films[i].querySelector('img')!;
-    if (!img.src) img.src = (TALL.matches && img.dataset.tall) || img.dataset.wide!;
-    const v = films[i].querySelector('video');
-    if (!v || REDUCED || saveData) return;
-    if (!v.src) {
-      v.muted = true;
-      openFilm(
-        v,
-        (TALL.matches && v.dataset.filmMobile) || v.dataset.film!,
-        v.dataset.film,
-        v.dataset.from,
-      );
-      v.addEventListener('timeupdate', () => v.currentTime > 0 && v.classList.add('is-playing'));
-    }
-    playFilm(v, () => i === live).catch(() => {});
+    films.forEach((f, k) => {
+      f.classList.toggle('is-on', k === i);
+      f.classList.toggle('is-under', k === was);
+    });
+    fetchFilm(i);
+    play(i);
+    // The one before plays on until it is covered, and the next one's film is
+    // fetched while this one plays.
+    window.setTimeout(() => {
+      if (was !== live) {
+        films[was]?.classList.remove('is-under');
+        filmOf(was)?.pause();
+      }
+      if (i === live) fetchFilm((i + 1) % films.length);
+    }, FADE_MS);
   };
+  if (button) {
+    const say = () => (button.textContent = held ? button.dataset.play! : button.dataset.pause!);
+    say();
+    button.addEventListener('click', () => {
+      held = !held;
+      say();
+      if (held) return filmOf(live)?.pause();
+      fetchFilm(live);
+      play(live);
+    });
+  }
   let lit = -1;
   let hop = 0;
   let idle = 0;
@@ -87,7 +129,8 @@ export function stageCover() {
     window.clearTimeout(idle);
     sticky.style.transform = sticky.style.clipPath = sticky.style.opacity = '';
     stage.style.zIndex = '';
-    films[live]?.querySelector('video')?.pause();
+    stage.inert = false;
+    films.forEach((f) => f.querySelector('video')?.pause());
     root.classList.remove('stage-covered');
     cover.classList.remove('is-opening');
     removeEventListener('keydown', keys, true);
@@ -174,13 +217,19 @@ export function stageCover() {
       e.preventDefault();
       open(i);
     });
+    let dwell = 0;
     row.addEventListener('pointerenter', (e) => {
       if (e.pointerType !== 'mouse' || opening) return;
       over = true;
-      light(i);
+      // A film is not brought by a pointer that is only passing.
+      if (FILM) dwell = window.setTimeout(() => over && !opening && light(i), DWELL_MS);
+      else light(i);
       rest();
     });
-    row.addEventListener('pointerleave', () => (over = false));
+    row.addEventListener('pointerleave', () => {
+      over = false;
+      window.clearTimeout(dwell);
+    });
     row.addEventListener('focus', () => !opening && light(i));
   });
   // Scrolling on, a swipe up or a key that means "on": the first name opens.
@@ -219,19 +268,26 @@ export function stageCover() {
   addEventListener('pointermove', () => !opening && rest(), { passive: true });
 
   const turns = (ms: number) =>
-    (hop = window.setInterval(() => !over && !busy() && light((lit + 1) % rows.length), ms));
+    (hop = window.setInterval(
+      () => !over && !busy() && !(FILM && held) && light((lit + 1) % rows.length),
+      ms,
+    ));
   if (FILM) {
+    const seen = () => root.classList.add('cover-seen');
     light(0);
-    if (!REDUCED) {
+    if (REDUCED) seen();
+    else {
       const first = films[0]?.querySelector('img');
-      skip = coverOpening(
-        cover,
-        () => !first || (first.complete && first.naturalWidth > 0),
-        () => {
+      const words = [...cover.querySelectorAll('.cover-head, .stage-cover-list')];
+      skip = coverOpening(cover, {
+        ready: () => !first || (first.complete && first.naturalWidth > 0),
+        clear: () => Math.min(innerHeight, ...words.map((w) => w.getBoundingClientRect().top)),
+        words: seen,
+        done: () => {
           skip = null;
           turns(FILM_MS);
         },
-      );
+      });
       cover.addEventListener('pointerdown', () => skip?.(), { once: true });
     }
   } else if (!REDUCED) {

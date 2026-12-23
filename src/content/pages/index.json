@@ -2,6 +2,11 @@
   "_template": "home",
   "stageHint": "Hold the picture to see what's next.",
   "stage": {
+    "film": {
+      "headline": "Creativity belongs closer to the centre.",
+      "pause": "Pause film",
+      "play": "Play film"
+    },
     "line": "Everything here exists for one reason: creative expertise deserves a bigger job.",
     "kinds": {
       "oddfest": "Helsinki’s creative week",

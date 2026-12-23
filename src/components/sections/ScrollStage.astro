@@ -48,7 +48,7 @@ const placeScript = `(function(){try{var c=location.hash&&document.getElementByI
 // bare address from outside the site, or being loaded again; coming back from
 // one of the site's own pages is not one (2026-12-23, Aki: the way home from a
 // page must lead to the stage, not to the start).
-const introScript = `(function(){try{var r=document.documentElement;if(location.hash)return;if(${cover ? 1 : 0}&&document.readyState==='loading'){var n=(performance.getEntriesByType('navigation')[0]||{}).type;if(n==='reload'||(n!=='back_forward'&&document.referrer.indexOf(location.origin+'/')!==0)){r.classList.add('stage-covered');if(/[?&]hero=film\\b/.test(location.search))r.classList.add('cover-film');return}}if(sessionStorage.getItem('odd-stage-seen')||matchMedia('(prefers-reduced-motion: reduce)').matches||!window.WebGL2RenderingContext)return;r.classList.add('stage-intro')}catch(e){}})();`;
+const introScript = `(function(){try{var r=document.documentElement;if(location.hash)return;if(${cover ? 1 : 0}&&document.readyState==='loading'){var n=(performance.getEntriesByType('navigation')[0]||{}).type;if(n==='reload'||(n!=='back_forward'&&document.referrer.indexOf(location.origin+'/')!==0)){r.classList.add('stage-covered');if(!/[?&]hero=logos\\b/.test(location.search))r.classList.add('cover-film');return}}if(sessionStorage.getItem('odd-stage-seen')||matchMedia('(prefers-reduced-motion: reduce)').matches||!window.WebGL2RenderingContext)return;r.classList.add('stage-intro')}catch(e){}})();`;
 // Photographs that take turns on a panel without a film (stage-gl.ts).
 const sized = async (images: StagePanel['reel'], width: number) =>
   images

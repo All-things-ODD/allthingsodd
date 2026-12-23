@@ -1,9 +1,10 @@
 /**
- * The film cover's opening (StageCover.astro, /?hero=film): three shapes at
- * the edges of a dark screen come together, are the ODD mark, and the mark
- * opens onto the film. Aki's homepage hero prototype of December 2026 (the
- * team's open loop T001), drawn on one canvas over the film and under the
- * words. Any key, press or scroll goes straight to the film.
+ * The film cover's opening (StageCover.astro): three shapes at the edges of a
+ * dark screen come together, are the ODD mark, and the mark opens onto the
+ * film. Aki's homepage hero prototype of December 2026 (the team's open loop
+ * T001), drawn on one canvas over the film and under the words. The mark
+ * comes together in the room above the words, wherever they stand. Any key,
+ * press or scroll goes straight to the film.
  */
 import { MARK_H as H, MARK_PATH, MARK_W as W } from './stage-mark';
 
@@ -24,11 +25,23 @@ const inOut = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 
 const out = (k: number) => 1 - (1 - k) ** 3;
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 
-/** Runs the opening over `host`; `ready` says the picture under it is there. Returns the way to cut it short. */
-export function coverOpening(host: HTMLElement, ready: () => boolean, done: () => void) {
+interface Opening {
+  /** The picture under the canvas is there. */
+  ready: () => boolean;
+  /** How far down the screen is free: where the words begin. */
+  clear: () => number;
+  /** The film is in sight: the rest of the words may come. */
+  words: () => void;
+  done: () => void;
+}
+const BAR = 64; // the corner's mark and Menu
+
+/** Runs the opening over `host`. Returns the way to cut it short. */
+export function coverOpening(host: HTMLElement, { ready, clear, words, done }: Opening) {
   const canvas = document.createElement('canvas');
   const g = canvas.getContext('2d');
   if (!g) {
+    words();
     done();
     return () => {};
   }
@@ -46,6 +59,7 @@ export function coverOpening(host: HTMLElement, ready: () => boolean, done: () =
   let s = 1;
   let ox = 0;
   let oy = 0;
+  let low = Infinity; // on a narrow screen the words are as wide as it is: the shapes keep above them
   const size = () => {
     const d = Math.min(devicePixelRatio || 1, 2);
     vw = host.clientWidth;
@@ -53,9 +67,12 @@ export function coverOpening(host: HTMLElement, ready: () => boolean, done: () =
     canvas.width = vw * d;
     canvas.height = vh * d;
     g.setTransform(d, 0, 0, d, 0, 0);
-    s = Math.min(vw * (vw < 821 ? 0.7 : 0.4), 620) / W;
+    // In the room between the bar and the words, and no taller than it.
+    const floor = Math.max(BAR + 72, clear());
+    s = Math.min(vw * (vw < 821 ? 0.7 : 0.4), 620, ((floor - BAR - 32) / H) * W) / W;
     ox = (vw - W * s) / 2;
-    oy = vh * (vw < 821 ? 0.22 : 0.33) - R * s;
+    oy = Math.min(vh * (vw < 821 ? 0.22 : 0.33), (BAR + floor) / 2) - R * s;
+    low = vw < 821 ? floor - R * s * 0.62 - 10 : Infinity;
   };
 
   const lobe = (p: (typeof LOBES)[number], cx: number, cy: number, k: number, z: number) => {
@@ -112,8 +129,12 @@ export function coverOpening(host: HTMLElement, ready: () => boolean, done: () =
         const pop = out(span(t, 0.1 + n * 0.12, 0.9 + n * 0.12));
         const x = mix(from[n][0] * vw, ox + p.c * s, k);
         const y =
-          mix(from[n][1] * vh + Math.sin(t * 1.7 + n * 2) * 5 * (1 - k), oy + R * s, k) -
-          Math.sin(k * Math.PI) * (n - 1) * vh * 0.05;
+          mix(
+            Math.min(low, from[n][1] * vh) + Math.sin(t * 1.7 + n * 2) * 5 * (1 - k),
+            oy + R * s,
+            k,
+          ) -
+          Math.sin(k * Math.PI) * (n - 1) * Math.min(vh, low) * 0.05;
         lobe(p, x, y, k, s * mix(0.62, 1, k) * pop);
       });
       // The bridges: the real mark, let through in a growing slot at each join.
@@ -162,7 +183,7 @@ export function coverOpening(host: HTMLElement, ready: () => boolean, done: () =
     over = true;
     canvas.remove();
     removeEventListener('resize', size);
-    host.classList.remove('is-arriving');
+    words();
     done();
   };
   let t = 0;
@@ -171,7 +192,9 @@ export function coverOpening(host: HTMLElement, ready: () => boolean, done: () =
   let started = false;
   const step = (now: number) => {
     if (over) return;
-    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+    // The clock is the wall's down to ten frames a second: a slow screen gets
+    // a rougher opening, not a longer one.
+    const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
     last = now;
     // The mark waits for the picture, never the other way round.
     if (t >= T.look - 0.1 && !started) {
@@ -183,12 +206,11 @@ export function coverOpening(host: HTMLElement, ready: () => boolean, done: () =
       }
     }
     t += dt * PACE;
-    if (t > T.open + 0.55) host.classList.remove('is-arriving');
+    if (t > T.open + 0.55) words();
     if (t >= T.end) return finish();
     draw(t);
     requestAnimationFrame(step);
   };
-  host.classList.add('is-arriving');
   size();
   addEventListener('resize', size);
   draw(0);
