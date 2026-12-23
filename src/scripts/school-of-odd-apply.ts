@@ -2206,11 +2206,24 @@ function boot(root: HTMLElement, copy: Copy): void {
       xhr.setRequestHeader('Authorization', `Bearer ${server.token}`);
       xhr.setRequestHeader('Content-Type', blob.type.split(';')[0] || 'video/webm');
       xhr.timeout = 10 * 60_000;
+      // A connection that stops moving is a failure the applicant can retry,
+      // not ten minutes of a number standing still.
+      let stall = 0;
+      const moving = (): void => {
+        window.clearTimeout(stall);
+        stall = window.setTimeout(() => xhr.abort(), 25_000);
+      };
+      const done = (status: number): void => {
+        window.clearTimeout(stall);
+        resolve(status);
+      };
       xhr.upload.onprogress = (e) => {
+        moving();
         if (e.lengthComputable) recSay('uploading', { percent: Math.round((e.loaded / e.total) * 100) });
       };
-      xhr.onload = () => resolve(xhr.status);
-      xhr.onerror = xhr.ontimeout = xhr.onabort = () => resolve(0);
+      xhr.onload = () => done(xhr.status);
+      xhr.onerror = xhr.ontimeout = xhr.onabort = () => done(0);
+      moving();
       xhr.send(blob);
     });
   }
