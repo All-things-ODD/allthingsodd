@@ -2,7 +2,7 @@
   "_template": "oddagency",
   "_slug": "oddagency",
   "seo": {
-    "title": "ODDagency — Creative Strategy & Production | All Things ODD",
+    "title": "ODDagency: Creative Strategy & Production | All Things ODD",
     "description": "ODDagency works with organisations on concept development, cultural context, creative production and project-specific teams built for the work.",
     "ogImage": "/og/oddagency.jpg"
   },
@@ -25,12 +25,12 @@
       {
         "number": "02",
         "title": "Concept and delivery need to stay connected.",
-        "body": "You want the people framing the work to stay involved through delivery. The people shaping the concept stay involved through production."
+        "body": "The people who shape the concept stay on through production."
       },
       {
         "number": "03",
         "title": "Culture shapes the problem, not just the look.",
-        "body": "The work depends on how people interpret, participate in or care about something — not only on how it is executed."
+        "body": "The work depends on how people interpret, participate in or care about something, as much as on how it is executed."
       },
       {
         "number": "04",
@@ -48,7 +48,7 @@
     {
       "number": "02",
       "title": "Culture & context",
-      "body": "Understanding the people, communities and cultural context around the work — what is changing, what people care about and what would feel credible to the people the work is for."
+      "body": "Understanding the people, communities and cultural context around the work: what is changing, what people care about and what would feel credible to the people the work is for."
     },
     {
       "number": "03",
@@ -63,7 +63,7 @@
     {
       "number": "05",
       "title": "Evaluation & learning",
-      "body": "When relevant, defining what the project is trying to change, documenting what worked and what didn’t, and deciding what should carry into the next phase."
+      "body": "When relevant, defining what the project is trying to change, documenting what worked and what didn’t and deciding what should carry into the next phase."
     }
   ],
   "howItWorks": [
@@ -104,7 +104,7 @@
   "closingCta": {
     "eyebrow": "",
     "title": "Have a project still taking shape?",
-    "body": "Send us the brief, the problem, or the unfinished version.",
+    "body": "Send us the brief, the problem or the unfinished version.",
     "linkLabel": "Start a conversation →",
     "href": "/work-with-odd/?interest=oddagency#enquiry-form"
   },

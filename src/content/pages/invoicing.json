@@ -1,13 +1,13 @@
 {
   "_template": "legal",
   "seo": {
-    "title": "Invoicing — New Nordic Way rf",
+    "title": "Invoicing | New Nordic Way rf",
     "description": "E-invoice address, operator and Business ID for New Nordic Way rf, the non-profit behind ODD, plus where to send PDF and paper invoices."
   },
   "eyebrow": "New Nordic Way rf · Verkkolaskutus",
   "title": "How to invoice us",
   "lastUpdated": "24 October 2026",
-  "intro": "E-invoice first, PDF by email if you cannot, and paper only as a last resort. The details most invoicing systems ask for are on this page, with the Finnish term beside each one so you can copy it straight in.",
+  "intro": "E-invoice first. PDF by email if you cannot. Paper only as a last resort. The details most invoicing systems ask for are on this page, with the Finnish term beside each one so you can copy it straight in.",
   "sections": [
     {
       "title": "E-invoice",

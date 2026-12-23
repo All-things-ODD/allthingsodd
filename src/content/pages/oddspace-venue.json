@@ -2,7 +2,7 @@
   "_template": "oddspace-venue",
   "_slug": "oddspace",
   "seo": {
-    "title": "Host an event at ODDspace — gallery and auditorium in Vallila",
+    "title": "Host an event at ODDspace: gallery and auditorium in Vallila",
     "description": "ODDspace as a venue: a gallery, event and workshop space, auditorium and studio in Vallila, Helsinki. For exhibitions, launches, workshops, talks, screenings, shoots and performances.",
     "ogImage": "/og/oddspace.jpg"
   },
@@ -33,7 +33,7 @@
     },
     {
       "image": "../../assets/oddspace/podcast-studio.jpg",
-      "alt": "The audio and podcast studio at ODDspace, with recording equipment and a blue curtain backdrop"
+      "alt": "ODDstudio, the creative music studio at ODDspace, with recording equipment and a blue curtain backdrop"
     },
     {
       "image": "../../assets/oddspace/entrance-signage.jpg",
@@ -52,11 +52,11 @@
       "alt": "The Event & workshop space: desks and lounge chairs by tall windows over the Konepaja chimney"
     }
   ],
-  "intro": "You do not need to be a member to book. Tell us the date and what you're planning, and we'll tell you whether the space works for it.",
+  "intro": "You do not need to be a member to book. Tell us the date and what you're planning. We'll tell you whether the space works for it.",
   "whatItIs": {
     "eyebrow": "What it's good for",
-    "headline": "A gallery, an event & workshop space and an auditorium.",
-    "body": "ODDspace is a working creative space in Vallila with several bookable event spaces: the Gallery, Aula, Event & workshop space and Auditorium. Exhibitions, launches, workshops, talks, screenings, shoots, gatherings and performances have all happened here. It is more raw and flexible than a conventional conference venue."
+    "headline": "Four rooms you can book.",
+    "body": "ODDspace is a working creative space in Vallila with several bookable event spaces: the Gallery, the Aula (the room guests arrive into, 30 people), the Event & workshop space and the Auditorium. Exhibitions, launches, workshops, talks, screenings, shoots, gatherings and performances have all happened here. It is more raw and flexible than a conventional conference venue."
   },
   "eventTypes": [
     "Exhibitions and openings",
@@ -74,7 +74,7 @@
   "spaces": [
     {
       "name": "Gallery",
-      "body": "The big room at street level — a raised, curved floor where most evening events take place. Openings, receptions, launches, concerts, club nights and performances. Its walls are usually hung with work, so tell us early if you need them clear.",
+      "body": "The big room at street level: a raised, curved floor where most evening events take place. Openings, receptions, launches, concerts, club nights and performances. Its walls are usually hung with work, so tell us early if you need them clear.",
       "bullets": [
         "Up to 150 people, 320 m²",
         "Exhibitions, launches and receptions",
@@ -85,7 +85,7 @@
     },
     {
       "name": "Event & workshop space",
-      "body": "One floor up, and closer to a living room than a venue: sofas, big black speakers and daylight from the windows. It works especially well for day-long programmes, workshops and smaller gatherings.",
+      "body": "One floor up and closer to a living room than a venue: sofas, big black speakers and daylight from the windows. It works especially well for day-long programmes, workshops and smaller gatherings.",
       "bullets": [
         "Up to 150 people, on the 2nd floor",
         "Seminars, workshops and away-days",
@@ -106,11 +106,11 @@
     },
     {
       "name": "ODDstudio",
-      "body": "The creative music studio, run with TUNEMENT. Booked separately from the event rooms — useful alongside an event for recording, podcasts or live sessions.",
+      "body": "The creative music studio, run with TUNEMENT. Booked separately from the event rooms. Useful alongside an event for recording, podcasts or live sessions.",
       "bullets": [
         "Recording, co-writing and production",
         "Genelec monitoring and a mic locker",
-        "From €20 / hour for members, from €30 / hour without",
+        "€30 / hour, VAT included (€20 for members)",
         "Booked on its own page"
       ],
       "image": "../../assets/oddspace/podcast-studio.jpg",
@@ -126,26 +126,26 @@
   "memberRates": [
     {
       "name": "ODDstudio, per hour",
-      "price": "from €30",
-      "note": "The studio is booked separately from the event rooms. Full rates are on the ODDstudio page."
+      "price": "€30",
+      "note": "VAT included (€20 for members). The studio is booked separately from the event rooms. Full rates are on the ODDstudio page."
     }
   ],
-  "ratesNote": "All prices are + VAT 25.5%, with setup and teardown included within your booked hours. Cleaning, catering, bar licensing and rigging are either arranged by you or quoted separately.",
+  "ratesNote": "Event room prices are + VAT 25.5%. Setup and teardown are included within your booked hours. Cleaning, catering, bar licensing and rigging are either arranged by you or quoted separately.",
   "whatWeCanDo": {
     "eyebrow": "Beyond the room",
     "headline": "Need more than a venue?",
-    "body": "The team behind ODDspace also develops and produces events, programmes and creative projects. If you need help with the concept, programme, production or bringing the right people together, tell us in your enquiry. We can help with those too — or simply give you the room and let you run with it."
+    "body": "The team behind ODDspace also develops and produces events, programmes and creative projects. If you need help with the concept, programme, production or bringing the right people together, tell us in your enquiry. We can help with those too. Or we simply give you the room and let you run with it."
   },
   "howItWorks": [
     {
       "number": "01",
       "title": "Tell us the date and the idea",
-      "body": "What you're planning, the date or dates, roughly how many people, and what you need the room to do."
+      "body": "What you're planning, the date or dates, roughly how many people and what you need the room to do."
     },
     {
       "number": "02",
       "title": "We reply with availability and a price",
-      "body": "Whether the date is free, which room fits, what the space can and cannot do for that plan, and what it costs."
+      "body": "Whether the date is free, which room fits, what the space can and cannot do for that plan and what it costs."
     },
     {
       "number": "03",
@@ -165,8 +165,8 @@
     "items": [
       "Exact capacities and layouts for your format",
       "Room dimensions and what fits in them",
-      "AV, sound and lighting — what's in the building and what we bring in",
-      "Accessibility — we confirm the current route, lifts and toilets for your event",
+      "AV, sound and lighting: what's in the building and what we bring in",
+      "Accessibility: we confirm the current route, lifts and toilets for your event",
       "Load-in, parking and getting gear through the door",
       "Catering, drinks and who can serve what",
       "How late the space can run",
@@ -175,20 +175,20 @@
   },
   "beforeYourEvent": {
     "eyebrow": "Before your event",
-    "headline": "Before your event: two things to read.",
-    "body": "Read the event info pack and code of conduct before the day."
+    "headline": "Two things to read",
+    "body": "The event info pack and the code of conduct. Read both before the day."
   },
   "resources": [
     {
       "title": "Event info pack",
       "type": "For organisers",
-      "description": "Load-in, the rooms, house sound and lights, the safety documents, and what we need from you before the doors open.",
+      "description": "Load-in, the rooms, house sound and lights, the safety documents and what we need from you before the doors open.",
       "href": "/oddspace/event-info-pack/"
     },
     {
       "title": "Code of conduct",
       "type": "House rules",
-      "description": "How we treat each other in the space, and who to tell if something goes wrong. It applies to your guests as well as to us.",
+      "description": "How we treat each other in the space and who to tell if something goes wrong. It applies to your guests as well as to us.",
       "href": "/oddspace/code-of-conduct/"
     }
   ],
@@ -203,19 +203,19 @@
   "faq": [
     {
       "question": "Do I need to be a member to book?",
-      "answer": "No. Renting the gallery or the auditorium doesn't require a membership. Plan your event with the form and we price it."
+      "answer": "No. Renting the Gallery or the Auditorium doesn't require a membership. Plan your event with the form and we price it."
     },
     {
       "question": "What does it cost?",
-      "answer": "Members pay €100 for a half day and €200 for a full day. A creative organisation or a promoter pays €300 for the room, or nothing upfront on a revenue share where the first €350 of net ticket sales covers it. Companies and other organisations pay €750 for a half day and €1,200 for a full day or evening. All + VAT 25.5%, a house technician is €200 where you need one, and the calculator above gives you a starting number for your own case. Final pricing may vary depending on the hours, setup and production needs of the event."
+      "answer": "Members pay €200 for a full day in the Gallery and €100 for a half day in the Auditorium. A creative organisation or a promoter pays €300 for the room or nothing upfront on a revenue share where the first €350 of net ticket sales covers it. Companies and other organisations pay €750 for a half day and €1,200 for a full day or evening. All + VAT 25.5%. A house technician is €200 where you need one. The calculator above gives you a starting number for your own case. Final pricing may vary depending on the hours, setup and production needs of the event."
     },
     {
       "question": "How many people fit?",
-      "answer": "Capacity depends on the room and layout. Tell us the date and type of event and we'll confirm the right number for your format."
+      "answer": "Gallery up to 150, Event & workshop space up to 150, Auditorium 50 seated, Aula 30. Combined use and your layout change the number, so we confirm it for your event."
     },
     {
       "question": "What AV and technical equipment is there?",
-      "answer": "Tell us your technical plan and we'll confirm what is available in the building, what we can bring in and what you need to bring yourself."
+      "answer": "Every booking has a PA and one microphone, house lighting and Wi-Fi. The Auditorium also has a large screen. Tell us your technical plan and we'll confirm what else we can bring in and what you need to bring yourself."
     },
     {
       "question": "Is the space accessible?",
@@ -223,7 +223,7 @@
     },
     {
       "question": "Can I bring my own caterer, DJ or production team?",
-      "answer": "Usually yes — tell us who and what in the enquiry so we can check it against the building's own rules and confirm it with you before you book anyone."
+      "answer": "Usually yes. Tell us who and what in the enquiry so we can check it against the building's own rules and confirm it with you before you book anyone."
     },
     {
       "question": "Can ODD help produce the event, not just rent the room?",
@@ -231,7 +231,7 @@
     },
     {
       "question": "Can we record the event?",
-      "answer": "ODDstudio is in the same building and is booked separately — from €20 / hour for members and from €30 / hour without. Say so in your enquiry and we'll line the two bookings up."
+      "answer": "Yes. Bring your own camera or livestream gear: it is not included. For a studio session alongside, ODDstudio is in the same building and booked separately at €30 / hour, VAT included (€20 for members). Say so in your enquiry and we'll line the two bookings up."
     },
     {
       "question": "Where is it?",
@@ -239,7 +239,7 @@
     },
     {
       "question": "How far ahead should I ask?",
-      "answer": "As early as you can — the space is in daily use and popular dates go first. If your date is soon, ask anyway; sometimes it works."
+      "answer": "As early as you can: the space is in daily use and popular dates go first. If your date is soon, ask anyway; sometimes it works."
     }
   ],
   "finalCta": {
@@ -302,7 +302,7 @@
             "label": "Revenue share",
             "price": 0,
             "priceLabel": "€0 upfront",
-            "note": "Nothing upfront. The first €350 of net ticket sales covers the room, and most of what comes after that is yours — we agree the split when we agree the night."
+            "note": "Nothing upfront. The first €350 of net ticket sales covers the room. Most of what comes after that is yours: we agree the split when we agree the night."
           }
         ],
         "addOns": [
@@ -334,7 +334,7 @@
         "addOns": []
       }
     ],
-    "note": "Every number here is a starting point, not a till receipt. We talk each event through — the room, the hours, the help you want — and price that. If your event is for a cause and the budget is not there, say so; we would rather hear it early.",
+    "note": "Every number here is a starting point, not a till receipt. We talk each event through (the room, the hours, the help you want) and price that. If your event is for a cause and the budget is not there, say so; we would rather hear it early.",
     "cta": {
       "label": "Plan your event",
       "href": "#booking-form"

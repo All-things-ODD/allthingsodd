@@ -7,10 +7,10 @@
   },
   "eyebrow": "About ODD",
   "title": "Creativity belongs closer to the centre.",
-  "intro": "ODD grew from a simple idea: Finland has extraordinary creative talent, and more can happen when the people, places and resources around it connect.",
+  "intro": "ODD grew from a simple idea: Finland has extraordinary creative talent and more can happen when the people, places and resources around it connect.",
   "argument": [
     "Finland already has strong artists, organisations, institutions, funding and creative communities. The harder part is connecting them: projects, spaces, networks and partnerships often remain separate, making it harder for relationships, knowledge and opportunities to carry forward.",
-    "There is also more potential in bringing creative and cultural expertise into closer contact with business, institutions and public life. Creative practice carries real expertise in attention, taste, meaning and experimentation — and in turning ideas into things people can experience. These capabilities matter far beyond the cultural sector.",
+    "There is also more potential in bringing creative and cultural expertise into closer contact with business, institutions and public life. Creative practice carries real expertise in attention, taste, meaning and experimentation. It also knows how to turn ideas into things people can experience. These capabilities matter far beyond the cultural sector.",
     "ODD builds places, events and projects where those connections can happen more naturally. We do not claim to represent every creative field; we make it easier for different people and practices to meet, work together and keep going."
   ],
   "story": {
@@ -35,12 +35,12 @@
       {
         "year": "2026",
         "title": "More than one event",
-        "body": "Creative Week expands across Helsinki. ODDference develops into a conference where creative expertise meets business and society. ODDspace gives ODD a year-round home."
+        "body": "A Creative Week grows around ODDfest across Helsinki. ODDference develops into a conference where creative expertise meets business and society. ODDspace gives ODD a year-round home."
       },
       {
         "year": "2027",
         "title": "ODDfest becomes Helsinki’s creative week",
-        "body": "ODDfest becomes Helsinki’s creative week, taking place 19–25 April. ODDference returns in 2028, while ODDspace keeps ODD active year-round. Together, they create different ways to take part in ODD throughout the year."
+        "body": "ODDfest runs 19–25 April as a full week. ODDference returns in 2028. ODDspace keeps ODD active all year."
       }
     ],
     "legalNote": "ODD is operated by New Nordic Way rf, a Finnish non-profit association based in Helsinki."
@@ -48,7 +48,7 @@
   "howWeMakeItHappen": {
     "eyebrow": "What we build",
     "title": "Different needs call for different ways to take part.",
-    "intro": "One annual event cannot do everything. A workspace serves a different purpose from a city-wide week, and a good conversation does not become collaboration by itself. That is why ODD takes several different forms.",
+    "intro": "One annual event cannot do everything. A workspace serves a different purpose from a city-wide week. A good conversation does not become collaboration by itself. That is why ODD takes several different forms.",
     "pillars": [
       {
         "number": "01",
@@ -63,7 +63,7 @@
       {
         "number": "03",
         "title": "Projects and partnerships keep collaboration going",
-        "body": "Projects and partnerships give us a way to keep working together beyond ODDfest, ODDference and ODDspace — when there is a clear reason to build something together."
+        "body": "Projects and partnerships give us a way to keep working together beyond ODDfest, ODDference and ODDspace, when there is a clear reason to build something together."
       }
     ],
     "principlesEyebrow": "Ways of working",
@@ -72,7 +72,7 @@
       {
         "number": "01",
         "title": "Make room for other people's work",
-        "body": "ODD should make room for people to bring their own ideas, practice and expertise — not make itself the centre of everything."
+        "body": "ODD should make room for people to bring their own ideas, practice and expertise. It should not make itself the centre of everything."
       },
       {
         "number": "02",
@@ -87,12 +87,12 @@
       {
         "number": "04",
         "title": "People are not the product",
-        "body": "Creatives are not a talent inventory for companies, and companies are not simply funding sources. Both have their own reasons to be there."
+        "body": "Creatives are not a talent inventory for companies. Companies are not simply funding sources. Both have their own reasons to be there."
       },
       {
         "number": "05",
         "title": "Good intentions need good economics",
-        "body": "If something is meant to last, the economics need to work for the people actually making it — not just for the idea behind it."
+        "body": "If something is meant to last, the economics have to work for the people making it."
       }
     ]
   },
@@ -136,7 +136,7 @@
   "gallery": {
     "eyebrow": "In pictures",
     "title": "Stages, tables and rooms full of people.",
-    "note": "From ODDfest 2025 and 2026, events hosted across Helsinki, and ODDspace.",
+    "note": "From ODDfest 2025 and 2026, events hosted across Helsinki and ODDspace.",
     "photos": [
       {
         "image": "../../assets/about/oddfest-2026-tavastia-band.jpg",

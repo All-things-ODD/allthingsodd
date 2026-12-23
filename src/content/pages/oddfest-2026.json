@@ -1,7 +1,7 @@
 {
   "_template": "oddfest2026",
   "seo": {
-    "title": "ODDfest 2026 — Thank you",
+    "title": "ODDfest 2026: Thank you",
     "description": "Thank you to everyone who made ODDfest and Creative Week 2026 happen in Helsinki: the team, artists, volunteers, partners and collaborators, with full credits and photographs.",
     "ogImage": "/og/oddfest-2026.jpg"
   },
@@ -85,7 +85,7 @@
     }
   ],
   "letter": {
-    "premise": "To everyone who showed up, stayed late and poured themselves into something we had never made before —",
+    "premise": "To everyone who showed up, stayed late and poured themselves into something we had never made before,",
     "point": "thank you."
   },
   "quote": {
@@ -95,9 +95,9 @@
   },
   "reflection": {
     "eyebrow": "What happened in 2026",
-    "countLabel": "people, artists, collectives and organisations made ODDfest 2026. Together.",
-    "body": "Creative Week ran June 8–14. Partner events across Helsinki brought in more than 1,000 people. ODDference ran for two days — more than 50 speakers and more than 30 sessions. ODDfest opened on the Friday and ran through Saturday — more than 150 acts across central Helsinki, from Vanha Ylioppilastalo to Tavastia, plus its own programme of talks.\n\nNone of it was ODD's alone. Curators from dance, film, music, games and research shaped the programme. Artists brought their own work, crews and crowds. Volunteers kept things calm when the week got chaotic. Partners, venues and foundations joined before anyone knew exactly how it would turn out.\n\nThe theme was Bravery. Turned out it wasn't just a theme.",
-    "closing": "Every one of them is named below. That's the point."
+    "countLabel": "people, artists, collectives and organisations made ODDfest 2026.",
+    "body": "Creative Week ran 8–14 June. Partner events across Helsinki brought in more than 1,000 people. ODDference ran for two days, with more than 50 speakers and more than 30 sessions. ODDfest opened on the Friday and ran through Saturday: more than 150 acts across central Helsinki, from Vanha Ylioppilastalo to Tavastia, plus its own programme of talks.\n\nNone of it was ODD's alone. Curators from dance, film, music, games and research shaped the programme. Artists brought their own work, crews and crowds. Volunteers kept things calm when the week got chaotic. Partners, venues and foundations joined before anyone knew exactly how it would turn out.\n\nThe theme was Bravery. It took some.",
+    "closing": "Every one of them is named below."
   },
   "photoBreak": {
     "image": "../../assets/oddfest-2026/2026/crowd-and-stage-wide.jpg",
@@ -106,7 +106,7 @@
   "credits": {
     "eyebrow": "Credits",
     "title": "The people who made it happen.",
-    "lede": "These are the people who made it real.",
+    "lede": "Everyone below did part of the work.",
     "lists": [
       {
         "title": "Core team",
@@ -684,7 +684,7 @@
       },
       {
         "title": "Volunteers",
-        "intro": "You were the heartbeat of the festival. Every smile, every direction given, every moment of calm in the middle of chaos — that was you.",
+        "intro": "You ran tickets, stages, speakers and media. You gave directions all week. When things got chaotic, you stayed calm.",
         "items": [
           {
             "name": "Aada Luotola"
@@ -1394,11 +1394,11 @@
         ]
       }
     ],
-    "note": "So many ODD souls joined us that a name may have slipped through. If yours is missing, we are sorry — write to ronny@oddfest.co and we will put it right."
+    "note": "So many ODD souls joined us that a name may have slipped through. If yours is missing, we are sorry. Write to ronny@oddfest.co and we will put it right."
   },
   "gallery": {
     "eyebrow": "Photographs",
-    "title": "A festival lives in its photographs.",
+    "title": "What it looked like.",
     "note": "Every photograph here is by one of the photographers named in the credits above.",
     "photos": [
       {
@@ -1471,10 +1471,10 @@
   "afterparty": {
     "show": false,
     "eyebrow": "ODD is back",
-    "premise": "We never threw the afterparty. ODDfest ended on 13 June, everyone went home, and then summer came — no last drink, no proper thank you, nothing. It has been bothering us since.",
+    "premise": "We never threw the afterparty. ODDfest ended on 13 June, everyone went home and then summer came. No last drink, no proper thank you, nothing. It has been bothering us since.",
     "point": "So we're doing it in September instead.",
-    "body": "Artists, partners, friends, your parents, whoever turns up. Music and open decks, art installations, and a great bunch of odd people. If you were not at ODDfest, come anyway.",
-    "practical": "We are a small non-profit with no budget, but we do have a wine cabinet. Bring your own wine, or beer, or whatever you drink. The non-alcoholic beer is on the house, thanks to Mikkeller.",
+    "body": "Artists, partners, friends, your parents, whoever turns up. Music and open decks, art installations and a great bunch of odd people. If you were not at ODDfest, come anyway.",
+    "practical": "We are a small non-profit with no budget, but we do have a wine cabinet. Bring your own wine or beer or whatever you drink. The non-alcoholic beer is on the house, thanks to Mikkeller.",
     "contribute": "Got a programme idea? Email upi@oddfest.co by Thursday 24 September.",
     "access": "Four steps at the entrance, so the space is not wheelchair accessible. Tell us in advance and we will work something out.",
     "inviteTitle": "You're invited.",

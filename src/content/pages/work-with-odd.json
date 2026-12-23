@@ -1,13 +1,13 @@
 {
   "_template": "work-with-odd",
   "seo": {
-    "title": "Work with ODD — Creative Partnerships & Production | All Things ODD",
+    "title": "Work with ODD: Creative Partnerships & Production | All Things ODD",
     "description": "Bring ODD a question, brief, event or partnership idea. We work across creative practice, cultural context, strategy and production to find the right form for the work.",
     "ogImage": "/og/work-with-odd.jpg"
   },
   "eyebrow": "For organisations",
   "title": "Start with the question, not the format.",
-  "intro": "Bring us a brief, event or partnership idea — even if the format is still open. ODD is most useful when the work needs cultural understanding, strategy and production in the same project.",
+  "intro": "Bring us a brief, event or partnership idea, even if the format is still open.",
   "heroImages": [
     "../../assets/work-with-odd/bajamyart-gold-booth.jpg",
     "../../assets/work-with-odd/oddlygood-booth.jpg",
@@ -42,8 +42,8 @@
   },
   "whatWeDo": {
     "eyebrow": "Why ODD",
-    "headline": "We combine creative practice, cultural understanding and production.",
-    "body": "ODD runs its own events and its own space, works with artists and cultural organisations, and delivers work with companies and institutions. We build each team around the brief rather than working from a fixed roster."
+    "headline": "We run our own events and our own space, so we know what a brief looks like from the inside.",
+    "body": "ODD runs its own events and its own space, works with artists and cultural organisations and delivers work with companies and institutions. We build each team around the brief rather than working from a fixed roster."
   },
   "pathways": [
     {
@@ -68,7 +68,7 @@
       "number": "03",
       "meta": "A concrete brief, question or idea",
       "title": "ODDagency",
-      "body": "For briefs and questions that need cultural understanding, concept development and a team built for the work.",
+      "body": "For briefs and questions that need a concept and a team built for the work.",
       "goLabel": "Explore ODDagency →",
       "href": "/oddagency/",
       "image": "../../assets/programs/oddagency-pathway.jpg"
@@ -122,14 +122,14 @@
   "casesIntro": {
     "eyebrow": "Selected work",
     "headline": "What we’ve built with our partners",
-    "body": "Examples of what partners have made possible with ODD."
+    "body": "From portable toilets turned into artworks to a night of ambient music."
   },
   "cases": [
     {
       "category": "Public art",
       "title": "BajaMyArt",
       "partner": "Humak · Lassila & Tikanoja",
-      "summary": "At ODDfest 2025 the festival's portable toilets became artworks. Humak's cultural-production students produced it, Lassila & Tikanoja provided the units, and an open call brought in artists, a collective and a community workshop — including a gold-draped shrine people queued for.",
+      "summary": "At ODDfest 2025 the festival's portable toilets became artworks. Humak's cultural-production students produced it and Lassila & Tikanoja provided the units. An open call brought in artists, a collective and a community workshop, including a gold-draped shrine people queued for.",
       "image": "../../assets/cases/bajamyart-golden-blessing.jpg",
       "href": "https://www.flickr.com/photos/oddfest/albums/72177720328472563",
       "linkLabel": "See the photos →",
@@ -139,7 +139,7 @@
       "category": "Interactive outdoor campaign",
       "title": "Just Give a F*ck",
       "partner": "RFSU · Outshine · Adventure Club",
-      "summary": "Before ODDfest 2025, RFSU, Outshine, Adventure Club and ODD turned a digital outdoor screen in Kamppi into a game you played with your body. Passers-by waved their arms to win festival tickets and merch, and RFSU’s message got its own street corner: using a condom is caring.",
+      "summary": "Before ODDfest 2025, RFSU, Outshine, Adventure Club and ODD turned a digital outdoor screen in Kamppi into a game you played with your body. Passers-by waved their arms to win festival tickets and merch. RFSU’s message got its own street corner: using a condom is caring.",
       "image": "../../assets/cases/rfsu-just-give-a-fck-kamppi.jpg",
       "href": "https://outshine.fi/fi/ajankohtaista/caset/oddfest-x-rfsu",
       "linkLabel": "Read the case at Outshine →",
@@ -159,7 +159,7 @@
       "category": "Brand activation",
       "title": "Oddlygood at ODDfest",
       "partner": "Oddlygood",
-      "summary": "ODDfest has no standard brand booths, so Oddlygood didn’t bring one. Oddlygood handed out drinks in exchange for ideas on how to recycle better, and Skyproduction filmed the day.",
+      "summary": "ODDfest has no standard brand booths, so Oddlygood didn’t bring one. Oddlygood handed out drinks in exchange for ideas on how to recycle better and Skyproduction filmed the day.",
       "image": "../../assets/work-with-odd/oddlygood-booth.jpg",
       "href": "https://www.linkedin.com/posts/miika-raty_skyproduction-marketing-video-activity-7339196496292052995-kWUX",
       "linkLabel": "Watch the video →",
@@ -169,7 +169,7 @@
       "category": "Guest programme",
       "title": "ODD100",
       "partner": "KULTA ry · City of Helsinki",
-      "summary": "A hundred leading voices from Finnish culture in the same room: organisation leaders, decision-makers, journalists, artists and curators. KULTA ry, the central organisation for Finnish culture and arts associations, curated the guest list with us. The City of Helsinki sponsored the tickets in 2025, and ODD100 came back in 2026.",
+      "summary": "A hundred leading voices from Finnish culture in the same room: organisation leaders, decision-makers, journalists, artists and curators. KULTA ry, the central organisation for Finnish culture and arts associations, curated the guest list with us. The City of Helsinki sponsored the tickets in 2025. ODD100 came back in 2026.",
       "image": "../../assets/about/oddfest-2025-shared-table.jpg",
       "href": "https://issuu.com/oddfest/docs/oddfest_2025_impact_report?fr=xKAE9_zU1NQ",
       "linkLabel": "Read more in the impact report →",
@@ -189,7 +189,7 @@
       "category": "Night at ODDspace",
       "title": "Ambient Bird’s Nest, first edition",
       "partner": "Lintukoto · ODD",
-      "summary": "A night of ambient music in the ODDspace Gallery, 21.11.2026. Lintukoto with ODD and a flock of partners.",
+      "summary": "A night of ambient music in the ODDspace Gallery, 21 November 2026. Lintukoto with ODD and a flock of partners.",
       "image": "../../assets/cases/birds-nest-oddspace-gallery-overview.jpg",
       "href": "https://birdsnest.world/first-edition",
       "linkLabel": "See the first edition →",
@@ -240,7 +240,7 @@
   ],
   "logos": [],
   "network": {
-    "eyebrow": "Who we've worked with",
+    "eyebrow": "Network",
     "title": "Organisations we've worked with"
   },
   "contact": {
