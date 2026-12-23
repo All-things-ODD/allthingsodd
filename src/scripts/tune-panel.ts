@@ -24,7 +24,7 @@ const GROUPS: [RegExp, string][] = [
   [/^settle/, 'The cookie question'],
 ];
 const LABELS: Record<string, string> = {
-  'hero-pace': 'Pace of the opening, bigger is slower',
+  'hero-pace': 'Pace of the opening, bigger is faster',
   'hero-hold': 'The whole mark stands',
   'hero-still': 'Length with reduced motion',
   'hero-away': 'Steps aside when skipped',
