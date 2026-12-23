@@ -2940,7 +2940,7 @@ html:has(.soa) {
 /* Room under the page for as long as the keyboard is up, so the box being
    typed in can always be scrolled clear of it, even at the end of a step. */
 .soa.soa-kbd {
-  margin-bottom: var(--soa-kbd-h, 0px);
+  margin-bottom: 70svh;
 }
 
 /* The cookie banner sits at the bottom of the screen, where this form keeps
