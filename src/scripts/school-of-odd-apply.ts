@@ -1920,7 +1920,10 @@ function boot(root: HTMLElement, copy: Copy): void {
     if (creating) await creating;
     if (!state.server) {
       dialogSay(copy.dialog?.creating ?? '');
-      const slot = $('[data-soa-turnstile]') ?? root;
+      // The open dialog covers the page, so a bot check Cloudflare wants
+      // clicked has to be drawn inside it: behind it nobody could reach it,
+      // and the button sat on "Making your link…" (seen 2026-12-23).
+      const slot = dialog?.open ? dialog : ($('[data-soa-turnstile]') ?? root);
       const r = await call(
         'POST',
         '/drafts',
@@ -1928,7 +1931,10 @@ function boot(root: HTMLElement, copy: Copy): void {
         await turnstileHeaders(slot),
       );
       if (r.status !== 201 || !r.data?.id) {
-        dialogSay(copy.dialog?.failed ?? '');
+        // 403 is the bot check refusing, not the link failing.
+        dialogSay(
+          (r.status === 403 ? copy.dialog?.botCheck : undefined) ?? copy.dialog?.failed ?? '',
+        );
         return;
       }
       state.server = {
@@ -2275,4 +2281,10 @@ function boot(root: HTMLElement, copy: Copy): void {
     syncSoon(1500);
   }
   void resumeFromLink(resumeHash);
+  // A link opened in a tab that already has the form open changes only the
+  // hash: no page load, so the draft never arrived (found on an iPhone,
+  // 2026-12-23).
+  window.addEventListener('hashchange', () => {
+    if (location.hash.startsWith('#resume=')) void resumeFromLink(location.hash);
+  });
 }
