@@ -47,8 +47,8 @@ const TAU = Math.PI * 2;
 const HALF_TAN = Math.tan(MathUtils.degToRad(15));
 // The share of the hero's width the name takes: on one line, and stacked.
 const FILL_LINE = 0.46;
-const FILL_STACK = 0.5;
-// From one stacked word to the next, in scene units.
+const FILL_STACK = 0.62;
+// From one stacked row to the next, in scene units.
 const LEAD = 1.22;
 // The page's loader has lifted by now (ms since the page began).
 const ASSEMBLE_AT = 800;
@@ -387,16 +387,26 @@ export function mountMark(
     fullH = h;
     camera.aspect = fullW / fullH;
     const stack = camera.aspect < 0.9;
+    // Stacked, the name has two rows and never three: every word but the
+    // last on the first row, the ODD mark on its own below (Aki, 2026-12-23:
+    // the logo exists as one line or as these two rows, nothing else).
+    // The first row keeps its one-line spacing, moved to the middle.
+    const last = line.widths.length - 1;
+    const gap = last > 0 ? (line.width - line.widths.reduce((a, b) => a + b, 0)) / last : 0;
+    const topWidth = line.widths.slice(0, last).reduce((a, b) => a + b, 0) + gap * Math.max(0, last - 1);
+    const topCentre = -line.width / 2 + topWidth / 2;
+    const rows = last > 0 ? 2 : 1;
     for (const p of pieces) {
-      p.bx = stack ? p.wx : p.lx;
-      p.by = stack ? ((line.widths.length - 1) / 2 - p.word) * LEAD : 0;
+      const top = p.word < last;
+      p.bx = !stack ? p.lx : top ? p.lx - topCentre : p.wx;
+      p.by = !stack || rows === 1 ? 0 : (top ? 0.5 : -0.5) * LEAD;
     }
-    span = stack ? Math.max(...line.widths) : line.width;
+    span = stack ? Math.max(topWidth, line.widths[last] ?? 0) : line.width;
     // The solids swing as far past a stack of words as past one line: one
     // line's swing plus the height the stack adds, in the art's own units
     // (the art is drawn at span / line.width). Without the extra they sat
     // on the letters of a stacked name.
-    rise = line.width * (0.2 + (stack ? ((line.widths.length - 1) * LEAD) / span : 0));
+    rise = line.width * (0.2 + (stack ? ((rows - 1) * LEAD) / span : 0));
     dist = span / ((stack ? FILL_STACK : FILL_LINE) * 2 * HALF_TAN * camera.aspect);
     camera.position.set(0, 0, dist);
     radius = dist * 1.5;
