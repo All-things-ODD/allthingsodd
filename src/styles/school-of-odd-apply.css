@@ -2908,3 +2908,103 @@
 .soa-pick input {
   scroll-margin-block: calc(var(--bar-h, 3.5rem) + var(--space-6));
 }
+
+/* The cover's name is the two-row logo: the words small on top, and the ODD
+   mark below exactly as wide as they are (Aki, 2026-12-23). The words set the
+   width; the mark takes all of it and its height follows (3.15:1). */
+.soa .soa-cover .soa-cover-title {
+  display: inline-grid;
+  justify-items: stretch;
+  max-width: none;
+  font-size: clamp(2.5rem, 10.5vw, 6rem);
+  white-space: nowrap;
+}
+
+/* width 0 + min-width 100%: an svg without a width is 300px wide by default,
+   and on a phone that is wider than the words, so the mark set the width
+   instead of following it (seen live 2026-12-23, 390px: words 230, mark 300). */
+.soa-cover-logo {
+  display: block;
+  width: 0;
+  min-width: 100%;
+  height: auto;
+  aspect-ratio: 3.15;
+  margin: 0.16em 0 0;
+}
+
+/* A text box grows with what is written in it, so the line being typed stays
+   in view above a phone's keyboard (school-of-odd-apply.ts sets the height
+   where field-sizing is not supported). */
+.soa .soa-field textarea {
+  field-sizing: content;
+  max-height: none;
+}
+
+/* The page's smooth scrolling fights a phone's keyboard when it brings the box
+   being typed in into view, so the form scrolls at once. */
+html:has(.soa) {
+  scroll-behavior: auto;
+}
+
+/* While the keyboard is up the Back and Continue bar lies in the flow, where it
+   cannot sit on top of the box being typed in (.soa-kbd: school-of-odd-apply.ts). */
+.soa.soa-kbd .soa-nav {
+  position: static;
+}
+
+/* Room under the page for as long as the keyboard is up, so the box being
+   typed in can always be scrolled clear of it, even at the end of a step. */
+.soa.soa-kbd {
+  margin-bottom: 70svh;
+}
+
+/* The cookie banner sits at the bottom of the screen, where this form keeps
+   Back and Next. On a phone it is lifted clear of that bar; on a wide screen
+   it moves to the corner, off the form column. */
+@media (max-width: 63.99rem) {
+  /* Only on the steps that pin Back and Next to the bottom: on the cover,
+     the welcome and the last step the buttons sit in the page. */
+  html:has(.soa [data-soa-step]:not([hidden]):not([data-soa-step='cover']):not([data-soa-step='start']):not([data-soa-step='00']):not([data-soa-step='06'])) .consent-banner {
+    bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+}
+@media (min-width: 64rem) {
+  html:has(.soa) .consent-banner {
+    left: auto;
+    right: var(--space-4);
+    margin: 0;
+    max-width: 22rem;
+  }
+}
+
+/* A refusal at hand-in (an address that already has an application, answers
+   still missing, no connection) in the School of ODD red, set as a sentence
+   and large enough to be seen. */
+.soa-submit-status.is-error {
+  padding: var(--space-3) var(--space-4);
+  border-left: 4px solid var(--red);
+  font: var(--text-body);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--red);
+}
+
+/* The received step is centred as a whole: its heading and closing lines sit
+   under the stamp, not at the left margin. */
+.soa [data-soa-step='06'] :is(.soa-h, .soa-done-lines, .soa-thanks, .soa-contact) {
+  margin-inline: auto;
+  text-align: center;
+}
+
+/* A list card being edited shows its number alone when no label is set. */
+.soa-item-editing span:empty {
+  display: none;
+}
+
+/* The Why questions read as questions, not as headlines (Aki, 2026-12-23:
+   they were too large next to the rest of the form). */
+.soa .soa-step[data-soa-step='04'] .soa-field > .soa-label {
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  line-height: 1.2;
+}

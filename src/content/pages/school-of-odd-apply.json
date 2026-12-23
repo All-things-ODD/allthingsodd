@@ -66,7 +66,7 @@
     "upLabel": "Move up",
     "downLabel": "Move down",
     "pickLabel": "Most promising",
-    "editingLabel": "Editing",
+    "editingLabel": "",
     "noscript": {
       "title": "This application needs JavaScript.",
       "body": "It saves your answers as you go and that only works with JavaScript switched on. Switch it on and reload, or write to us at {contactEmail} and we'll find another way.",
@@ -283,7 +283,7 @@
       "why": "Write the message as if you were sending it yourself. Nothing is sent from here; you can copy and use it if you like."
     },
     "log": {
-      "legend": "The log"
+      "legend": "What you did"
     },
     "learn": {
       "legend": "Looking back"
@@ -322,7 +322,7 @@
     },
     "personal.email": {
       "label": "Email",
-      "hint": "You’ll hear from us at this address {hearBackBy}, whatever we decide.",
+      "hint": "We’ll review all applications and get in touch with you {hearBackBy}.",
       "placeholder": "you@example.com"
     },
     "personal.phone": {
@@ -696,7 +696,7 @@
     },
     "applyingAs": {
       "individual": "As an independent professional",
-      "team": "On behalf of a studio or team"
+      "team": "On behalf of a team"
     },
     "businessStatus": {
       "limited-company": "Limited company (Oy)",
@@ -788,7 +788,7 @@
       },
       {
         "term": "Your information",
-        "text": "We use your answers to choose Batch 1 and to shape the programme. The privacy notice has the detail, including how AI is involved."
+        "text": "We use your answers to choose Batch 1 and to shape the programme. The privacy notice has the detail."
       },
       {
         "term": "The programme",
@@ -844,7 +844,7 @@
   },
   "consent": {
     "privacyTitle": "How we use this",
-    "privacy": "We use what you've written to choose Batch 1 and to shape the programme. The School of ODD team reads it. Unfinished drafts are deleted 30 days after the deadline. The privacy notice has the rest. AI tools help us organise applications. People read every one and make every decision.",
+    "privacy": "We use what you've written to choose Batch 1 and to shape the programme. The School of ODD team reads it. Unfinished drafts are deleted 30 days after the deadline. The privacy notice has the rest.",
     "submitHint": "Once you hand it in, the application is final. You'll get a copy on screen to keep."
   },
   "dialog": {
@@ -911,10 +911,12 @@
     "counter": "{n} / {limit} words",
     "submit": {
       "sending": "Sending…",
+      "stillSending": "Still sending. This can take up to a minute, so keep this page open.",
       "network": "We couldn't reach the server. Your answers are safe on this device. Try again in a moment, or write to {contactEmail}.",
       "invalid": "A few answers still need attention. They're listed above.",
       "duplicate": "There's already an application with this email address. If that wasn't you, write to {contactEmail}.",
       "tooMany": "Too many tries from this connection. Wait a little, then try again.",
+      "botCheck": "We couldn't confirm you're a person. If a box has appeared just above, tick it, then hand it in again. Still stuck? Try another browser, or write to {contactEmail}. Your answers are safe on this device.",
       "previewNote": "This is a preview build. Nothing can be sent from here.",
       "previewStamp": "Preview: nothing was sent"
     },
@@ -950,6 +952,7 @@
       "creating": "Making your link…",
       "created": "Your link is ready. Keep it to yourself: anyone with it can open this draft.",
       "failed": "We couldn't make a link right now. Your answers are still saved on this device.",
+      "botCheck": "We couldn't confirm you're a person. If a box has appeared here, tick it, then press the button again. Your answers are still saved on this device.",
       "copied": "Link copied",
       "mailSubject": "My School of ODD application link",
       "mailBody": "Pick up my School of ODD application where I left off:\n\n{link}\n\nAnyone with this link can open the draft, so keep it to yourself."

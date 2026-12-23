@@ -2,7 +2,7 @@
   "_template": "school-of-odd",
   "seo": {
     "title": "School of ODD | A creative business residency in Helsinki",
-    "description": "A 12-week business residency for creative and cultural professionals in Helsinki. Turn your expertise into products and services for companies. No participation fee. Apply by 31 January 2027.",
+    "description": "A 12-week creative business residency in Helsinki for creative and cultural professionals. Turn your expertise into products and services for companies. No participation fee. Apply by 31 January 2027.",
     "ogImage": "/og/school-of-odd.jpg"
   },
   "nav": {
@@ -11,10 +11,6 @@
       {
         "label": "how it works",
         "href": "/school-of-odd/#how"
-      },
-      {
-        "label": "for companies",
-        "href": "/school-of-odd/companies/"
       }
     ]
   },
@@ -72,8 +68,8 @@
     "routes": [
       {
         "label": "A new B2B offer",
-        "image": "../../assets/oddspace/opening-mural-painting.jpg",
-        "alt": "An artist painting a mural at ODDspace",
+        "image": "../../assets/oddspace/opening-painting-floor.jpg",
+        "alt": "People painting together on paper spread across the floor",
         "headline": "From canvas to hotel walls",
         "body": "You create visual art. Could your style become a hotel group’s signature interiors? Develop an offer and find out what hotel operators would pay for it."
       },
@@ -229,7 +225,7 @@
     "items": [
       {
         "q": "What is a creative business residency?",
-        "a": "Part business accelerator, part creative residency. Spend the spring working on your own business alongside a group of creative peers at ODDspace. Every week includes a workshop and a guest masterclass focused on selling creative expertise to companies."
+        "a": "Spend the spring working on your own business alongside a group of creative peers at ODDspace. Every week includes a workshop and a guest masterclass focused on selling creative expertise to companies."
       },
       {
         "q": "Am I ready for this?",
@@ -241,7 +237,7 @@
       },
       {
         "q": "Can I apply as a freelancer or a team?",
-        "a": "Yes, both freelancers and studios are welcome. We primarily look for people already running a registered business, including sole traders. If you have professional experience and an exceptional B2B opportunity but aren’t registered yet, you can still apply. Previous B2B customers aren’t required. Teams normally choose one person to apply and attend throughout."
+        "a": "Yes, both freelancers and studios are welcome. We primarily look for people already running a registered business, including sole traders. If you have professional experience and an exceptional B2B opportunity but aren’t registered yet, you can still apply. Previous B2B customers aren’t required. Teams choose one person to apply and attend throughout."
       },
       {
         "q": "What does it cost?",
@@ -451,6 +447,7 @@
   },
   "philosophy": {
     "heading": "Think like an artist. Build like an entrepreneur.",
+    "headingAccents": ["artist", "entrepreneur"],
     "items": [
       {
         "title": "Experiment before you commit",

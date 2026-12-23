@@ -78,8 +78,12 @@
     "intro": "ODD connects and translates between creative fields, business and wider society.",
     "creative": {
       "lede": "Work, meet people and find collaborators.",
-      "body": "Work from ODDspace. Host an event at ODDfest. Meet people across disciplines and use the parts of ODD that are useful to your practice.",
+      "body": "Work from ODDspace. Build your creative business at School of ODD. Host an event at ODDfest. Meet people across disciplines and find new collaborators.",
       "tracks": [
+        {
+          "label": "School of ODD",
+          "href": "/school-of-odd/"
+        },
         {
           "label": "ODDfest",
           "href": "/oddfest/"
@@ -142,6 +146,14 @@
   },
   "platforms": [
     {
+      "meta": "Vallila · Spring 2027",
+      "title": "School of ODD",
+      "body": "A 12-week creative business residency in Helsinki. Turn your expertise into products and services companies want to buy.",
+      "goLabel": "Explore School of ODD →",
+      "href": "/school-of-odd/",
+      "image": "../../assets/oddspace/gallery-circle.jpg"
+    },
+    {
       "meta": "Across Helsinki · 19–25 April 2027",
       "title": "ODDfest",
       "body": "Helsinki’s creative week, bringing independent events, ideas and creative communities across the city together into one shared week.",
@@ -150,20 +162,20 @@
       "image": "../../assets/programs/oddfest-card.jpg"
     },
     {
-      "meta": "Returns in 2028",
-      "title": "ODDference",
-      "body": "Where creative expertise meets business and society. Meet people across disciplines and explore what creative practice can teach us.",
-      "goLabel": "Sign up your interest →",
-      "href": "/oddference/#interest",
-      "image": "../../assets/programs/oddference-card.jpg"
-    },
-    {
       "meta": "Vallila · Year-round",
       "title": "ODDspace",
       "body": "A year-round home for creative work — bringing workspace, studios, events and community under one roof.",
       "goLabel": "Explore ODDspace →",
       "href": "/oddspace/",
       "image": "../../assets/programs/oddspace-card.jpg"
+    },
+    {
+      "meta": "Returns in 2028",
+      "title": "ODDference",
+      "body": "Where creative expertise meets business and society. Meet people across disciplines and explore what creative practice can teach us.",
+      "goLabel": "Sign up your interest →",
+      "href": "/oddference/#interest",
+      "image": "../../assets/programs/oddference-card.jpg"
     }
   ],
   "workWithOdd": {
@@ -175,6 +187,13 @@
   },
   "participateTitle": "Ways to take part.",
   "participate": [
+    {
+      "eyebrow": "",
+      "title": "Apply to School of ODD",
+      "linkLabel": "Explore →",
+      "href": "/school-of-odd/",
+      "audience": "For creatives"
+    },
     {
       "eyebrow": "",
       "title": "Host an event at ODDfest",

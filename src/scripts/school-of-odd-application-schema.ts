@@ -564,10 +564,12 @@ export function validateApplication(app: SooApplication, todayIso: string): SooF
   choice('personal.primaryDiscipline', p.primaryDiscipline);
   if (p.primaryDiscipline === 'other')
     text('personal.primaryDisciplineOther', p.primaryDisciplineOther);
-  link('personal.website', p.website, false);
+  // Required by the site since 2026-12-23; the Worker still accepts it empty.
+  link('personal.website', p.website);
   link('personal.linkedin', p.linkedin, false);
   if (!isHandle(p.instagram)) link('personal.instagram', p.instagram, false);
-  text('personal.otherLinks', p.otherLinks, false);
+  // Required by the site since 2026-12-23 (Aki); the Worker still accepts it empty.
+  text('personal.otherLinks', p.otherLinks);
   text('personal.press', p.press, false);
 
   const b = app.business;

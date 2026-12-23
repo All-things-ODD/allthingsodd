@@ -822,8 +822,11 @@ function boot(root: HTMLElement, copy: Copy): void {
     const target = field.matches('[data-soa-repeat]')
       ? $<HTMLElement>(':scope > [data-soa-action="add"]', field)
       : $<HTMLElement>('input:not([type="hidden"]):not(:disabled), textarea, select', field);
-    target?.focus();
-    target?.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' });
+    // Focus without the browser's own jump, then bring the whole field (label,
+    // box and its message) to the middle. A phone otherwise lands somewhere
+    // between the two scrolls and the message is off screen.
+    target?.focus({ preventScroll: true });
+    (field ?? target)?.scrollIntoView({ block: 'center', behavior: 'auto' });
   }
 
   function missingList(errors: SooFieldError[]): HTMLElement {
@@ -1469,8 +1472,13 @@ function boot(root: HTMLElement, copy: Copy): void {
   // ---- submit ----------------------------------------------------------------
 
   const submitStatus = $('[data-soa-submit-status]');
-  const say = (text: string): void => {
-    if (submitStatus) submitStatus.textContent = text;
+  // A refusal is set apart from a progress line (.is-error) and brought into
+  // view: on 23.12. Aki did not notice "already an application with this email".
+  const say = (text: string, error = false): void => {
+    if (!submitStatus) return;
+    submitStatus.textContent = text;
+    submitStatus.classList.toggle('is-error', error && text !== '');
+    if (error && text) submitStatus.scrollIntoView({ block: 'center', behavior: 'auto' });
   };
   const contactVars = { contactEmail: facts.contactEmail ?? '' };
 
@@ -1485,6 +1493,7 @@ function boot(root: HTMLElement, copy: Copy): void {
   async function submit(button: HTMLElement): Promise<void> {
     if (submitting) return;
     submitting = true;
+    let slow: number | undefined;
     try {
       clearAllErrors();
       const app = normalizeApplication(state.app);
@@ -1492,7 +1501,7 @@ function boot(root: HTMLElement, copy: Copy): void {
       if (errors.length) {
         errors.forEach(showError);
         renderMissing(errors);
-        say(submitCopy.invalid ?? '');
+        say(submitCopy.invalid ?? '', true);
         reportCodes(errors);
         $<HTMLElement>('.soa-missing-title')?.scrollIntoView({
           block: 'center',
@@ -1504,9 +1513,14 @@ function boot(root: HTMLElement, copy: Copy): void {
       (button as HTMLButtonElement).disabled = true;
       button.setAttribute('aria-busy', 'true');
       say(fill(submitCopy.sending ?? '', contactVars));
+      // The bot check can take a while on a slow connection. Say so, or the
+      // page looks stuck on "Sending…" and people close it.
+      slow = window.setTimeout(() => say(submitCopy.stillSending ?? ''), 8000);
       const res = await send(app);
+      window.clearTimeout(slow);
       await settle(res, app);
     } finally {
+      window.clearTimeout(slow);
       submitting = false;
       (button as HTMLButtonElement).disabled = false;
       button.removeAttribute('aria-busy');
@@ -1550,12 +1564,12 @@ function boot(root: HTMLElement, copy: Copy): void {
       );
       errors.forEach(showError);
       renderMissing(errors);
-      say(submitCopy.invalid ?? '');
+      say(submitCopy.invalid ?? '', true);
       reportCodes(errors);
       return;
     }
     if (res.status === 409 && d.error === 'duplicate_email') {
-      say(fill(submitCopy.duplicate ?? '', contactVars));
+      say(fill(submitCopy.duplicate ?? '', contactVars), true);
       trackEvent('school_of_odd_apply_error', { code: 'duplicate_email' });
       return;
     }
@@ -1572,14 +1586,22 @@ function boot(root: HTMLElement, copy: Copy): void {
     if (res.status === 409 && d.error === 'stale') {
       conflictRev = Number(d.rev) || 0;
       showConflict(true);
-      say(copy.conflict ?? '');
+      say(copy.conflict ?? '', true);
+      return;
+    }
+    // 403 is the Worker refusing the bot check (Turnstile): the server is
+    // fine, so "couldn't reach the server" would send the applicant the
+    // wrong way (seen 2026-12-23). Point at the box Cloudflare may show.
+    if (res.status === 403) {
+      say(fill(submitCopy.botCheck ?? submitCopy.network ?? '', contactVars), true);
+      trackEvent('school_of_odd_apply_error', { code: 'bot_check' });
       return;
     }
     if (res.status === 429) {
-      say(submitCopy.tooMany ?? '');
+      say(submitCopy.tooMany ?? '', true);
       return;
     }
-    say(fill(submitCopy.network ?? '', contactVars));
+    say(fill(submitCopy.network ?? '', contactVars), true);
     trackEvent('school_of_odd_apply_error', {
       code: res.status === 0 ? 'network' : `http_${res.status}`,
     });
@@ -1898,7 +1920,10 @@ function boot(root: HTMLElement, copy: Copy): void {
     if (creating) await creating;
     if (!state.server) {
       dialogSay(copy.dialog?.creating ?? '');
-      const slot = $('[data-soa-turnstile]') ?? root;
+      // The open dialog covers the page, so a bot check Cloudflare wants
+      // clicked has to be drawn inside it: behind it nobody could reach it,
+      // and the button sat on "Making your link…" (seen 2026-12-23).
+      const slot = dialog?.open ? dialog : ($('[data-soa-turnstile]') ?? root);
       const r = await call(
         'POST',
         '/drafts',
@@ -1906,7 +1931,10 @@ function boot(root: HTMLElement, copy: Copy): void {
         await turnstileHeaders(slot),
       );
       if (r.status !== 201 || !r.data?.id) {
-        dialogSay(copy.dialog?.failed ?? '');
+        // 403 is the bot check refusing, not the link failing.
+        dialogSay(
+          (r.status === 403 ? copy.dialog?.botCheck : undefined) ?? copy.dialog?.failed ?? '',
+        );
         return;
       }
       state.server = {
@@ -1988,7 +2016,96 @@ function boot(root: HTMLElement, copy: Copy): void {
     touch();
   }
   root.addEventListener('input', onInput);
+  // Where CSS field-sizing is missing, grow a text box by hand as it is typed in.
+  if (!CSS.supports('field-sizing', 'content')) {
+    root.addEventListener('input', (e) => {
+      const t = e.target;
+      if (!(t instanceof HTMLTextAreaElement)) return;
+      t.style.height = 'auto';
+      t.style.height = `${t.scrollHeight + 2}px`;
+    });
+  }
   root.addEventListener('change', onInput);
+
+  // ---- phone keyboard --------------------------------------------------------
+  // A phone's keyboard covers the lower half of the screen without telling the
+  // layout, and the browser's own idea of where to put the box being typed in
+  // has left it underneath (Aki's phone test, 2026-12-23). So on a touch screen
+  // the form keeps that box inside the part of the screen that is still visible:
+  // when it takes focus, when the keyboard comes or goes, and on every keystroke.
+  // It never moves the page while the box is already in view, and never on a
+  // manual scroll.
+  // Second version (Aki's screen recording, iPhone, Chrome, 2026-12-23). The
+  // first measured the keyboard through visualViewport and moved the page on
+  // every keystroke. On that phone the numbers it read were wrong: the box
+  // stayed under the keyboard and the page jumped with each letter. This one
+  // reads nothing about the keyboard. A keyboard never covers the upper part of
+  // the screen, so the box being typed in is put there once, when it takes
+  // focus, and a text box that grows is followed line by line. While a box has
+  // focus the page has room below it (.soa-kbd), so even the last box of a
+  // step can be brought up.
+  if (matchMedia('(pointer: coarse)').matches) {
+    const typed = (el: Element | null): el is HTMLInputElement | HTMLTextAreaElement =>
+      el instanceof HTMLTextAreaElement ||
+      (el instanceof HTMLInputElement &&
+        !['radio', 'checkbox', 'hidden', 'file', 'button', 'submit'].includes(el.type));
+    const active = (): HTMLInputElement | HTMLTextAreaElement | null => {
+      const el = document.activeElement;
+      return typed(el) && root.contains(el) ? el : null;
+    };
+    // The part of the screen no keyboard reaches: below the form's own bar, and
+    // down to a little under half the height.
+    const room = (): { top: number; bottom: number } => {
+      const bar = $<HTMLElement>('.soa-bar')?.getBoundingClientRect().height ?? 56;
+      return { top: bar + 12, bottom: Math.round(window.innerHeight * 0.42) };
+    };
+    const move = (dy: number): void => {
+      if (Math.abs(dy) > 6) window.scrollBy({ top: dy, behavior: 'instant' });
+    };
+    // On focus: the box and the question above it go to the top of that room.
+    const place = (): void => {
+      const el = active();
+      if (!el) return;
+      const { top, bottom } = room();
+      const r = el.getBoundingClientRect();
+      const label = 84;
+      if (r.height <= bottom - top - label) {
+        if (r.bottom > bottom || r.top < top + label) move(r.top - top - label);
+      } else {
+        // Taller than the room: show its last lines, where the writing goes on.
+        move(r.bottom - bottom);
+      }
+    };
+    // While typing: only a text box that has grown past the room moves the page,
+    // and only by the line it grew.
+    const follow = (): void => {
+      const el = active();
+      if (!(el instanceof HTMLTextAreaElement)) return;
+      let atEnd = true;
+      try {
+        atEnd = el.selectionStart === null || el.selectionStart >= el.value.length;
+      } catch {
+        atEnd = true;
+      }
+      if (!atEnd) return;
+      const over = el.getBoundingClientRect().bottom - room().bottom;
+      if (over > 6) move(over);
+    };
+    let kbdTimers: number[] = [];
+    root.addEventListener('focusin', () => {
+      if (!active()) return;
+      root.classList.add('soa-kbd');
+      kbdTimers.forEach((t) => window.clearTimeout(t));
+      // Twice: at once, and again when the browser has finished its own move.
+      kbdTimers = [80, 450].map((ms) => window.setTimeout(place, ms));
+    });
+    root.addEventListener('focusout', () =>
+      window.setTimeout(() => {
+        if (!active()) root.classList.remove('soa-kbd');
+      }, 150),
+    );
+    root.addEventListener('input', () => requestAnimationFrame(follow));
+  }
   form?.addEventListener('submit', (e) => e.preventDefault());
 
   root.addEventListener('click', (ev) => {
@@ -2164,4 +2281,10 @@ function boot(root: HTMLElement, copy: Copy): void {
     syncSoon(1500);
   }
   void resumeFromLink(resumeHash);
+  // A link opened in a tab that already has the form open changes only the
+  // hash: no page load, so the draft never arrived (found on an iPhone,
+  // 2026-12-23).
+  window.addEventListener('hashchange', () => {
+    if (location.hash.startsWith('#resume=')) void resumeFromLink(location.hash);
+  });
 }

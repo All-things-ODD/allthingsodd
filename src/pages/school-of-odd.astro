@@ -23,13 +23,14 @@
   Type: the bespoke display sizes are the three `--sod-*` sizes on `.sod`;
   everything else takes a role from typography.css. The red is page-only.
 
-  Copy lives in src/content/pages/school-of-odd.json. Still a draft: noindex.
+  Copy lives in src/content/pages/school-of-odd.json. Public landing page; application and internal subpages remain noindex.
 */
 import { STAGE_HANDOFF_SCRIPT } from '../scripts/stage-handoff';
 import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import Logo from '../components/primitives/Logo.astro';
+import oddspaceWordmark from '../assets/logos/oddspace-wordmark.svg';
 
 const entry = await getEntry('pages', 'school-of-odd');
 if (!entry || entry.data._template !== 'school-of-odd')
@@ -75,6 +76,12 @@ const claim = brief.lines.map((line, li) => ({
 const claimCount = w;
 const subWords = brief.sub.split(' ');
 const beats = [space.heading, ...space.beats];
+// The method heading sets a few of its words in the School of ODD red; which
+// words is content, so the list lives beside the heading in the JSON.
+const accents: string[] = philosophy.headingAccents ?? [];
+const methodHeading = accents.length
+  ? philosophy.heading.split(new RegExp(`(${accents.join('|')})`))
+  : [philosophy.heading];
 
 // A person with no portrait yet gets their initials on the tile.
 const initials = (name: string) => {
@@ -117,7 +124,6 @@ const drops = Array.from({ length: 10 }, () => {
   description={seo.description}
   ogImage={seo.ogImage}
   preloadImage={film.poster}
-  noindex
   bare
 >
   <script is:inline src="/school-of-odd/boot.js"></script>
@@ -388,7 +394,9 @@ const drops = Array.from({ length: 10 }, () => {
     </section>
 
     <section class="sod-method" aria-labelledby="sod-method-h">
-      <h2 id="sod-method-h">{philosophy.heading}</h2>
+      <h2 id="sod-method-h">
+        {methodHeading.map((part) => (accents.includes(part) ? <span class="sod-hot">{part}</span> : part))}
+      </h2>
       <div class="sod-method-items">
         {
           philosophy.items.map((item) => (
@@ -458,7 +466,9 @@ const drops = Array.from({ length: 10 }, () => {
       <div class="sod-host-head">
         <p class="sod-mono sod-label">{backers.host.label}</p>
         <h2 id="sod-host-title">
-          <a class="sod-host-name" href={backers.host.href}>{backers.host.name}</a>
+          <a class="sod-host-name" href={backers.host.href}>
+            <Image src={oddspaceWordmark} alt={backers.host.name} />
+          </a>
         </h2>
         <p class="sod-gline">{backers.host.line}</p>
       </div>
@@ -1515,7 +1525,16 @@ const drops = Array.from({ length: 10 }, () => {
     text-decoration: none;
     transition: color var(--duration-fast);
   }
-  .sod-host-name:hover {
+  .sod-host-name img {
+    display: block;
+    width: clamp(14rem, 46vw, 44rem);
+    height: auto;
+    transition: opacity var(--duration-fast);
+  }
+  .sod-host-name:hover img {
+    opacity: 0.7;
+  }
+  .sod-method h2 .sod-hot {
     color: var(--red);
   }
   .sod-strip {
@@ -2595,6 +2614,18 @@ const drops = Array.from({ length: 10 }, () => {
       padding-left: calc(2rem + var(--space-3));
     }
   }
+  /* On a phone the questions ran into most of a screen of empty paper and
+     red before "Apply by" (Elisabet, 2026-12-23): the closing card starts
+     where its words start. */
+  @media (max-width: 760px) {
+    .sod .sod-faq {
+      padding-bottom: var(--space-10);
+    }
+    .sod .sod-cta .sod-cta-in {
+      min-height: 0;
+      padding-top: var(--space-16);
+    }
+  }
 
   /* ---------- Apply ---------- */
   .sod-cta {
@@ -3220,11 +3251,15 @@ const drops = Array.from({ length: 10 }, () => {
   :global(html.sod-js) .sod-panel-top span:last-child {
     display: none;
   }
+  /* The section's name on each card is a heading, not a label: it was read
+     as too small (Elisabet, 2026-12-23). */
   :global(html.sod-js) .sod-panel-h {
     justify-self: center;
-    font-size: clamp(0.9rem, 1.3vw, 1.2rem);
-    line-height: 1.2;
-    font-weight: 600;
+    font: var(--text-heading);
+    font-size: clamp(1.25rem, 2.2vw, 2rem);
+    letter-spacing: var(--tracking-heading);
+    line-height: 1;
+    white-space: nowrap;
   }
   .sod-fund-mission {
     /* Three even lines on a laptop: the sentence is about 170 characters. */
