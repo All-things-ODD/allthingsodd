@@ -2920,9 +2920,13 @@
   white-space: nowrap;
 }
 
+/* width 0 + min-width 100%: an svg without a width is 300px wide by default,
+   and on a phone that is wider than the words, so the mark set the width
+   instead of following it (seen live 2026-12-23, 390px: words 230, mark 300). */
 .soa-cover-logo {
   display: block;
-  width: 100%;
+  width: 0;
+  min-width: 100%;
   height: auto;
   aspect-ratio: 3.15;
   margin: 0.16em 0 0;
