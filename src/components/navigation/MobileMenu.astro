@@ -246,10 +246,26 @@ const rest = nav
     overflow: clip;
     color: var(--color-paper);
     visibility: hidden;
+    opacity: 0;
   }
   .menu-overlay.is-open,
   .menu-overlay.is-moving {
     visibility: visible;
+    opacity: 1;
+  }
+  /* The menu comes over the page as a short dissolve, and goes as one: its
+     first window is the picture that was there, so what dissolves is the
+     words on it. It used to cover them in one frame. */
+  @media (prefers-reduced-motion: no-preference) {
+    .menu-overlay {
+      transition:
+        opacity 0.25s ease,
+        visibility 0s 0.25s;
+    }
+    .menu-overlay.is-open,
+    .menu-overlay.is-moving {
+      transition: opacity 0.25s ease;
+    }
   }
   :global(body.menu-open) {
     overflow: hidden;
@@ -324,12 +340,56 @@ const rest = nav
     height: 100%;
     object-fit: cover;
   }
+  /* The frame the page behind was on, under the window's film (worlds.ts). */
+  .world-pic :global(.world-shot) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
   .world-pic video {
     opacity: 0;
     transition: opacity 0.5s ease;
   }
   .world-pic video.is-playing {
     opacity: 1;
+  }
+  /* While a window is the whole screen it wears what the picture behind it
+     wears: the stage's shade on the homepage, a page's Ink on a page. The
+     window's own ground under its words takes over as it finds its place.
+     Without this the menu opened at full light over a shaded picture. */
+  .world-pic::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--stage-scrim);
+    transition: opacity 0.25s ease;
+  }
+  :global(body.film-top) .world-pic::after {
+    background: var(--film-band), var(--film-scrim);
+  }
+  .menu-overlay.is-set .world-pic::after {
+    opacity: 0;
+    transition: opacity 0.4s 0.3s ease;
+  }
+  /* On the way to its page the window takes on the page's Ink, so the page
+     opens at the brightness the window ended on (it was 118 to 59 of 255). */
+  .world::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--film-band), var(--film-scrim);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+  }
+  .menu-overlay.is-going .world::after {
+    opacity: 1;
+  }
+  .menu-overlay.is-going .world-pic::after {
+    opacity: 0;
+    transition: opacity 0.6s ease;
   }
   .world-words {
     position: absolute;
@@ -497,7 +557,9 @@ const rest = nav
   }
   @media (prefers-reduced-motion: reduce) {
     .world,
-    .world-pic {
+    .world-pic,
+    .world::after,
+    .world-pic::after {
       transition: none;
     }
   }

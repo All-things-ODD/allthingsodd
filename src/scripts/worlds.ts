@@ -131,22 +131,51 @@ export function worldsMenu(overlay: HTMLElement, toggle: HTMLElement, shut: () =
     if (cap) return worlds.findIndex((w) => cap.id === `stage-${w.dataset.world}`);
     return here >= 0 && scrollY < innerHeight * 0.4 ? here : -1;
   };
+  /** The film the page behind is showing for this world, once it has started. */
+  const shown = (i: number) =>
+    [...document.querySelectorAll<HTMLVideoElement>('video[data-src]')].find(
+      (o) => o.dataset.src === films[i]?.dataset.film && o.currentTime > 0,
+    );
   /** Its film goes on in the window from where it is. */
   const follow = (i: number) => {
     const v = films[i];
-    if (!v) return;
-    const own = [...document.querySelectorAll<HTMLVideoElement>('video[data-src]')].find(
-      (o) => o.dataset.src === v.dataset.film && o.currentTime > 0,
-    );
-    if (!own) return;
+    const own = shown(i);
+    if (!v || !own) return;
     const at = () => (v.currentTime = own.currentTime);
     if (v.readyState) at();
     else v.addEventListener('loadedmetadata', at, { once: true });
+  };
+  /**
+   * The window opens as the whole screen, on the picture that was there: the
+   * film's frame at this moment, drawn over the window's own poster until the
+   * window's film has caught up. The poster is another picture, and on a phone
+   * the menu opened with it at full light over a dark scene (filmed
+   * 2026-12-23: 28 to 145 of 255 and back down).
+   */
+  const shot = (i: number) => {
+    overlay.querySelectorAll('.world-shot').forEach((c) => c.remove());
+    const own = i >= 0 ? shown(i) : undefined;
+    const drawn = own && (framesOf(own)?.canvas ?? (own.readyState >= 2 ? own : null));
+    if (!own || !drawn) return;
+    try {
+      const c = document.createElement('canvas');
+      c.className = 'world-shot';
+      c.setAttribute('aria-hidden', 'true');
+      c.width = own.videoWidth || drawn.width;
+      c.height = own.videoHeight || drawn.height;
+      if (!c.width || !c.height) return;
+      c.getContext('2d')?.drawImage(drawn, 0, 0, c.width, c.height);
+      pics[i].after(c);
+    } catch {
+      /* nothing drawn: the poster it is */
+    }
   };
 
   let timer = 0;
   let from = -1;
   let going = false;
+  /** Which opening or closing this is: a late answer to an earlier one is dropped. */
+  let turnOf = 0;
 
   worlds.forEach((w, i) => {
     const look = () => {
@@ -170,6 +199,8 @@ export function worldsMenu(overlay: HTMLElement, toggle: HTMLElement, shut: () =
       void warm(w.href)?.catch(() => {});
       run(i);
       overlay.classList.remove('is-set');
+      // The page's own Ink comes on as the window opens (MobileMenu.astro).
+      overlay.classList.add('is-going');
       fill(i);
       window.setTimeout(
         () => {
@@ -226,10 +257,13 @@ export function worldsMenu(overlay: HTMLElement, toggle: HTMLElement, shut: () =
   return {
     open() {
       going = false;
+      turnOf++;
       window.clearTimeout(timer);
       fetchPics();
       from = behind();
+      overlay.classList.remove('is-going');
       overlay.classList.add('is-moving');
+      shot(from);
       still(() => fill(from));
       if (from >= 0) follow(from);
       run(from >= 0 ? from : 0);
@@ -251,10 +285,35 @@ export function worldsMenu(overlay: HTMLElement, toggle: HTMLElement, shut: () =
       if (going) return;
       overlay.classList.remove('is-set');
       fill(from);
+      const mine = ++turnOf;
+      const gone = () => {
+        if (mine !== turnOf) return;
+        turnOf++;
+        // The frame under the film stays until the next opening: the menu
+        // goes as a dissolve, and without it the poster would show through.
+        overlay.classList.remove('is-moving');
+        run(-1);
+      };
       timer = window.setTimeout(
         () => {
-          overlay.classList.remove('is-moving');
-          run(-1);
+          // The film behind stood still while the menu was open and the
+          // window's went on: it carries on from where the window's has got
+          // to, and the menu goes once it is there. Without this the picture
+          // cut back two seconds as the menu went (filmed 2026-12-23).
+          const v = films[from];
+          const own = from >= 0 ? shown(from) : undefined;
+          if (
+            !v ||
+            !own ||
+            framesOf(own) ||
+            v.paused ||
+            !(v.currentTime > 0) ||
+            Math.abs(own.currentTime - v.currentTime) < 0.15
+          )
+            return gone();
+          own.addEventListener('seeked', gone, { once: true });
+          own.currentTime = v.currentTime;
+          timer = window.setTimeout(gone, 400);
         },
         REDUCED.matches ? 0 : MOVE,
       );
