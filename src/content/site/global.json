@@ -1,16 +1,20 @@
 {
   "nav": [
     {
-      "label": "ODDfest",
-      "href": "/oddfest/"
-    },
-    {
       "label": "School of ODD",
       "href": "/school-of-odd/"
     },
     {
+      "label": "ODDfest",
+      "href": "/oddfest/"
+    },
+    {
       "label": "ODDspace",
       "href": "/oddspace/"
+    },
+    {
+      "label": "ODDference",
+      "href": "/oddference/"
     },
     {
       "label": "Info",
