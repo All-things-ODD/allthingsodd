@@ -29,8 +29,10 @@ interface Props {
   loop?: boolean;
   /** One line that says the picture can be held (stage-hint.ts). */
   hint?: string;
+  /** The page's one <h1>, for screen readers and search engines: the stage shows names, not a headline. */
+  heading?: string;
 }
-const { panels, loop = false, hint } = Astro.props;
+const { panels, loop = false, hint, heading } = Astro.props;
 const shown = loop ? [...panels, panels[0]] : panels;
 // First visit in this tab: the opening runs (scroll-stage.ts), so the films
 // wait under Ink instead of flashing before it. If the script never comes, the
@@ -64,6 +66,7 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
   style={`--n: ${shown.length}`}
   aria-label="What ODD does"
 >
+  {heading && <h1 class="sr-only">{heading}</h1>}
   <div class="stage-sticky">
     <div class="stage-layers" aria-hidden="true">
       {
