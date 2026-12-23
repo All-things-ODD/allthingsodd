@@ -25,6 +25,7 @@ const HOP_MS = 800; // the light's turn on a name
 const FILM_MS = 6000; // a film's turn on the film cover
 const FADE_MS = 1200; // one film over another (StageCover.astro)
 const DWELL_MS = 140; // a pointer rests on a name this long before its film comes
+const AHEAD_MS = 900; // the next film is moving this long before its turn
 const IDLE_MS = 5200; // left alone this long, the first name opens
 const OPEN_MS = 1150;
 
@@ -94,6 +95,22 @@ export function stageCover() {
       }
       if (i === live) fetchFilm((i + 1) % films.length);
     }, FADE_MS);
+    ahead();
+  };
+  /** A moment before its turn the next film is already moving, unseen: one
+      film then cuts to another, and not to a still that wakes up. */
+  let warm = 0;
+  const ahead = () => {
+    window.clearTimeout(warm);
+    const i = live;
+    warm = window.setTimeout(() => {
+      const next = (i + 1) % films.length;
+      const v = filmOf(next);
+      if (i !== live || held || over || !v) return;
+      fetchFilm(next);
+      v.play().catch(() => {});
+      window.setTimeout(() => next !== live && v.pause(), AHEAD_MS + FADE_MS + 600);
+    }, FILM_MS - AHEAD_MS);
   };
   if (button) {
     const say = () => (button.textContent = held ? button.dataset.play! : button.dataset.pause!);
@@ -125,8 +142,12 @@ export function stageCover() {
   };
 
   const done = () => {
+    // An opening that is still running ends here, before its end can start
+    // the reel on a cover that has left.
+    skip?.();
     window.clearInterval(hop);
     window.clearTimeout(idle);
+    window.clearTimeout(warm);
     sticky.style.transform = sticky.style.clipPath = sticky.style.opacity = '';
     stage.style.zIndex = '';
     stage.inert = false;
@@ -157,7 +178,18 @@ export function stageCover() {
     light(i);
     dispatchEvent(new CustomEvent('stage:place', { detail: i }));
     if (FILM) {
-      // The film is the world already: the cover's words go, the stage's come.
+      // The film is the world already: the cover's words go, the stage's come,
+      // and the stage's own copy of the film takes the time this one is at.
+      const mine = filmOf(i);
+      const theirs = [...stage.querySelectorAll<HTMLVideoElement>('video.stage-video')].find(
+        (v) => v.dataset.src === mine?.dataset.film,
+      );
+      if (mine && theirs && mine.currentTime > 0) {
+        const at = mine.currentTime;
+        const take = () => (theirs.currentTime = at);
+        if (theirs.readyState) take();
+        else theirs.addEventListener('loadedmetadata', take, { once: true });
+      }
       cover.style.transition = 'opacity 0.5s ease';
       cover.style.opacity = '0';
       window.setTimeout(
@@ -286,6 +318,7 @@ export function stageCover() {
         done: () => {
           skip = null;
           turns(FILM_MS);
+          ahead();
         },
       });
       cover.addEventListener('pointerdown', () => skip?.(), { once: true });
