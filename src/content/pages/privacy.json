@@ -1,46 +1,46 @@
 {
   "_template": "legal",
   "seo": {
-    "title": "Privacy & cookies — ODD",
-    "description": "What ODD collects, why, who processes it, and how to change your cookie choices or exercise your rights under GDPR."
+    "title": "Privacy & cookies | ODD",
+    "description": "What ODD collects, why, who processes it and how to change your cookie choices or exercise your rights under GDPR."
   },
   "eyebrow": "Legal",
   "title": "Privacy & cookies",
   "lastUpdated": "17 December 2026",
-  "intro": "This page explains what happens to your information when you use allthingsodd.co, book ODDspace for an event, or hear from us about our events: what we collect, why, who else processes it, and what you can ask us to do about it.",
+  "intro": "This page explains what happens to your information when you use allthingsodd.co, book ODDspace for an event or hear from us about our events: what we collect, why, who else processes it and what you can ask us to do about it.",
   "sections": [
     {
       "title": "Who is responsible",
       "body": [
-        "New Nordic Way rf, a registered non-profit association in Finland, is the data controller for this site and for ODDfest, ODDference, ODDspace and ODDagency. Our address is Sturenportti 3, Helsinki, Finland.",
+        "New Nordic Way rf, a registered non-profit association in Finland, is the data controller for this site and for School of ODD, ODDfest, ODDference, ODDspace and ODDagency. Our address is Teollisuuskatu 9D, 00510 Helsinki, Finland.",
         "If you want to reach a person about anything on this page, write to hello@oddfest.co."
       ]
     },
     {
-      "title": "What we collect, and when",
+      "title": "What we collect and when",
       "body": [
         "We do not ask you to submit personal information just to read this site. When you choose to send information to us, this is what we collect:"
       ],
       "items": [
-        "Newsletter: your email address, and your name if you give it. Used to send you the ODD newsletter, and nothing else.",
+        "Newsletter: your email address and your name if you give it. Used to send you the ODD newsletter and nothing else.",
         "ODDference 2028 interest list: your email address, used only to tell you when the 2028 dates are set. It is separate from the newsletter, which you join only if you tick the box.",
-        "Business enquiries: your name, work email, organisation, what you are interested in, and what you want to achieve. We also record which page you came from and any campaign tags in the link you followed, so we can understand which ODD campaigns lead to enquiries.",
+        "Business enquiries: your name, work email, organisation, what you are interested in and what you want to achieve. We also record which page you came from and any campaign tags in the link you followed, so we can understand which ODD campaigns lead to enquiries.",
         "Contact form: your name, email and message.",
-        "ODDfest event ideas: your name, email, phone number, organisation and website or portfolio, and what you tell us about the idea. We also record which page you came from and any campaign tags in the link you followed.",
-        "School of ODD applications: your contact details, business details, links to your work, your answers and the assignment (for the video answer, we keep the link, not a copy of the video, and you can take the video down yourself at any time), including the names of organisations you might approach (never the contact details of people there), plus your consent choices. We use them to choose Batch 1 and shape the programme. The School of ODD team reads every application. AI tools help organise and check applications; people read every one and make every decision, and nothing is scored, ranked or decided automatically.",
-        "Tickets: your name, email, phone number and — if you are buying as a company — company name, VAT number and billing country. If you ask us to put a ticket in someone else's name, we store that person's name and email so we can admit them. We never see or store your card details; Stripe handles the payment itself.",
-        "Analytics: if, and only if, you accept the statistics category in the cookie banner, anonymised information about which pages you visit.",
+        "ODDfest event ideas: your name, email, phone number, organisation, website or portfolio and what you tell us about the idea. We also record which page you came from and any campaign tags in the link you followed.",
+        "School of ODD applications: your contact details, business details, links to your work, your answers and the assignment (for the video answer, we keep the link, not a copy of the video; you can take the video down yourself at any time), including the names of organisations you might approach (never the contact details of people there), plus your consent choices. We use them to choose Batch 1 and shape the programme. The School of ODD team reads every application. AI tools help organise and check applications; people read every one and make every decision. Nothing is scored, ranked or decided automatically.",
+        "Tickets: your name, email, phone number and, if you are buying as a company, company name, VAT number and billing country. If you ask us to put a ticket in someone else's name, we store that person's name and email so we can admit them. We never see or store your card details; Stripe handles the payment itself.",
+        "Analytics: if and only if you accept the statistics category in the cookie banner, anonymised information about which pages you visit.",
         {
-          "text": "Advertising measurement: if, and only if, you accept the marketing category in the cookie banner, the Meta Pixel tells Meta which ODD pages you visit and when you send an ODDspace enquiry, so we can see whether our ads lead to enquiries and ticket interest. It never receives what you write in a form.",
+          "text": "Advertising measurement: if and only if you accept the marketing category in the cookie banner, the Meta Pixel tells Meta which ODD pages you visit and when you send an ODDspace enquiry, so we can see whether our ads lead to enquiries and ticket interest. It never receives what you write in a form.",
           "onlyWhen": "meta-pixel"
         },
-        "Venue bookings: the name, contact details and organisation of the organiser and its contact persons, billing details, and the names of the security steward and crew who need access to the building. Some of this is given to us by the organiser rather than by you."
+        "Venue bookings: the name, contact details and organisation of the organiser and its contact persons, billing details and the names of the security steward and crew who need access to the building. Some of this is given to us by the organiser rather than by you."
       ]
     },
     {
       "title": "The legal basis for each of those",
       "body": [
-        "Newsletter, analytics and advertising measurement run on your consent, which you can withdraw at any time — the unsubscribe link in any newsletter, and the cookie settings on this page.",
+        "Newsletter, analytics and advertising measurement run on your consent, which you can withdraw at any time: the unsubscribe link in any newsletter and the cookie settings on this page.",
         "Ticket purchases run on performance of a contract: we cannot sell you a ticket and let you in without knowing who you are. Some of that data we keep afterwards because Finnish accounting law requires us to.",
         "Enquiries and messages you send us run on our legitimate interest in answering people who contact us.",
         "Venue bookings run on performance of the booking contract and, for contact persons and crew named by the organiser, on our legitimate interest in running events safely. We keep invoices because Finnish accounting law requires us to."
@@ -52,22 +52,22 @@
         "We use a small number of external services for specific jobs. Their roles and purposes are listed below:"
       ],
       "items": [
-        "Google Analytics (Google Ireland Limited) — anonymised usage statistics. Only after you accept.",
+        "Google Analytics (Google Ireland Limited): anonymised usage statistics. Only after you accept.",
         {
-          "text": "Meta Pixel (Meta Platforms Ireland Ltd) — measures whether our ads on Facebook and Instagram lead to enquiries and ticket interest. It loads only after you accept the marketing category. Meta receives the page you view, your IP address, browser details and a cookie identifier, which it can link to your Meta account if you have one.",
+          "text": "Meta Pixel (Meta Platforms Ireland Ltd): measures whether our ads on Facebook and Instagram lead to enquiries and ticket interest. It loads only after you accept the marketing category. Meta receives the page you view, your IP address, browser details and a cookie identifier, which it can link to your Meta account if you have one.",
           "onlyWhen": "meta-pixel"
         },
         {
-          "text": "Behold (Behold Studio, Inc.) — serves the Instagram gallery on the ODDspace pages. It sets no cookies and stores nothing on your device; your browser requests the photographs from Behold’s servers the same way it requests any other image.",
+          "text": "Behold (Behold Studio, Inc.): serves the Instagram gallery on the ODDspace pages. It sets no cookies and stores nothing on your device; your browser requests the photographs from Behold’s servers the same way it requests any other image.",
           "onlyWhen": "oddspace-instagram"
         },
-        "Stripe Payments Europe, Ltd. — ticket payments and payment fraud prevention.",
-        "beehiiv, Inc. — sending the newsletter.",
-        "Attio — our internal record of business enquiries, so an enquiry does not get lost.",
-        "Notion Labs, Inc. — our internal record of ODDspace venue booking enquiries and bookings, and of ODDfest event ideas.",
-        "Resend — delivering contact-form messages to our inbox, and emailing us a booking enquiry or event idea that could not be filed straight away.",
+        "Stripe Payments Europe, Ltd.: ticket payments and payment fraud prevention.",
+        "beehiiv, Inc.: sending the newsletter.",
+        "Attio: our internal record of business enquiries, so an enquiry does not get lost.",
+        "Notion Labs, Inc.: our internal record of ODDspace venue booking enquiries and bookings and of ODDfest event ideas.",
+        "Resend: delivering contact-form messages to our inbox and emailing us a booking enquiry or event idea that could not be filed straight away.",
         "Google Workspace: our email, including the B2B outreach messages we send and receive.",
-        "Cloudflare, Inc.: hosts the website, runs the services behind our forms and ticketing, and holds our B2B outreach ledger (stored in the EU)."
+        "Cloudflare, Inc.: hosts the website, runs the services behind our forms and ticketing and holds our B2B outreach ledger (stored in the EU)."
       ],
       "links": [
         {
@@ -80,7 +80,7 @@
     {
       "title": "Where your data goes",
       "body": [
-        "Some of these providers are based in, or store data in, the United States. Where that is the case, transfers rely on the EU–US Data Privacy Framework or on the European Commission's standard contractual clauses.",
+        "Some of these providers are based in or store data in the United States. Where that is the case, transfers rely on the EU–US Data Privacy Framework or on the European Commission's standard contractual clauses.",
         "We do not sell your personal data. Apart from the optional marketing category in the cookie banner, we do not share it with anyone for advertising.",
         "For venue bookings, we share the names and contact details of the organiser's contact person, security steward and relevant crew with the building's owner and its property maintenance and security providers, where needed for building access and alarm arrangements. They use the data as separate controllers."
       ]
@@ -104,39 +104,39 @@
       ],
       "items": [
         "What we hold: your name, work email, job title, company and public LinkedIn profile URL, plus a record of our messages to and from you: the dates, the messages themselves and whether you replied.",
-        "Where it came from: company websites and press releases, public company registers, public LinkedIn profiles, events, and earlier contact with ODD.",
+        "Where it came from: company websites and press releases, public company registers, public LinkedIn profiles, events and earlier contact with ODD.",
         "Why: to offer ODD's events, tickets and partnerships to people whose role is directly linked to them, for example in events, marketing, brand, HR, innovation or leadership.",
         "Legal basis: our legitimate interest (GDPR Article 6(1)(f)). For email, we write only to people whose role is essentially linked to what we offer, in line with section 200 of the Finnish Act on Electronic Communications Services (917/2014).",
         "How long: if you never reply, we delete your details 12 months after our last message. If a relationship develops, we keep your details while it lasts and for 24 months after. If you ask us to stop, we keep only your email address on a do-not-contact list, so we never write to you again.",
-        "Your choices: reply \"no thanks\" to any message, or write to hello@oddfest.co. We stop the same day. You can also ask what we hold about you, have it corrected or deleted, and complain to the Finnish Data Protection Ombudsman (tietosuoja.fi).",
+        "Your choices: reply \"no thanks\" to any message or write to hello@oddfest.co. We stop the same day. You can also ask what we hold about you, have it corrected or deleted and complain to the Finnish Data Protection Ombudsman (tietosuoja.fi).",
         "Who processes it for us: Google Workspace (email) and Cloudflare (our contact ledger, stored in the EU). Both are listed under \"Who else processes it\"."
       ]
     },
     {
       "title": "Your rights",
       "body": [
-        "Under the GDPR you can ask us to do any of the following, free of charge, and we will answer within one month:"
+        "Under the GDPR you can ask us to do any of the following, free of charge. We will answer within one month:"
       ],
       "items": [
-        "Access — get a copy of what we hold about you.",
-        "Rectification — have anything inaccurate corrected.",
-        "Erasure — have your data deleted, unless we are legally required to keep it.",
-        "Restriction — have us pause processing while something is disputed.",
-        "Portability — receive your data in a machine-readable format.",
-        "Objection — object to processing we base on legitimate interest.",
-        "Withdraw consent — at any time, without affecting anything done before you withdrew it."
+        "Access: get a copy of what we hold about you.",
+        "Rectification: have anything inaccurate corrected.",
+        "Erasure: have your data deleted, unless we are legally required to keep it.",
+        "Restriction: have us pause processing while something is disputed.",
+        "Portability: receive your data in a machine-readable format.",
+        "Objection: object to processing we base on legitimate interest.",
+        "Withdraw consent: at any time, without affecting anything done before you withdrew it."
       ]
     },
     {
       "title": "If you are not satisfied",
       "body": [
-        "Write to us first — most things are quicker to fix directly. If we cannot resolve it, you have the right to complain to the Finnish Data Protection Ombudsman (Tietosuojavaltuutetun toimisto), tietosuoja.fi."
+        "Write to us first: most things are quicker to fix directly. If we cannot resolve it, you have the right to complain to the Finnish Data Protection Ombudsman (Tietosuojavaltuutetun toimisto), tietosuoja.fi."
       ]
     },
     {
       "title": "Changes to this page",
       "body": [
-        "If what we do changes, this page changes with it, and the date at the top changes too. A material change to what we collect or who processes it will also reset the cookie banner so we can ask for consent again."
+        "If what we do changes, this page changes with it and the date at the top changes too. A material change to what we collect or who processes it will also reset the cookie banner so we can ask for consent again."
       ]
     }
   ],
@@ -151,10 +151,10 @@
   "contact": {
     "title": "Contact",
     "body": [
-      "For anything on this page — a question, a request about your data, or a complaint — write to us and a person will answer."
+      "For anything on this page, whether a question, a request about your data or a complaint, write to us and a person will answer."
     ],
     "name": "New Nordic Way rf",
     "email": "hello@oddfest.co",
-    "address": "Sturenportti 3, Helsinki, Finland"
+    "address": "Teollisuuskatu 9D, 00510 Helsinki, Finland"
   }
 }

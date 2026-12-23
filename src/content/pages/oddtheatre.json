@@ -2,7 +2,7 @@
   "_template": "oddtheatre",
   "seo": {
     "title": "ODDtheatre · ODDfest 2027 closing night",
-    "description": "The closing night of ODDfest 2027 at Tanssin talo, Helsinki. A club theatre upstairs, Bird's Nest downstairs, and a night of learning to read each other.",
+    "description": "The closing night of ODDfest 2027 at Tanssin talo, Helsinki. A club theatre upstairs, Bird's Nest downstairs and a night of learning to read each other.",
     "ogImage": "/og/oddtheatre.jpg"
   },
   "railLeft": [
@@ -39,11 +39,11 @@
   ],
   "intro": {
     "heading": "A club that teaches without a lecture",
-    "body": "ODDtheatre is the closing night of ODDfest week and ODD's own main production. It's a club, a theatre and a school at the same time. Nobody hands out homework.\n\nMusic, dance, performance and light share one building. Every set brings something onto the floor with it. You choose how close you get: in the middle of it, at the edge, or in a seat watching the whole thing move."
+    "body": "ODDtheatre is the closing night of ODDfest week and ODD's own main production. It's a club, a theatre and a school at the same time. Nobody hands out homework.\n\nMusic, dance, performance and light share one building. Every set brings something onto the floor with it. You choose how close you get: in the middle of it, at the edge or in a seat watching the whole thing move."
   },
   "why": {
     "heading": "Why empathy",
-    "body": "Empathy is running low, and you can feel it. We want to grow some.\n\nEmpathy is what makes a team work, whether the team is a couple, a group of friends, a family, a company or a city. It's how people understand each other. So this isn't an entertainment night with a theme stuck on top. It's a night of learning, and the teaching is done by entertainment and art, movement and music.",
+    "body": "We think empathy is running low. We want to grow some.\n\nEmpathy is what makes a team work, whether the team is a couple, a group of friends, a family, a company or a city. It's how people understand each other. So this is a night of learning. Entertainment and art, movement and music do the teaching.",
     "flag": "⚑ How the theme is worded in marketing is still open. This is the reference version."
   },
   "breakPhoto": {
@@ -60,7 +60,7 @@
         "label": "The door",
         "place": "Entrance and cloakroom",
         "name": "Greeters, not scanners",
-        "body": "You're met at the door by a person, the way burns do it. Spend a minute with them and you know how the house works before you've hung up your coat.",
+        "body": "You're met at the door by a person, not a scanner. Spend a minute with them and you know how the house works before you've hung up your coat.",
         "image": "../../assets/oddtheatre/oddtheatre-blindfold-conversation.jpg",
         "alt": "Two people talk quietly in a wood-panelled hall in warm light, one of them wearing a blindfold"
       },
@@ -69,7 +69,7 @@
         "label": "Upstairs",
         "place": "Erkko Hall",
         "name": "The club theatre",
-        "body": "Erkko Hall turns into a new kind of dance floor. The stage and the floor where the seats used to be belong to the dancers. Some of them are part of the production, and most bought a ticket. By midnight you can't tell who's who, and that's the point.\n\nAbout 300 seats stay where they are. Watching is allowed, and it's a skill. Every seat has a card on its back telling you what to look for.",
+        "body": "Erkko Hall turns into a new kind of dance floor. The stage and the floor where the seats used to be belong to the dancers. Some of them are part of the production. Most bought a ticket. By midnight you can't tell who's who. That's the point.\n\nAbout 300 seats stay where they are. Watching is allowed. It's a skill. Every seat has a card on its back telling you what to look for.",
         "image": "../../assets/oddtheatre/oddtheatre-runway-purple-stage.jpg",
         "alt": "A performer walks a lit runway in purple stage light while the audience's silhouettes fill the foreground"
       },
@@ -87,7 +87,7 @@
         "label": "Downstairs",
         "place": "The basement",
         "name": "Bird's Nest, next level",
-        "body": "The quiet floor. Bird's Nest started at ODDspace as an ambient night made by the community. After its first nights in Vallila it moves to Tanssin talo, upgraded.\n\nA sound system built for listening, and a warm visual world with a slightly psychedelic depth. Lie down, let the week drain out of you, and think about where you're heading once it's over.",
+        "body": "The quiet floor. Bird's Nest started at ODDspace as an ambient night made by the community. After its first nights in Vallila it moves to Tanssin talo, upgraded.\n\nA sound system built for listening and a warm visual world with a slightly psychedelic depth. Lie down, let the week drain out of you and think about where you're heading once it's over.",
         "credit": "Curated by Ronny Eriksson",
         "image": "../../assets/oddtheatre/oddtheatre-pianist-in-beam.jpg",
         "alt": "A pianist plays in a single beam of light, the rest of the room dark"
@@ -102,7 +102,7 @@
       {
         "when": "Early evening",
         "title": "Mini-workshops",
-        "body": "They're short and tightly made, each with a beginning, a middle and an end. How to meet people on this floor, how to ask first, what's welcome and what isn't. Nobody else in town teaches this."
+        "body": "They're short and tightly made, each with a beginning, a middle and an end. How to meet people on this floor, how to ask first, what's welcome and what isn't."
       },
       { "when": "All night", "title": "Sets, each paired with something on the floor", "body": "" },
       {
@@ -174,7 +174,7 @@
   },
   "policy": {
     "heading": "Tribe leaders, not headliners",
-    "body": "We don't chase the biggest names. We invite people who are always looking ahead, the kind whose crowd turns up to see what they've made next. ODDtheatre gives them a house to try out the club of the future in: performance art, rooms built as experiences, contemporary circus, dance in all its forms, depending on which floor you're on."
+    "body": "We don't chase the biggest names. We invite people who are always looking ahead, the kind whose crowd turns up to see what they've made next. ODDtheatre gives them a house to try out a new kind of club in: performance art, rooms built as experiences, contemporary circus, dance in all its forms, depending on which floor you're on."
   },
   "light": {
     "heading": "Light by Teo Lanerva",
@@ -183,7 +183,7 @@
   },
   "finale": {
     "heading": "The week's last word",
-    "body": "ODDfest is a week of independently made events. ODDtheatre is where it ends: ODD's own production, our working proof of how events should be made, and the party at the close of it all.\n\nIf you made something during the week, this is your invitation. Come and celebrate what the week got done."
+    "body": "ODDfest is a week of independently made events. ODDtheatre is where it ends: ODD's own production, how we think events should be made and the party at the close of it all.\n\nIf you made something during the week, this is your invitation. Come and celebrate what the week got done."
   },
   "tickets": {
     "heading": "Tickets",
