@@ -48,8 +48,10 @@ const HALF_TAN = Math.tan(MathUtils.degToRad(15));
 // The share of the hero's width the name takes: on one line, and stacked.
 const FILL_LINE = 0.46;
 const FILL_STACK = 0.62;
-// From one stacked row to the next, in scene units.
-const LEAD = 1.22;
+// The words' cap height (the mark is drawn to it) and the space between the
+// two rows of the stacked logo, in scene units.
+const CAP = 1.05;
+const ROW_GAP = 0.62;
 // The page's loader has lifted by now (ms since the page began).
 const ASSEMBLE_AT = 800;
 // The floor: how bright its lines are as the name assembles, and after.
@@ -244,6 +246,8 @@ interface Piece extends Pose {
   wx: number;
   bx: number;
   by: number;
+  /** Its size in the layout in use (the mark grows to the words' width when stacked). */
+  bs: number;
   /** Spring speeds, one per channel. */
   v: number[];
   look: number;
@@ -299,9 +303,9 @@ export function mountMark(
   const markWidth = 434.41 * markScale;
   const depth = 0.16;
   const bevel = 0.022;
-  const shapes = new SVGLoader().parse(oddMark).paths.flatMap((path) =>
-    SVGLoader.createShapes(path),
-  );
+  const shapes = new SVGLoader()
+    .parse(oddMark)
+    .paths.flatMap((path) => SVGLoader.createShapes(path));
   const geometry = new ExtrudeGeometry(shapes, {
     depth: depth / markScale,
     curveSegments: 10,
@@ -328,6 +332,7 @@ export function mountMark(
       wx: letter.wx,
       bx: 0,
       by: 0,
+      bs: 1,
       x: Math.cos(a) * 9,
       y: Math.sin(a * 1.7) * 5,
       z: -14 - Math.sin(a) * 6,
@@ -393,20 +398,30 @@ export function mountMark(
     // The first row keeps its one-line spacing, moved to the middle.
     const last = line.widths.length - 1;
     const gap = last > 0 ? (line.width - line.widths.reduce((a, b) => a + b, 0)) / last : 0;
-    const topWidth = line.widths.slice(0, last).reduce((a, b) => a + b, 0) + gap * Math.max(0, last - 1);
+    const topWidth =
+      line.widths.slice(0, last).reduce((a, b) => a + b, 0) + gap * Math.max(0, last - 1);
     const topCentre = -line.width / 2 + topWidth / 2;
     const rows = last > 0 ? 2 : 1;
+    // The two-row logo: the words sit small on top and the mark below is
+    // exactly as wide as they are (Aki, 2026-12-23). On one line the mark is
+    // the words' cap height, as it is drawn.
+    const two = stack && rows === 2;
+    const grow = two ? topWidth / (line.widths[last] || topWidth) : 1;
+    const markTall = CAP * grow;
+    const tall = CAP + ROW_GAP + markTall;
     for (const p of pieces) {
       const top = p.word < last;
       p.bx = !stack ? p.lx : top ? p.lx - topCentre : p.wx;
-      p.by = !stack || rows === 1 ? 0 : (top ? 0.5 : -0.5) * LEAD;
+      p.by = !two ? 0 : top ? tall / 2 - CAP / 2 : -tall / 2 + markTall / 2;
+      p.bs = two && !top ? grow : 1;
     }
-    span = stack ? Math.max(topWidth, line.widths[last] ?? 0) : line.width;
+    const lead = two ? CAP / 2 + ROW_GAP + markTall / 2 : 0;
+    span = stack ? topWidth : line.width;
     // The solids swing as far past a stack of words as past one line: one
     // line's swing plus the height the stack adds, in the art's own units
     // (the art is drawn at span / line.width). Without the extra they sat
     // on the letters of a stacked name.
-    rise = line.width * (0.2 + (stack ? ((rows - 1) * LEAD) / span : 0));
+    rise = line.width * (0.2 + lead / span);
     dist = span / ((stack ? FILL_STACK : FILL_LINE) * 2 * HALF_TAN * camera.aspect);
     camera.position.set(0, 0, dist);
     radius = dist * 1.5;
@@ -525,6 +540,7 @@ export function mountMark(
       });
       piece.mesh.position.set(piece.x, piece.y, piece.z);
       piece.mesh.rotation.set(piece.rx, piece.ry, piece.rz);
+      piece.mesh.scale.x = piece.mesh.scale.y = MathUtils.lerp(piece.bs, 1, d);
       piece.mesh.scale.z = Math.max(0.05, piece.deep);
       piece.mesh.visible = true;
     });
