@@ -98,6 +98,18 @@ The mapping lives in `src/scripts/tickets/ecommerce.ts`.
 | `creative_week_error`     | The idea is refused, or the request throws    | `event_kind`, `error_kind`                         |
 | `cta_click`               | A `mailto:`, `?interest=` or `/tickets` link  | `cta_id`, `cta_intent`, `cta_location`             |
 
+The School of ODD application (2026-12-23) reports its own four:
+
+| Event                        | Fired when                                  | Carries |
+| ---------------------------- | ------------------------------------------- | ------- |
+| `school_of_odd_apply_start`  | Get started is pressed on the cover         | —       |
+| `school_of_odd_apply_step`   | A step of the form is shown                 | `step`  |
+| `school_of_odd_apply_submit` | The Worker accepts the hand-in              | —       |
+| `school_of_odd_apply_error`  | A hand-in is refused, or the request throws | `code`  |
+
+No answer, name or address is ever a parameter: `step` is the step's id and
+`code` is the Worker's error word (`duplicate_email`, `bot_check` and so on).
+
 `error_kind` is `network` when the fetch threw and `rejected` when the
 backend answered with `ok: false`. The booking form (2026-09-23) adds `invalid` (the
 Worker's 400 with field errors) and `rate_limited` (429), and `queued: true`
@@ -155,6 +167,11 @@ Register these:
 
 `video_title`, `video_url`, `video_provider` and the `link_*`/`form_*`
 parameters are built-in dimensions already.
+
+Registered on `551982005` on 2026-12-24, so they count from that day on:
+`cta_id` ("CTA id"), `cta_location` ("CTA location"), `step` ("School of ODD
+form step") and `code` ("Form error code"). The rest of the list above is
+still unregistered.
 
 ## Four traps, all of which have already bitten
 
@@ -284,6 +301,7 @@ All done 2026-09-21, none of it visible from the code:
 | Search Console property | `https://allthingsodd.co/`, auto-verified as site owner |
 | Sitemap                 | `sitemap-index.xml` submitted                           |
 | Key events              | `purchase` only on `551982005` (2026-10-07 check)       |
+| Key events, 2026-12-24  | `school_of_odd_apply_submit` added                      |
 | Event-data retention    | 14 months, raised from GA4's 2-month default            |
 
 The Search Console property auto-verified with no new file, because
