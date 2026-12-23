@@ -51,3 +51,15 @@ test("stamps each film with its size for the video Worker's ranges", async () =>
   assert.deepEqual(videos, [['/video/a.mp4', 1234]]);
   assert.match(headersFile([], videos), /\n\/video\/a\.mp4\n {2}X-Asset-Size: 1234\n/);
 });
+
+test('opens the camera and microphone on the application form only', () => {
+  const lines = headersFile(["'sha256-abc'"]).split('\n');
+  const at = lines.indexOf('/school-of-odd/apply/*');
+  assert.equal(lines[at + 1], '  ! Permissions-Policy');
+  assert.match(lines[at + 2], /camera=\(self\), microphone=\(self\)/);
+  const site = lines.slice(0, lines.indexOf('')).find((l) => l.includes('Permissions-Policy'));
+  assert.match(site, /camera=\(\), microphone=\(\)/);
+  const school = lines[lines.indexOf('/school-of-odd/*') + 2];
+  assert.match(school, /media-src 'self' blob:/);
+  assert.doesNotMatch(lines.find((l) => l.includes('Content-Security-Policy')), /media-src/);
+});

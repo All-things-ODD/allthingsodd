@@ -66,6 +66,11 @@ interface ServerInfo {
   rev: number;
   savedAt?: string;
 }
+interface VideoInfo {
+  seconds: number;
+  size: number;
+  at: string;
+}
 interface Receipt {
   ref: string;
   at: string;
@@ -76,6 +81,9 @@ interface Saved {
   app: SooApplication;
   step: string;
   server?: ServerInfo;
+  // The video answer recorded in the form and stored with the draft (2026-12-23).
+  // Only the fact of it is kept here: the file is on the server.
+  videos?: Record<string, VideoInfo>;
   // True once the applicant has passed the start step (and so seen the privacy line).
   begun?: boolean;
   submitted?: Receipt;
@@ -125,6 +133,7 @@ function setAt(obj: any, path: string, value: unknown): void {
 }
 
 const pad = (n: number): string => String(n).padStart(2, '0');
+const clock = (seconds: number): string => `${Math.floor(seconds / 60)}:${pad(Math.floor(seconds % 60))}`;
 const todayIso = (): string => {
   const d = new Date();
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -322,6 +331,7 @@ function boot(root: HTMLElement, copy: Copy): void {
         app: load(saved.app),
         step: typeof saved.step === 'string' ? saved.step : 'cover',
         server: saved.server?.id && saved.server?.token ? saved.server : undefined,
+        videos: saved.videos && saved.server?.id ? saved.videos : undefined,
         begun: saved.begun === true || Boolean(saved.server?.id && saved.server?.token),
         submitted: saved.submitted?.ref
           ? { ...saved.submitted, app: normalizeApplication(saved.submitted.app) }
@@ -769,8 +779,13 @@ function boot(root: HTMLElement, copy: Copy): void {
     errors
       .map((e) => (e.path === 'eligibility.english' ? { ...e, path: 'eligibility.inPerson' } : e))
       .filter((e, i, all) => all.findIndex((x) => x.path === e.path && x.code === e.code) === i);
+  // A video recorded in the form answers the video question as well as a link does.
+  const withVideo = (errors: SooFieldError[]): SooFieldError[] =>
+    hasBothVideos()
+      ? errors.filter((e) => !(e.path === 'why.videoLink' && e.code === 'required'))
+      : errors;
   const allErrors = (): SooFieldError[] =>
-    onBoxes(validateApplication(normalizeApplication(state.app), todayIso()));
+    withVideo(onBoxes(validateApplication(normalizeApplication(state.app), todayIso())));
 
   function errorText(e: SooFieldError): string {
     const key =
@@ -1110,7 +1125,7 @@ function boot(root: HTMLElement, copy: Copy): void {
     sections: ProfileSection[];
   } {
     const app = normalizeApplication(src);
-    const wrong = new Set(validateApplication(app, todayIso()).map((e) => e.path));
+    const wrong = new Set(withVideo(validateApplication(app, todayIso())).map((e) => e.path));
     const p = app.personal;
     const b = app.business;
     const row = (path: string, value: string, into: ProfileRow[]): void => {
@@ -1234,7 +1249,13 @@ function boot(root: HTMLElement, copy: Copy): void {
       'teachOthers',
       'giveUp',
     ] as const)
-      row(`why.${k}`, y[k], why.rows);
+      row(
+        `why.${k}`,
+        k === 'videoLink' && !y[k] && hasBothVideos() && src === state.app
+          ? String(copy.recorder?.review ?? '')
+          : y[k],
+        why.rows,
+      );
 
     return {
       label: [stepCopy.cover?.label, facts.batch].filter(Boolean).join(', '),
@@ -1426,6 +1447,8 @@ function boot(root: HTMLElement, copy: Copy): void {
       if (opts.push) history.pushState({ soa: id }, '', url);
       else if (opts.replace) history.replaceState({ soa: id }, '', url);
     }
+    // Leaving the video step switches the camera off; a take not kept is dropped.
+    if (current === '04' && id !== '04' && canRecord) recIdleAll();
     current = id;
     // The cover is a doorway, not a place: keep the last real step so Resume can go back to it.
     if (id !== 'cover') state.step = id;
@@ -1497,7 +1520,7 @@ function boot(root: HTMLElement, copy: Copy): void {
     try {
       clearAllErrors();
       const app = normalizeApplication(state.app);
-      const errors = onBoxes(validateApplication(app, todayIso()));
+      const errors = withVideo(onBoxes(validateApplication(app, todayIso())));
       if (errors.length) {
         errors.forEach(showError);
         renderMissing(errors);
@@ -1847,6 +1870,19 @@ function boot(root: HTMLElement, copy: Copy): void {
       return;
     }
     const incoming = load(r.data.application);
+    // The video recorded on another device is on the server: know about it here too.
+    const serverVideos = (r.data.videos ?? {}) as Loose;
+    const found: Record<string, VideoInfo> = {};
+    for (const n of ['1', '2']) {
+      const v = serverVideos[n] as Loose | undefined;
+      if (v && typeof v.uploadedAt === 'string')
+        found[n] = {
+          seconds: (state.server?.id === id && state.videos?.[n]?.seconds) || 0,
+          size: Number(v.size) || 0,
+          at: v.uploadedAt,
+        };
+    }
+    const videos = Object.keys(found).length ? found : undefined;
     const differs = JSON.stringify(normalizeApplication(state.app)) !== JSON.stringify(incoming);
     if (
       hasAnswers() &&
@@ -1879,6 +1915,7 @@ function boot(root: HTMLElement, copy: Copy): void {
       app: incoming,
       step: same ? state.step : 'cover',
       server: { id, token, rev: serverRev, savedAt: r.data.savedAt },
+      videos,
       begun: true,
       pending: false,
       submitted:
@@ -1889,6 +1926,7 @@ function boot(root: HTMLElement, copy: Copy): void {
     };
     syncState = 'ok';
     rebuild();
+    if (canRecord) recIdleAll();
     persistNow();
     goTo(state.submitted ? '06' : 'cover', { replace: true, focus: false });
   }
@@ -1981,6 +2019,327 @@ function boot(root: HTMLElement, copy: Copy): void {
       /* nothing stored */
     }
     location.assign(location.pathname + location.search);
+  }
+
+  // ---- the recorded video answer ---------------------------------------------
+  // The applicant records up to two and a half minutes here, watches it back and keeps it:
+  // the file goes to the draft on the server (PUT /drafts/:id/video) and the
+  // link field stays as the other way to answer. Nothing is stored in the
+  // browser but the fact that a video is there. A browser that cannot record
+  // never sees this block.
+
+  // One video per question, a minute each with a quarter of grace.
+  const REC_MAX_SECONDS = 75;
+  // The minute asked for: from here the clock turns red and says how long is left.
+  const REC_WARN_SECONDS = 60;
+  const REC_SLOTS = ['1', '2'];
+  const recCopy: Loose = copy.recorder ?? {};
+  // Safari records mp4, Chrome and Firefox webm: the first one the browser offers.
+  const recMime = (): string =>
+    ['video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find(
+      (t) => MediaRecorder.isTypeSupported(t),
+    ) ?? '';
+  const hasBothVideos = (): boolean => REC_SLOTS.every((n) => state.videos?.[n]);
+
+  interface Rec {
+    idle: () => void;
+    busy: () => boolean;
+    release: () => void;
+  }
+  const recs: Rec[] = [];
+  const recIdleAll = (): void => {
+    for (const r of recs) if (!r.busy()) r.idle();
+  };
+
+  function makeRec(box: HTMLElement, slot: string): Rec {
+    const q = <T extends HTMLElement = HTMLElement>(sel: string): T | null => box.querySelector<T>(sel);
+    const stage = q('[data-soa-rec-stage]');
+    const view = q<HTMLVideoElement>('[data-soa-rec-view]');
+    const count = q('[data-soa-rec-count]');
+    const timer = q('[data-soa-rec-clock]');
+    const bar = q('[data-soa-rec-bar]');
+    const status = q('[data-soa-rec-status]');
+    const buttons = [...box.querySelectorAll<HTMLElement>('[data-soa-rec]')];
+    let stream: MediaStream | null = null;
+    let recorder: MediaRecorder | null = null;
+    let chunks: Blob[] = [];
+    let blob: Blob | null = null;
+    let url = '';
+    let seconds = 0;
+    let tick = 0;
+    let countdown = 0;
+    let busy = false;
+    let recording = false;
+    const saved = (): VideoInfo | undefined => state.videos?.[slot];
+
+    const say = (key: string, vars: Record<string, string | number> = {}): void => {
+      if (status) status.textContent = key ? fill(recCopy[key] ?? '', vars) : '';
+    };
+    const show = (...names: string[]): void => {
+      for (const b of buttons) b.hidden = !names.includes(b.dataset.soaRec ?? '');
+    };
+
+    function release(): void {
+      recording = false;
+      window.clearInterval(tick);
+      window.clearInterval(countdown);
+      if (count) count.hidden = true;
+      if (timer) timer.hidden = true;
+      stream?.getTracks().forEach((t) => t.stop());
+      stream = null;
+      if (view) view.srcObject = null;
+    }
+
+    function dropTake(): void {
+      if (url) URL.revokeObjectURL(url);
+      url = '';
+      blob = null;
+      if (view) {
+        view.removeAttribute('src');
+        view.controls = false;
+        view.load();
+      }
+    }
+
+    /** The block with no take in hand: a saved video, or the invitation to record. */
+    function idle(): void {
+      release();
+      dropTake();
+      if (stage) stage.hidden = true;
+      const v = saved();
+      if (v) {
+        show('again', 'remove');
+        say('saved', { taken: clock(v.seconds) });
+        if (!v.seconds && status) status.textContent = String(recCopy.saved ?? '').replace(' ({taken})', '');
+      } else {
+        show('on');
+        say('');
+      }
+      box.toggleAttribute('data-soa-rec-saved', Boolean(v));
+    }
+
+    async function on(): Promise<void> {
+      // One camera at a time: the other question goes back to rest.
+      for (const r of recs) if (r !== self && !r.busy()) r.idle();
+      dropTake();
+      say('asking');
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: true,
+        });
+      } catch (err) {
+        say((err as DOMException)?.name === 'NotAllowedError' ? 'blocked' : 'none');
+        show(saved() ? 'again' : 'on');
+        return;
+      }
+      if (!view || !stage) return;
+      stage.hidden = false;
+      view.muted = true;
+      view.srcObject = stream;
+      view.classList.add('is-mirror');
+      void view.play().catch(() => undefined);
+      if (bar) bar.style.width = '0';
+      show('record');
+      say('ready');
+    }
+
+    function countIn(): void {
+      if (!stream || !count) return;
+      show();
+      say('');
+      let n = 3;
+      count.hidden = false;
+      count.textContent = String(n);
+      countdown = window.setInterval(() => {
+        n -= 1;
+        if (n > 0) {
+          count.textContent = String(n);
+          return;
+        }
+        window.clearInterval(countdown);
+        count.hidden = true;
+        start();
+      }, 1000);
+    }
+
+    function start(): void {
+      if (!stream) return;
+      chunks = [];
+      const type = recMime();
+      recorder = new MediaRecorder(stream, {
+        ...(type ? { mimeType: type } : {}),
+        videoBitsPerSecond: 1_200_000,
+        audioBitsPerSecond: 96_000,
+      });
+      recorder.ondataavailable = (e) => {
+        if (e.data.size) chunks.push(e.data);
+      };
+      recorder.onstop = done;
+      recording = true;
+      recorder.start(1000);
+      const started = performance.now();
+      seconds = 0;
+      let warned = false;
+      timer?.classList.remove('is-ending');
+      if (timer) {
+        timer.hidden = false;
+        timer.textContent = `0:00 / ${clock(REC_MAX_SECONDS)}`;
+      }
+      show('stop');
+      tick = window.setInterval(() => {
+        seconds = (performance.now() - started) / 1000;
+        if (timer) timer.textContent = `${clock(seconds)} / ${clock(REC_MAX_SECONDS)}`;
+        if (bar) bar.style.width = `${Math.min(100, (seconds / REC_MAX_SECONDS) * 100)}%`;
+        if (seconds >= REC_WARN_SECONDS && !warned) {
+          warned = true;
+          timer?.classList.add('is-ending');
+          say('ending', { left: REC_MAX_SECONDS - REC_WARN_SECONDS });
+        }
+        if (seconds >= REC_MAX_SECONDS) stop();
+      }, 200);
+    }
+
+    function stop(): void {
+      window.clearInterval(tick);
+      if (recorder && recorder.state !== 'inactive') {
+        recorder.stop();
+        // A browser that never reports the stop still gets its take: what has
+        // arrived so far is the video.
+        window.setTimeout(done, 3000);
+      }
+    }
+
+    function done(): void {
+      if (!recording) return;
+      recording = false;
+      const type = recorder?.mimeType || chunks[0]?.type || 'video/webm';
+      release();
+      blob = new Blob(chunks, { type });
+      chunks = [];
+      url = URL.createObjectURL(blob);
+      if (view) {
+        view.classList.remove('is-mirror');
+        view.src = url;
+        view.muted = false;
+        view.controls = true;
+      }
+      show('use', 'again');
+      say('recorded', { taken: clock(seconds) });
+    }
+
+    /** PUT with progress (fetch cannot report upload progress). Resolves with the HTTP status, 0 when it never arrived. */
+    function put(server: ServerInfo, body: Blob): Promise<number> {
+      return new Promise((resolve) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('PUT', `${API}/drafts/${server.id}/video/${slot}`);
+        xhr.setRequestHeader('Authorization', `Bearer ${server.token}`);
+        xhr.setRequestHeader('Content-Type', body.type.split(';')[0] || 'video/webm');
+        xhr.timeout = 10 * 60_000;
+        // A connection that stops moving is a failure the applicant can retry,
+        // not ten minutes of a number standing still.
+        let stall = 0;
+        const moving = (): void => {
+          window.clearTimeout(stall);
+          stall = window.setTimeout(() => xhr.abort(), 25_000);
+        };
+        const end = (code: number): void => {
+          window.clearTimeout(stall);
+          resolve(code);
+        };
+        xhr.upload.onprogress = (e) => {
+          moving();
+          if (e.lengthComputable) say('uploading', { percent: Math.round((e.loaded / e.total) * 100) });
+        };
+        xhr.onload = () => end(xhr.status);
+        xhr.onerror = xhr.ontimeout = xhr.onabort = () => end(0);
+        moving();
+        xhr.send(body);
+      });
+    }
+
+    async function use(): Promise<void> {
+      if (!blob || busy) return;
+      busy = true;
+      show();
+      say('preparing');
+      try {
+        if (creating) await creating;
+        if (!state.server && !(await ensureDraft(normalizeApplication(state.app)))) {
+          say('failed');
+          show('retry', 'again');
+          return;
+        }
+        const server = state.server as ServerInfo;
+        say('uploading', { percent: 0 });
+        const code = await put(server, blob);
+        if (code === 200) {
+          state.videos = {
+            ...state.videos,
+            [slot]: { seconds: Math.round(seconds), size: blob.size, at: new Date().toISOString() },
+          };
+          persistNow();
+          if (hasBothVideos()) clearError(fieldEl('why.videoLink'));
+          idle();
+          refresh();
+          return;
+        }
+        say(code === 413 ? 'tooLarge' : code === 503 || code === 415 ? 'unavailable' : 'failed');
+        show(code === 0 || code >= 500 || code === 429 ? 'retry' : '', 'again');
+      } finally {
+        busy = false;
+      }
+    }
+
+    async function remove(): Promise<void> {
+      if (busy || !saved()) return;
+      busy = true;
+      try {
+        const server = state.server;
+        const r = server
+          ? await call('DELETE', `/drafts/${server.id}/video/${slot}`, undefined, bearer(server.token))
+          : { status: 204 };
+        if (r.status !== 204 && r.status !== 404) {
+          say('failed');
+          return;
+        }
+        const rest = { ...state.videos };
+        delete rest[slot];
+        state.videos = Object.keys(rest).length ? rest : undefined;
+        persistNow();
+        idle();
+        refresh();
+      } finally {
+        busy = false;
+      }
+    }
+
+    box.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-soa-rec]');
+      if (!b || b.hidden) return;
+      const name = b.dataset.soaRec ?? '';
+      if (name === 'on' || name === 'again') void on();
+      else if (name === 'record') countIn();
+      else if (name === 'stop') stop();
+      else if (name === 'use' || name === 'retry') void use();
+      else if (name === 'remove') void remove();
+    });
+
+    const self: Rec = { idle, busy: () => busy, release };
+    return self;
+  }
+
+  const canRecord = typeof MediaRecorder !== 'undefined' && Boolean(navigator.mediaDevices?.getUserMedia);
+  if (canRecord) {
+    for (const box of $$('[data-soa-recorder]')) {
+      box.hidden = false;
+      recs.push(makeRec(box, box.dataset.soaRecorder ?? '1'));
+    }
+    const or = $('[data-soa-rec-or]');
+    if (or && recs.length) or.hidden = false;
+    // The camera never stays on behind another step or a closed tab.
+    window.addEventListener('pagehide', () => recs.forEach((r) => r.release()));
+    recIdleAll();
   }
 
   // ---- events -----------------------------------------------------------------
