@@ -97,6 +97,7 @@ export const musician = (): SooApplication =>
       email: 'ilmari@example.com',
       phone: '+358 40 000 0001',
       website: 'https://example.com/portfolio',
+      otherLinks: 'https://instagram.com/example',
       city: 'Helsinki',
       primaryDiscipline: 'music',
     };
@@ -125,6 +126,7 @@ export const studio = (): SooApplication =>
       city: 'Tampere',
       primaryDiscipline: 'graphic-design',
       website: 'https://example.org',
+      otherLinks: 'https://instagram.com/example',
     };
     a.business = {
       ...a.business,
@@ -162,6 +164,7 @@ export const soloTrader = (): SooApplication =>
       email: 'kaisa@example.net',
       phone: '+358 40 000 0003',
       website: 'https://example.com/portfolio',
+      otherLinks: 'https://instagram.com/example',
       city: 'Turku',
       primaryDiscipline: 'photography',
     };

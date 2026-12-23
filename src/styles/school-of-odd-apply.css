@@ -2961,3 +2961,28 @@ html:has(.soa) {
     max-width: 22rem;
   }
 }
+
+/* A refusal at hand-in (an address that already has an application, answers
+   still missing, no connection) in the School of ODD red, set as a sentence
+   and large enough to be seen. */
+.soa-submit-status.is-error {
+  padding: var(--space-3) var(--space-4);
+  border-left: 4px solid var(--red);
+  font: var(--text-body);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--red);
+}
+
+/* The received step is centred as a whole: its heading and closing lines sit
+   under the stamp, not at the left margin. */
+.soa [data-soa-step='06'] :is(.soa-h, .soa-done-lines, .soa-thanks, .soa-contact) {
+  margin-inline: auto;
+  text-align: center;
+}
+
+/* A list card being edited shows its number alone when no label is set. */
+.soa-item-editing span:empty {
+  display: none;
+}

@@ -1472,8 +1472,13 @@ function boot(root: HTMLElement, copy: Copy): void {
   // ---- submit ----------------------------------------------------------------
 
   const submitStatus = $('[data-soa-submit-status]');
-  const say = (text: string): void => {
-    if (submitStatus) submitStatus.textContent = text;
+  // A refusal is set apart from a progress line (.is-error) and brought into
+  // view: on 23.12. Aki did not notice "already an application with this email".
+  const say = (text: string, error = false): void => {
+    if (!submitStatus) return;
+    submitStatus.textContent = text;
+    submitStatus.classList.toggle('is-error', error && text !== '');
+    if (error && text) submitStatus.scrollIntoView({ block: 'center', behavior: 'auto' });
   };
   const contactVars = { contactEmail: facts.contactEmail ?? '' };
 
@@ -1496,7 +1501,7 @@ function boot(root: HTMLElement, copy: Copy): void {
       if (errors.length) {
         errors.forEach(showError);
         renderMissing(errors);
-        say(submitCopy.invalid ?? '');
+        say(submitCopy.invalid ?? '', true);
         reportCodes(errors);
         $<HTMLElement>('.soa-missing-title')?.scrollIntoView({
           block: 'center',
@@ -1559,12 +1564,12 @@ function boot(root: HTMLElement, copy: Copy): void {
       );
       errors.forEach(showError);
       renderMissing(errors);
-      say(submitCopy.invalid ?? '');
+      say(submitCopy.invalid ?? '', true);
       reportCodes(errors);
       return;
     }
     if (res.status === 409 && d.error === 'duplicate_email') {
-      say(fill(submitCopy.duplicate ?? '', contactVars));
+      say(fill(submitCopy.duplicate ?? '', contactVars), true);
       trackEvent('school_of_odd_apply_error', { code: 'duplicate_email' });
       return;
     }
@@ -1581,14 +1586,14 @@ function boot(root: HTMLElement, copy: Copy): void {
     if (res.status === 409 && d.error === 'stale') {
       conflictRev = Number(d.rev) || 0;
       showConflict(true);
-      say(copy.conflict ?? '');
+      say(copy.conflict ?? '', true);
       return;
     }
     if (res.status === 429) {
-      say(submitCopy.tooMany ?? '');
+      say(submitCopy.tooMany ?? '', true);
       return;
     }
-    say(fill(submitCopy.network ?? '', contactVars));
+    say(fill(submitCopy.network ?? '', contactVars), true);
     trackEvent('school_of_odd_apply_error', {
       code: res.status === 0 ? 'network' : `http_${res.status}`,
     });

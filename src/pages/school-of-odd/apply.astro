@@ -81,7 +81,6 @@ const O = (name: string): Record<string, string> => {
 const OPTIONAL = new Set([
   'personal.linkedin',
   'personal.instagram',
-  'personal.otherLinks',
   'personal.press',
   'personal.otherDisciplines',
   'business.businessModelOther',
@@ -689,7 +688,6 @@ const helloGreeting = V(hello.greeting);
               <SoaField {...f('assignment.actions.$.when', 'date')} />
               <SoaField {...f('assignment.actions.$.what', 'textarea', { rows: 3 })} />
               <SoaField {...f('assignment.actions.$.result', 'textarea', { rows: 3 })} />
-              <SoaField {...f('assignment.actions.$.evidence', 'textarea', { rows: 2 })} />
             </SoaRepeat>
           </SoaGroup>
         </SoaStep>
