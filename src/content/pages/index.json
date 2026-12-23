@@ -118,20 +118,20 @@
       "image": "../../assets/programs/oddfest-card.jpg"
     },
     {
-      "meta": "Returns in 2028",
-      "title": "ODDference",
-      "body": "Where creative expertise meets business and society. Meet people across disciplines and explore what creative practice can teach us.",
-      "goLabel": "Sign up your interest →",
-      "href": "/oddference/#interest",
-      "image": "../../assets/programs/oddference-card.jpg"
-    },
-    {
       "meta": "Vallila · Year-round",
       "title": "ODDspace",
       "body": "A year-round home for creative work — bringing workspace, studios, events and community under one roof.",
       "goLabel": "Explore ODDspace →",
       "href": "/oddspace/",
       "image": "../../assets/programs/oddspace-card.jpg"
+    },
+    {
+      "meta": "Returns in 2028",
+      "title": "ODDference",
+      "body": "Where creative expertise meets business and society. Meet people across disciplines and explore what creative practice can teach us.",
+      "goLabel": "Sign up your interest →",
+      "href": "/oddference/#interest",
+      "image": "../../assets/programs/oddference-card.jpg"
     }
   ],
   "workWithOdd": {
