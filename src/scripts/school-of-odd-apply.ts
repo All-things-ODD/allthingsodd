@@ -822,8 +822,11 @@ function boot(root: HTMLElement, copy: Copy): void {
     const target = field.matches('[data-soa-repeat]')
       ? $<HTMLElement>(':scope > [data-soa-action="add"]', field)
       : $<HTMLElement>('input:not([type="hidden"]):not(:disabled), textarea, select', field);
-    target?.focus();
-    target?.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' });
+    // Focus without the browser's own jump, then bring the whole field (label,
+    // box and its message) to the middle. A phone otherwise lands somewhere
+    // between the two scrolls and the message is off screen.
+    target?.focus({ preventScroll: true });
+    (field ?? target)?.scrollIntoView({ block: 'center', behavior: 'auto' });
   }
 
   function missingList(errors: SooFieldError[]): HTMLElement {
@@ -1988,7 +1991,68 @@ function boot(root: HTMLElement, copy: Copy): void {
     touch();
   }
   root.addEventListener('input', onInput);
+  // Where CSS field-sizing is missing, grow a text box by hand as it is typed in.
+  if (!CSS.supports('field-sizing', 'content')) {
+    root.addEventListener('input', (e) => {
+      const t = e.target;
+      if (!(t instanceof HTMLTextAreaElement)) return;
+      t.style.height = 'auto';
+      t.style.height = `${t.scrollHeight + 2}px`;
+    });
+  }
   root.addEventListener('change', onInput);
+
+  // ---- phone keyboard --------------------------------------------------------
+  // A phone's keyboard covers the lower half of the screen without telling the
+  // layout, and the browser's own idea of where to put the box being typed in
+  // has left it underneath (Aki's phone test, 2026-12-23). So on a touch screen
+  // the form keeps that box inside the part of the screen that is still visible:
+  // when it takes focus, when the keyboard comes or goes, and on every keystroke.
+  // It never moves the page while the box is already in view, and never on a
+  // manual scroll.
+  const vv = window.visualViewport;
+  if (vv && matchMedia('(pointer: coarse)').matches) {
+    const typed = (el: Element | null): el is HTMLInputElement | HTMLTextAreaElement =>
+      el instanceof HTMLTextAreaElement ||
+      (el instanceof HTMLInputElement &&
+        !['radio', 'checkbox', 'hidden', 'file', 'button', 'submit'].includes(el.type));
+    const keepInView = (): void => {
+      root.classList.toggle('soa-kbd', vv.height < window.innerHeight - 120);
+      const el = document.activeElement;
+      if (!typed(el) || !root.contains(el)) return;
+      const bar = $<HTMLElement>('.soa-bar')?.getBoundingClientRect().height ?? 56;
+      const top = vv.offsetTop + bar + 12;
+      const bottom = vv.offsetTop + vv.height - 16;
+      const r = el.getBoundingClientRect();
+      let dy = 0;
+      if (r.height <= bottom - top) {
+        if (r.bottom > bottom) dy = r.bottom - bottom;
+        else if (r.top < top) dy = r.top - top;
+      } else {
+        // Taller than the room left: follow the end of the text while it is being
+        // added to, and leave the browser alone when the caret is somewhere above.
+        let atEnd = true;
+        try {
+          atEnd = el.selectionStart === null || el.selectionStart >= el.value.length;
+        } catch {
+          atEnd = true;
+        }
+        if (atEnd && (r.bottom > bottom || r.bottom < top + 48)) dy = r.bottom - bottom;
+        else if (!atEnd && r.top > bottom - 48) dy = r.top - top;
+      }
+      if (Math.abs(dy) > 4) window.scrollBy({ top: dy, behavior: 'instant' });
+    };
+    let kbdTimers: number[] = [];
+    const keepSoon = (): void => {
+      kbdTimers.forEach((t) => window.clearTimeout(t));
+      // The keyboard takes about a third of a second to finish rising.
+      kbdTimers = [60, 380, 700].map((ms) => window.setTimeout(keepInView, ms));
+    };
+    root.addEventListener('focusin', keepSoon);
+    root.addEventListener('focusout', () => window.setTimeout(keepInView, 60));
+    root.addEventListener('input', () => requestAnimationFrame(keepInView));
+    vv.addEventListener('resize', keepSoon);
+  }
   form?.addEventListener('submit', (e) => e.preventDefault());
 
   root.addEventListener('click', (ev) => {

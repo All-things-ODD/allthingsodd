@@ -79,7 +79,6 @@ const O = (name: string): Record<string, string> => {
 // Questions that carry the "Optional" tag. Everything else is required, or
 // required once its condition shows it.
 const OPTIONAL = new Set([
-  'personal.website',
   'personal.linkedin',
   'personal.instagram',
   'personal.otherLinks',
@@ -342,7 +341,10 @@ const helloGreeting = V(hello.greeting);
         data-soa-ground="ink"
         aria-labelledby="h-cover"
       >
-        <h1 class="soa-h soa-cover-title" id="h-cover" tabindex="-1">{cover.school}</h1>
+        <h1 class="soa-h soa-cover-title" id="h-cover" tabindex="-1" aria-label={cover.school}>
+          <span aria-hidden="true">{cover.school.replace(/\s+ODD$/, '')}</span>
+          <Logo class="soa-cover-logo" ariaHidden />
+        </h1>
         <Pill variant="solid" data-soa-action="start">{cover.turnOver}</Pill>
         <div class="soa-welcome-back" data-soa-view="welcome-back" hidden>
           <p class="soa-welcome-title" data-soa-template={welcomeBack.title}>

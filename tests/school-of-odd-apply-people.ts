@@ -96,6 +96,7 @@ export const musician = (): SooApplication =>
       fullName: 'Ilmari Testinen',
       email: 'ilmari@example.com',
       phone: '+358 40 000 0001',
+      website: 'https://example.com/portfolio',
       city: 'Helsinki',
       primaryDiscipline: 'music',
     };
@@ -160,6 +161,7 @@ export const soloTrader = (): SooApplication =>
       fullName: 'Kaisa Yksityinen',
       email: 'kaisa@example.net',
       phone: '+358 40 000 0003',
+      website: 'https://example.com/portfolio',
       city: 'Turku',
       primaryDiscipline: 'photography',
     };
