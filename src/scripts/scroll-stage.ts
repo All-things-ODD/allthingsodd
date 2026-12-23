@@ -22,7 +22,7 @@ import { stageCover } from './stage-cover';
 import { stageHint, stageHintSeen } from './stage-hint';
 import { stageHold } from './stage-hold';
 import { sayName } from './stage-names';
-import { LEAVE_MS, handOffPicture, nameLeft, plainClick, takeHandOff } from './stage-leave';
+import { handOffPicture, nameLeft, plainClick, takeHandOff, whenLeft } from './stage-leave';
 import { openFilm } from './film-file';
 import { go as goTo, warm } from './soft-nav';
 import { scrollableInside } from './wheel-loop';
@@ -569,7 +569,7 @@ else if (stage) {
       nameLeft(logo);
       void goTo(link.href);
     };
-    window.setTimeout(leave, LEAVE_MS);
+    void whenLeft(stage).then(leave);
   });
   addEventListener('pageshow', () => {
     leaving = false;

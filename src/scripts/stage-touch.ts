@@ -28,7 +28,14 @@ import { stageHold } from './stage-hold';
 import { beat, lightAt } from './stage-story';
 import { sayName } from './stage-names';
 import { markAt, markClip } from './stage-mark';
-import { LEAVE_MS, handOffPicture, nameLeft, plainClick, takeHandOff } from './stage-leave';
+import {
+  LEAVE_MS,
+  handOffPicture,
+  nameLeft,
+  plainClick,
+  takeHandOff,
+  whenLeft,
+} from './stage-leave';
 import { scope } from './page-scope';
 
 const REST = 260; // a finger that stays this long without moving holds the film, ms
@@ -549,26 +556,24 @@ export function touchStage(stage: HTMLElement) {
     leaving = true;
     breath.drop();
     root.classList.add('is-leaving');
-    window.setTimeout(
-      () => {
-        const film = films[i];
-        if (film && (framesOf(film) || film.classList.contains('is-playing'))) handOffPicture(film);
-        else if (film) {
-          // A film that has not started yet: the poster it still stands on.
-          const poster = film
-            .closest('[data-layer]')
-            ?.querySelector<HTMLImageElement>('.stage-poster');
-          if (poster) handOffPicture(poster, -1, 1, film);
-        } else {
-          const photo = photos[i][turn[i]];
-          const zoom = new DOMMatrix(getComputedStyle(photo).transform).a;
-          handOffPicture(photo, turn[i], zoom);
-        }
-        nameLeft(caps[i].querySelector('[data-stage-logo]'));
-        void goTo(link.href);
-      },
-      Math.min(LEAVE_MS, 300),
-    );
+    // A phone leaves a little sooner than the fades' full length, as before.
+    void whenLeft(stage, Math.min(LEAVE_MS, 300)).then(() => {
+      const film = films[i];
+      if (film && (framesOf(film) || film.classList.contains('is-playing'))) handOffPicture(film);
+      else if (film) {
+        // A film that has not started yet: the poster it still stands on.
+        const poster = film
+          .closest('[data-layer]')
+          ?.querySelector<HTMLImageElement>('.stage-poster');
+        if (poster) handOffPicture(poster, -1, 1, film);
+      } else {
+        const photo = photos[i][turn[i]];
+        const zoom = new DOMMatrix(getComputedStyle(photo).transform).a;
+        handOffPicture(photo, turn[i], zoom);
+      }
+      nameLeft(caps[i].querySelector('[data-stage-logo]'));
+      void goTo(link.href);
+    });
   });
   addEventListener('pageshow', () => {
     leaving = false;

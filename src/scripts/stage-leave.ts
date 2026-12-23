@@ -78,6 +78,36 @@ export const plainClick = (e: MouseEvent) =>
 export const LEAVE_MS = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 420;
 
 /**
+ * Resolves once the scene has stepped aside: `least` ms on the clock, and the
+ * leaving fades themselves (the words, the names, the shade) all but through.
+ *
+ * The clock alone was not enough. On a laptop the fades were seen to start
+ * 200 ms after the click, a frame held up by drawing, while the page still
+ * opened at 420 ms: in the middle of them, as a step (measured 2026-12-23).
+ * Never more than half a second over, whatever is still fading.
+ */
+export const whenLeft = (stage: Element, least = LEAVE_MS) =>
+  new Promise<void>((done) => {
+    const t0 = performance.now();
+    const fading = () =>
+      stage.getAnimations({ subtree: true }).some((a) => {
+        if (!(a instanceof CSSTransition) || a.transitionProperty !== 'opacity') return false;
+        const on = (a.effect as KeyframeEffect | null)?.target;
+        if (!on?.closest('[data-cap], .stage-scrim, .stage-index')) return false;
+        const length = Number(a.effect?.getComputedTiming().duration) || 0;
+        // Three quarters of the way in time is all but there for the eye.
+        return a.playState === 'running' && Number(a.currentTime ?? 0) < length * 0.75;
+      });
+    const look = () => {
+      const now = performance.now() - t0;
+      if ((now >= least && !fading()) || now >= least + 500) done();
+      else requestAnimationFrame(look);
+    };
+    if (least) requestAnimationFrame(look);
+    else done();
+  });
+
+/**
  * Where the name stood when its panel was left. The page often says a line or
  * two more under it, so there the name rises from that place to its own.
  */
