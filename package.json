@@ -30,7 +30,7 @@
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",
     "@google/model-viewer": "4.2.0",
-    "astro": "^7.2.10",
+    "astro": "^7.4.7",
     "three": "0.182.0"
   },
   "devDependencies": {
