@@ -360,6 +360,7 @@ export function touchStage(stage: HTMLElement) {
     };
     frame = requestAnimationFrame(step);
   };
+  let placed = false;
   const arrive = () => {
     frame = 0;
     // Back to a small number; the panel, and so the picture, is the same.
@@ -369,6 +370,9 @@ export function touchStage(stage: HTMLElement) {
     drive();
     const link = caps[goal].querySelector<HTMLAnchorElement>('[data-stage-link]');
     if (link && !saveData) void warm(link.href)?.catch(() => {});
+    // Under the cover nobody has chosen a scene yet, so the address stays
+    // bare: a reload there is the cover again.
+    if (root.classList.contains('stage-covered') && !placed) return;
     if (location.hash !== `#${ids[goal]}`) history.replaceState(history.state, '', `#${ids[goal]}`);
   };
 
@@ -522,6 +526,7 @@ export function touchStage(stage: HTMLElement) {
   // The cover (stage-cover.ts) puts a scene in place before it opens on it.
   addEventListener('stage:place', (e) => {
     if (frame || finger) return;
+    placed = true;
     via = { at: goal, to: (e as CustomEvent<number>).detail };
     arrive();
   });

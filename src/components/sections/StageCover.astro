@@ -120,8 +120,13 @@ const rows = await Promise.all(
     align-items: center;
     gap: var(--space-16);
     overflow: hidden;
-    /* The mark's height in a name; everything in a row is measured in it. */
-    --h: clamp(2.5rem, 8svh, 5rem);
+    /* The mark's height in a name; everything in a row is measured in it. By
+       the screen's height, and never so tall that the longest name (seven
+       and a half marks high) is wider than its column. */
+    --h: min(
+      clamp(2.5rem, 8svh, 5rem),
+      calc((100vw - 2 * var(--gutter-wide) - var(--space-16)) * 0.072)
+    );
   }
   :global(html.stage-covered) .stage-cover {
     display: grid;
@@ -254,7 +259,7 @@ const rows = await Promise.all(
       gap: clamp(1rem, 3svh, 2rem);
       padding: clamp(3.25rem, 9svh, 4.5rem) var(--gutter) clamp(1rem, 3svh, 2rem);
       overflow-y: auto;
-      --h: clamp(1.75rem, 5.6svh, 2.75rem);
+      --h: min(clamp(1.75rem, 5.6svh, 2.75rem), calc((100vw - 2 * var(--gutter)) / 7.6));
     }
     .stage-cover-line {
       font: var(--text-heading);
