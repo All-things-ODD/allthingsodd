@@ -2814,24 +2814,41 @@
 
 
 /* Two prompts, one short video. */
-.soa-video-questions {
+/* Two questions side by side, each with its own recorder (2026-12-23, Aki):
+   the question reads as a question, not as a headline, and the whole step
+   fits a laptop screen before the camera is on. */
+.soa .soa-asks {
   display: grid;
   gap: var(--space-5);
+}
+
+@media (min-width: 56rem) {
+  .soa .soa-asks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+}
+
+.soa .soa-ask {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  background: var(--color-paper-06);
+}
+
+.soa .soa-ask-n {
   margin: 0;
-  padding-inline-start: var(--space-8);
-  list-style: decimal-leading-zero;
-}
-
-.soa-video-questions li {
-  padding: var(--space-4) var(--space-2) 0;
-  border-top: 1px solid var(--color-paper-35);
-  font: var(--text-heading);
-  letter-spacing: var(--tracking-heading);
-}
-
-.soa-video-questions li::marker {
   font: var(--text-small);
   font-variant-numeric: tabular-nums;
+  color: var(--color-paper-60);
+}
+
+.soa .soa-ask-q {
+  margin: 0;
+  font: var(--text-body);
+  font-weight: 600;
+  text-wrap: pretty;
 }
 
 .soa [data-soa-step='04'] [data-soa-field='why.videoLink'] > .soa-label {
@@ -3013,15 +3030,12 @@ html:has(.soa) {
    stays as the other way to answer. */
 .soa .soa-rec {
   display: grid;
-  gap: var(--space-4);
-  max-width: 34rem;
-  margin-block: var(--space-8) var(--space-6);
+  gap: var(--space-3);
+  margin-top: var(--space-2);
 }
 
-.soa .soa-rec-title {
-  margin: 0;
-  font: var(--text-heading);
-  letter-spacing: var(--tracking-heading);
+.soa .soa-rec[hidden] {
+  display: none;
 }
 
 .soa .soa-rec-lead,
@@ -3035,24 +3049,26 @@ html:has(.soa) {
 }
 
 .soa .soa-rec-or {
-  margin-top: var(--space-4);
   font: var(--text-small);
   color: var(--color-paper-60);
 }
 
+.soa .soa-rec-or[hidden] {
+  display: none;
+}
+
+.soa .soa-rec-status {
+  font: var(--text-small);
+}
+
 .soa .soa-rec-stage {
   position: relative;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
   background: var(--swatch-ink, #0e090b);
   border: 1px solid var(--color-paper-35);
 }
 
-@media (min-width: 40rem) {
-  .soa .soa-rec-stage {
-    aspect-ratio: 4 / 3;
-  }
-}
 
 .soa .soa-rec-stage video {
   position: absolute;
@@ -3075,7 +3091,7 @@ html:has(.soa) {
   color: #e2dfde;
   background: rgb(14 9 11 / 0.45);
   font: var(--text-heading);
-  font-size: 9rem;
+  font-size: 6rem;
   line-height: 1;
 }
 

@@ -214,7 +214,7 @@
       "chapter": "04 Why School of ODD",
       "heading": "Why School of ODD?",
       "intro": [
-        "Two questions. One minute each. Record both answers in a single video of around two minutes.",
+        "Two questions. One minute each. Record your answer under each question.",
         "Why School of ODD and why now? What do you want to make happen this spring and what are you prepared to do differently?",
         "Tell us about a time you made something happen on your own initiative. What did you personally do and what did you learn?"
       ]
@@ -957,17 +957,17 @@
       "again": "Record again",
       "use": "Use this video",
       "retry": "Try again",
-      "remove": "Remove video",
-      "orLink": "Or paste a link to a video you've already made.",
+      "remove": "Remove",
+      "orLink": "Or paste a link to one video that answers both.",
       "asking": "Your browser will ask for the camera and microphone.",
       "blocked": "The camera is blocked for this page. Allow it in your browser settings or paste a link below.",
       "none": "No camera or microphone found. Paste a link below instead.",
       "ready": "Ready when you are. You get a three second countdown.",
       "recorded": "Recorded {taken}. Watch it back, then keep it or record again.",
       "preparing": "Getting ready to send your video.",
-      "uploading": "Sending your video: {percent}%. Keep this page open.",
-      "saved": "Your video ({taken}) is saved with your application.",
-      "review": "Recorded in the form ({taken})",
+      "uploading": "Sending: {percent}%. Keep this page open.",
+      "saved": "Saved with your application ({taken}).",
+      "review": "Recorded in the form",
       "failed": "The video didn't go through. It's still here on this page: check your connection and try again.",
       "tooLarge": "That video is too large to send. Record a shorter one or paste a link below.",
       "unavailable": "Recording here isn't available right now. Paste a link below instead."

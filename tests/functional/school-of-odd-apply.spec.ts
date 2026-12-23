@@ -78,7 +78,7 @@ async function mockApi(
     const url = req.url();
     const method = req.method();
     // A video upload has a binary body: not JSON, and not worth keeping here.
-    const body = url.endsWith('/video') ? null : (req.postDataJSON?.() ?? null);
+    const body = /\/video\/[12]$/.test(url) ? null : (req.postDataJSON?.() ?? null);
     api.drafts.push({ method, url, body, headers: req.headers() });
     if (answer && (await answer(route, url, method))) return;
     const json = (status: number, body: unknown) =>
@@ -876,7 +876,7 @@ test('two video questions require one link, not written answers', async ({ page 
   await seed(page, a, '04');
   const api = await mockApi(page);
   await open(page, '#step-04');
-  await expect(page.locator('.soa-video-questions li')).toHaveCount(2);
+  await expect(page.locator('.soa-asks .soa-ask')).toHaveCount(2);
   await expect(page.locator('[data-group="why"] [data-soa-field]')).toHaveCount(1);
   await next(page, '04');
   await page.locator('[data-soa-action="submit"]').click();
@@ -910,12 +910,12 @@ test('applying alone does not ask for a team size', async ({ page }) => {
 
 // The recorder (2026-12-23). The camera is a canvas here: no engine in CI has
 // one, and the point is the path from a take to a stored video to a hand-in.
-test('a video recorded in the form is sent to the draft and stands in for the link', async ({
+test('a video recorded under each question is sent to the draft and the two stand in for the link', async ({
   page,
   browserName,
 }) => {
   test.skip(browserName === 'webkit', 'Playwright WebKit has no MediaRecorder for a canvas stream');
-  test.setTimeout(60_000);
+  test.setTimeout(90_000);
   await page.addInitScript(() => {
     navigator.mediaDevices.getUserMedia = async () => {
       const canvas = document.createElement('canvas');
@@ -934,7 +934,7 @@ test('a video recorded in the form is sent to the draft and stands in for the li
   a.why.videoLink = '';
   await seed(page, a, '04');
   const api = await mockApi(page, async (route, url, method) => {
-    if (!url.endsWith('/video')) return false;
+    if (!/\/video\/[12]$/.test(url)) return false;
     await route.fulfill({
       status: method === 'PUT' ? 200 : 204,
       contentType: 'application/json',
@@ -943,28 +943,35 @@ test('a video recorded in the form is sent to the draft and stands in for the li
     return true;
   });
   await open(page, '#step-04');
-  const rec = page.locator('[data-soa-recorder]');
-  const btn = (name: string) => rec.locator(`[data-soa-rec="${name}"]`);
-  await expect(rec).toBeVisible();
-  await btn('on').click();
-  await btn('record').click();
-  await expect(btn('stop')).toBeVisible({ timeout: 10_000 });
-  await page.waitForTimeout(1500);
-  await btn('stop').click();
-  await expect(rec.locator('video')).toHaveJSProperty('controls', true, { timeout: 10_000 });
-  await btn('use').click();
-  await expect(rec).toHaveAttribute('data-soa-rec-saved', '', { timeout: 15_000 });
-  await expect(btn('remove')).toBeVisible();
-  const put = api.drafts.find((d) => d.method === 'PUT' && d.url.endsWith('/video'))!;
-  expect(put.headers['content-type']).toMatch(/^video\//);
-  expect(put.headers.authorization).toBe('Bearer t1');
+  for (const slot of ['1', '2']) {
+    const rec = page.locator(`[data-soa-recorder="${slot}"]`);
+    const btn = (name: string) => rec.locator(`[data-soa-rec="${name}"]`);
+    await expect(rec).toBeVisible();
+    await btn('on').click();
+    await btn('record').click();
+    await expect(btn('stop')).toBeVisible({ timeout: 10_000 });
+    await page.waitForTimeout(1500);
+    await btn('stop').click();
+    await expect(rec.locator('video')).toHaveJSProperty('controls', true, { timeout: 10_000 });
+    await btn('use').click();
+    await expect(rec).toHaveAttribute('data-soa-rec-saved', '', { timeout: 15_000 });
+    await expect(btn('remove')).toBeVisible();
+    const put = api.drafts.find((d) => d.method === 'PUT' && d.url.endsWith(`/video/${slot}`))!;
+    expect(put.headers['content-type']).toMatch(/^video\//);
+    expect(put.headers.authorization).toBe('Bearer t1');
+    if (slot === '1') {
+      // One answer of two is not the whole answer: the step does not let go.
+      await next(page, '04');
+      await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '04');
+    }
+  }
   // No link, and the hand-in goes through.
   await next(page, '04');
   await page.locator('[data-soa-action="submit"]').click();
   await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '06');
 });
 
-test('removing the recorded video brings the question back', async ({ page, browserName }) => {
+test('removing one of the recorded videos brings the question back', async ({ page, browserName }) => {
   test.skip(browserName === 'webkit', 'no MediaRecorder in Playwright WebKit: the recorder stays hidden');
   const a = musician();
   a.why.videoLink = '';
@@ -977,7 +984,10 @@ test('removing the recorded video brings the question back', async ({ page, brow
         app: a,
         step: '04',
         server: { id: 'd1', token: 't1', rev: 1 },
-        video: { seconds: 42, size: 1, at: new Date().toISOString() },
+        videos: {
+          '1': { seconds: 42, size: 1, at: new Date().toISOString() },
+          '2': { seconds: 51, size: 1, at: new Date().toISOString() },
+        },
         updatedAt: Date.now(),
       }),
     ],
@@ -991,16 +1001,17 @@ test('removing the recorded video brings the question back', async ({ page, brow
       });
       return true;
     }
-    if (!url.endsWith('/video') || method !== 'DELETE') return false;
+    if (!url.endsWith('/video/2') || method !== 'DELETE') return false;
     await route.fulfill({ status: 204, body: '' });
     return true;
   });
   await open(page, '#step-04');
-  const rec = page.locator('[data-soa-recorder]');
+  await expect(page.locator('[data-soa-recorder="1"]')).toHaveAttribute('data-soa-rec-saved', '');
+  const rec = page.locator('[data-soa-recorder="2"]');
   await expect(rec).toHaveAttribute('data-soa-rec-saved', '');
   await rec.locator('[data-soa-rec="remove"]').click();
   await expect(rec).not.toHaveAttribute('data-soa-rec-saved', '');
-  // Neither a video nor a link: the step does not let go.
+  // One video of two and no link: the step does not let go.
   await next(page, '04');
   await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '04');
 });

@@ -730,32 +730,38 @@ const helloGreeting = V(hello.greeting);
 
         <!-- 04: why School of ODD -->
         <SoaStep {...step('04', 'ink')} intro={V((S('04').intro ?? []).slice(0, 1))}>
-          <ol class="soa-video-questions">
-            {(S('04').intro ?? []).slice(1).map((question) => <li>{V(question)}</li>)}
-          </ol>
-          <!-- Shown by the script when the browser can record (MediaRecorder).
-               Without it the link field below is the whole question, as before. -->
-          <div class="soa-rec" data-soa-recorder hidden>
-            <p class="soa-rec-title">{recorder.title}</p>
-            <p class="soa-rec-lead">{recorder.lead}</p>
-            <div class="soa-rec-stage" data-soa-rec-stage hidden>
-              <video data-soa-rec-view playsinline muted></video>
-              <p class="soa-rec-count" data-soa-rec-count hidden></p>
-              <p class="soa-rec-clock" data-soa-rec-clock hidden></p>
-              <div class="soa-rec-bar" data-soa-rec-bar></div>
-            </div>
-            <p class="soa-rec-status" data-soa-rec-status role="status" aria-live="polite"></p>
-            <div class="soa-rec-actions">
-              <Pill variant="solid" data-soa-rec="on">{recorder.on}</Pill>
-              <Pill variant="solid" data-soa-rec="record" hidden>{recorder.record}</Pill>
-              <Pill variant="solid" data-soa-rec="stop" hidden>{recorder.stop}</Pill>
-              <Pill variant="solid" data-soa-rec="use" hidden>{recorder.use}</Pill>
-              <Pill variant="solid" data-soa-rec="retry" hidden>{recorder.retry}</Pill>
-              <Pill variant="outline" data-soa-rec="again" hidden>{recorder.again}</Pill>
-              <Pill variant="outline" data-soa-rec="remove" hidden>{recorder.remove}</Pill>
-            </div>
-            <p class="soa-rec-or">{recorder.orLink}</p>
+          <!-- One question, one recorder. The recorders are shown by the script
+               when the browser can record (MediaRecorder); without it the two
+               questions stand alone and the link field below is the answer. -->
+          <div class="soa-asks">
+            {
+              (S('04').intro ?? []).slice(1).map((question, i) => (
+                <section class="soa-ask">
+                  <p class="soa-ask-n">{String(i + 1).padStart(2, '0')}</p>
+                  <p class="soa-ask-q">{V(question)}</p>
+                  <div class="soa-rec" data-soa-recorder={String(i + 1)} hidden>
+                    <div class="soa-rec-stage" data-soa-rec-stage hidden>
+                      <video data-soa-rec-view playsinline muted />
+                      <p class="soa-rec-count" data-soa-rec-count hidden />
+                      <p class="soa-rec-clock" data-soa-rec-clock hidden />
+                      <div class="soa-rec-bar" data-soa-rec-bar />
+                    </div>
+                    <p class="soa-rec-status" data-soa-rec-status role="status" aria-live="polite" />
+                    <div class="soa-rec-actions">
+                      <Pill variant="solid" data-soa-rec="on">{recorder.on}</Pill>
+                      <Pill variant="solid" data-soa-rec="record" hidden>{recorder.record}</Pill>
+                      <Pill variant="solid" data-soa-rec="stop" hidden>{recorder.stop}</Pill>
+                      <Pill variant="solid" data-soa-rec="use" hidden>{recorder.use}</Pill>
+                      <Pill variant="solid" data-soa-rec="retry" hidden>{recorder.retry}</Pill>
+                      <Pill variant="outline" data-soa-rec="again" hidden>{recorder.again}</Pill>
+                      <Pill variant="outline" data-soa-rec="remove" hidden>{recorder.remove}</Pill>
+                    </div>
+                  </div>
+                </section>
+              ))
+            }
           </div>
+          <p class="soa-rec-or" data-soa-rec-or hidden>{recorder.orLink}</p>
           <SoaGroup {...G('why04')} why={undefined} whyLabel={chrome.whyLabel} name="why" hideLegend>
             <SoaField {...f('why.videoLink', 'url')} />
           </SoaGroup>
