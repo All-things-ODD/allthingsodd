@@ -2936,3 +2936,20 @@ html:has(.soa) {
 .soa.soa-kbd .soa-nav {
   position: static;
 }
+
+/* The cookie banner sits at the bottom of the screen, where this form keeps
+   Back and Next. On a phone it is lifted clear of that bar; on a wide screen
+   it moves to the corner, off the form column. */
+@media (max-width: 63.99rem) {
+  html:has(.soa) .consent-banner {
+    bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+}
+@media (min-width: 64rem) {
+  html:has(.soa) .consent-banner {
+    left: auto;
+    right: var(--space-4);
+    margin: 0;
+    max-width: 22rem;
+  }
+}
