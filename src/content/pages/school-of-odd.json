@@ -11,10 +11,6 @@
       {
         "label": "how it works",
         "href": "/school-of-odd/#how"
-      },
-      {
-        "label": "for companies",
-        "href": "/school-of-odd/companies/"
       }
     ]
   },
@@ -229,7 +225,7 @@
     "items": [
       {
         "q": "What is a creative business residency?",
-        "a": "Part business accelerator, part creative residency. Spend the spring working on your own business alongside a group of creative peers at ODDspace. Every week includes a workshop and a guest masterclass focused on selling creative expertise to companies."
+        "a": "Spend the spring working on your own business alongside a group of creative peers at ODDspace. Every week includes a workshop and a guest masterclass focused on selling creative expertise to companies."
       },
       {
         "q": "Am I ready for this?",
