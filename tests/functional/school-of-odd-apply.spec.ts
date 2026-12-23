@@ -951,7 +951,7 @@ test('a video recorded in the form is sent to the draft and stands in for the li
   await expect(btn('stop')).toBeVisible({ timeout: 10_000 });
   await page.waitForTimeout(1500);
   await btn('stop').click();
-  await expect(rec.locator('video')).toHaveAttribute('controls', '');
+  await expect(rec.locator('video')).toHaveJSProperty('controls', true);
   await btn('use').click();
   await expect(rec).toHaveAttribute('data-soa-rec-saved', '', { timeout: 15_000 });
   await expect(btn('remove')).toBeVisible();
@@ -983,6 +983,14 @@ test('removing the recorded video brings the question back', async ({ page, brow
     ],
   );
   await mockApi(page, async (route, url, method) => {
+    if (method === 'GET' && url.endsWith('/drafts/d1')) {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ id: 'd1', rev: 1, status: 'draft', application: a, savedAt: new Date().toISOString() }),
+      });
+      return true;
+    }
     if (!url.endsWith('/video') || method !== 'DELETE') return false;
     await route.fulfill({ status: 204, body: '' });
     return true;
@@ -992,7 +1000,7 @@ test('removing the recorded video brings the question back', async ({ page, brow
   await expect(rec).toHaveAttribute('data-soa-rec-saved', '');
   await rec.locator('[data-soa-rec="remove"]').click();
   await expect(rec).not.toHaveAttribute('data-soa-rec-saved', '');
+  // Neither a video nor a link: the step does not let go.
   await next(page, '04');
-  await page.locator('[data-soa-action="submit"]').click();
-  await expect(page.locator('[data-soa-view="missing"] li')).toHaveCount(1);
+  await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '04');
 });
