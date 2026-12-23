@@ -68,8 +68,8 @@
     "routes": [
       {
         "label": "A new B2B offer",
-        "image": "../../assets/oddspace/opening-mural-painting.jpg",
-        "alt": "An artist painting a mural at ODDspace",
+        "image": "../../assets/oddspace/opening-painting-floor.jpg",
+        "alt": "People painting together on paper spread across the floor",
         "headline": "From canvas to hotel walls",
         "body": "You create visual art. Could your style become a hotel group’s signature interiors? Develop an offer and find out what hotel operators would pay for it."
       },
