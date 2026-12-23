@@ -3127,3 +3127,7 @@ html:has(.soa) {
 .soa .soa-rec-actions [hidden] {
   display: none;
 }
+
+.soa .soa-rec-clock.is-ending {
+  background: var(--red);
+}

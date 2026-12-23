@@ -2030,6 +2030,8 @@ function boot(root: HTMLElement, copy: Copy): void {
 
   // One video per question, a minute each with a quarter of grace.
   const REC_MAX_SECONDS = 75;
+  // The minute asked for: from here the clock turns red and says how long is left.
+  const REC_WARN_SECONDS = 60;
   const REC_SLOTS = ['1', '2'];
   const recCopy: Loose = copy.recorder ?? {};
   // Safari records mp4, Chrome and Firefox webm: the first one the browser offers.
@@ -2178,6 +2180,8 @@ function boot(root: HTMLElement, copy: Copy): void {
       recorder.start(1000);
       const started = performance.now();
       seconds = 0;
+      let warned = false;
+      timer?.classList.remove('is-ending');
       if (timer) {
         timer.hidden = false;
         timer.textContent = `0:00 / ${clock(REC_MAX_SECONDS)}`;
@@ -2187,6 +2191,11 @@ function boot(root: HTMLElement, copy: Copy): void {
         seconds = (performance.now() - started) / 1000;
         if (timer) timer.textContent = `${clock(seconds)} / ${clock(REC_MAX_SECONDS)}`;
         if (bar) bar.style.width = `${Math.min(100, (seconds / REC_MAX_SECONDS) * 100)}%`;
+        if (seconds >= REC_WARN_SECONDS && !warned) {
+          warned = true;
+          timer?.classList.add('is-ending');
+          say('ending', { left: REC_MAX_SECONDS - REC_WARN_SECONDS });
+        }
         if (seconds >= REC_MAX_SECONDS) stop();
       }, 200);
     }

@@ -963,6 +963,7 @@
       "blocked": "The camera is blocked for this page. Allow it in your browser settings or paste a link below.",
       "none": "No camera or microphone found. Paste a link below instead.",
       "ready": "Ready when you are. You get a three second countdown.",
+      "ending": "That's a minute. Wrap up: recording stops in {left} seconds.",
       "recorded": "Recorded {taken}. Watch it back, then keep it or record again.",
       "preparing": "Getting ready to send your video.",
       "uploading": "Sending: {percent}%. Keep this page open.",
