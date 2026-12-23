@@ -1,16 +1,20 @@
 /**
- * The film cover's opening (StageCover.astro): three shapes at the edges of a
+ * The cover's opening (StageCover.astro): three shapes at the edges of a
  * dark screen come together, are the ODD mark, and the mark opens onto the
  * film. Aki's homepage hero prototype of December 2026 (the team's open loop
  * T001), drawn on one canvas over the film and under the words. The mark
  * comes together in the room above the words, wherever they stand. Any key,
  * press or scroll goes straight to the film.
+ *
+ * The hero (the cover since 2026-12-23) is the same opening, held: the mark
+ * stands whole for a while in a box the page gives it (`at`, `hold`), and
+ * what it then opens onto is the stage itself.
  */
 import { MARK_H as H, MARK_PATH, MARK_W as W } from './stage-mark';
 
 const R = H / 2;
 // Seconds on the prototype's clock, which runs a little faster here.
-const T = { go: 1.1, meet: 2.75, fuse: 3.15, look: 3.7, seen: 4.3, open: 4.75, end: 6.1 };
+const BASE = { go: 1.1, meet: 2.75, fuse: 3.15, look: 3.7, seen: 4.3, open: 4.75, end: 6.1 };
 const PACE = 1.3;
 // A lobe is a circle that grows the flat side it will join by.
 const LOBES = [
@@ -33,11 +37,30 @@ interface Opening {
   /** The film is in sight: the rest of the words may come. */
   words: () => void;
   done: () => void;
+  /** The hero: the mark's own box on screen, where the page has put it. */
+  at?: () => DOMRect | undefined;
+  /** The hero: seconds the whole mark stands before it turns into a window. */
+  hold?: number;
+  /** The mark is whole. */
+  whole?: () => void;
+  /** The mark starts to open. */
+  opens?: () => void;
 }
 const BAR = 64; // the corner's mark and Menu
 
 /** Runs the opening over `host`. Returns the way to cut it short. */
-export function coverOpening(host: HTMLElement, { ready, clear, words, done }: Opening) {
+export function coverOpening(
+  host: HTMLElement,
+  { ready, clear, words, done, at, hold = 0, whole, opens }: Opening,
+) {
+  const wait = hold * PACE;
+  const T = {
+    ...BASE,
+    look: BASE.look + wait,
+    seen: BASE.seen + wait,
+    open: BASE.open + wait,
+    end: BASE.end + wait,
+  };
   const canvas = document.createElement('canvas');
   const g = canvas.getContext('2d');
   if (!g) {
@@ -73,6 +96,14 @@ export function coverOpening(host: HTMLElement, { ready, clear, words, done }: O
     ox = (vw - W * s) / 2;
     oy = Math.min(vh * (vw < 821 ? 0.22 : 0.33), (BAR + floor) / 2) - R * s;
     low = vw < 821 ? floor - R * s * 0.62 - 10 : Infinity;
+    // The hero's mark stands in a box of the page's own: as large as fits it.
+    const box = at?.();
+    if (box?.width) {
+      s = Math.min(box.width / W, box.height / H);
+      ox = box.left + (box.width - W * s) / 2;
+      oy = box.top + (box.height - H * s) / 2;
+      low = vw < 821 ? floor - R * s * 0.62 - 10 : Infinity;
+    }
   };
 
   const lobe = (p: (typeof LOBES)[number], cx: number, cy: number, k: number, z: number) => {
@@ -168,12 +199,30 @@ export function coverOpening(host: HTMLElement, { ready, clear, words, done }: O
       g.fill(mark);
       g.restore();
     };
-    g.globalCompositeOperation = 'destination-out';
-    put();
-    g.globalCompositeOperation = 'source-over';
+    // A window only once it is looked through: a whole mark that stands for a
+    // while has no rim of the picture round it.
+    const see = hold ? inOut(span(t, T.look, T.seen)) : 1;
+    if (see > 0) {
+      g.globalCompositeOperation = 'destination-out';
+      put();
+      g.globalCompositeOperation = 'source-over';
+    }
     g.fillStyle = PAPER;
     g.globalAlpha = 1 - inOut(span(t, T.look, T.seen));
     if (g.globalAlpha > 0) put();
+    // The hero's window keeps the mark's outline until it opens: over a dark
+    // moment of the film the mark is still the mark.
+    if (hold && see > 0 && e < 0.5) {
+      g.globalAlpha = see * (1 - e * 2);
+      g.strokeStyle = PAPER;
+      g.lineWidth = 2 / (z * dip);
+      g.save();
+      g.translate(cx, cy);
+      g.scale(z * dip, z * dip);
+      g.translate(-ax, -R);
+      g.stroke(mark);
+      g.restore();
+    }
     g.globalAlpha = 1;
   };
 
@@ -205,7 +254,10 @@ export function coverOpening(host: HTMLElement, { ready, clear, words, done }: O
         return;
       }
     }
+    const was = t;
     t += dt * PACE;
+    if (was < T.fuse && t >= T.fuse) whole?.();
+    if (was < T.open && t >= T.open) opens?.();
     if (t > T.open + 0.55) words();
     if (t >= T.end) return finish();
     draw(t);

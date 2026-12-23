@@ -489,7 +489,7 @@ const pages = defineCollection({
             ),
             // What each name is, in a few plain words (StageCover.astro).
             kinds: z.record(z.string(), z.string()).optional(),
-            // The film cover's line and its film button (StageCover.astro).
+            // The hero's line (StageCover.astro), and the film cover's line and film button.
             film: z
               .object({ headline: z.string(), pause: z.string(), play: z.string() })
               .optional(),

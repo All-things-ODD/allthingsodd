@@ -15,6 +15,13 @@
  * on as the stage. It opens with the three shapes that become the mark
  * (cover-opening.ts). Reduce Motion: no opening and a still, until the film
  * button is pressed.
+ *
+ * The hero (the cover since later the same day; the film cover stays at
+ * /?hero=film): the mark comes together on Ink over a line that says why ODD
+ * is there, stands for a moment, turns into a window on the first scene and
+ * opens. Nothing to choose: any key, press or scroll lets it go at once.
+ * Reduce Motion: the mark and the line stand still, and then the stage is
+ * there.
  */
 import { coverOpening } from './cover-opening';
 import { playFilm } from './film-frames';
@@ -28,6 +35,9 @@ const DWELL_MS = 140; // a pointer rests on a name this long before its film com
 const AHEAD_MS = 900; // the next film is moving this long before its turn
 const IDLE_MS = 5200; // left alone this long, the first name opens
 const OPEN_MS = 1150;
+const HERO_HOLD = 2.6; // seconds the hero's whole mark stands before it opens
+const HERO_STILL_MS = 4200; // the hero without motion
+const HERO_AWAY_MS = 380; // the hero let go early
 
 export function stageCover() {
   const root = document.documentElement;
@@ -43,6 +53,7 @@ export function stageCover() {
   const rows = [...cover.querySelectorAll<HTMLAnchorElement>('[data-cover-go]')];
   const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const FILM = root.classList.contains('cover-film');
+  const HERO = root.classList.contains('cover-hero');
   const TALL = window.matchMedia('(max-aspect-ratio: 4/5)');
   const saveData =
     (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData ===
@@ -51,7 +62,8 @@ export function stageCover() {
   const button = FILM ? cover.querySelector<HTMLButtonElement>('[data-cover-pause]') : null;
   let live = -1;
   let held = REDUCED || saveData; // the films stand still
-  let skip: (() => void) | null = null; // the film cover's opening is still running
+  let skip: (() => void) | null = null; // an opening is running: what an early key, press or scroll does
+  let cut: (() => void) | null = null; // ends the opening's drawing at once
   const filmOf = (i: number) => films[i]?.querySelector('video') ?? null;
   /** A world's still, and its film on the way. */
   const fetchFilm = (i: number) => {
@@ -138,13 +150,19 @@ export function stageCover() {
   const rest = () => {
     window.clearTimeout(idle);
     // The film cover is a reel: it goes on until somebody chooses.
-    if (!REDUCED && !FILM) idle = window.setTimeout(() => (busy() ? rest() : open(0)), IDLE_MS);
+    if (!REDUCED && !FILM && !HERO)
+      idle = window.setTimeout(() => (busy() ? rest() : open(0)), IDLE_MS);
   };
 
+  let left = false;
   const done = () => {
+    if (left) return;
+    left = true;
     // An opening that is still running ends here, before its end can start
     // the reel on a cover that has left.
-    skip?.();
+    skip = null;
+    cut?.();
+    cover.style.transition = cover.style.opacity = cover.style.background = '';
     window.clearInterval(hop);
     window.clearTimeout(idle);
     window.clearTimeout(warm);
@@ -274,7 +292,7 @@ export function stageCover() {
     e.stopImmediatePropagation();
     if (opened) return quiet();
     if (skip) return skip();
-    if (!opening && e.deltaY > 8) open(FILM ? Math.max(0, lit) : 0);
+    if (!opening && !HERO && e.deltaY > 8) open(FILM ? Math.max(0, lit) : 0);
   };
   addEventListener('wheel', wheel, { capture: true, passive: false });
   let touchY = 0;
@@ -283,18 +301,20 @@ export function stageCover() {
     'touchend',
     (e) => {
       if (skip) return skip();
-      if (touchY - e.changedTouches[0].clientY > 40) open(FILM ? Math.max(0, lit) : 0);
+      if (!HERO && touchY - e.changedTouches[0].clientY > 40) open(FILM ? Math.max(0, lit) : 0);
     },
     { passive: true },
   );
   const keys = (e: KeyboardEvent) => {
     if (document.body.classList.contains('menu-open')) return;
-    if (!['ArrowDown', 'PageDown', ' ', 'End'].includes(e.key)) return;
-    if (e.key === ' ' && (e.target as Element).closest('a, button')) return;
+    const on = ['ArrowDown', 'PageDown', ' ', 'End'];
+    // The hero has nothing to choose, so Enter and Escape let it go as well.
+    if (!on.includes(e.key) && !(HERO && ['Enter', 'Escape'].includes(e.key))) return;
+    if ([' ', 'Enter'].includes(e.key) && (e.target as Element).closest('a, button')) return;
     e.preventDefault();
     e.stopPropagation();
     if (skip) return skip();
-    open(lit > 0 && (over || FILM) ? lit : 0);
+    if (!HERO) open(lit > 0 && (over || FILM) ? lit : 0);
   };
   addEventListener('keydown', keys, true);
   addEventListener('pointermove', () => !opening && rest(), { passive: true });
@@ -304,19 +324,57 @@ export function stageCover() {
       () => !over && !busy() && !(FILM && held) && light((lit + 1) % rows.length),
       ms,
     ));
-  if (FILM) {
-    const seen = () => root.classList.add('cover-seen');
+  const seen = () => root.classList.add('cover-seen');
+  if (HERO) {
+    // Let go early: the cover fades and the first scene is there.
+    const away = (ms: number) => {
+      if (opening) return;
+      opening = true;
+      skip = null;
+      cover.style.transition = `opacity ${ms}ms ease`;
+      cover.style.opacity = '0';
+      window.setTimeout(done, ms);
+    };
+    skip = () => away(REDUCED ? 0 : HERO_AWAY_MS);
+    cover.addEventListener('pointerdown', () => skip?.(), { once: true });
+    const sign = cover.querySelector<SVGElement>('.arrive-mark');
+    const words = cover.querySelector<HTMLElement>('.arrive-words');
+    const poster = stage.querySelector<HTMLImageElement>('img.stage-poster');
+    if (REDUCED) {
+      seen();
+      window.setTimeout(() => skip?.(), HERO_STILL_MS);
+    } else {
+      // The canvas draws the mark from here on, and is the Ink as well: what
+      // shows through the mark once it is a window is the stage itself.
+      root.classList.add('cover-drawn');
+      cut = coverOpening(cover, {
+        at: () => sign?.getBoundingClientRect(),
+        hold: HERO_HOLD,
+        ready: () => !poster || (poster.complete && poster.naturalWidth > 0),
+        clear: () => words?.getBoundingClientRect().top ?? innerHeight,
+        whole: seen,
+        opens: () => cover.classList.add('is-open'),
+        words: () => {},
+        done: () => {
+          cut = null;
+          done();
+        },
+      });
+      // Without a canvas the opening is over already, and so is the cover.
+      if (!left) cover.style.background = 'transparent';
+    }
+  } else if (FILM) {
     light(0);
     if (REDUCED) seen();
     else {
       const first = films[0]?.querySelector('img');
       const words = [...cover.querySelectorAll('.cover-head, .stage-cover-list')];
-      skip = coverOpening(cover, {
+      skip = cut = coverOpening(cover, {
         ready: () => !first || (first.complete && first.naturalWidth > 0),
         clear: () => Math.min(innerHeight, ...words.map((w) => w.getBoundingClientRect().top)),
         words: seen,
         done: () => {
-          skip = null;
+          skip = cut = null;
           turns(FILM_MS);
           ahead();
         },

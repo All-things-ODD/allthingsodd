@@ -4,7 +4,9 @@
  * the stage runs the same without any of them.
  *
  *   - left alone, the round plays itself once, like a trailer; any touch, key
- *     or click and it is the visitor's again
+ *     or click and it is the visitor's again. After the hero (StageCover.astro)
+ *     it starts by itself: the hero was the wait (2026-12-23, Aki: after the
+ *     mark and the line, the things ODD does start to roll)
  *   - 1 to 6 go straight to a scene, Home and End to the first and last,
  *     Enter into the one on screen
  *   - the tab says which scene is on
@@ -18,6 +20,7 @@ const saveData =
 
 const FIRST_MS = 8500; // before the trailer starts: about seven seconds of open picture
 const EACH_MS = 6500; // a scene's turn in it
+const STILL_MS = 2500; // a mouse has been still this long before a scene changes under it
 
 export function stageExtras(stage: HTMLElement) {
   if (done.has(stage)) return;
@@ -37,8 +40,16 @@ export function stageExtras(stage: HTMLElement) {
     own = true;
     window.clearTimeout(timer);
   };
+  let moved = -Infinity; // when the mouse last moved
   const next = () => {
     if (own || !here()) return;
+    // A moving mouse is a hand on its way to something: the scene does not
+    // change under it. (Not "a mouse on a link": the whole picture is one.)
+    const since = performance.now() - moved;
+    if (since < STILL_MS) {
+      timer = window.setTimeout(next, STILL_MS - since);
+      return;
+    }
     const busy =
       document.hidden ||
       document.body.classList.contains('menu-open') ||
@@ -54,24 +65,32 @@ export function stageExtras(stage: HTMLElement) {
   // whole: on a slow line the wait starts when the first picture is there.
   // A moving mouse is somebody reading, so the wait starts over.
   if (!REDUCED.matches && !saveData && jumps.length > 1 && !location.hash) {
-    const wait = () => {
+    const wait = (ms: number) => {
       if (own) return;
       window.clearTimeout(timer);
-      timer = window.setTimeout(next, FIRST_MS);
+      timer = window.setTimeout(next, ms);
     };
-    // Under the cover (stage-cover.ts) the wait starts when it has opened.
+    // Under the cover (stage-cover.ts) the first scene's turn starts when the
+    // cover has opened, and the cover was the wait.
     if (document.documentElement.classList.contains('stage-covered'))
-      addEventListener('stage:uncovered', wait, { once: true });
-    else if (document.readyState === 'complete') wait();
-    else addEventListener('load', wait, { once: true });
+      addEventListener('stage:uncovered', () => wait(EACH_MS), { once: true });
+    else if (document.readyState === 'complete') wait(FIRST_MS);
+    else addEventListener('load', () => wait(FIRST_MS), { once: true });
+    // A scroll, key or press takes it over. Not the ones that let the cover
+    // go: nobody has seen a scene yet.
     (['pointerdown', 'touchstart', 'wheel', 'keydown'] as const).forEach((t) =>
-      addEventListener(t, (e) => e.isTrusted && stop(), { passive: true, capture: true }),
+      addEventListener(
+        t,
+        (e) =>
+          e.isTrusted && !document.documentElement.classList.contains('stage-covered') && stop(),
+        { passive: true, capture: true },
+      ),
     );
-    // Once it plays, a moving mouse is a hand on its way to something: the
-    // scene must not change under it.
-    addEventListener('pointermove', (e) => e.isTrusted && (played ? stop() : wait()), {
-      passive: true,
-    });
+    addEventListener(
+      'pointermove',
+      (e) => e.isTrusted && e.pointerType === 'mouse' && (moved = performance.now()),
+      { passive: true },
+    );
   }
 
   // ---- 1 to 6
