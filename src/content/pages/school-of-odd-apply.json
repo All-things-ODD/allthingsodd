@@ -66,7 +66,7 @@
     "upLabel": "Move up",
     "downLabel": "Move down",
     "pickLabel": "Most promising",
-    "editingLabel": "Editing",
+    "editingLabel": "",
     "noscript": {
       "title": "This application needs JavaScript.",
       "body": "It saves your answers as you go and that only works with JavaScript switched on. Switch it on and reload, or write to us at {contactEmail} and we'll find another way.",
@@ -283,7 +283,7 @@
       "why": "Write the message as if you were sending it yourself. Nothing is sent from here; you can copy and use it if you like."
     },
     "log": {
-      "legend": "The log"
+      "legend": "What you did"
     },
     "learn": {
       "legend": "Looking back"
@@ -696,7 +696,7 @@
     },
     "applyingAs": {
       "individual": "As an independent professional",
-      "team": "On behalf of a studio or team"
+      "team": "On behalf of a team"
     },
     "businessStatus": {
       "limited-company": "Limited company (Oy)",
@@ -844,7 +844,7 @@
   },
   "consent": {
     "privacyTitle": "How we use this",
-    "privacy": "We use what you've written to choose Batch 1 and to shape the programme. The School of ODD team reads it. Unfinished drafts are deleted 30 days after the deadline. The privacy notice has the rest. AI tools help us organise applications. People read every one and make every decision.",
+    "privacy": "We use what you've written to choose Batch 1 and to shape the programme. The School of ODD team reads it. Unfinished drafts are deleted 30 days after the deadline. The privacy notice has the rest.",
     "submitHint": "Once you hand it in, the application is final. You'll get a copy on screen to keep."
   },
   "dialog": {
