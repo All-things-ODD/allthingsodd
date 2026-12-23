@@ -2941,7 +2941,9 @@ html:has(.soa) {
    Back and Next. On a phone it is lifted clear of that bar; on a wide screen
    it moves to the corner, off the form column. */
 @media (max-width: 63.99rem) {
-  html:has(.soa) .consent-banner {
+  /* Only on the steps that pin Back and Next to the bottom: on the cover,
+     the welcome and the last step the buttons sit in the page. */
+  html:has(.soa [data-soa-step]:not([hidden]):not([data-soa-step='cover']):not([data-soa-step='start']):not([data-soa-step='00']):not([data-soa-step='06'])) .consent-banner {
     bottom: calc(5.5rem + env(safe-area-inset-bottom));
   }
 }
