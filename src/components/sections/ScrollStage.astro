@@ -364,6 +364,10 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
     color: var(--color-paper);
     text-decoration: none;
     margin-top: var(--space-2);
+    /* The link is the whole picture, so the platform's tap highlight was the
+       whole screen in light blue or grey for a tenth of a second on a phone.
+       The answer to a tap is the scene itself setting off. */
+    -webkit-tap-highlight-color: transparent;
   }
   .stage-link::after {
     content: '';

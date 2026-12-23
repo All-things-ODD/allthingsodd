@@ -324,6 +324,10 @@ const rest = nav
     transform: translate3d(0, calc(var(--at, 100) * 1%), 0);
     transition: transform var(--go);
     will-change: transform;
+    /* A window's box runs to the foot of the screen, so the platform's tap
+       highlight washed everything below it for a tenth of a second (filmed on
+       a phone, 39 to 81 of 255). The answer to a tap is the window opening. */
+    -webkit-tap-highlight-color: transparent;
   }
   /* The middle of the picture stays in the middle of its window. */
   .world-pic {
