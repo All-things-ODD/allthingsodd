@@ -2,8 +2,8 @@
   "_template": "oddfest",
   "_slug": "oddfest",
   "seo": {
-    "title": "ODDfest 2027 — Helsinki's Creative Week | All Things ODD",
-    "description": "ODDfest 2027 is Helsinki's creative week, 19–25 April: independently made events across the city brought together through one shared programme.",
+    "title": "ODDfest 2027: Helsinki’s creative week | All Things ODD",
+    "description": "ODDfest 2027 is Helsinki’s creative week, 19–25 April: independently made events across the city brought together through one shared programme.",
     "ogImage": "/og/oddfest.jpg"
   },
   "eyebrow": "ODDfest · Helsinki 2027",
@@ -20,17 +20,17 @@
   "heroMedia": {
     "video": "/video/oddfest-2026-aftermovie-preview.mp4",
     "poster": "../../assets/video/oddfest-2026-poster.jpg",
-    "sub": "Helsinki's creative week"
+    "sub": "Helsinki’s creative week"
   },
   "whatItIs": {
     "eyebrow": "What ODDfest is",
     "headline": "One shared week, made across Helsinki.",
-    "body": "ODDfest is a week of independently made events happening across Helsinki.\n\nArtists, collectives, venues, organisations and companies make their own events — from exhibitions and performances to workshops, dinners, club nights and formats nobody has tried yet."
+    "body": "ODDfest is a week of independently made events happening across Helsinki.\n\nArtists, collectives, venues, organisations and companies make their own events: exhibitions, performances, workshops, dinners and club nights."
   },
   "lookBack": {
     "label": "Look back at 2026",
     "thankYou": {
-      "label": "ODDfest 2026 — Thank You",
+      "label": "ODDfest 2026: Thank You",
       "href": "/oddfest-2026/"
     }
   },
@@ -51,7 +51,7 @@
     {
       "number": "01",
       "title": "Start with what you do best",
-      "body": "An exhibition, a performance, a workshop, a screening, a dinner, an open studio, a club night, a conversation — or a format nobody has tried yet. If it adds something to Helsinki's creative life, we want to hear about it."
+      "body": "An exhibition, a performance, a workshop, a screening, a dinner, an open studio, a club night, a conversation or a format nobody has tried yet. If it adds something to Helsinki’s creative life, we want to hear about it."
     },
     {
       "number": "02",
@@ -61,19 +61,19 @@
     {
       "number": "03",
       "title": "Build it your way",
-      "body": "You shape and produce your event. Where useful, we can help connect you with other hosts, venues, partners or resources. Tell us what would make the biggest difference and we'll be clear about what we can help with."
+      "body": "You shape and produce your event. Where useful, we can help connect you with other hosts, venues, partners or resources. Tell us what would make the biggest difference and we’ll be clear about what we can help with."
     },
     {
       "number": "04",
       "title": "Join the shared week",
-      "body": "Your event becomes part of the ODDfest programme and communications, making independently produced events across Helsinki easier to discover together."
+      "body": "Your event becomes part of the ODDfest programme and communications, alongside every other host’s."
     }
   ],
   "join": {
     "eyebrow": "How to join",
     "headline": "Bring something to ODDfest 2027.",
-    "body": "ODDfest 2027 runs 19–25 April. We are collecting event ideas now. Tell us what you want to make happen, where you are with it, and what kind of connections or support would actually be useful.",
-    "reassurance": "An idea at the notes-on-your-phone stage is enough. Sending it commits you to nothing, and we'd rather hear it early than after the programme has closed.",
+    "body": "ODDfest 2027 runs 19–25 April. We are collecting event ideas now. Tell us what you want to make happen, where you are with it and what kind of connections or support would actually be useful.",
+    "reassurance": "An idea at the notes-on-your-phone stage is enough. Sending it commits you to nothing. We’d rather hear it early than after the programme has closed.",
     "cta": {
       "label": "Submit an event idea",
       "href": "/oddfest/#creative-week-form"
@@ -86,9 +86,9 @@
   "programme": [],
   "examplesIntro": {
     "eyebrow": "Highlights",
-    "headline": "One week. Many hosts.",
-    "body": "In 2026, the citywide programme was still called Creative Week. It brought more than 1,000 people to partner events across Helsinki, while ODDfest brought more than 150 acts to five venues. A few highlights from both — each built by a different host or collaboration.",
-    "closing": "The point is not that these events look alike. It is that, for one week, they become easier to discover together."
+    "headline": "Eight events from 2026, each made by a different host.",
+    "body": "In 2026, the citywide programme was still called Creative Week. It brought more than 1,000 people to partner events across Helsinki, while ODDfest brought more than 150 acts to five venues. A few highlights from both, each built by a different host or collaboration.",
+    "closing": "None of these events look alike. In 2027 events like them share one programme."
   },
   "examples": [
     {
@@ -104,7 +104,7 @@
       "category": "Creative Week 2026 · Maria 01",
       "title": "Creative x Tech: Ecosystem Convergence",
       "host": "With Junction and Maria 01",
-      "body": "Founders, artists, hackers, designers, musicians and cultural operators in one room — people who usually build in separate circles. Talks, fireside chats and participatory programming opened the week.",
+      "body": "Founders, artists, hackers, designers, musicians and cultural operators in one room: people who usually build in separate circles. Talks, fireside chats and participatory programming opened the week.",
       "image": "../../assets/examples/creative-x-tech-maria01.jpg",
       "href": "https://maria.io/events/creative-x-tech-ecosystem-convergence/",
       "external": true
@@ -131,7 +131,7 @@
       "category": "ODDfest 2026 · Oodi",
       "title": "Decoration, product or societal structure?",
       "host": "With Hanaholmen and Nordic Culture Point",
-      "body": "A public panel, in Swedish, on where culture's value lies as funding tightens — with voices from the Kordelin Foundation, Kulturanalys Norden, Way Out West and Espoo Theatre.",
+      "body": "A public panel, in Swedish, on where culture’s value lies as funding tightens, with voices from the Kordelin Foundation, Kulturanalys Norden, Way Out West and Espoo Theatre.",
       "image": "../../assets/examples/hanaholmen-oodi-panel.jpg",
       "href": "https://hanaholmen.fi/en/events/decoration-product-or-societal-structure",
       "external": true
@@ -140,7 +140,7 @@
       "category": "ODDfest 2026 · Tavastia",
       "title": "ODDgames",
       "host": "With Espoo Game LAB, Odd Latent and Super Bario",
-      "body": "ODDgames turned Tavastia into a playground for games, creativity and new technology. Across two days, visitors explored indie games, experimented with AI-assisted game-making and played together across different formats.",
+      "body": "For two days Tavastia was full of indie games. Visitors played them, played together across different formats and tried making games with AI.",
       "image": "../../assets/examples/oddgames-tavastia.jpg",
       "href": "https://www.espoo.fi/en/working-life/espoo-game-lab-game-development-programme",
       "external": true
@@ -158,14 +158,14 @@
       "category": "ODDfest 2026 · Kamppi Chapel",
       "title": "ODD Deep Space",
       "host": "With Simo Vassinen and 13 facilitators",
-      "body": "ODD Deep Space transformed Kamppi Chapel into a space for movement, sound and reflection on urgent questions about the future. Across two days, visitors explored themes ranging from work and wellbeing to AI and planetary limits.",
+      "body": "For two days Kamppi Chapel filled with movement, sound and reflection. Visitors worked through questions about the future, from work and wellbeing to AI and planetary limits.",
       "image": "../../assets/examples/odd-deep-space-kamppi-chapel.jpg",
       "href": "https://www.flickr.com/photos/204686183@N06/albums/72177720334101885",
       "external": true
     }
   ],
   "programmeHighlights": {
-    "eyebrow": "On the programme",
+    "eyebrow": "2025 and 2026",
     "headline": "Some of the people and organisations behind ODDfest.",
     "body": "ODDfest 2025 and 2026 were made with artists, speakers, collectives and organisations like these.",
     "groups": [
@@ -187,7 +187,7 @@
       },
       {
         "label": "Partners",
-        "description": "Genelec · Marimekko · Holvi · Junction · Maria 01 · FiBAN · Amos Rex · Hanaholmen · Nordic Culture Point · Humak · Lassila & Tikanoja · Helsinki Film Lab · Innovestor · Radio Helsinki · Bonnier News · EIT Culture & Creativity"
+        "description": "Genelec · Marimekko · Holvi · Junction · Maria 01 · FiBAN · Amos Rex · Hanaholmen · Nordic Culture Point · Humak · Lassila & Tikanoja · Innovestor · Radio Helsinki · Bonnier News · EIT Culture & Creativity"
       },
       {
         "label": "Supported by",
@@ -204,7 +204,7 @@
   "hostCta": {
     "eyebrow": "ODDfest 2027",
     "headline": "Want your event in ODDfest 2027?",
-    "body": "An exhibition, a club night, a talk, a dinner, an open studio — or a format nobody has tried yet. We are collecting ideas for 2027 now, and yours does not need to be finished.",
+    "body": "An exhibition, a club night, a talk, a dinner or an open studio. We are collecting ideas for 2027 now. Yours does not need to be finished.",
     "cta": {
       "label": "Submit your event",
       "href": "/oddfest/#creative-week-form"
@@ -237,11 +237,11 @@
     },
     {
       "question": "Can my event be free or ticketed?",
-      "answer": "Yes. Hosts decide how their own event works, including ticketing, unless we agree something different together."
+      "answer": "Either. Hosts decide how their own event works, including ticketing, unless we agree something different together."
     },
     {
       "question": "How is ODDfest 2027 different from ODDfest 2026?",
-      "answer": "In 2025 and 2026, ODDfest was a festival at a handful of Helsinki venues, running alongside a citywide Creative Week. From 2027 they are one thing: ODDfest is Helsinki’s creative week, 19–25 April, made of independently produced events across the city and brought together in one shared programme. Each host decides how its own event works, including whether it is free or ticketed."
+      "answer": "In 2025 ODDfest was a two-day festival in one block. In 2026 it ran at venues across central Helsinki, alongside a citywide Creative Week. From 2027 they are one thing: ODDfest is Helsinki’s creative week, 19–25 April, made of independently produced events across the city and brought together in one shared programme. Each host decides how its own event works, including whether it is free or ticketed."
     },
     {
       "question": "Is ODDference part of ODDfest?",
@@ -285,7 +285,7 @@
   "partnerCta": {
     "eyebrow": "For partners",
     "title": "Partner with ODDfest",
-    "body": "A week made by hundreds of people needs partners behind it — organisations that want to support the week or build something meaningful as part of it. Tell us what you have in mind and we’ll work out whether there is a good fit.",
+    "body": "A week made by hundreds of people needs partners behind it: organisations that want to support the week or build something of their own inside it. Tell us what you have in mind and we’ll work out whether there is a good fit.",
     "linkLabel": "Talk to us about partnering →",
     "href": "/work-with-odd/?interest=strategic_partnership#enquiry-form"
   }

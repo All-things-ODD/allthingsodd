@@ -2,7 +2,7 @@
   "_template": "media",
   "seo": {
     "title": "ODD Media & Press | All Things ODD",
-    "description": "Official information about ODD for press and media use — boilerplate description, key facts, press photos, video, logos, past press releases and press contact details."
+    "description": "Official information about ODD for press and media use: boilerplate description, key facts, press photos, video, logos, past press releases and press contact details."
   },
   "eyebrow": "Media",
   "title": "Press & media resources.",
@@ -28,7 +28,7 @@
   "boilerplate": {
     "eyebrow": "Boilerplate",
     "headline": "ODD in one paragraph.",
-    "body": "ODD is a Helsinki-born initiative working to strengthen creative and cultural work and bring creative and cultural expertise closer to business and wider society. Its current work includes ODDfest, Helsinki's creative week of independently made events across the city; ODDference, a conference where creative expertise meets business and society; ODDspace, a year-round workspace, studio and event venue in Vallila; and projects and partnerships with organisations. ODD is operated by New Nordic Way rf, a Finnish non-profit association based in Helsinki.",
+    "body": "ODD is a Helsinki-born initiative working to strengthen creative and cultural work and bring creative and cultural expertise closer to business and wider society. Its current work includes School of ODD, a 12-week creative business residency in Helsinki; ODDfest, Helsinki's creative week of independently made events across the city; ODDference, a conference where creative expertise meets business and society; ODDspace, a year-round workspace, studio and event venue in Vallila; and projects and partnerships with organisations. ODD is operated by New Nordic Way rf, a Finnish non-profit association based in Helsinki.",
     "keyFacts": [
       {
         "label": "Based in",
@@ -40,13 +40,13 @@
       },
       {
         "label": "Main activities",
-        "value": "ODDfest · ODDference · ODDspace · Work with ODD"
+        "value": "School of ODD · ODDfest · ODDference · ODDspace · Work with ODD"
       }
     ]
   },
   "background": [
     {
-      "title": "ODDfest 2026 — Thank you",
+      "title": "ODDfest 2026: Thank you",
       "description": "The thank-you page and credits for everyone who co-created ODDfest 2026.",
       "href": "/oddfest-2026/"
     }
@@ -55,7 +55,7 @@
     "eyebrow": "Media bank",
     "title": "Photos, video and logos.",
     "logos": {
-      "note": "Wordmarks only. For the complete approved kit — including dark and light variants — see the full logo folder below.",
+      "note": "Wordmarks only. For the complete approved kit, including dark and light variants, see the full logo folder below.",
       "items": [
         {
           "name": "ODD mark",
@@ -91,7 +91,7 @@
         "year": "2026",
         "description": "Flickr",
         "href": "https://www.flickr.com/photos/204686183@N06/",
-        "usageNote": "Editorial use — credit \"ODDfest / photographer's name\"."
+        "usageNote": "Editorial use. Credit \"ODDfest / photographer's name\"."
       },
       {
         "title": "ODDfest 2025 Photobank",
@@ -99,26 +99,26 @@
         "year": "2025",
         "description": "Flickr",
         "href": "https://www.flickr.com/photos/202979718@N07/",
-        "usageNote": "Editorial use — credit \"ODDfest / photographer's name\"."
+        "usageNote": "Editorial use. Credit \"ODDfest / photographer's name\"."
       }
     ],
     "video": [
       {
-        "title": "ODDfest 2026 thank-you film — 9:16",
+        "title": "ODDfest 2026 thank-you film, 9:16",
         "type": "Video",
         "year": "2026",
         "description": "87 s · MP4 · vertical, for Reels, TikTok and Stories",
         "href": "/video/oddfest-2026-thank-you-9x16.mp4"
       },
       {
-        "title": "ODDfest 2026 thank-you film — 4:5",
+        "title": "ODDfest 2026 thank-you film, 4:5",
         "type": "Video",
         "year": "2026",
         "description": "87 s · MP4 · for the Instagram and LinkedIn feed",
         "href": "/video/oddfest-2026-thank-you-4x5.mp4"
       },
       {
-        "title": "ODDfest 2026 thank-you film — 16:9",
+        "title": "ODDfest 2026 thank-you film, 16:9",
         "type": "Video",
         "year": "2026",
         "description": "87 s · MP4 · widescreen, for YouTube and embeds",
@@ -140,13 +140,13 @@
         {
           "title": "ODDfest 2026 press release (FI)",
           "type": "Press release",
-          "date": "June 9, 2026",
+          "date": "9 June 2026",
           "href": "https://docs.google.com/document/d/101UDyCFxqV8pvFsVIs3PP_hsK-vY-bXV/edit?usp=sharing&ouid=105453556049928542928&rtpof=true&sd=true"
         },
         {
-          "title": "ODDfest 2026 — dates, theme and venues",
+          "title": "ODDfest 2026: dates, theme and venues",
           "type": "Event record",
-          "description": "ODDfest Fri–Sat, June 12–13, 2026 · ODDference Thu–Fri, June 11–12, 2026 · Creative Week Mon–Sun, June 8–14, 2026. Theme: \"Bravery\". Venues: Lasipalatsi, Kulttuurikasarmi, Tavastia Club, Semifinal, Kamppi Chapel, Vanha Ylioppilastalo. Programme curators: Minna Tervamäki, Suvi Honkanen, Otto Kylmälä, Pihla Viitala, Johanna Oras, Jonas Verwijnen, Ukko-Pekka Itäpelto, Emmi Kärnä, Karoliina Jarenko, Elisabet Lahti.",
+          "description": "ODDfest Fri–Sat 12–13 June 2026 · ODDference Thu–Fri 11–12 June 2026 · Creative Week Mon–Sun 8–14 June 2026. Theme: \"Bravery\". Venues: Lasipalatsi, Kulttuurikasarmi, Tavastia Club, Semifinal, Kamppi Chapel, Vanha Ylioppilastalo. Programme curators: Minna Tervamäki, Suvi Honkanen, Otto Kylmälä, Pihla Viitala, Johanna Oras, Jonas Verwijnen, Ukko-Pekka Itäpelto, Emmi Kärnä, Karoliina Jarenko, Elisabet Lahti.",
           "href": "https://docs.google.com/document/d/101UDyCFxqV8pvFsVIs3PP_hsK-vY-bXV/edit?usp=sharing&ouid=105453556049928542928&rtpof=true&sd=true"
         }
       ]

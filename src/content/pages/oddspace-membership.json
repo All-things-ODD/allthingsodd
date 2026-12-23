@@ -2,12 +2,12 @@
   "_template": "oddspace-membership",
   "_slug": "oddspace",
   "seo": {
-    "title": "ODDspace membership — €150 / month in Vallila, Helsinki",
+    "title": "ODDspace membership: €150 / month in Vallila, Helsinki",
     "description": "One flat membership: 24/7 access to the ODDspace co-working space, shared facilities and meeting rooms, plus member rates on the event spaces and ODDstudio. Everything you need to decide before you get in touch.",
     "ogImage": "/og/oddspace.jpg"
   },
   "eyebrow": "ODDspace · Membership",
-  "title": "One membership. A place to work, meet and stay connected.",
+  "title": "One membership. A place to work and people to work beside.",
   "meta": "€150 / month · Vallila, Helsinki",
   "primaryCta": {
     "label": "Apply for membership",
@@ -56,16 +56,16 @@
   "whatItIs": {
     "eyebrow": "What membership is",
     "headline": "A desk, a door code and people working alongside you.",
-    "body": "Membership gives you day-to-day access to ODDspace: a place to work, meeting rooms when you need them, and people across art, design, music, media, technology and business working on their own projects under one roof. One flat rate, no tiers and no long-term commitment."
+    "body": "Membership gives you day-to-day access to ODDspace: a place to work, meeting rooms when you need them and people across art, design, music, media, technology and business working on their own projects in the same space. One flat rate, no tiers and no long-term commitment."
   },
   "included": {
     "eyebrow": "What you get",
     "headline": "What's included",
     "items": [
       "24/7 access to the co-working space",
-      "Shared working areas, WiFi and kitchen",
+      "Shared working areas, Wi-Fi and kitchen",
       "Meeting rooms when you need them",
-      "Member rates on the gallery, the auditorium and ODDstudio",
+      "Member rates on the Gallery, the Auditorium and ODDstudio",
       "Member and community events as they happen"
     ]
   },
@@ -73,8 +73,8 @@
     "eyebrow": "What's not included",
     "headline": "What's not included",
     "items": [
-      "ODDstudio. The creative music studio is booked separately — add full access for €100 / month on top of membership, or book it at €20 / hour as a member.",
-      "Event bookings. Using the gallery or the auditorium for your own event is booked and priced separately, at member rates.",
+      "ODDstudio. The creative music studio is booked separately: add full access for €100 / month on top of membership or book it at €20 / hour as a member.",
+      "Event bookings. Using the Gallery or the Auditorium for your own event is booked and priced separately, at member rates.",
       "A private office or a fixed, reserved desk. ODDspace is a shared working space."
     ],
     "note": "If you are weighing the studio add-on, the full rates, equipment and booking terms are on the ODDstudio page."
@@ -82,14 +82,14 @@
   "tiers": [
     {
       "name": "ODDspace membership",
-      "audience": "One membership. The whole space, except the studio.",
+      "audience": "One membership. The co-working space and meeting rooms, 24/7.",
       "price": "€150 / month",
-      "status": "Rolling admission — pilot phase",
+      "status": "Rolling admission, pilot phase",
       "benefits": [
         "24/7 workspace access",
         "Shared facilities and meeting rooms",
         "Member rates on bookable event spaces",
-        "Member and community events as they run"
+        "Member and community events as they happen"
       ],
       "ctaLabel": "Apply for membership",
       "href": "#join",
@@ -109,7 +109,7 @@
       "href": "/oddstudio/"
     }
   ],
-  "ratesNote": "Member rates on the event spaces: €200 for a full day in the 1st floor gallery, €100 for a half day in the auditorium. Booking the studio by the hour does not require a membership.",
+  "ratesNote": "Member rates on the event spaces: €200 for a full day in the 1st floor Gallery, €100 for a half day in the Auditorium. Booking the studio by the hour does not require a membership.",
   "audiencesIntro": {
     "eyebrow": "Who it's for",
     "headline": "Who membership works well for"
@@ -125,28 +125,28 @@
     },
     {
       "label": "Between projects",
-      "description": "A regular place to work can be especially useful between productions, commissions or client projects — somewhere to keep a working rhythm and stay around other people."
+      "description": "A regular place to work can be especially useful between productions, commissions or client projects: somewhere to keep a working rhythm and stay around other people."
     },
     {
       "label": "People who work in sound",
-      "description": "ODDstudio is in the same building — add it to a membership, or book it by the hour."
+      "description": "ODDstudio is in the same building. Add it to a membership or book it by the hour."
     }
   ],
   "howItWorks": [
     {
       "number": "01",
       "title": "Pick a time to see it",
-      "body": "Choose two or three times for a 30-minute look round, or ask for a free trial day. Someone from the team confirms one by email."
+      "body": "Choose two or three times for a 30-minute look round or ask for a free trial day. Someone from the team confirms one by email."
     },
     {
       "number": "02",
       "title": "We show you round",
-      "body": "Meet someone who works here, see an ordinary working day and ask anything. Memberships are accepted on a rolling basis while the pilot has room, and we tell you straight away if it's full."
+      "body": "Meet someone who works here, see an ordinary working day and ask anything. Memberships are accepted on a rolling basis while the pilot has room. We tell you straight away if it's full."
     },
     {
       "number": "03",
       "title": "Start using the space",
-      "body": "You get your access details and onboarding, and the door code works 24/7 from day one."
+      "body": "You get your access details and onboarding. The door code works 24/7 from day one."
     }
   ],
   "instagram": {
@@ -157,7 +157,7 @@
   "faq": [
     {
       "question": "What does it cost?",
-      "answer": "€150 per month, one flat rate — no tiers. ODDstudio is the one thing not covered by it."
+      "answer": "€150 per month, one flat rate. No tiers. ODDstudio and event bookings are priced separately."
     },
     {
       "question": "Is there a minimum commitment?",
@@ -169,11 +169,11 @@
     },
     {
       "question": "Can I try it before I join?",
-      "answer": "Yes. Ask for a free trial day in the form: someone from the team lets you in at 10:00, shows you round, and the working day is yours."
+      "answer": "Yes. Ask for a free trial day in the form: someone from the team lets you in at 10:00 and shows you round. The working day is yours."
     },
     {
       "question": "Is it really 24/7?",
-      "answer": "Yes — members have their own access to the co-working space around the clock, not only during office hours."
+      "answer": "Yes. Members have their own access to the co-working space around the clock, not only during office hours."
     },
     {
       "question": "Do I get my own desk?",
@@ -181,15 +181,15 @@
     },
     {
       "question": "Can I book meeting rooms?",
-      "answer": "Yes, meeting rooms are part of the membership. For anything bigger — the gallery or the auditorium — see the event spaces, which members book at member rates."
+      "answer": "Yes, meeting rooms are part of the membership. For anything bigger, see the Gallery and the Auditorium, which members book at member rates."
     },
     {
       "question": "Is the studio included?",
-      "answer": "No. ODDstudio is booked separately: €100 / month on top of membership for full access (€250 / month in total), or €20 / hour as a member. Without a membership the studio rents from €30 / hour. Full rates and equipment are on the ODDstudio page."
+      "answer": "No. ODDstudio is booked separately: €100 / month on top of membership for full access (€250 / month in total) or €20 / hour as a member. Without a membership the studio rents from €30 / hour. Full rates and equipment are on the ODDstudio page."
     },
     {
       "question": "Can I host my own event in the space as a member?",
-      "answer": "Yes. Members book the gallery and the auditorium at member rates — €200 for a full day in the gallery, €100 for a half day in the auditorium — and you don't need to be a member to book them at all."
+      "answer": "Yes. Members book the Gallery and the Auditorium at member rates: €200 for a full day in the Gallery, €100 for a half day in the Auditorium. Non-members can book them too, at the standard rates."
     },
     {
       "question": "How quickly can I start?",
@@ -209,7 +209,7 @@
     }
   ],
   "finalCta": {
-    "eyebrow": "Ready when you are",
+    "eyebrow": "See it first",
     "headline": "Come and see it, then decide.",
     "body": "Pick a few times that suit you and someone from the team shows you round. Or try a whole working day first, for free.",
     "cta": {

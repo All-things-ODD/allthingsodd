@@ -1,8 +1,8 @@
 {
   "_template": "impact2026",
   "seo": {
-    "title": "ODDfest 2026 — Impact report",
-    "description": "What ODDfest, ODDference and Creative Week did in 2026, set against 2025: the numbers, the grants, the lineup and partners, press, what people told us, the promises we kept and missed, and what changes for 2027.",
+    "title": "ODDfest 2026: Impact report",
+    "description": "What ODDfest, ODDference and Creative Week did in 2026, set against 2025: the numbers, the grants, the lineup and partners, press, what people told us and which promises we kept or missed. Also: what changes for 2027.",
     "ogImage": "/og/oddfest-2026.jpg"
   },
   "title": "Against all ODDs. Again.",
@@ -13,7 +13,7 @@
     "href": "#numbers"
   },
   "secondaryCta": {
-    "label": "Follow the money",
+    "label": "See the grants",
     "href": "#money"
   },
   "heroPhotos": [
@@ -87,7 +87,7 @@
   "letter": {
     "premise": "Nothing about 2026 was easy.",
     "point": "Most of it worked anyway, because none of it was ours alone.",
-    "body": "We turned one festival into a week. ODDspace opened in Vallila in April. Creative Week began on 8 June at Maria 01, ODDference ran for the first time, over two days, and ODDfest filled the Friday and Saturday from Vanha Ylioppilastalo to Tavastia. On paper that's too much for one small non-profit. Some weeks it was.\n\nEveryone carried a piece of it. Partners opened their own rooms, from Maria 01 to Amos Rex and Taidehalli. 166 artists, performers, speakers and collectives brought their work and their crowds. 125 volunteers kept things calm when they weren't. The City of Helsinki and four foundations backed the year before anyone knew how it would turn out. Count everyone who had a pass, and almost a third of them were there to make it happen, not to watch it.\n\nWe also got things wrong. Too much ran at once, and some rooms were too quiet for the work in them. We missed the growth targets we set ourselves a year ago, and not by a little. People told us so, plainly, and they were right. This report puts that next to what went well, because both are true.\n\nSo 2027 changes shape. ODDfest becomes Helsinki's creative week of independently made events, and ODDference stays the room where creative expertise meets business.\n\nThank you, every one of you, from the open call in February to the last night in June. We survived this one together, again, and that's the only reason there's a next one.",
+    "body": "We turned one festival into a week. ODDspace opened in Vallila in April. Creative Week began on 8 June at Maria 01. ODDference ran for the first time, over two days. ODDfest filled the Friday and Saturday from Vanha Ylioppilastalo to Tavastia. On paper that's too much for one small non-profit. Some weeks it was.\n\nEveryone carried a piece of it. Partners opened their own rooms, from Maria 01 to Amos Rex and Taidehalli. 166 artists, performers, speakers and collectives brought their work and their crowds. 125 volunteers kept things calm when they weren't. The City of Helsinki and four foundations backed the year before anyone knew how it would turn out. Of everyone who had a pass, almost a third were there to make it happen, not to watch it.\n\nWe also got things wrong. Too much ran at once, and some rooms were too quiet for the work in them. We missed the growth targets we set ourselves a year ago by a long way. People told us so, plainly. They were right. This report puts that next to what went well, because both are true.\n\nSo 2027 changes shape. ODDfest becomes Helsinki's creative week of independently made events. ODDference stays the room where creative expertise meets business.\n\nThank you, every one of you, from the open call in February to the last night in June. We survived this one together, again. That's the only reason there's a next one.",
     "signature": "Ronny Eriksson",
     "role": "Founder, ODDfest",
     "photoBreak": {
@@ -143,7 +143,7 @@
   },
   "compare": {
     "eyebrow": "2025 → 2026",
-    "title": "What grew, and what didn't.",
+    "title": "What grew and what didn't.",
     "lede": "Our 2025 report is the baseline. Each row puts one of its figures next to 2026's. Where the two years counted differently, the row says so.",
     "areas": [
       {
@@ -159,15 +159,15 @@
           {
             "measure": "Programmes",
             "y2025": "One festival",
-            "y2026": "Three, and a building",
+            "y2026": "Three, plus a building",
             "trend": "new",
-            "note": "Creative Week, ODDference and ODDfest, and ODDspace from 17 April"
+            "note": "Creative Week, ODDference and ODDfest, plus ODDspace from 17 April"
           },
           {
             "measure": "Visits",
             "y2025": "2,600 attendees",
             "y2026": "3,300+ visits",
-            "note": "Not like for like. 2026 counts each pass for the days it covered, artists, speakers and volunteers on both days, and 1,000+ people at Creative Week."
+            "note": "Not like for like. 2026 counts each pass for the days it covered, artists, speakers and volunteers on both days, plus 1,000+ people at Creative Week."
           },
           {
             "measure": "Stages",
@@ -188,7 +188,7 @@
           {
             "measure": "Artists and speakers",
             "y2025": "150+",
-            "y2026": "166 in the credits, and 50+ at ODDference",
+            "y2026": "166 in the credits, plus 50+ at ODDference",
             "trend": "up"
           },
           {
@@ -225,13 +225,13 @@
           {
             "measure": "Audience from abroad",
             "y2025": "Nearly 15%",
-            "y2026": "8% of those who said",
+            "y2026": "8% of those who gave a country",
             "note": "Fewer than one in five visitors gave a country. 16% bought their pass in English."
           },
           {
             "measure": "Audience from the Helsinki region",
-            "y2025": "Two-thirds (65%)",
-            "y2026": "76% of those who said",
+            "y2025": "65%",
+            "y2026": "76% of those who gave a city",
             "note": "2026 counts Helsinki, Espoo and Vantaa, among visitors who gave a city: fewer than one in five did. Tampere fell from 7% to 2%, Turku from 4% to 1%."
           },
           {
@@ -354,7 +354,7 @@
       {
         "year": "17 Apr",
         "title": "ODDspace opens",
-        "body": "A workspace, event space and music studio in Vallila, so the work has somewhere to go between Junes."
+        "body": "A workspace, event space and music studio in Vallila, so the work has somewhere to go between festivals."
       },
       {
         "year": "29 May",
@@ -374,12 +374,12 @@
       {
         "year": "22 Jun",
         "title": "The photographs and the questions",
-        "body": "The 2026 photobank opens on Flickr, and the feedback forms ask what landed and what did not."
+        "body": "The 2026 photobank opens on Flickr. The feedback forms ask what landed and what did not."
       },
       {
         "year": "26 Sep",
         "title": "After ODD",
-        "body": "The community close-out, and the afterparty June did not have, with an anonymous confession room for the feedback people won't say to your face."
+        "body": "The community close-out and the afterparty June did not have, with an anonymous confession room for the feedback people won't say to your face."
       }
     ],
     "evidence": [
@@ -403,7 +403,7 @@
   "money": {
     "eyebrow": "The money",
     "title": "What the grants were given for.",
-    "body": "Four foundations gave five grants in 2026, and the City of Helsinki came in as a partner. Every grant had a job. Here's what each one was for, in the foundation's own terms.",
+    "body": "Four foundations gave five grants in 2026. The City of Helsinki backed the year too. Every grant had a job. Here's what each one was for, in the foundation's own terms.",
     "total": {
       "value": "€215,000",
       "label": "in foundation grants for 2026",
@@ -418,7 +418,7 @@
       {
         "funder": "Yksityisyrittäjäin Säätiö",
         "amount": "€50,000 + €10,000",
-        "purpose": "Two grants: €50,000 to grow creative entrepreneurship through ODDfest 2026 and the ODDside, and a €10,000 Moonshot grant for ODDspace."
+        "purpose": "Two grants: €50,000 to grow creative entrepreneurship through ODDfest 2026 and the ODDside, plus a €10,000 Moonshot grant for ODDspace."
       },
       {
         "funder": "Finnish Cultural Foundation",
@@ -426,7 +426,7 @@
         "purpose": "The costs of artistic content."
       },
       {
-        "funder": "Amos Anderssons Fond",
+        "funder": "Amos Andersons Fond",
         "amount": "€5,000",
         "purpose": "Producing content in Swedish."
       }
@@ -460,7 +460,7 @@
       {
         "number": "03",
         "title": "Five venues, 150+ acts",
-        "body": "Theatre, ballroom, games, scent, sound and talks, from Vanha Ylioppilastalo and Tavastia to Bio Rex and Kamppi Chapel. Speakers, performers and hosts scored 4.0 out of 5, the festival's highest mark.",
+        "body": "Theatre, ballroom, games, scent, sound and talks, from Vanha Ylioppilastalo and Tavastia to Bio Rex and Kamppi Chapel. Visitors gave the speakers, performers and hosts 4.0 out of 5, the festival's highest mark.",
         "photo": {
           "image": "../../assets/oddfest-2026/2026/crowd-and-stage-wide.jpg",
           "alt": "The crowd at Tavastia filling the floor in front of a red and orange stage",
@@ -470,7 +470,7 @@
       {
         "number": "04",
         "title": "125 volunteers",
-        "body": "They ran tickets, stages, speakers and media, and they'd still tell a friend to do it: 8.4 out of 10 on average."
+        "body": "They ran tickets, stages, speakers and media. They'd still tell a friend to do it: 8.4 out of 10 on average."
       }
     ]
   },
@@ -679,7 +679,7 @@
   },
   "partnerOverview": {
     "eyebrow": "Partners",
-    "title": "Every partner, and what they did.",
+    "title": "Every partner and what they did.",
     "lede": "Everyone the 2026 credits name as a partner, grouped by how they took part, with a few examples of what that looked like on the ground.",
     "countLabel": "partners and collaborators in the 2026 credits",
     "items": [
@@ -691,7 +691,7 @@
       {
         "number": "02",
         "title": "Across the city",
-        "body": "Creative Week ran in partners' rooms: Junction at Maria 01, FiBAN's angels at Amos Rex, Hanaholmen and Nordic Culture Point at Oodi, and the Soirée of Serendipity at Taidehalli."
+        "body": "Creative Week ran in partners' rooms: Junction at Maria 01, FiBAN's angels at Amos Rex, Hanaholmen and Nordic Culture Point at Oodi, plus the Soirée of Serendipity at Taidehalli."
       },
       {
         "number": "03",
@@ -701,7 +701,7 @@
       {
         "number": "04",
         "title": "Behind it",
-        "body": "The City of Helsinki and four foundations backed the year. 16bit, Roudaamo, Rajupaja and ODDproduction handled production, and five media partners, from Bonnier News Finland to Radio Helsinki, took it to their audiences."
+        "body": "The City of Helsinki and four foundations backed the year. 16bit, Roudaamo, Rajupaja and ODDproduction handled production. Five media partners, from Bonnier News Finland to Radio Helsinki, took it to their audiences."
       }
     ],
     "creditGroups": ["Supported by", "Partners", "Collaborators", "Media", "Production"]
@@ -749,12 +749,12 @@
       {
         "number": "05",
         "title": "Backing that lasts two years",
-        "body": "The Kordelin Foundation's Major Cultural Projects grant runs into 2027, to build new structures between culture and business that outlast a single event."
+        "body": "The Kordelin Foundation's Major Cultural Projects grant runs into 2027: €200,000 over two years for ODDfest and ODDspace."
       },
       {
         "number": "06",
         "title": "Studied by others",
-        "body": "Two Humak cultural-management students studied participation at ODDfest 2026. They found what we found: too many programmes at once, and meeting people is not the same as belonging."
+        "body": "Two Humak cultural-management students studied participation at ODDfest 2026. They found what we found: too many programmes ran at once. They also found that meeting people is not the same as belonging."
       }
     ]
   },
@@ -764,7 +764,7 @@
   },
   "media": {
     "eyebrow": "Press and reach",
-    "title": "Who wrote about it, and how far it travelled.",
+    "title": "Who wrote about it and how far it travelled.",
     "lede": "The coverage we can link to. Wrote about ODD in 2026 and it's not here? Send it to hello@oddfest.co.",
     "press": [
       {
@@ -1012,17 +1012,17 @@
   "promises": {
     "eyebrow": "We said, we did",
     "title": "What we promised in 2025, checked.",
-    "lede": "Our 2025 report ended with what 2026 would bring. Here's each promise in that report's own words, and what happened. The ones about shape we mostly kept. The ones about size we didn't.",
+    "lede": "Our 2025 report ended with what 2026 would bring. Here's each promise in that report's own words, with what happened. The ones about shape we mostly kept. The ones about size we didn't.",
     "items": [
       {
         "said": "Return to Lasipalatsikortteli, 11–13 June 2026.",
         "status": "Done",
-        "did": "ODDference and ODDfest ran 11–13 June, at Bio Rex and on Lasipalatsi Square, and out across the centre to Tavastia, Vanha Ylioppilastalo and Kamppi Chapel."
+        "did": "ODDference and ODDfest ran 11–13 June, at Bio Rex and on Lasipalatsi Square, then out across the centre to Tavastia, Vanha Ylioppilastalo and Kamppi Chapel."
       },
       {
         "said": "Grow to 8,000–10,000 visitors, sell 3,000+ full-access tickets and reach 30% international attendance.",
         "status": "Not done",
-        "did": "We didn't get close: about 3,300 visits across the week, and 16% of passes bought in English. The week grew in shape, not in size."
+        "did": "We didn't get close: about 3,300 visits across the week and 16% of passes bought in English. The week grew in shape, not in size."
       },
       {
         "said": "Build a week-long creative city festival around it: Helsinki Creative Week.",
@@ -1032,7 +1032,7 @@
       {
         "said": "Double media reach, website traffic and partner engagement.",
         "status": "Partly",
-        "did": "LinkedIn followers doubled and impressions grew almost five-fold, mostly through paid posts. The press we can link to fell from 20+ pieces to eight, and partners from 75 to 64."
+        "did": "LinkedIn followers doubled and impressions grew almost five-fold, mostly through paid posts. The press we can link to fell from 20+ pieces to eight. Partners fell from 75 to 64."
       },
       {
         "said": "Free public installations and activations across Helsinki's central areas.",
@@ -1042,7 +1042,7 @@
       {
         "said": "More extensive open calls for artists and programme and workshop leaders.",
         "status": "Done",
-        "did": "Open calls opened on 26 February. 35 proposals came in to host at Creative Week, 8 were accepted, and 125 people joined as volunteers."
+        "did": "Open calls opened on 26 February. 35 proposals came in to host at Creative Week, 8 were accepted. 125 people joined as volunteers."
       },
       {
         "said": "A sustainability roadmap, waste-reduction targets and a full carbon and waste audit.",
@@ -1068,17 +1068,17 @@
       {
         "number": "01",
         "title": "Too much at once",
-        "body": "Visitors, volunteers and an independent student study said the same thing: too many programmes ran in parallel, and some rooms stayed quiet. \"Less would have been more,\" one attendee wrote."
+        "body": "Visitors, volunteers and a study by two Humak students said the same thing: too many programmes ran in parallel and some rooms stayed quiet. \"Less would have been more,\" one attendee wrote."
       },
       {
         "number": "02",
         "title": "Hard to find your way",
-        "body": "Finding your way around scored 2.5 out of 5. The web schedule was hard to use on a phone, signage differed from venue to venue, and the ticket types confused people."
+        "body": "Finding your way around scored 2.5 out of 5. The web schedule was hard to use on a phone, signage differed from venue to venue and the ticket types confused people."
       },
       {
         "number": "03",
         "title": "Volunteers needed more from us",
-        "body": "Volunteers rated onboarding 3.6 out of 5. They asked for one channel instead of many, roles set before the first shift, and somewhere backstage to rest and eat."
+        "body": "Volunteers rated onboarding 3.6 out of 5. They asked for one channel instead of many, roles set before the first shift and somewhere backstage to rest and eat."
       },
       {
         "number": "04",
@@ -1088,14 +1088,14 @@
       {
         "number": "05",
         "title": "Reach we paid for isn't reach we earned",
-        "body": "LinkedIn impressions grew almost five-fold, but 86% were paid for. Organic impressions fell by almost a third, and the press we can list fell from 20+ pieces to eight."
+        "body": "LinkedIn impressions grew almost five-fold, but 86% were paid for. Organic impressions fell by almost a third. The press we can list fell from 20+ pieces to eight."
       }
     ]
   },
   "next": {
     "eyebrow": "2027",
-    "headline": "A different shape for the same argument.",
-    "body": "ODDfest 2027 is Helsinki's creative week: independently made events across the city, brought together in one shared programme. ODDference returns in 2028.\n\nNo dates, venues or programme yet, because none of them are decided. We're collecting event ideas now.",
+    "headline": "What changes in 2027.",
+    "body": "ODDfest 2027 is Helsinki's creative week: independently made events across the city, brought together in one shared programme. It runs 19–25 April 2027. ODDference returns in 2028.\n\nVenues and programme are not decided yet. We're collecting event ideas now.",
     "cta": {
       "label": "Bring something to 2027",
       "href": "/contact/?topic=oddfest_2027_event"

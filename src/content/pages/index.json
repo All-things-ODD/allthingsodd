@@ -1,7 +1,7 @@
 {
   "_template": "home",
   "seo": {
-    "title": "All Things ODD — ODDfest, ODDference & ODDspace | Helsinki",
+    "title": "All Things ODD: School of ODD, ODDfest, ODDspace & ODDference | Helsinki",
     "description": "ODD builds events, spaces and projects that strengthen creative work and bring creative and cultural expertise closer to business and wider society.",
     "ogImage": "/og/home.jpg"
   },
@@ -9,7 +9,7 @@
     "mosaicAlt": "People, performances, talks and encounters from ODD in Helsinki."
   },
   "opening": {
-    "headline": "ODD builds better conditions for creative work — and brings creatives, business and society closer together.",
+    "headline": "ODD builds better conditions for creative work and brings creatives, business and society closer together.",
     "primaryCta": {
       "label": "See what we do",
       "href": "#four"
@@ -18,7 +18,7 @@
   "whatOddIs": {
     "eyebrow": "Why ODD",
     "headline": "Finland has extraordinary creative talent. We build the places, events and connections that help creative work go further.",
-    "body": "The talent is here. What is often missing are the connections around it: places to work, people to meet, partners to build with and routes to new opportunities.\n\nODD creates those connections through events, spaces and projects — helping creative work reach new audiences, find new partners and meet business, institutions and wider society.",
+    "body": "The talent is here. What is often missing are the connections around it: places to work, people to meet, partners to build with and routes to new opportunities.\n\nODD creates those connections through events, spaces and projects. They help creative work reach new audiences, find new partners and meet business, institutions and wider society.",
     "missingPieces": [
       "Places to work",
       "Reasons to gather",
@@ -94,7 +94,7 @@
   "proofIntro": {
     "eyebrow": "Proof so far",
     "headline": "Two years in, this is what has happened.",
-    "body": "ODD began with the first ODDfest in 2025. Since then, ODDference and ODDspace have joined it, alongside project work with organisations. The figures below are cumulative across that work.",
+    "body": "ODD went public with the first ODDfest in 2025. Since then, ODDference and ODDspace have joined it, alongside project work with organisations. The figures below are cumulative across that work.",
     "cta": {
       "label": "See how ODD got here →",
       "href": "/about/"
@@ -112,7 +112,7 @@
     {
       "meta": "Across Helsinki · 19–25 April 2027",
       "title": "ODDfest",
-      "body": "Helsinki’s creative week, bringing independent events, ideas and creative communities across the city together into one shared week.",
+      "body": "Helsinki’s creative week: independently made events across the city, all in the same seven days.",
       "goLabel": "See ODDfest →",
       "href": "/oddfest/",
       "image": "../../assets/programs/oddfest-card.jpg"
@@ -120,7 +120,7 @@
     {
       "meta": "Vallila · Year-round",
       "title": "ODDspace",
-      "body": "A year-round home for creative work — bringing workspace, studios, events and community under one roof.",
+      "body": "Workspace, a studio and an event space in Vallila, open all year.",
       "goLabel": "Explore ODDspace →",
       "href": "/oddspace/",
       "image": "../../assets/programs/oddspace-card.jpg"
@@ -128,7 +128,7 @@
     {
       "meta": "Returns in 2028",
       "title": "ODDference",
-      "body": "Where creative expertise meets business and society. Meet people across disciplines and explore what creative practice can teach us.",
+      "body": "A conference on what business and society can learn from art, culture and the creative industries. Back in 2028.",
       "goLabel": "Sign up your interest →",
       "href": "/oddference/#interest",
       "image": "../../assets/programs/oddference-card.jpg"

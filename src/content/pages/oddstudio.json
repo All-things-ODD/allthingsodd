@@ -2,8 +2,8 @@
   "_template": "oddstudio",
   "_slug": "oddstudio",
   "seo": {
-    "title": "ODDstudio — a creative music studio at ODDspace, Helsinki",
-    "description": "A creative music studio at ODDspace in Vallila, Helsinki for recording, co-writing and production. Genelec monitoring, mics, instruments and room to work as a group. Book by the hour, or add full studio access to an ODDspace membership.",
+    "title": "ODDstudio: a creative music studio at ODDspace, Helsinki",
+    "description": "A creative music studio at ODDspace in Vallila, Helsinki for recording, co-writing and production. Genelec monitoring, mics, instruments and room to work as a group. Book by the hour or add full studio access to an ODDspace membership.",
     "ogImage": "/og/oddspace.jpg"
   },
   "eyebrow": "ODDstudio · Inside ODDspace",
@@ -21,7 +21,7 @@
   "heroPhotos": [
     {
       "image": "../../assets/oddstudio/studio-room-wide.jpg",
-      "alt": "The full ODDstudio room — blue acoustic curtains, a production desk and a sofa"
+      "alt": "The full ODDstudio room: blue acoustic curtains, a production desk and a sofa"
     },
     {
       "image": "../../assets/oddstudio/instruments-lineup.jpg",
@@ -52,11 +52,11 @@
       "alt": "An electronic drum kit in front of the blue acoustic curtains in ODDstudio"
     }
   ],
-  "intro": "Bring the idea. The room is ready.",
+  "intro": "Bring an idea. The instruments, mics and monitors are already here.",
   "whatItIs": {
     "eyebrow": "What ODDstudio is",
     "headline": "A creative music studio.",
-    "body": "Record, write, produce, or gather a few people and start something from scratch. It's open, comfortable and equipped for recording, writing and production — the kind of room where a session can move from a first idea into recording without changing rooms. There's real space to spread out and work as a group, or shut the door and work alone without interruption. It works for recording, co-writing, songwriting sessions, production, podcasts, voice work and other sound-based projects."
+    "body": "Record, write or produce here, alone with the door shut or co-writing with a few people on the sofas. A session can go from a first idea to a recording without changing rooms. It also works for podcasts, voice work and other sound-based projects."
   },
   "kit": [
     {
@@ -84,7 +84,7 @@
       "body": "Enough in the room to start writing without bringing a full setup.",
       "bullets": [
         "Digital piano and Korg microKEY",
-        "Four guitars — two semi-acoustics (nylon and steel), a resonator and an electric",
+        "Four guitars: two semi-acoustics (nylon and steel), a resonator and an electric",
         "Percussion instruments"
       ],
       "image": "../../assets/oddstudio/instruments-lineup.jpg"
@@ -102,7 +102,7 @@
   "access": {
     "eyebrow": "Getting in",
     "headline": "Two ways to use the studio.",
-    "body": "ODDstudio is not part of the standard €150 / month ODDspace membership. You can add it to your membership as full studio access, or book it by the hour when you need it. Booking by the hour does not require an ODDspace membership."
+    "body": "ODDstudio is not part of the standard €150 / month ODDspace membership. You can add it to your membership as full studio access or book it by the hour when you need it. Booking by the hour does not require an ODDspace membership."
   },
   "membership": {
     "name": "ODDspace + studio membership",
@@ -112,7 +112,7 @@
     "status": "Includes ODDspace membership",
     "benefits": [
       "Full access to ODDstudio",
-      "Everything in the ODDspace membership — 24/7 workspace access and shared facilities",
+      "Everything in the ODDspace membership: 24/7 workspace access and shared facilities",
       "No hourly charge for booked studio use, subject to availability"
     ],
     "ctaLabel": "Ask about studio membership",
@@ -155,28 +155,28 @@
     {
       "number": "03",
       "title": "Work",
-      "body": "Let yourself in, use the room, and leave it the way you found it. Free cancellation up to 24 hours before your slot."
+      "body": "Let yourself in, use the room and leave it the way you found it. Free cancellation up to 24 hours before your slot."
     }
   ],
   "houseRules": {
     "eyebrow": "House rules",
-    "headline": "Five house rules.",
+    "headline": "Five of them.",
     "items": [
-      "Leave it the way you found it — guitars on stands, mics where they belong, cables coiled and back in their places.",
+      "Leave it the way you found it: guitars on stands, mics where they belong, cables coiled and back in their places.",
       "Treat the room and equipment like your own. If something breaks, say so straight away so the studio stays up and running.",
       "You're welcome to bring other people, as long as you're using the space together. No subletting.",
-      "Keep the key with you while you're in the studio so you don't lock yourself out, and make sure the door locks behind you when you leave.",
-      "Return the key to the box on your way out, set the same code it came on, and scramble the dials."
+      "Keep the key with you while you're in the studio so you don't lock yourself out. Make sure the door locks behind you when you leave.",
+      "Return the key to the box on your way out, set the same code it came on and scramble the dials."
     ]
   },
   "terms": [
     {
       "question": "Booking",
-      "answer": "Individual slots are open to the ODDspace community and can be booked up to 14 days in advance. Requests are confirmed by TUNEMENT — once confirmed, you'll receive the access code and booking details."
+      "answer": "Anyone can book a slot, up to 14 days in advance. Requests are confirmed by TUNEMENT. Once confirmed, you'll receive the access code and booking details."
     },
     {
       "question": "Access",
-      "answer": "You'll receive the code for the key box. It's for your booking only — please don't share it. When you leave: lock the studio, return the key to the box, close it with the same code, and scramble the dials."
+      "answer": "You'll receive the code for the key box. It's for your booking only, so please don't share it. When you leave: lock the studio, return the key to the box, close it with the same code and scramble the dials."
     },
     {
       "question": "Rates & payment",
@@ -188,7 +188,7 @@
     },
     {
       "question": "Using the space",
-      "answer": "Leave the studio as you found it — clean, tidy, and cleared of your gear. The rate covers the room and standard setup. Specialist equipment is available only by prior agreement."
+      "answer": "Leave the studio as you found it: clean, tidy and cleared of your gear. The rate covers the room and standard setup. Specialist equipment is available only by prior agreement."
     },
     {
       "question": "Equipment & damage",
@@ -202,7 +202,7 @@
   "operator": {
     "eyebrow": "Who runs it",
     "headline": "The studio is run with TUNEMENT.",
-    "body": "Jarkko Vilska looks after ODDstudio day to day — bookings, access and keeping the room working. If something isn't right, or you have a request or an idea for the space, he's the person to ask.",
+    "body": "Jarkko Vilska looks after ODDstudio day to day: bookings, access and keeping the room working. If something isn't right or you have a request or an idea for the space, he's the person to ask.",
     "image": "../../assets/oddstudio/jarkko-vilska.jpg",
     "imageAlt": "Jarkko Vilska working at the ODDstudio production desk",
     "cta": {
