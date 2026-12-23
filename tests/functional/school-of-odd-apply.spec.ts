@@ -382,6 +382,52 @@ test('a resume link restores the draft and the token leaves the address bar', as
   expect(get?.headers.authorization).toBe('Bearer secrettoken');
 });
 
+test('a resume link opened in a tab that already has the form open still loads the draft', async ({
+  page,
+}) => {
+  const a = studio();
+  await mockApi(page, async (route, url, method) => {
+    if (method !== 'GET' || !url.endsWith('/drafts/abc123')) return false;
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        id: 'abc123',
+        rev: 4,
+        status: 'draft',
+        application: a,
+        savedAt: new Date().toISOString(),
+      }),
+    });
+    return true;
+  });
+  await open(page);
+  await page.evaluate(() => {
+    location.hash = '#resume=abc123.secrettoken';
+  });
+  await expect
+    .poll(async () => (await stored(page))?.app?.personal?.fullName)
+    .toBe(a.personal.fullName);
+  expect(page.url()).not.toContain('secrettoken');
+});
+
+test('a refused bot check in the link dialog says so', async ({ page }) => {
+  await seed(page, soloTrader(), '01');
+  await mockApi(page, async (route, url, method) => {
+    if (method !== 'POST' || !url.endsWith('/drafts')) return false;
+    await route.fulfill({
+      status: 403,
+      contentType: 'application/json',
+      body: JSON.stringify({ error: 'forbidden' }),
+    });
+    return true;
+  });
+  await open(page, '#step-01');
+  await page.locator('[data-soa-action="save-online"]').first().click();
+  await page.locator('[data-soa-action="create-link"]').click();
+  await expect(page.locator('[data-soa-dialog-status]')).toHaveText(client.dialog.botCheck);
+});
+
 test('an Edit link on the review goes back to that part of the form', async ({ page }) => {
   await seed(page, musician(), '05');
   await open(page, '#step-05');

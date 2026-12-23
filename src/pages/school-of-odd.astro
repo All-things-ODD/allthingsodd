@@ -2607,6 +2607,18 @@ const drops = Array.from({ length: 10 }, () => {
       padding-left: calc(2rem + var(--space-3));
     }
   }
+  /* On a phone the questions ran into most of a screen of empty paper and
+     red before "Apply by" (Elisabet, 2026-12-23): the closing card starts
+     where its words start. */
+  @media (max-width: 760px) {
+    .sod .sod-faq {
+      padding-bottom: var(--space-10);
+    }
+    .sod .sod-cta .sod-cta-in {
+      min-height: 0;
+      padding-top: var(--space-16);
+    }
+  }
 
   /* ---------- Apply ---------- */
   .sod-cta {
@@ -3232,11 +3244,15 @@ const drops = Array.from({ length: 10 }, () => {
   :global(html.sod-js) .sod-panel-top span:last-child {
     display: none;
   }
+  /* The section's name on each card is a heading, not a label: it was read
+     as too small (Elisabet, 2026-12-23). */
   :global(html.sod-js) .sod-panel-h {
     justify-self: center;
-    font-size: clamp(0.9rem, 1.3vw, 1.2rem);
-    line-height: 1.2;
-    font-weight: 600;
+    font: var(--text-heading);
+    font-size: clamp(1.25rem, 2.2vw, 2rem);
+    letter-spacing: var(--tracking-heading);
+    line-height: 1;
+    white-space: nowrap;
   }
   .sod-fund-mission {
     /* Three even lines on a laptop: the sentence is about 170 characters. */

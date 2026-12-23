@@ -952,6 +952,7 @@
       "creating": "Making your link…",
       "created": "Your link is ready. Keep it to yourself: anyone with it can open this draft.",
       "failed": "We couldn't make a link right now. Your answers are still saved on this device.",
+      "botCheck": "We couldn't confirm you're a person. If a box has appeared here, tick it, then press the button again. Your answers are still saved on this device.",
       "copied": "Link copied",
       "mailSubject": "My School of ODD application link",
       "mailBody": "Pick up my School of ODD application where I left off:\n\n{link}\n\nAnyone with this link can open the draft, so keep it to yourself."
