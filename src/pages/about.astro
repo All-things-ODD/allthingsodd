@@ -26,7 +26,12 @@ const site = await getEntry('site', 'global');
 const supportedBy = site?.data.supportedBy ?? [];
 ---
 
-<Layout title={page.seo.title} description={page.seo.description} ogImage={page.seo.ogImage}>
+<Layout
+  title={page.seo.title}
+  description={page.seo.description}
+  ogImage={page.seo.ogImage}
+  homeScene="odd"
+>
   <HeroCentered eyebrow={page.eyebrow} title={page.title} intro={page.intro} warpTitle />
 
   {

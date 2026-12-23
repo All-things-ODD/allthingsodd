@@ -72,6 +72,9 @@ interface Props {
    * the page starts again where it ends
    * (concept/scroll-home 2026-12-22). */
   stagePage?: string;
+  /** A panel's page that is not a film page (About, behind the last panel):
+   * only the mark leads back to its panel. */
+  homeScene?: string;
 }
 const {
   title,
@@ -86,6 +89,7 @@ const {
   bare,
   menu = false,
   stagePage,
+  homeScene = stagePage,
 } = Astro.props;
 
 // The site-wide social card, used by any page that does not name its own.
@@ -258,14 +262,14 @@ const revealOptIn = `(function(){var d=document.documentElement;try{if(!window.m
     <a class="skip-link" href="#main-content">Skip to content</a>
     <div class="grain" aria-hidden="true"></div>
     <SteamFilters />
-    {!bare && <Nav home={stagePage ? `/#${stagePage}` : '/'} />}
+    {!bare && <Nav home={homeScene ? `/#${homeScene}` : '/'} />}
     <main id="main-content">
       <slot />
     </main>
     {stagePage && <StageIndex current={stagePage} />}
     {!bare && <Footer />}
     {stagePage && <div class="roll-end" data-roll-end aria-hidden="true" />}
-    {(!bare || menu) && <MobileMenu home={stagePage ? `/#${stagePage}` : '/'} />}
+    {(!bare || menu) && <MobileMenu home={homeScene ? `/#${homeScene}` : '/'} />}
     {
       bare && menu && (
         <div class="bare-menu">
