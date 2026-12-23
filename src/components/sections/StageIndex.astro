@@ -161,12 +161,13 @@ const links = await Promise.all(
     opacity: 1;
   }
   /* The Ink comes on as it opens: the page it becomes stands under the same
-     one (--film-scrim), so the picture does not darken at the change. */
+     one (--film-scrim and --film-band), so the picture does not darken at the
+     change. */
   :global(.stage-jump::after) {
     content: '';
     position: absolute;
     inset: 0;
-    background: var(--film-scrim);
+    background: var(--film-band), var(--film-scrim);
     opacity: var(--t, 0);
   }
 </style>

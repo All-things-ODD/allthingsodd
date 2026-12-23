@@ -283,20 +283,31 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
   }
   /* The picture keeps its light: the Ink is a shade in the corner the words
      stand in and a band behind Menu (--stage-scrim, global.css), and it has
-     no edge anywhere. On the way to a page the page's own Ink comes up over
-     it, so the page opens on the same dark. */
+     no edge anywhere. On the way to a page the page's own Ink takes its
+     place, so the page opens on the same dark. Takes its place, not comes up
+     over it: with both on, the picture went darker than the page is and
+     jumped back to light when the page opened (measured 2026-12-23, every
+     scene, 14 to 22 levels of 255). */
   .stage-scrim {
     position: absolute;
     inset: 0;
-    background: var(--stage-scrim);
   }
+  .stage-scrim::before,
   .stage-scrim::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: var(--film-scrim);
-    opacity: 0;
     transition: opacity 0.38s ease;
+  }
+  .stage-scrim::before {
+    background: var(--stage-scrim);
+  }
+  .stage-scrim::after {
+    background: var(--film-band), var(--film-scrim);
+    opacity: 0;
+  }
+  :global(html.is-leaving) .stage-scrim::before {
+    opacity: 0;
   }
   :global(html.is-leaving) .stage-scrim::after {
     opacity: 1;

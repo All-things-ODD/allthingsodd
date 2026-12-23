@@ -108,7 +108,7 @@ body.film-top.film-top.film-top
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(0deg, transparent 20%, rgb(14 9 11 / 50%) 52%, transparent 82%);
+  background: var(--film-band);
 }
 /* A film or a photograph is a dark ground, on ODDspace's light page too. */
 body.film-top.film-top.film-top .roll-hold .say {
@@ -119,9 +119,6 @@ body.film-top.film-top.film-top .roll-hold .say {
   html.from-stage body.film-top.film-top.film-top .roll-hold {
     & :is(.oddfest-hero-scrim, .space-hero-scrim, .space-hero-overlay, .hero-centered-head) {
       animation: none;
-    }
-    & :is(.oddfest-hero-scrim, .space-hero-scrim, .hero-centered-scrim)::after {
-      animation: from-stage-in 0.6s ease both;
     }
     &
       :is(.oddfest-hero-overlay, .space-hero-overlay, .hero-centered-head)

@@ -633,6 +633,13 @@ body:not(:has(.bb)) .cursor {
     rgb(14 9 11 / 74%) 76%,
     rgb(14 9 11 / 88%) 100%
   );
+  /* A page says more over its picture than the homepage did, so there the
+     dark reaches higher: this band across the middle, over --film-scrim. It
+     is one token because the picture that leaves for a page takes it on
+     before it goes (ScrollStage.astro, StageIndex.astro), and the page then
+     opens with it in place: when the page faded it in itself, every change
+     went lighter for half a second and dark again. */
+  --film-band: linear-gradient(0deg, transparent 20%, rgb(14 9 11 / 50%) 52%, transparent 82%);
   /* The homepage's stage: a band behind Menu, and one shade that comes out of
      the corner the words stand in and thins away with no edge (2026-12-23,
      Aki: a ground with sides showed as a box on a bright film). The rest of
