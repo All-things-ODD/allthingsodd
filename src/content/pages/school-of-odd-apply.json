@@ -31,7 +31,12 @@
       "A relevant step you’ve already taken counts, even if nobody replied. AI is welcome, but tell us what you actually know and did. Use {saveLabel} to return later.",
       "First, let’s check that the residency is right for you."
     ],
-    "facts": ["{length} at ODDspace, Helsinki", "{schedule}", "{price}", "Apply by {deadline}"],
+    "facts": [
+      "{length} at ODDspace, Helsinki",
+      "{schedule}",
+      "{price}",
+      "Apply by {deadline}"
+    ],
     "gateDone": "You’re ready to go."
   },
   "chrome": {
@@ -128,7 +133,9 @@
       "label": "Your name and email",
       "chapter": "00 Before you start",
       "heading": "Let’s get started",
-      "intro": ["Your application saves as you go."],
+      "intro": [
+        "Your application saves as you go."
+      ],
       "note": "We use your contact details to manage your application.",
       "next": "Continue"
     },
@@ -145,7 +152,9 @@
       "label": "Your background",
       "chapter": "01 Your background",
       "heading": "A little more about you",
-      "intro": ["A few details about you and your business, or the business you’re building."]
+      "intro": [
+        "A few details about you and your business, or the business you’re building."
+      ]
     },
     "02-work": {
       "label": "Your work",
@@ -214,7 +223,9 @@
       "label": "Hand it in",
       "chapter": "05 Hand it in",
       "heading": "Hand it in",
-      "intro": ["Review your answers, edit anything you want to change, then hand it in."],
+      "intro": [
+        "Review your answers, edit anything you want to change, then hand it in."
+      ],
       "next": "Hand it in"
     },
     "06": {
