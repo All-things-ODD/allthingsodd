@@ -157,8 +157,9 @@ const { title, cards } = Astro.props;
     background: linear-gradient(
       to top,
       rgb(14 9 11 / 92%) 0%,
-      rgb(14 9 11 / 32%) 52%,
-      rgb(14 9 11 / 5%) 100%
+      rgb(14 9 11 / 78%) 45%,
+      rgb(14 9 11 / 58%) 78%,
+      rgb(14 9 11 / 28%) 100%
     );
   }
   .four-card-body {
@@ -175,7 +176,8 @@ const { title, cards } = Astro.props;
     font-weight: 600;
     letter-spacing: var(--tracking-eyebrow);
     text-transform: uppercase;
-    color: var(--color-paper-60);
+    /* Full Paper: at 60% the line was lost on a bright photo (Aki, 23.12.2026). */
+    color: var(--color-paper);
   }
   .four-card-body h3 {
     font: var(--text-heading);
@@ -185,7 +187,7 @@ const { title, cards } = Astro.props;
   }
   .four-card-body p {
     font: var(--text-body);
-    color: var(--color-paper-80);
+    color: var(--color-paper);
     max-width: 32ch;
     margin: var(--space-3) 0 0;
   }
