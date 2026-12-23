@@ -911,6 +911,7 @@
     "counter": "{n} / {limit} words",
     "submit": {
       "sending": "Sending…",
+      "stillSending": "Still sending. This can take up to a minute, so keep this page open.",
       "network": "We couldn't reach the server. Your answers are safe on this device. Try again in a moment, or write to {contactEmail}.",
       "invalid": "A few answers still need attention. They're listed above.",
       "duplicate": "There's already an application with this email address. If that wasn't you, write to {contactEmail}.",

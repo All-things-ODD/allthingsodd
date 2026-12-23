@@ -2936,3 +2936,28 @@ html:has(.soa) {
 .soa.soa-kbd .soa-nav {
   position: static;
 }
+
+/* Room under the page for as long as the keyboard is up, so the box being
+   typed in can always be scrolled clear of it, even at the end of a step. */
+.soa.soa-kbd {
+  margin-bottom: var(--soa-kbd-h, 0px);
+}
+
+/* The cookie banner sits at the bottom of the screen, where this form keeps
+   Back and Next. On a phone it is lifted clear of that bar; on a wide screen
+   it moves to the corner, off the form column. */
+@media (max-width: 63.99rem) {
+  /* Only on the steps that pin Back and Next to the bottom: on the cover,
+     the welcome and the last step the buttons sit in the page. */
+  html:has(.soa [data-soa-step]:not([hidden]):not([data-soa-step='cover']):not([data-soa-step='start']):not([data-soa-step='00']):not([data-soa-step='06'])) .consent-banner {
+    bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+}
+@media (min-width: 64rem) {
+  html:has(.soa) .consent-banner {
+    left: auto;
+    right: var(--space-4);
+    margin: 0;
+    max-width: 22rem;
+  }
+}

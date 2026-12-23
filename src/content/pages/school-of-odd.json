@@ -237,7 +237,7 @@
       },
       {
         "q": "Can I apply as a freelancer or a team?",
-        "a": "Yes, both freelancers and studios are welcome. We primarily look for people already running a registered business, including sole traders. If you have professional experience and an exceptional B2B opportunity but aren’t registered yet, you can still apply. Previous B2B customers aren’t required. Teams normally choose one person to apply and attend throughout."
+        "a": "Yes, both freelancers and studios are welcome. We primarily look for people already running a registered business, including sole traders. If you have professional experience and an exceptional B2B opportunity but aren’t registered yet, you can still apply. Previous B2B customers aren’t required. Teams choose one person to apply and attend throughout."
       },
       {
         "q": "What does it cost?",
@@ -447,6 +447,7 @@
   },
   "philosophy": {
     "heading": "Think like an artist. Build like an entrepreneur.",
+    "headingAccents": ["artist", "entrepreneur"],
     "items": [
       {
         "title": "Experiment before you commit",
