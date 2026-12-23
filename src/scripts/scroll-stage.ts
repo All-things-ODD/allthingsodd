@@ -527,9 +527,13 @@ else if (stage) {
     if (leap) {
       // Its own scene, a moment from landing: the page opens as it lands.
       if (leap.to === i) wanted = link;
-      return;
-    }
-    if (Math.abs(clamp(progress() - i, -1, 1)) > 0.2) return;
+      // The scene a jump is only just leaving, its words still whole: the press
+      // is for what is on screen, so the jump is off.
+      if (leap.from !== i || ease(leap.k) > 0.2) return;
+      leap = null;
+      flying = false;
+      render();
+    } else if (Math.abs(clamp(progress() - i, -1, 1)) > 0.2) return;
     leaving = true;
     breath.drop();
     root.classList.add('is-leaving');
