@@ -13,6 +13,8 @@ import oddferenceSvg from '../assets/logos/oddference-wordmark.svg?raw';
 import oddspaceWordmark from '../assets/logos/oddspace-wordmark.svg';
 import oddspaceSvg from '../assets/logos/oddspace-wordmark.svg?raw';
 import oddMarkSvg from '../assets/logos/odd-mark.svg?raw';
+import festStart from '../assets/video/oddfest-2026-stage-start.jpg';
+import ferenceStart from '../assets/video/oddference-2026-stage-start.jpg';
 import workWide1 from '../assets/work-with-odd/stage-wide-1.jpg';
 import workWide2 from '../assets/work-with-odd/stage-wide-2.jpg';
 
@@ -30,6 +32,11 @@ export interface StagePanel {
   posterAlt?: string;
   video?: string;
   videoMobile?: string;
+  /**
+   * Seconds into the wide film where a scene starts it (film-file.ts). The
+   * poster is then that frame, so the still gives way to the film without a cut.
+   */
+  videoFrom?: number;
   /** What an upright phone starts from. */
   posterMobile?: ImageMetadata;
   /** No film yet: these photographs take turns instead. The poster is first. */
@@ -76,7 +83,10 @@ export async function stagePanels({ finale = false } = {}): Promise<StagePanel[]
       cta: festCard.goLabel,
       logo: oddfestWordmark,
       logoSvg: oddfestSvg,
-      poster: fest.heroMedia.poster,
+      // The film's first eleven seconds are a dark street without a face; the
+      // scene starts at the cut to the house with the ODDfest flags on it.
+      poster: festStart,
+      videoFrom: 15.52,
       video: fest.heroMedia.video,
       videoMobile: fest.heroMedia.videoMobile,
       posterMobile: fest.heroMedia.posterMobile,
@@ -91,7 +101,9 @@ export async function stagePanels({ finale = false } = {}): Promise<StagePanel[]
       cta: ferenceCard.goLabel,
       logo: oddferenceWordmark,
       logoSvg: oddferenceSvg,
-      poster: ference.heroMedia.poster,
+      // From the full hall, in colour: black and white is School of ODD's.
+      poster: ferenceStart,
+      videoFrom: 11.72,
       video: ference.heroMedia.video,
       videoMobile: ference.heroMedia.videoMobile,
       posterMobile: ference.heroMedia.posterMobile,

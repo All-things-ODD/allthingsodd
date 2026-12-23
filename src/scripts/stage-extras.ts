@@ -16,7 +16,7 @@ const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
 const saveData =
   (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
 
-const FIRST_MS = 10000; // before the trailer starts
+const FIRST_MS = 8500; // before the trailer starts: about seven seconds of open picture
 const EACH_MS = 6500; // a scene's turn in it
 
 export function stageExtras(stage: HTMLElement) {

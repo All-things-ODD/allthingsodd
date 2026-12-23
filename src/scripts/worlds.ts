@@ -7,7 +7,7 @@
  * phone each in turn.
  */
 import { framesOf, playFilm } from './film-frames';
-import { filmFile } from './film-file';
+import { openFilm } from './film-file';
 import { go as goTo, warm } from './soft-nav';
 import { handOffPicture, plainClick } from './stage-leave';
 import { TOUCH } from './screen';
@@ -90,7 +90,12 @@ export function worldsMenu(overlay: HTMLElement, toggle: HTMLElement, shut: () =
     if (!v || REDUCED.matches || saveData) return;
     if (!v.src) {
       v.muted = true;
-      v.src = filmFile((TALL.matches && v.dataset.filmMobile) || v.dataset.film!);
+      openFilm(
+        v,
+        (TALL.matches && v.dataset.filmMobile) || v.dataset.film!,
+        v.dataset.film,
+        v.dataset.from,
+      );
       v.addEventListener('timeupdate', () => v.currentTime > 0 && v.classList.add('is-playing'));
     }
     playFilm(v, () => i === live).catch(() => {});

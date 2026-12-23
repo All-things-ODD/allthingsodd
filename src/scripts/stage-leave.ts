@@ -5,13 +5,25 @@
  * handed to the next page (stage-handoff.ts picks it up before first paint),
  * and only then does the address change: the film never stops.
  */
+import { filmStart } from './film-file';
 import { framesOf } from './film-frames';
 
 const KEY = 'odd-stage-handoff';
 
-/** Leaves the picture on screen, and a film's time, for the next page. */
-export function handOffPicture(p: HTMLVideoElement | HTMLImageElement, still = -1, zoom = 1) {
+/**
+ * Leaves the picture on screen, and a film's time, for the next page. `of`:
+ * the film a still stands for. Where that film does not start from its
+ * beginning (film-file.ts), the page is told where, so the still it opens on
+ * is the film's own frame.
+ */
+export function handOffPicture(
+  p: HTMLVideoElement | HTMLImageElement,
+  still = -1,
+  zoom = 1,
+  of?: HTMLVideoElement,
+) {
   const film = p instanceof HTMLVideoElement;
+  const from = !film && of ? filmStart(of) : 0;
   // A film that is drawn (film-frames.ts) is handed over from its canvas.
   const drawn = film ? framesOf(p) : undefined;
   const w0 = drawn ? drawn.canvas.width : film ? p.videoWidth : p.naturalWidth;
@@ -30,9 +42,9 @@ export function handOffPicture(p: HTMLVideoElement | HTMLImageElement, still = -
     sessionStorage.setItem(
       KEY,
       JSON.stringify({
-        src: film ? p.dataset.src : '',
+        src: film ? p.dataset.src : from ? of?.dataset.src : '',
         still,
-        t: drawn ? drawn.time : film ? p.currentTime : 0,
+        t: drawn ? drawn.time : film ? p.currentTime : from,
         at: Date.now(),
         frame: canvas.toDataURL('image/jpeg', 0.82),
       }),

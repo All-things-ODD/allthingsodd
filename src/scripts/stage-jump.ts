@@ -9,7 +9,7 @@
  */
 import { handOffPicture, plainClick } from './stage-leave';
 import { framesOf, playFilm } from './film-frames';
-import { filmFile } from './film-file';
+import { openFilm } from './film-file';
 import { go as goTo, warm } from './soft-nav';
 import { markClip } from './stage-mark';
 
@@ -40,7 +40,12 @@ const prepare = (a: HTMLAnchorElement): Picture => {
     film = document.createElement('video');
     film.muted = film.loop = film.playsInline = true;
     film.dataset.src = a.dataset.stageFilm;
-    film.src = filmFile((tall && a.dataset.stageFilmMobile) || a.dataset.stageFilm);
+    openFilm(
+      film,
+      (tall && a.dataset.stageFilmMobile) || a.dataset.stageFilm,
+      a.dataset.stageFilm,
+      a.dataset.stageFrom,
+    );
     film.preload = 'auto';
     const v = film;
     v.addEventListener('timeupdate', () => v.currentTime > 0 && v.classList.add('is-playing'));

@@ -22,7 +22,7 @@ import { stageHint, stageHintSeen } from './stage-hint';
 import { stageHold } from './stage-hold';
 import { sayName } from './stage-names';
 import { LEAVE_MS, handOffPicture, nameLeft, plainClick, takeHandOff } from './stage-leave';
-import { filmFile } from './film-file';
+import { openFilm } from './film-file';
 import { go as goTo, warm } from './soft-nav';
 import { scrollableInside } from './wheel-loop';
 import { beat, lightAt } from './stage-story';
@@ -173,7 +173,7 @@ else if (stage) {
     const url = (TALL.matches && v.dataset.srcMobile) || v.dataset.src;
     if (!url) return;
     wired.add(i);
-    if (!v.src) v.src = filmFile(url);
+    if (!v.src) openFilm(v, url, v.dataset.src, v.dataset.from);
     v.preload = 'auto';
     v.addEventListener(
       'timeupdate',
@@ -529,9 +529,11 @@ else if (stage) {
           shot.mix > 0.5 ? shot.toZoom : shot.fromZoom,
         );
       } else if (film) {
-        // A film that has not started yet: the poster it still stands on.
+        // A film that has not started yet: the poster it still stands on, and
+        // with it the place the film starts from, so its page starts it there.
         const poster = layers[src(i)].querySelector<HTMLImageElement>('.stage-poster');
-        handOffPicture(film.classList.contains('is-playing') || !poster ? film : poster);
+        if (film.classList.contains('is-playing') || !poster) handOffPicture(film);
+        else handOffPicture(poster, -1, 1, film);
       }
       nameLeft(logo);
       void goTo(link.href);
@@ -676,4 +678,11 @@ else if (stage) {
 
   render();
   stageExtras(stage);
+  // Nothing has been scrolled yet, so nothing has settled: the first scene's
+  // page is fetched ahead here, or the first click would wait for it.
+  window.setTimeout(() => {
+    const first =
+      caps[Math.round(progress()) % real]?.querySelector<HTMLAnchorElement>('[data-stage-link]');
+    if (first && !saveData && !leaving) void warm(first.href)?.catch(() => {});
+  }, 1200);
 }

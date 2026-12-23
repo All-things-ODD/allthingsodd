@@ -18,7 +18,7 @@
  * a film is proven to move.
  */
 import { go as goTo, warm } from './soft-nav';
-import { filmFile } from './film-file';
+import { openFilm } from './film-file';
 import { framesOf, playFilm } from './film-frames';
 import { keepMoving } from './film-watch';
 import { stageExtras } from './stage-extras';
@@ -232,7 +232,13 @@ export function touchStage(stage: HTMLElement) {
     wired.add(i);
     v.muted = true;
     // One that came along from the page before is already open.
-    if (!v.src) v.src = filmFile((TALL.matches && v.dataset.srcMobile) || v.dataset.src || '');
+    if (!v.src)
+      openFilm(
+        v,
+        (TALL.matches && v.dataset.srcMobile) || v.dataset.src || '',
+        v.dataset.src,
+        v.dataset.from,
+      );
     v.preload = 'auto';
     v.addEventListener('timeupdate', () => {
       if (!v.currentTime) return;
@@ -540,7 +546,7 @@ export function touchStage(stage: HTMLElement) {
           const poster = film
             .closest('[data-layer]')
             ?.querySelector<HTMLImageElement>('.stage-poster');
-          if (poster) handOffPicture(poster);
+          if (poster) handOffPicture(poster, -1, 1, film);
         } else {
           const photo = photos[i][turn[i]];
           const zoom = new DOMMatrix(getComputedStyle(photo).transform).a;
