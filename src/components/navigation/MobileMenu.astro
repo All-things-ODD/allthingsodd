@@ -238,7 +238,7 @@ const rest = nav
     /* The same dark ground on every page, ODDspace's light one too. */
     --color-paper: var(--swatch-paper);
     --color-ink: var(--swatch-ink);
-    --go: 0.85s cubic-bezier(0.65, 0, 0.12, 1);
+    --go: var(--tune-menu-move) var(--tune-menu-ease);
     position: fixed;
     inset: 0;
     z-index: 200;
@@ -259,12 +259,12 @@ const rest = nav
   @media (prefers-reduced-motion: no-preference) {
     .menu-overlay {
       transition:
-        opacity 0.25s ease,
-        visibility 0s 0.25s;
+        opacity var(--tune-menu-dissolve) ease,
+        visibility 0s var(--tune-menu-dissolve);
     }
     .menu-overlay.is-open,
     .menu-overlay.is-moving {
-      transition: opacity 0.25s ease;
+      transition: opacity var(--tune-menu-dissolve) ease;
     }
   }
   :global(body.menu-open) {
@@ -354,7 +354,7 @@ const rest = nav
   }
   .world-pic video {
     opacity: 0;
-    transition: opacity 0.5s ease;
+    transition: opacity var(--tune-menu-film-fade) ease;
   }
   .world-pic video.is-playing {
     opacity: 1;
@@ -368,14 +368,14 @@ const rest = nav
     position: absolute;
     inset: 0;
     background: var(--stage-scrim);
-    transition: opacity 0.25s ease;
+    transition: opacity var(--tune-menu-words-out) ease;
   }
   :global(body.film-top) .world-pic::after {
     background: var(--film-band), var(--film-scrim);
   }
   .menu-overlay.is-set .world-pic::after {
     opacity: 0;
-    transition: opacity 0.4s 0.3s ease;
+    transition: opacity var(--tune-menu-words) var(--tune-menu-words-wait) ease;
   }
   /* On the way to its page the window takes on the page's Ink, so the page
      opens at the brightness the window ended on (it was 118 to 59 of 255). */
@@ -386,14 +386,14 @@ const rest = nav
     background: var(--film-band), var(--film-scrim);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.6s ease;
+    transition: opacity var(--tune-menu-go) ease;
   }
   .menu-overlay.is-going .world::after {
     opacity: 1;
   }
   .menu-overlay.is-going .world-pic::after {
     opacity: 0;
-    transition: opacity 0.6s ease;
+    transition: opacity var(--tune-menu-go) ease;
   }
   .world-words {
     position: absolute;
@@ -405,13 +405,18 @@ const rest = nav
     align-items: flex-start;
     gap: var(--space-1);
     padding: var(--space-3) var(--gutter-wide) var(--space-4);
-    background: linear-gradient(0deg, rgb(14 9 11 / 84%) 0, rgb(14 9 11 / 68%) 72%, transparent);
+    background: linear-gradient(
+      0deg,
+      rgb(14 9 11 / calc(84% * var(--tune-shade-menu))) 0,
+      rgb(14 9 11 / calc(68% * var(--tune-shade-menu))) 72%,
+      transparent
+    );
     opacity: 0;
-    transition: opacity 0.25s ease;
+    transition: opacity var(--tune-menu-words-out) ease;
   }
   .menu-overlay.is-set .world-words {
     opacity: 1;
-    transition: opacity 0.4s 0.3s ease;
+    transition: opacity var(--tune-menu-words) var(--tune-menu-words-wait) ease;
   }
   .world .eyebrow {
     color: var(--color-paper);
@@ -516,9 +521,9 @@ const rest = nav
     a.world .world-words {
       background: linear-gradient(
         90deg,
-        rgb(14 9 11 / 84%) 0,
-        rgb(14 9 11 / 66%) 24%,
-        rgb(14 9 11 / 0%) 62%
+        rgb(14 9 11 / calc(84% * var(--tune-shade-menu))) 0,
+        rgb(14 9 11 / calc(66% * var(--tune-shade-menu))) 24%,
+        rgb(14 9 11 / calc(0% * var(--tune-shade-menu))) 62%
       );
     }
     .world--rest .world-words {
@@ -551,7 +556,7 @@ const rest = nav
 
   @media (prefers-reduced-motion: no-preference) {
     .menu-overlay.is-set .world-pic img {
-      animation: world-near 14s ease-in-out infinite alternate;
+      animation: world-near var(--tune-menu-drift) ease-in-out infinite alternate;
     }
     @keyframes world-near {
       to {

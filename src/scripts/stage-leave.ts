@@ -7,6 +7,7 @@
  */
 import { filmStart } from './film-file';
 import { framesOf } from './film-frames';
+import { ms } from './tuning';
 
 const KEY = 'odd-stage-handoff';
 
@@ -74,8 +75,13 @@ export function takeHandOff(): {
 export const plainClick = (e: MouseEvent) =>
   e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
 
-/** How long the words take to step aside (matches `.is-leaving` in CSS). */
-export const LEAVE_MS = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 420;
+/** The page opens no sooner than this after the press (tuning.css). */
+export const LEAVE_MS = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ? 0
+  : ms('--tune-leave-least', 420);
+/** A phone leaves a little sooner than the fades' full length. */
+export const LEAVE_TOUCH_MS = Math.min(LEAVE_MS, ms('--tune-leave-least-touch', 300));
+const LEAVE_OVER_MS = ms('--tune-leave-over', 500);
 
 /**
  * Resolves once the scene has stepped aside: `least` ms on the clock, and the
@@ -84,7 +90,7 @@ export const LEAVE_MS = window.matchMedia('(prefers-reduced-motion: reduce)').ma
  * The clock alone was not enough. On a laptop the fades were seen to start
  * 200 ms after the click, a frame held up by drawing, while the page still
  * opened at 420 ms: in the middle of them, as a step (measured 2026-12-23).
- * Never more than half a second over, whatever is still fading.
+ * Never more than `--tune-leave-over` over, whatever is still fading.
  */
 export const whenLeft = (stage: Element, least = LEAVE_MS) =>
   new Promise<void>((done) => {
@@ -100,7 +106,7 @@ export const whenLeft = (stage: Element, least = LEAVE_MS) =>
       });
     const look = () => {
       const now = performance.now() - t0;
-      if ((now >= least && !fading()) || now >= least + 500) done();
+      if ((now >= least && !fading()) || now >= least + LEAVE_OVER_MS) done();
       else requestAnimationFrame(look);
     };
     if (least) requestAnimationFrame(look);
@@ -123,7 +129,7 @@ export function nameArrives(name: HTMLElement | null | undefined) {
   const by = was.top - name.getBoundingClientRect().top;
   if (Math.abs(by) < 2 || Math.abs(by) > innerHeight) return true;
   name.animate([{ translate: `0 ${by}px` }, { translate: '0 0' }], {
-    duration: 700,
+    duration: ms('--tune-name-rise', 700),
     easing: 'cubic-bezier(0.6, 0, 0.1, 1)',
   });
   return true;

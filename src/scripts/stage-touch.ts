@@ -29,7 +29,7 @@ import { beat, lightAt } from './stage-story';
 import { sayName } from './stage-names';
 import { markAt, markClip } from './stage-mark';
 import {
-  LEAVE_MS,
+  LEAVE_TOUCH_MS,
   handOffPicture,
   nameLeft,
   plainClick,
@@ -37,9 +37,10 @@ import {
   whenLeft,
 } from './stage-leave';
 import { scope } from './page-scope';
+import { ms } from './tuning';
 
-const REST = 260; // a finger that stays this long without moving holds the film, ms
-const HOLD = 2800; // a photograph's turn, ms
+const REST = ms('--tune-hold-rest', 260); // a finger that stays this long without moving holds the film
+const HOLD = ms('--tune-photo-turn-touch', 2800); // a photograph's turn
 
 /**
  * The opening: Ink, the mark as a window on the first film, a breath, and
@@ -557,7 +558,7 @@ export function touchStage(stage: HTMLElement) {
     breath.drop();
     root.classList.add('is-leaving');
     // A phone leaves a little sooner than the fades' full length, as before.
-    void whenLeft(stage, Math.min(LEAVE_MS, 300)).then(() => {
+    void whenLeft(stage, LEAVE_TOUCH_MS).then(() => {
       const film = films[i];
       if (film && (framesOf(film) || film.classList.contains('is-playing'))) handOffPicture(film);
       else if (film) {

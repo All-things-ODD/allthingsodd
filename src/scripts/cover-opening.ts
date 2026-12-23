@@ -11,11 +11,12 @@
  * what it then opens onto is the stage itself.
  */
 import { MARK_H as H, MARK_PATH, MARK_W as W } from './stage-mark';
+import { num } from './tuning';
 
 const R = H / 2;
 // Seconds on the prototype's clock, which runs a little faster here.
 const BASE = { go: 1.1, meet: 2.75, fuse: 3.15, look: 3.7, seen: 4.3, open: 4.75, end: 6.1 };
-const PACE = 1.3;
+const PACE = num('--tune-hero-pace', 1.3);
 // A lobe is a circle that grows the flat side it will join by.
 const LOBES = [
   { c: 86, l: 0, r: 172, d: 0 },

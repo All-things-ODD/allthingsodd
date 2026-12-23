@@ -27,6 +27,7 @@ import { coverOpening } from './cover-opening';
 import { playFilm } from './film-frames';
 import { openFilm } from './film-file';
 import { MARK_H, MARK_W, markClip } from './stage-mark';
+import { ms } from './tuning';
 
 const HOP_MS = 800; // the light's turn on a name
 const FILM_MS = 6000; // a film's turn on the film cover
@@ -35,9 +36,9 @@ const DWELL_MS = 140; // a pointer rests on a name this long before its film com
 const AHEAD_MS = 900; // the next film is moving this long before its turn
 const IDLE_MS = 5200; // left alone this long, the first name opens
 const OPEN_MS = 1150;
-const HERO_HOLD = 2.6; // seconds the hero's whole mark stands before it opens
-const HERO_STILL_MS = 4200; // the hero without motion
-const HERO_AWAY_MS = 380; // the hero let go early
+const HERO_HOLD = ms('--tune-hero-hold', 2600) / 1000; // seconds the hero's whole mark stands before it opens
+const HERO_STILL_MS = ms('--tune-hero-still', 4200); // the hero without motion
+const HERO_AWAY_MS = ms('--tune-hero-away', 380); // the hero let go early
 
 export function stageCover() {
   const root = document.documentElement;

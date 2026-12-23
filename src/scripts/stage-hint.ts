@@ -3,6 +3,8 @@
  * It comes when somebody has looked for a while without doing it, and never
  * again once they have.
  */
+import { ms } from './tuning';
+
 const KEY = 'odd-held';
 let line: HTMLElement | null = null;
 
@@ -14,7 +16,7 @@ export function stageHint(stage: HTMLElement) {
   }
   line = stage.querySelector<HTMLElement>('[data-stage-hint]');
   const el = line;
-  setTimeout(() => el?.classList.add('is-on'), 4500);
+  setTimeout(() => el?.classList.add('is-on'), ms('--tune-hint-wait', 4500));
 }
 
 export function stageHintSeen(held: boolean) {

@@ -13,14 +13,16 @@
  *   - the closing numbers count up when their scene arrives
  *   - a phone ticks, where it can, when a swiped scene lands
  */
+import { ms } from './tuning';
+
 const done = new WeakSet<HTMLElement>();
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
 const saveData =
   (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
 
-const FIRST_MS = 8500; // before the trailer starts: about seven seconds of open picture
-const EACH_MS = 6500; // a scene's turn in it
-const STILL_MS = 2500; // a mouse has been still this long before a scene changes under it
+const FIRST_MS = ms('--tune-trailer-first', 8500); // before the trailer starts: about seven seconds of open picture
+const EACH_MS = ms('--tune-trailer-each', 6500); // a scene's turn in it
+const STILL_MS = ms('--tune-trailer-still', 2500); // a mouse has been still this long before a scene changes under it
 
 export function stageExtras(stage: HTMLElement) {
   if (done.has(stage)) return;

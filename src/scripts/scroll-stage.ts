@@ -23,6 +23,7 @@ import { stageHint, stageHintSeen } from './stage-hint';
 import { stageHold } from './stage-hold';
 import { sayName } from './stage-names';
 import { handOffPicture, nameLeft, plainClick, takeHandOff, whenLeft } from './stage-leave';
+import { ms } from './tuning';
 import { openFilm } from './film-file';
 import { go as goTo, warm } from './soft-nav';
 import { scrollableInside } from './wheel-loop';
@@ -95,8 +96,8 @@ else if (stage) {
 
   // Panels without a film: their photographs take turns, each one slowly
   // coming closer, fetched when the panel is next.
-  const HOLD = 2600;
-  const FADE = 900;
+  const HOLD = ms('--tune-photo-turn', 2600);
+  const FADE = ms('--tune-photo-fade', 900);
   const reels = layers.map(
     (l) => JSON.parse(l.dataset.reelWide ?? l.dataset.reel ?? '[]') as string[],
   );

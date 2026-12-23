@@ -15,7 +15,11 @@ import { hasConsent } from './consent';
 import { framesOf } from './film-frames';
 import { scope } from './page-scope';
 import { nameArrives, nameLeft } from './stage-leave';
+import { ms } from './tuning';
 
+// The words come in on a page after its name has risen to its place (tuning.css).
+const ARRIVE = ms('--tune-arrive', 450);
+const ARRIVE_WAIT = ms('--tune-arrive-wait', 350);
 const SCHOOL = '/school-of-odd/';
 const PAGES = ['/', '/oddfest/', '/oddference/', SCHOOL, '/oddspace/', '/work-with-odd/'];
 const slash = (p: string) => (p.endsWith('/') ? p : `${p}/`);
@@ -309,20 +313,20 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
     const name = nameOn(body);
     // New here, over a picture that came along: it comes in before the words.
     if (!nameArrives(name) && root.classList.contains('from-stage'))
-      name?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease' });
+      name?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ARRIVE, easing: 'ease' });
     // So does Menu, where the picture had opened over it (stage-jump.ts).
     if (covered)
       body
         .querySelector('#menuToggle')
-        ?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease' });
+        ?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ARRIVE, easing: 'ease' });
     // The homepage's words follow it in, as a page's do (one-edge.css).
     const cap = name?.closest('[data-cap]');
     if (cap)
       for (const el of cap.children)
         if (el !== name)
           el.animate([{ opacity: 0 }, { opacity: 1 }], {
-            duration: 450,
-            delay: 350,
+            duration: ARRIVE,
+            delay: ARRIVE_WAIT,
             easing: 'ease',
             fill: 'backwards',
           });

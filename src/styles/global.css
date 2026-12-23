@@ -1,4 +1,5 @@
 @import './tokens.css';
+@import './tuning.css';
 @import './typography.css';
 @import './layout.css';
 @import './motion.css';
@@ -337,7 +338,7 @@ html.soft-change::view-transition-old(soft-name),
 html.soft-change::view-transition-new(soft-name),
 html.soft-change::view-transition-old(root),
 html.soft-change::view-transition-new(root) {
-  animation-duration: 0.4s;
+  animation-duration: var(--tune-page-fade);
 }
 
 /* concept/scroll-home (2026-12-21): the homepage has no site nav, only the
@@ -625,13 +626,13 @@ body:not(:has(.bb)) .cursor {
 :root {
   --film-scrim: linear-gradient(
     180deg,
-    rgb(14 9 11 / 72%) 0,
-    rgb(14 9 11 / 64%) 6%,
-    rgb(14 9 11 / 6%) 18%,
-    rgb(14 9 11 / 6%) 30%,
-    rgb(14 9 11 / 66%) 54%,
-    rgb(14 9 11 / 74%) 76%,
-    rgb(14 9 11 / 88%) 100%
+    rgb(14 9 11 / calc(72% * var(--tune-shade-page))) 0,
+    rgb(14 9 11 / calc(64% * var(--tune-shade-page))) 6%,
+    rgb(14 9 11 / calc(6% * var(--tune-shade-page))) 18%,
+    rgb(14 9 11 / calc(6% * var(--tune-shade-page))) 30%,
+    rgb(14 9 11 / calc(66% * var(--tune-shade-page))) 54%,
+    rgb(14 9 11 / calc(74% * var(--tune-shade-page))) 76%,
+    rgb(14 9 11 / calc(88% * var(--tune-shade-page))) 100%
   );
   /* A page says more over its picture than the homepage did, so there the
      dark reaches higher: this band across the middle, over --film-scrim. It
@@ -639,7 +640,12 @@ body:not(:has(.bb)) .cursor {
      before it goes (ScrollStage.astro, StageIndex.astro), and the page then
      opens with it in place: when the page faded it in itself, every change
      went lighter for half a second and dark again. */
-  --film-band: linear-gradient(0deg, transparent 20%, rgb(14 9 11 / 50%) 52%, transparent 82%);
+  --film-band: linear-gradient(
+    0deg,
+    transparent 20%,
+    rgb(14 9 11 / calc(50% * var(--tune-shade-band))) 52%,
+    transparent 82%
+  );
   /* The homepage's stage: a band behind Menu, and one shade that comes out of
      the corner the words stand in and thins away with no edge (2026-12-23,
      Aki: a ground with sides showed as a box on a bright film). The rest of
@@ -647,19 +653,19 @@ body:not(:has(.bb)) .cursor {
   --stage-scrim:
     radial-gradient(
       ellipse 115% 135% at 0% 100%,
-      rgb(14 9 11 / 78%) 0,
-      rgb(14 9 11 / 72%) 35%,
-      rgb(14 9 11 / 60%) 52%,
-      rgb(14 9 11 / 36%) 68%,
-      rgb(14 9 11 / 14%) 84%,
-      rgb(14 9 11 / 0%) 100%
+      rgb(14 9 11 / calc(78% * var(--tune-shade-stage))) 0,
+      rgb(14 9 11 / calc(72% * var(--tune-shade-stage))) 35%,
+      rgb(14 9 11 / calc(60% * var(--tune-shade-stage))) 52%,
+      rgb(14 9 11 / calc(36% * var(--tune-shade-stage))) 68%,
+      rgb(14 9 11 / calc(14% * var(--tune-shade-stage))) 84%,
+      rgb(14 9 11 / calc(0% * var(--tune-shade-stage))) 100%
     ),
     linear-gradient(
       180deg,
-      rgb(14 9 11 / 78%) 0,
-      rgb(14 9 11 / 64%) 6%,
-      rgb(14 9 11 / 10%) 18%,
-      rgb(14 9 11 / 10%) 100%
+      rgb(14 9 11 / calc(78% * var(--tune-shade-stage))) 0,
+      rgb(14 9 11 / calc(64% * var(--tune-shade-stage))) 6%,
+      rgb(14 9 11 / calc(10% * var(--tune-shade-stage))) 18%,
+      rgb(14 9 11 / calc(10% * var(--tune-shade-stage))) 100%
     );
 }
 /* Under a thumb the words are the whole width of the screen: the shade rises
@@ -668,14 +674,14 @@ body:not(:has(.bb)) .cursor {
   :root {
     --stage-scrim: linear-gradient(
       180deg,
-      rgb(14 9 11 / 78%) 0,
-      rgb(14 9 11 / 64%) 6%,
-      rgb(14 9 11 / 10%) 18%,
-      rgb(14 9 11 / 10%) 24%,
-      rgb(14 9 11 / 50%) 38%,
-      rgb(14 9 11 / 68%) 54%,
-      rgb(14 9 11 / 78%) 76%,
-      rgb(14 9 11 / 86%) 100%
+      rgb(14 9 11 / calc(78% * var(--tune-shade-stage))) 0,
+      rgb(14 9 11 / calc(64% * var(--tune-shade-stage))) 6%,
+      rgb(14 9 11 / calc(10% * var(--tune-shade-stage))) 18%,
+      rgb(14 9 11 / calc(10% * var(--tune-shade-stage))) 24%,
+      rgb(14 9 11 / calc(50% * var(--tune-shade-stage))) 38%,
+      rgb(14 9 11 / calc(68% * var(--tune-shade-stage))) 54%,
+      rgb(14 9 11 / calc(78% * var(--tune-shade-stage))) 76%,
+      rgb(14 9 11 / calc(86% * var(--tune-shade-stage))) 100%
     );
   }
 }

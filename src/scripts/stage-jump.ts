@@ -12,10 +12,11 @@ import { framesOf, playFilm } from './film-frames';
 import { openFilm } from './film-file';
 import { go as goTo, warm } from './soft-nav';
 import { markClip } from './stage-mark';
+import { ms } from './tuning';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 const root = document.documentElement;
-const OPEN = 1050;
+const OPEN = ms('--tune-jump-open', 1050);
 
 interface Picture {
   box: HTMLElement;

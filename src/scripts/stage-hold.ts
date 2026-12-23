@@ -6,9 +6,11 @@
  * Only playbackRate and one number: `breath.k`, 0 running to 1 held, for
  * whoever draws the picture.
  */
-const WAIT = 110; // a flick is over by then
-const LONG = 420; // after this, letting go is not a click
-const SLOWEST = 0.1;
+import { ms, num } from './tuning';
+
+const WAIT = ms('--tune-hold-wait', 110); // a flick is over by then
+const LONG = ms('--tune-hold-long', 420); // after this, letting go is not a click
+const SLOWEST = num('--tune-hold-slowest', 0.1);
 
 export function stageHold(film: () => HTMLVideoElement | null | undefined, wait = WAIT) {
   let want = 0;

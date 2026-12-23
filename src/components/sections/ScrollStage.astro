@@ -297,7 +297,7 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
     content: '';
     position: absolute;
     inset: 0;
-    transition: opacity 0.38s ease;
+    transition: opacity var(--tune-leave) ease;
   }
   .stage-scrim::before {
     background: var(--stage-scrim);
@@ -726,7 +726,7 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
   :global(html.is-leaving) .stage-index,
   :global(html.is-leaving) .stage-count {
     opacity: 0;
-    transition: opacity 0.38s ease;
+    transition: opacity var(--tune-leave) ease;
   }
   /* The Ink stays: the page opens with the same one (--film-scrim), so taking
      it away here made the picture bright for a moment and then dark at once. */
@@ -740,28 +740,28 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
      to the edge instead of dropping there. */
   @media (prefers-reduced-motion: no-preference) {
     .stage-cap {
-      transition: padding-block-end 0.6s var(--ease-out-expo);
+      transition: padding-block-end var(--tune-settle) var(--ease-out-expo);
     }
     :global(html.stage-js) .stage-index {
       transition:
         opacity 0.7s ease,
-        bottom 0.6s var(--ease-out-expo);
+        bottom var(--tune-settle) var(--ease-out-expo);
     }
     /* Leaving, the names go with the words and at their pace. The rule above
        is as strong as the leaving one and comes later, so without this the
        names were gone in one frame (2026-12-23). */
     :global(html.stage-js.is-leaving) .stage-index {
-      transition: opacity 0.38s ease;
+      transition: opacity var(--tune-leave) ease;
     }
     .stage-count {
       transition:
         opacity 0.7s ease,
-        bottom 0.6s var(--ease-out-expo);
+        bottom var(--tune-settle) var(--ease-out-expo);
     }
   }
   @media (prefers-reduced-motion: no-preference) {
     .stage-media--still .stage-poster {
-      animation: stage-drift 22s ease-in-out infinite alternate;
+      animation: stage-drift var(--tune-drift) ease-in-out infinite alternate;
     }
   }
   @keyframes stage-drift {

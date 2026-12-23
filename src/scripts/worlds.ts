@@ -18,14 +18,15 @@ import { openFilm } from './film-file';
 import { go as goTo, warm } from './soft-nav';
 import { handOffPicture, plainClick } from './stage-leave';
 import { TOUCH } from './screen';
+import { ms } from './tuning';
 
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
 const UPRIGHT = window.matchMedia('(max-aspect-ratio: 1/1)');
 const TALL = window.matchMedia('(max-aspect-ratio: 4/5)');
 const saveData =
   (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
-const MOVE = 880; // the way there, as --go in the CSS
-const TURN = 3400; // a film's turn on a phone
+const MOVE = ms('--tune-menu-move', 850) + 30; // the way there, as --go in the CSS, and a frame or two
+const TURN = ms('--tune-menu-film-turn', 3400); // a film's turn on a phone
 
 export function worldsMenu(overlay: HTMLElement, toggle: HTMLElement, shut: () => void) {
   const worlds = [...overlay.querySelectorAll<HTMLAnchorElement>('[data-world]')];
