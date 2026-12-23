@@ -33,8 +33,10 @@ interface Props {
   heading?: string;
   /** The page has a cover over the stage (StageCover.astro). */
   cover?: boolean;
+  /** What each scene is, in a few words, by panel id: it stands under the name. */
+  kinds?: Record<string, string>;
 }
-const { panels, loop = false, hint, heading, cover = false } = Astro.props;
+const { panels, loop = false, hint, heading, cover = false, kinds = {} } = Astro.props;
 const shown = loop ? [...panels, panels[0]] : panels;
 // First visit in this tab: the opening runs (scroll-stage.ts), so the films
 // wait under Ink instead of flashing before it. If the script never comes, the
@@ -149,6 +151,10 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
                 the way home from every page links to. */}
             {i < panels.length && <span id={p.id} hidden />}
             <StageName id={p.id} name={p.name} svg={p.logoSvg} />
+            {/* What it is, for somebody who has never heard the name
+                (2026-12-23, Aki: it has to be clear what each of these is).
+                The closing scene is ODD itself, which the hero has said. */}
+            {kinds[p.id] && !p.figures && <span class="eyebrow stage-kind">{kinds[p.id]}</span>}
             <p class="stage-statement" data-stage-title>
               {p.statement}
             </p>
@@ -322,7 +328,8 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
       0 0 0.5em rgb(14 9 11 / 45%),
       0 0 1.75em rgb(14 9 11 / 35%);
   }
-  .stage-eyebrow {
+  .stage-eyebrow,
+  .stage-kind {
     color: var(--color-paper);
   }
   /* The line leads: it is what the scene says, so it is the big one. */
@@ -438,6 +445,9 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
   }
   .stage-cap > :global(.say) {
     --j: 0.12;
+  }
+  .stage-kind {
+    --j: 0.08;
   }
   .stage-statement {
     --j: 0.04;
