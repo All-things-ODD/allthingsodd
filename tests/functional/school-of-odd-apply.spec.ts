@@ -77,7 +77,9 @@ async function mockApi(
     const req = route.request();
     const url = req.url();
     const method = req.method();
-    api.drafts.push({ method, url, body: req.postDataJSON?.() ?? null, headers: req.headers() });
+    // A video upload has a binary body: not JSON, and not worth keeping here.
+    const body = url.endsWith('/video') ? null : (req.postDataJSON?.() ?? null);
+    api.drafts.push({ method, url, body, headers: req.headers() });
     if (answer && (await answer(route, url, method))) return;
     const json = (status: number, body: unknown) =>
       route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
@@ -904,4 +906,93 @@ test('applying alone does not ask for a team size', async ({ page }) => {
     .check({ force: true });
   await expect(page.locator(field('business.teamSize'))).toBeHidden();
   await expect.poll(async () => (await stored(page)).app.business.teamSize).toBe('1');
+});
+
+// The recorder (2026-12-23). The camera is a canvas here: no engine in CI has
+// one, and the point is the path from a take to a stored video to a hand-in.
+test('a video recorded in the form is sent to the draft and stands in for the link', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === 'webkit', 'Playwright WebKit has no MediaRecorder for a canvas stream');
+  test.setTimeout(60_000);
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 320;
+      canvas.height = 240;
+      const g = canvas.getContext('2d')!;
+      let i = 0;
+      setInterval(() => {
+        g.fillStyle = `hsl(${(i++ * 9) % 360} 60% 40%)`;
+        g.fillRect(0, 0, 320, 240);
+      }, 50);
+      return canvas.captureStream(20);
+    };
+  });
+  const a = musician();
+  a.why.videoLink = '';
+  await seed(page, a, '04');
+  const api = await mockApi(page, async (route, url, method) => {
+    if (!url.endsWith('/video')) return false;
+    await route.fulfill({
+      status: method === 'PUT' ? 200 : 204,
+      contentType: 'application/json',
+      body: method === 'PUT' ? JSON.stringify({ size: 1, type: 'video/webm', uploadedAt: new Date().toISOString() }) : '',
+    });
+    return true;
+  });
+  await open(page, '#step-04');
+  const rec = page.locator('[data-soa-recorder]');
+  const btn = (name: string) => rec.locator(`[data-soa-rec="${name}"]`);
+  await expect(rec).toBeVisible();
+  await btn('on').click();
+  await btn('record').click();
+  await expect(btn('stop')).toBeVisible({ timeout: 10_000 });
+  await page.waitForTimeout(1500);
+  await btn('stop').click();
+  await expect(rec.locator('video')).toHaveAttribute('controls', '');
+  await btn('use').click();
+  await expect(rec).toHaveAttribute('data-soa-rec-saved', '', { timeout: 15_000 });
+  await expect(btn('remove')).toBeVisible();
+  const put = api.drafts.find((d) => d.method === 'PUT' && d.url.endsWith('/video'))!;
+  expect(put.headers['content-type']).toMatch(/^video\//);
+  expect(put.headers.authorization).toBe('Bearer t1');
+  // No link, and the hand-in goes through.
+  await next(page, '04');
+  await page.locator('[data-soa-action="submit"]').click();
+  await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '06');
+});
+
+test('removing the recorded video brings the question back', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'no MediaRecorder in Playwright WebKit: the recorder stays hidden');
+  const a = musician();
+  a.why.videoLink = '';
+  await page.addInitScript(
+    ([key, saved]) => localStorage.setItem(key as string, saved as string),
+    [
+      KEY,
+      JSON.stringify({
+        v: 1,
+        app: a,
+        step: '04',
+        server: { id: 'd1', token: 't1', rev: 1 },
+        video: { seconds: 42, size: 1, at: new Date().toISOString() },
+        updatedAt: Date.now(),
+      }),
+    ],
+  );
+  await mockApi(page, async (route, url, method) => {
+    if (!url.endsWith('/video') || method !== 'DELETE') return false;
+    await route.fulfill({ status: 204, body: '' });
+    return true;
+  });
+  await open(page, '#step-04');
+  const rec = page.locator('[data-soa-recorder]');
+  await expect(rec).toHaveAttribute('data-soa-rec-saved', '');
+  await rec.locator('[data-soa-rec="remove"]').click();
+  await expect(rec).not.toHaveAttribute('data-soa-rec-saved', '');
+  await next(page, '04');
+  await page.locator('[data-soa-action="submit"]').click();
+  await expect(page.locator('[data-soa-view="missing"] li')).toHaveCount(1);
 });

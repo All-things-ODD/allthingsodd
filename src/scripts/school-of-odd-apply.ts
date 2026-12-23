@@ -66,6 +66,11 @@ interface ServerInfo {
   rev: number;
   savedAt?: string;
 }
+interface VideoInfo {
+  seconds: number;
+  size: number;
+  at: string;
+}
 interface Receipt {
   ref: string;
   at: string;
@@ -76,6 +81,9 @@ interface Saved {
   app: SooApplication;
   step: string;
   server?: ServerInfo;
+  // The video answer recorded in the form and stored with the draft (2026-12-23).
+  // Only the fact of it is kept here: the file is on the server.
+  video?: VideoInfo;
   // True once the applicant has passed the start step (and so seen the privacy line).
   begun?: boolean;
   submitted?: Receipt;
@@ -125,6 +133,7 @@ function setAt(obj: any, path: string, value: unknown): void {
 }
 
 const pad = (n: number): string => String(n).padStart(2, '0');
+const clock = (seconds: number): string => `${Math.floor(seconds / 60)}:${pad(Math.floor(seconds % 60))}`;
 const todayIso = (): string => {
   const d = new Date();
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -322,6 +331,7 @@ function boot(root: HTMLElement, copy: Copy): void {
         app: load(saved.app),
         step: typeof saved.step === 'string' ? saved.step : 'cover',
         server: saved.server?.id && saved.server?.token ? saved.server : undefined,
+        video: saved.video?.at && saved.server?.id ? saved.video : undefined,
         begun: saved.begun === true || Boolean(saved.server?.id && saved.server?.token),
         submitted: saved.submitted?.ref
           ? { ...saved.submitted, app: normalizeApplication(saved.submitted.app) }
@@ -769,8 +779,13 @@ function boot(root: HTMLElement, copy: Copy): void {
     errors
       .map((e) => (e.path === 'eligibility.english' ? { ...e, path: 'eligibility.inPerson' } : e))
       .filter((e, i, all) => all.findIndex((x) => x.path === e.path && x.code === e.code) === i);
+  // A video recorded in the form answers the video question as well as a link does.
+  const withVideo = (errors: SooFieldError[]): SooFieldError[] =>
+    state.video
+      ? errors.filter((e) => !(e.path === 'why.videoLink' && e.code === 'required'))
+      : errors;
   const allErrors = (): SooFieldError[] =>
-    onBoxes(validateApplication(normalizeApplication(state.app), todayIso()));
+    withVideo(onBoxes(validateApplication(normalizeApplication(state.app), todayIso())));
 
   function errorText(e: SooFieldError): string {
     const key =
@@ -1110,7 +1125,7 @@ function boot(root: HTMLElement, copy: Copy): void {
     sections: ProfileSection[];
   } {
     const app = normalizeApplication(src);
-    const wrong = new Set(validateApplication(app, todayIso()).map((e) => e.path));
+    const wrong = new Set(withVideo(validateApplication(app, todayIso())).map((e) => e.path));
     const p = app.personal;
     const b = app.business;
     const row = (path: string, value: string, into: ProfileRow[]): void => {
@@ -1234,7 +1249,13 @@ function boot(root: HTMLElement, copy: Copy): void {
       'teachOthers',
       'giveUp',
     ] as const)
-      row(`why.${k}`, y[k], why.rows);
+      row(
+        `why.${k}`,
+        k === 'videoLink' && !y[k] && state.video && src === state.app
+          ? fill(copy.recorder?.review ?? '', { time: clock(state.video.seconds) })
+          : y[k],
+        why.rows,
+      );
 
     return {
       label: [stepCopy.cover?.label, facts.batch].filter(Boolean).join(', '),
@@ -1426,6 +1447,8 @@ function boot(root: HTMLElement, copy: Copy): void {
       if (opts.push) history.pushState({ soa: id }, '', url);
       else if (opts.replace) history.replaceState({ soa: id }, '', url);
     }
+    // Leaving the video step switches the camera off; a take not kept is dropped.
+    if (current === '04' && id !== '04' && canRecord && !recBusy) recIdle();
     current = id;
     // The cover is a doorway, not a place: keep the last real step so Resume can go back to it.
     if (id !== 'cover') state.step = id;
@@ -1497,7 +1520,7 @@ function boot(root: HTMLElement, copy: Copy): void {
     try {
       clearAllErrors();
       const app = normalizeApplication(state.app);
-      const errors = onBoxes(validateApplication(app, todayIso()));
+      const errors = withVideo(onBoxes(validateApplication(app, todayIso())));
       if (errors.length) {
         errors.forEach(showError);
         renderMissing(errors);
@@ -1847,6 +1870,16 @@ function boot(root: HTMLElement, copy: Copy): void {
       return;
     }
     const incoming = load(r.data.application);
+    // The video recorded on another device is on the server: know about it here too.
+    const serverVideo = r.data.video as Loose | null | undefined;
+    const video: VideoInfo | undefined =
+      serverVideo && typeof serverVideo.uploadedAt === 'string'
+        ? {
+            seconds: state.server?.id === id && state.video ? state.video.seconds : 0,
+            size: Number(serverVideo.size) || 0,
+            at: serverVideo.uploadedAt,
+          }
+        : undefined;
     const differs = JSON.stringify(normalizeApplication(state.app)) !== JSON.stringify(incoming);
     if (
       hasAnswers() &&
@@ -1879,6 +1912,7 @@ function boot(root: HTMLElement, copy: Copy): void {
       app: incoming,
       step: same ? state.step : 'cover',
       server: { id, token, rev: serverRev, savedAt: r.data.savedAt },
+      video,
       begun: true,
       pending: false,
       submitted:
@@ -1889,6 +1923,7 @@ function boot(root: HTMLElement, copy: Copy): void {
     };
     syncState = 'ok';
     rebuild();
+    if (canRecord) recIdle();
     persistNow();
     goTo(state.submitted ? '06' : 'cover', { replace: true, focus: false });
   }
@@ -1981,6 +2016,264 @@ function boot(root: HTMLElement, copy: Copy): void {
       /* nothing stored */
     }
     location.assign(location.pathname + location.search);
+  }
+
+  // ---- the recorded video answer ---------------------------------------------
+  // The applicant records up to 90 seconds here, watches it back and keeps it:
+  // the file goes to the draft on the server (PUT /drafts/:id/video) and the
+  // link field stays as the other way to answer. Nothing is stored in the
+  // browser but the fact that a video is there. A browser that cannot record
+  // never sees this block.
+
+  const REC_MAX_SECONDS = 90;
+  const recCopy: Loose = copy.recorder ?? {};
+  const recBox = $('[data-soa-recorder]');
+  const recStage = $('[data-soa-rec-stage]');
+  const recView = $<HTMLVideoElement>('[data-soa-rec-view]');
+  const recCount = $('[data-soa-rec-count]');
+  const recClock = $('[data-soa-rec-clock]');
+  const recBar = $('[data-soa-rec-bar]');
+  const recStatus = $('[data-soa-rec-status]');
+  const recButtons = $$('[data-soa-rec]');
+  let recStream: MediaStream | null = null;
+  let recorder: MediaRecorder | null = null;
+  let recChunks: Blob[] = [];
+  let recBlob: Blob | null = null;
+  let recUrl = '';
+  let recSeconds = 0;
+  let recTick = 0;
+  let recCountdown = 0;
+  let recBusy = false;
+
+  const recSay = (key: string, vars: Record<string, string | number> = {}): void => {
+    if (recStatus) recStatus.textContent = key ? fill(recCopy[key] ?? '', vars) : '';
+  };
+  const recShow = (...names: string[]): void => {
+    for (const b of recButtons) b.hidden = !names.includes(b.dataset.soaRec ?? '');
+  };
+  // Safari records mp4, Chrome and Firefox webm: the first one the browser offers.
+  const recMime = (): string =>
+    ['video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find(
+      (t) => MediaRecorder.isTypeSupported(t),
+    ) ?? '';
+
+  function recRelease(): void {
+    window.clearInterval(recTick);
+    window.clearInterval(recCountdown);
+    if (recCount) recCount.hidden = true;
+    if (recClock) recClock.hidden = true;
+    recStream?.getTracks().forEach((t) => t.stop());
+    recStream = null;
+    if (recView) recView.srcObject = null;
+  }
+
+  function recDropTake(): void {
+    if (recUrl) URL.revokeObjectURL(recUrl);
+    recUrl = '';
+    recBlob = null;
+    if (recView) {
+      recView.removeAttribute('src');
+      recView.controls = false;
+      recView.load();
+    }
+  }
+
+  /** The block as it stands with no take in hand: a saved video, or the invitation to record. */
+  function recIdle(): void {
+    recRelease();
+    recDropTake();
+    if (recStage) recStage.hidden = true;
+    if (state.video) {
+      recShow('again', 'remove');
+      recSay('saved', { time: clock(state.video.seconds) });
+      if (!state.video.seconds && recStatus) recStatus.textContent = String(recCopy.saved ?? '').replace(' ({time})', '');
+    } else {
+      recShow('on');
+      recSay('');
+    }
+    recBox?.toggleAttribute('data-soa-rec-saved', Boolean(state.video));
+  }
+
+  async function recOn(): Promise<void> {
+    recDropTake();
+    recSay('asking');
+    try {
+      recStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: true,
+      });
+    } catch (err) {
+      recSay((err as DOMException)?.name === 'NotAllowedError' ? 'blocked' : 'none');
+      recShow(state.video ? 'again' : 'on');
+      return;
+    }
+    if (!recView || !recStage) return;
+    recStage.hidden = false;
+    recView.muted = true;
+    recView.srcObject = recStream;
+    recView.classList.add('is-mirror');
+    void recView.play().catch(() => undefined);
+    if (recBar) recBar.style.width = '0';
+    recShow('record');
+    recSay('ready');
+  }
+
+  function recCountIn(): void {
+    if (!recStream || !recCount) return;
+    recShow();
+    recSay('');
+    let n = 3;
+    recCount.hidden = false;
+    recCount.textContent = String(n);
+    recCountdown = window.setInterval(() => {
+      n -= 1;
+      if (n > 0) {
+        recCount.textContent = String(n);
+        return;
+      }
+      window.clearInterval(recCountdown);
+      recCount.hidden = true;
+      recStart();
+    }, 1000);
+  }
+
+  function recStart(): void {
+    if (!recStream) return;
+    recChunks = [];
+    const type = recMime();
+    recorder = new MediaRecorder(recStream, {
+      ...(type ? { mimeType: type } : {}),
+      videoBitsPerSecond: 1_200_000,
+      audioBitsPerSecond: 96_000,
+    });
+    recorder.ondataavailable = (e) => {
+      if (e.data.size) recChunks.push(e.data);
+    };
+    recorder.onstop = recDone;
+    recorder.start(1000);
+    const started = performance.now();
+    recSeconds = 0;
+    if (recClock) {
+      recClock.hidden = false;
+      recClock.textContent = `0:00 / ${clock(REC_MAX_SECONDS)}`;
+    }
+    recShow('stop');
+    recTick = window.setInterval(() => {
+      recSeconds = (performance.now() - started) / 1000;
+      if (recClock) recClock.textContent = `${clock(recSeconds)} / ${clock(REC_MAX_SECONDS)}`;
+      if (recBar) recBar.style.width = `${Math.min(100, (recSeconds / REC_MAX_SECONDS) * 100)}%`;
+      if (recSeconds >= REC_MAX_SECONDS) recStop();
+    }, 200);
+  }
+
+  function recStop(): void {
+    window.clearInterval(recTick);
+    if (recorder && recorder.state !== 'inactive') recorder.stop();
+  }
+
+  function recDone(): void {
+    const type = recorder?.mimeType || recChunks[0]?.type || 'video/webm';
+    recRelease();
+    recBlob = new Blob(recChunks, { type });
+    recChunks = [];
+    recUrl = URL.createObjectURL(recBlob);
+    if (recView) {
+      recView.classList.remove('is-mirror');
+      recView.src = recUrl;
+      recView.muted = false;
+      recView.controls = true;
+    }
+    recShow('use', 'again');
+    recSay('recorded', { time: clock(recSeconds) });
+  }
+
+  /** PUT with progress (fetch cannot report upload progress). Resolves with the HTTP status, 0 when it never arrived. */
+  function recPut(server: ServerInfo, blob: Blob): Promise<number> {
+    return new Promise((resolve) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('PUT', `${API}/drafts/${server.id}/video`);
+      xhr.setRequestHeader('Authorization', `Bearer ${server.token}`);
+      xhr.setRequestHeader('Content-Type', blob.type.split(';')[0] || 'video/webm');
+      xhr.timeout = 10 * 60_000;
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable) recSay('uploading', { percent: Math.round((e.loaded / e.total) * 100) });
+      };
+      xhr.onload = () => resolve(xhr.status);
+      xhr.onerror = xhr.ontimeout = xhr.onabort = () => resolve(0);
+      xhr.send(blob);
+    });
+  }
+
+  async function recUse(): Promise<void> {
+    if (!recBlob || recBusy) return;
+    recBusy = true;
+    recShow();
+    recSay('preparing');
+    try {
+      if (creating) await creating;
+      if (!state.server && !(await ensureDraft(normalizeApplication(state.app)))) {
+        recSay('failed');
+        recShow('retry', 'again');
+        return;
+      }
+      const server = state.server as ServerInfo;
+      recSay('uploading', { percent: 0 });
+      const status = await recPut(server, recBlob);
+      if (status === 200) {
+        state.video = { seconds: Math.round(recSeconds), size: recBlob.size, at: new Date().toISOString() };
+        persistNow();
+        clearError(fieldEl('why.videoLink'));
+        recIdle();
+        refresh();
+        return;
+      }
+      recSay(status === 413 ? 'tooLarge' : status === 503 || status === 415 ? 'unavailable' : 'failed');
+      recShow(status === 0 || status >= 500 || status === 429 ? 'retry' : '', 'again');
+    } finally {
+      recBusy = false;
+    }
+  }
+
+  async function recRemove(): Promise<void> {
+    if (recBusy || !state.video) return;
+    recBusy = true;
+    try {
+      const server = state.server;
+      const r = server ? await call('DELETE', `/drafts/${server.id}/video`, undefined, bearer(server.token)) : { status: 204 };
+      if (r.status !== 204 && r.status !== 404) {
+        recSay('failed');
+        return;
+      }
+      state.video = undefined;
+      persistNow();
+      recIdle();
+      refresh();
+    } finally {
+      recBusy = false;
+    }
+  }
+
+  function recAction(name: string): void {
+    if (name === 'on' || name === 'again') void recOn();
+    else if (name === 'record') recCountIn();
+    else if (name === 'stop') recStop();
+    else if (name === 'use' || name === 'retry') void recUse();
+    else if (name === 'remove') void recRemove();
+  }
+
+  const canRecord =
+    Boolean(recBox && recView) &&
+    typeof MediaRecorder !== 'undefined' &&
+    Boolean(navigator.mediaDevices?.getUserMedia);
+  if (canRecord && recBox) {
+    recBox.hidden = false;
+    recBox.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-soa-rec]');
+      if (b && !b.hidden) recAction(b.dataset.soaRec ?? '');
+    });
+    // The camera never stays on behind another step or a closed tab.
+    window.addEventListener('pagehide', recRelease);
+    recIdle();
   }
 
   // ---- events -----------------------------------------------------------------

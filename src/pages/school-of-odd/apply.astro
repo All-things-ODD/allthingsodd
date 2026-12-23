@@ -39,6 +39,7 @@ const { seo, facts, hello, chrome, cover, chapters, steps, groups, fields, optio
 const { offerCard } = page;
 const { move, summaryView, consent, dialog, done, preview } = page;
 const client = page.client as Record<string, unknown>;
+const recorder = (client.recorder ?? {}) as Record<string, string>;
 
 // Tokens known at build time. {firstName}, {n}, {limit} and the like stay for the script.
 const vars = {
@@ -732,6 +733,29 @@ const helloGreeting = V(hello.greeting);
           <ol class="soa-video-questions">
             {(S('04').intro ?? []).slice(1).map((question) => <li>{V(question)}</li>)}
           </ol>
+          <!-- Shown by the script when the browser can record (MediaRecorder).
+               Without it the link field below is the whole question, as before. -->
+          <div class="soa-rec" data-soa-recorder hidden>
+            <p class="soa-rec-title">{recorder.title}</p>
+            <p class="soa-rec-lead">{recorder.lead}</p>
+            <div class="soa-rec-stage" data-soa-rec-stage hidden>
+              <video data-soa-rec-view playsinline muted></video>
+              <p class="soa-rec-count" data-soa-rec-count hidden></p>
+              <p class="soa-rec-clock" data-soa-rec-clock hidden></p>
+              <div class="soa-rec-bar" data-soa-rec-bar></div>
+            </div>
+            <p class="soa-rec-status" data-soa-rec-status role="status" aria-live="polite"></p>
+            <div class="soa-rec-actions">
+              <Pill variant="solid" data-soa-rec="on">{recorder.on}</Pill>
+              <Pill variant="solid" data-soa-rec="record" hidden>{recorder.record}</Pill>
+              <Pill variant="solid" data-soa-rec="stop" hidden>{recorder.stop}</Pill>
+              <Pill variant="solid" data-soa-rec="use" hidden>{recorder.use}</Pill>
+              <Pill variant="solid" data-soa-rec="retry" hidden>{recorder.retry}</Pill>
+              <Pill variant="outline" data-soa-rec="again" hidden>{recorder.again}</Pill>
+              <Pill variant="outline" data-soa-rec="remove" hidden>{recorder.remove}</Pill>
+            </div>
+            <p class="soa-rec-or">{recorder.orLink}</p>
+          </div>
           <SoaGroup {...G('why04')} why={undefined} whyLabel={chrome.whyLabel} name="why" hideLegend>
             <SoaField {...f('why.videoLink', 'url')} />
           </SoaGroup>
