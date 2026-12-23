@@ -234,9 +234,16 @@ async function play(stage: Stage) {
     const name = (e as DOMException | null)?.name;
     if (name === 'NotAllowedError') {
       waitForGesture(stage);
-      // Until then it moves all the same, and can be paused.
-      drawFilm(stage.video, () => wanted(stage));
-      if (stage.toggle) stage.toggle.hidden = false;
+      // Until then it is drawn, where the browser can do that, and what moves
+      // can be paused. Where it cannot, nothing moves and there is no button.
+      drawFilm(
+        stage.video,
+        () => wanted(stage),
+        (is) => {
+          if (stage.toggle)
+            stage.toggle.hidden = !is && stage.root.dataset.videoState !== 'playing';
+        },
+      );
     } else if (!stage.confirmed && name !== 'AbortError' && stage.video.error) markFailed(stage);
     return;
   }

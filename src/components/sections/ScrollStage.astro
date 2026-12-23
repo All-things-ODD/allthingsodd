@@ -142,6 +142,12 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
             id={i < panels.length ? `stage-${p.id}` : undefined}
             style={`--i: ${i}`}
           >
+            {/* What /#oddfest names. The stage puts its own scene in place
+                (placeScript, scroll-stage.ts, stage-touch.ts), so this has no
+                box for the browser to scroll to: it is here so that the
+                address of a scene is a real id in the document, which is what
+                the way home from every page links to. */}
+            {i < panels.length && <span id={p.id} hidden />}
             <StageName id={p.id} name={p.name} svg={p.logoSvg} />
             <p class="stage-statement" data-stage-title>
               {p.statement}

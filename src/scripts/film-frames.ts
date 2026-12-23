@@ -161,8 +161,17 @@ export const framesOf = (v: HTMLVideoElement | null | undefined) => {
   return f?.showing ? f : undefined;
 };
 
-/** Draws this film from now on, for as long as `on` says so. */
-export function drawFilm(video: HTMLVideoElement, on: () => boolean = () => true) {
+/**
+ * Draws this film from now on, for as long as `on` says so. `shown` hears
+ * when a picture is first on screen, and when the drawing has ended for good:
+ * where the browser cannot decode the film nothing is ever drawn, and whoever
+ * offers a pause button for it has to know.
+ */
+export function drawFilm(
+  video: HTMLVideoElement,
+  on: () => boolean = () => true,
+  shown?: (is: boolean) => void,
+) {
   // One that went away with the page it was on does not count.
   if (running.get(video)?.canvas.isConnected) return;
   if (typeof VideoDecoder === 'undefined' || !video.src) return;
@@ -222,6 +231,7 @@ export function drawFilm(video: HTMLVideoElement, on: () => boolean = () => true
         stop();
         canvas.remove();
         if (running.get(video)?.canvas === canvas) running.delete(video);
+        shown?.(false);
       };
       const start = () => {
         clock = 0;
@@ -273,7 +283,10 @@ export function drawFilm(video: HTMLVideoElement, on: () => boolean = () => true
           canvas.height = f.displayHeight;
         }
         ctx?.drawImage(f, 0, 0, canvas.width, canvas.height);
+        if (showing) return;
         showing = true;
+        canvas.dataset.frames = 'showing';
+        shown?.(true);
       };
       let played = 0; // the clock's own seconds, rounds included
       const step = (now: number) => {

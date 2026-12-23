@@ -76,15 +76,10 @@ export function stageExtras(stage: HTMLElement) {
       addEventListener('stage:uncovered', () => wait(EACH_MS), { once: true });
     else if (document.readyState === 'complete') wait(FIRST_MS);
     else addEventListener('load', () => wait(FIRST_MS), { once: true });
-    // A scroll, key or press takes it over. Not the ones that let the cover
-    // go: nobody has seen a scene yet.
+    // A scroll, key or press takes it over, and so does one that lets the
+    // hero go early: whoever does that is driving already.
     (['pointerdown', 'touchstart', 'wheel', 'keydown'] as const).forEach((t) =>
-      addEventListener(
-        t,
-        (e) =>
-          e.isTrusted && !document.documentElement.classList.contains('stage-covered') && stop(),
-        { passive: true, capture: true },
-      ),
+      addEventListener(t, (e) => e.isTrusted && stop(), { passive: true, capture: true }),
     );
     addEventListener(
       'pointermove',

@@ -1,8 +1,8 @@
 ---
 /*
   RollNames — everyone who made it, name by name (concept/scroll-home,
-  2026-12-22). Each group lights up as it rolls past; the text is the same
-  " · " list the content file holds.
+  2026-12-22). Each group lights up as it rolls past. The content file holds
+  the names as one " · " list; here they are a sentence of names, with commas.
 */
 interface Props {
   groups: { label: string; description: string }[];
@@ -21,7 +21,7 @@ const { groups } = Astro.props;
             {names.map((name, i) => (
               <>
                 <span class="w" style={`--i: ${i}`}>
-                  {i < names.length - 1 ? `${name}\u00a0·` : name}
+                  {i < names.length - 1 ? `${name},` : name}
                 </span>{' '}
               </>
             ))}

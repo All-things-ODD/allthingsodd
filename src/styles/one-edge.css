@@ -18,7 +18,6 @@ body.film-top {
     --foot: max(var(--space-10), calc(var(--consent, 0px) + var(--space-4)));
   }
 }
-
 /* ---- the opening screen, as on the stage (ScrollStage.astro) */
 body.film-top.film-top.film-top :is(.oddfest-hero-overlay, .space-hero-overlay) {
   align-items: flex-start;
@@ -121,6 +120,23 @@ body.film-top.film-top.film-top .roll-hold .say {
       /* After the name has risen to its place, not across it. */
       animation: from-stage-in 0.45s ease 0.35s both;
     }
+  }
+}
+
+/* A phone on its side is a low room: the same words closer together and on
+   longer lines, so the opening screen is still one screen. The cookie box is
+   most of that screen, so the words do not wait above it there. */
+@media (max-height: 620px) and (orientation: landscape) {
+  body.film-top {
+    --foot: var(--space-8);
+  }
+  body.film-top.film-top.film-top :is(.oddfest-hero-overlay, .space-hero-overlay),
+  body.film-top.film-top.film-top .roll-hold .hero-centered .hero-centered-head {
+    gap: var(--space-2);
+  }
+  body.film-top.film-top.film-top .roll-hold h1,
+  body.film-top.film-top.film-top .roll-hold :is(.oddfest-hero-support, .hero-centered-head p) {
+    max-width: none;
   }
 }
 
