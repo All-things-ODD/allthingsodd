@@ -51,7 +51,10 @@ interface Opening {
 }
 const BAR = 64; // the corner's mark and Menu
 
-/** Runs the opening over `host`. Returns the way to cut it short, and `go` to let a standing mark open. */
+/**
+ * Runs the opening over `host`. Returns the way to cut it short, with `go` to
+ * let a standing mark open and `flat` to say how much of it is drawn.
+ */
 export function coverOpening(
   host: HTMLElement,
   { ready, clear, words, done, at, hold = 0, stay = false, whole, opens }: Opening,
@@ -71,7 +74,7 @@ export function coverOpening(
   if (!g) {
     words();
     done();
-    return Object.assign(() => {}, { go: () => {} });
+    return Object.assign(() => {}, { go: () => {}, flat: (_much: number) => {} });
   }
   canvas.setAttribute('aria-hidden', 'true');
   canvas.style.cssText =
@@ -221,7 +224,7 @@ export function coverOpening(
       g.globalCompositeOperation = 'source-over';
     }
     g.fillStyle = PAPER;
-    g.globalAlpha = 1 - inOut(span(t, T.look, T.seen));
+    g.globalAlpha = (1 - inOut(span(t, T.look, T.seen))) * paper;
     if (g.globalAlpha > 0) put();
     // The hero's window keeps the mark's outline until it opens: over a dark
     // moment of the film the mark is still the mark.
@@ -239,6 +242,9 @@ export function coverOpening(
     g.globalAlpha = 1;
   };
 
+  // How much of the flat mark is drawn: while it stands, something else may
+  // be standing in its place (hero-mark.ts).
+  let paper = 1;
   let over = false;
   const finish = () => {
     if (over) return;
@@ -267,6 +273,10 @@ export function coverOpening(
     size();
     if (parked) draw(t);
   };
+  const flat = (much: number) => {
+    paper = much;
+    if (parked && !over) draw(t);
+  };
   const step = (now: number) => {
     if (over) return;
     // The clock is the wall's down to ten frames a second: a slow screen gets
@@ -275,7 +285,13 @@ export function coverOpening(
     last = now;
     // The mark waits for the picture, never the other way round.
     if (t >= T.look - 0.1 && !started) {
-      if (!free) return void (parked = true);
+      if (!free) {
+        // Exactly before the window begins, however long the last frame took:
+        // a slow frame must not leave a hole where the mark stands.
+        t = T.look - 0.1;
+        parked = true;
+        return draw(t);
+      }
       if (ready() || waited > 3) started = true;
       else {
         waited += dt;
@@ -296,5 +312,5 @@ export function coverOpening(
   addEventListener('resize', fit);
   draw(0);
   requestAnimationFrame(step);
-  return Object.assign(finish, { go });
+  return Object.assign(finish, { go, flat });
 }

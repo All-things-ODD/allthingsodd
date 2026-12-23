@@ -30,6 +30,7 @@ import { coverOpening } from './cover-opening';
 import { playFilm } from './film-frames';
 import { openFilm } from './film-file';
 import { MARK_H, MARK_W, markClip } from './stage-mark';
+import type { HeroMark } from './hero-mark';
 import { ms, num } from './tuning';
 
 const HOP_MS = 800; // the light's turn on a name
@@ -41,6 +42,7 @@ const IDLE_MS = 5200; // left alone this long, the first name opens
 const OPEN_MS = 1150;
 const HERO_HOLD_MS = ms('--tune-hero-hold', 0); // the hero opens by itself after this long; 0: never
 const HERO_PUSH = num('--tune-hero-push', 80); // px of scroll that send the hero on
+const HERO_SOLID = num('--tune-hero-solid', 1) > 0; // the mark comes alive as a solid (hero-mark.ts)
 
 export function stageCover() {
   const root = document.documentElement;
@@ -360,6 +362,26 @@ export function stageCover() {
       // The canvas draws the mark from here on, and is the Ink as well: what
       // shows through the mark once it is a window is the stage itself.
       root.classList.add('cover-drawn');
+      // Once whole, the mark comes alive as a solid (hero-mark.ts) where the
+      // machine has the means. It is fetched only now, so nothing of it is in
+      // the way of the page arriving. The flat one stands until then, and for
+      // good where it has not.
+      let solid: HeroMark | null = null;
+      const alive = () => {
+        if (!HERO_SOLID || saveData) return;
+        void import('./hero-mark')
+          .then((m) => {
+            if (opening) return;
+            solid = m.heroMark(
+              cover,
+              () => sign?.getBoundingClientRect(),
+              poster,
+              () => drawn.flat(1),
+            );
+            solid?.show(() => drawn.flat(0));
+          })
+          .catch(() => {});
+      };
       const drawn = coverOpening(cover, {
         at: () => sign?.getBoundingClientRect(),
         stay: true,
@@ -367,20 +389,30 @@ export function stageCover() {
         clear: () => innerHeight,
         whole: () => {
           seen();
+          alive();
           if (HERO_HOLD_MS) window.setTimeout(() => skip?.(), HERO_HOLD_MS);
         },
         opens: () => cover.classList.add('is-open'),
         words: () => {},
         done: () => {
           cut = null;
+          solid?.end();
           done();
         },
       });
       cut = drawn;
-      // Sent on before the mark is whole, it opens as soon as it is.
+      // Sent on, the solid comes to rest where the flat mark stands, and that
+      // one opens. Sent on before the mark is whole, it opens as soon as it is.
       skip = () => {
+        if (opening) return;
         opening = true;
-        drawn.go();
+        if (!solid?.shown) return drawn.go();
+        const there = solid;
+        void there.rest().then(() => {
+          drawn.flat(1);
+          there.leave();
+          drawn.go();
+        });
       };
       // Without a canvas the opening is over already, and so is the cover.
       if (!left) cover.style.background = 'transparent';

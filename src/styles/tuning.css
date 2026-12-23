@@ -21,6 +21,13 @@
   /* How far a scroll must go, in px, before it sends the hero on. One notch
      of a mouse wheel is about 100. */
   --tune-hero-push: 80;
+  /* The mark as a solid thing (hero-mark.ts). 0: the flat mark only. 1: the
+     solid, where the machine keeps up. 2: the solid, always. */
+  --tune-hero-solid: 1;
+  /* The pace of its loop of looks: bigger is faster. */
+  --tune-hero-looks: 1;
+  /* How far a mouse leans it: 0 is not at all. */
+  --tune-hero-lean: 1;
 
   /* ---- The scenes */
   /* A photograph's turn on a scene without a film: laptop, phone. */
