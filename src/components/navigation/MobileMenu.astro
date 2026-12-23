@@ -372,6 +372,21 @@ const rest = nav
   .world[aria-current='page'] .world-name {
     background-size: 100% 2.5px;
   }
+  /* The windows stand still under a hand (worlds.ts), so the one under the
+     mouse says so with the strike, its film, and the others stepping back. */
+  @media (hover: hover) {
+    .world:hover .world-name {
+      background-size: 100% 2.5px;
+    }
+    .world-pic {
+      transition:
+        transform var(--go),
+        opacity 0.35s ease;
+    }
+    .menu-links:has(a.world:hover) a.world:not(:hover) .world-pic {
+      opacity: 0.5;
+    }
+  }
   .world:focus-visible {
     outline: none;
   }

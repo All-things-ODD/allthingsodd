@@ -5,6 +5,13 @@
  *
  * One film at a time: the world you came from, the one under the mouse, or on a
  * phone each in turn.
+ *
+ * The windows never move under a hand (2026-12-23, Aki: pressed ODDference,
+ * got ODDfest). The one under the mouse used to take more room, which pushed
+ * its neighbours away from where they had just been aimed at, and a press
+ * while the windows were still on their way in went to whichever was passing.
+ * They now stand still from the moment they have landed, and a press on the
+ * way in goes to the window that will stand there.
  */
 import { framesOf, playFilm } from './film-frames';
 import { openFilm } from './film-file';
@@ -48,13 +55,12 @@ export function worldsMenu(overlay: HTMLElement, toggle: HTMLElement, shut: () =
     });
   const bar = overlay.querySelector<HTMLElement>('.menu-topbar')!;
   const lead = worlds[0].querySelector<HTMLElement>('.world-words')!;
-  /** All of them, the one that is looked at with more room. */
-  const spread = (big = -1) => {
-    const w = cells.map((_, i) => {
+  /** All of them, each in its own place. */
+  const spread = () => {
+    const w: number[] = cells.map((_, i) => {
       if (i === cells.length - 1) return UPRIGHT.matches ? 1.45 : 1.25;
       // The first one lies under the bar as well.
-      const own = i === 0 ? 1.3 : 1;
-      return i === big ? own + (UPRIGHT.matches ? 0.5 : 0.9) : own;
+      return i === 0 ? 1.3 : 1;
     });
     // On a low screen that is not enough: the bar, and its own words under it.
     const css = getComputedStyle(lead);
@@ -145,7 +151,6 @@ export function worldsMenu(overlay: HTMLElement, toggle: HTMLElement, shut: () =
   worlds.forEach((w, i) => {
     const look = () => {
       if (going || !overlay.classList.contains('is-set')) return;
-      spread(i);
       run(i);
       void warm(w.href)?.catch(() => {});
     };
@@ -186,9 +191,34 @@ export function worldsMenu(overlay: HTMLElement, toggle: HTMLElement, shut: () =
       );
     });
   });
-  overlay.querySelector('.menu-links')!.addEventListener('pointerleave', () => {
-    if (!going && overlay.classList.contains('is-set')) spread();
-  });
+  // A press while the windows are still on their way in: it is for the window
+  // that will stand where the press was, not for the one passing under it.
+  let landing = 0;
+  overlay.addEventListener(
+    'click',
+    (e) => {
+      if (!e.isTrusted || going || (e.target as Element).closest('.menu-topbar')) return;
+      // Before the windows have set off there is nothing to aim at: the one
+      // window on screen is the world behind the menu, and it is not a choice.
+      if (!overlay.classList.contains('is-set')) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      if (performance.now() > landing) return;
+      const box = overlay.getBoundingClientRect();
+      const y = ((e.clientY - box.top) / box.height) * 100;
+      const k = cells.findIndex((c) => {
+        const at = Number(c.style.getPropertyValue('--at'));
+        return y >= at && y < at + Number(c.style.getPropertyValue('--size'));
+      });
+      if (k < 0 || cells[k].contains(e.target as Node)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      worlds[k]?.click();
+    },
+    true,
+  );
   UPRIGHT.addEventListener('change', () => {
     if (overlay.classList.contains('is-set')) still(spread);
   });
@@ -211,6 +241,7 @@ export function worldsMenu(overlay: HTMLElement, toggle: HTMLElement, shut: () =
       ]).then(() => {
         if (!overlay.classList.contains('is-open')) return;
         spread();
+        landing = REDUCED.matches ? 0 : performance.now() + MOVE;
         overlay.classList.add('is-set');
         takeTurns();
       });
