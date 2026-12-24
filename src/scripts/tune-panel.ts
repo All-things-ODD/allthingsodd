@@ -50,6 +50,7 @@ const LABELS: Record<string, string> = {
   'stage-pixels': 'Most pixels the stage draws (millions)',
   'stage-lighter': 'Each step coarser when frames come late (1: never)',
   sound: 'How loud a scene’s sound is (0 to 1)',
+  'sound-fade': 'A scene’s sound comes up and goes down in this long',
   'wheel-queue': 'A push while a scene arrives: 0 dropped, 1 kept',
   'wheel-pause': 'A wheel quiet this long was let go',
   'wheel-seen': 'A wheel kept turning moves on after this long',

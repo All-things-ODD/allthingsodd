@@ -62,6 +62,8 @@
   --tune-stage-lighter: 0.8;
   /* How loud a scene's own sound is once it is asked for (0 to 1). */
   --tune-sound: 0.7;
+  /* How long a scene's sound takes to come up or go down. */
+  --tune-sound-fade: 500ms;
   /* The wheel: one push is one scene. A push while a scene is arriving is
      dropped (queue 0) or kept for when it has landed (1). */
   --tune-wheel-queue: 0;

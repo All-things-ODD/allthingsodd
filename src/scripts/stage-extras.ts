@@ -24,6 +24,7 @@ const saveData =
 const FIRST_MS = ms('--tune-trailer-first', 8500); // before the trailer starts: about seven seconds of open picture
 const EACH_MS = ms('--tune-trailer-each', 6500); // a scene's turn in it
 const SOUND_VOLUME = num('--tune-sound', 0.7); // how loud a scene's sound is, 0 to 1
+const SOUND_FADE = ms('--tune-sound-fade', 500); // how long it takes to come up or go down
 const STILL_MS = ms('--tune-trailer-still', 6500); // a mouse has been still this long before a scene changes under it
 
 export function stageExtras(stage: HTMLElement) {
@@ -146,33 +147,76 @@ export function stageExtras(stage: HTMLElement) {
     oddference: '/audio/oddference-2026.m4a',
   };
   const soundBtn = stage.querySelector<HTMLButtonElement>('[data-stage-sound]');
+  const soundSays = soundBtn?.querySelector<HTMLElement>('[data-sound-says]');
+  // One player for every scene, made on the first press (2026-12-24): a phone
+  // only lets a player speak that a finger has started, so a new one for the
+  // next scene stayed silent there. This one changes its tune instead.
   let sound: HTMLAudioElement | null = null;
   let soundOn = false;
-  const hush = () => sound?.pause();
+  let fade = 0;
+  /** Up to full or down to nothing over FADE, then paused if down. A phone
+      ignores the volume (it has its own keys), so there it simply stops. */
+  const ramp = (to: number) => {
+    cancelAnimationFrame(fade);
+    const el = sound;
+    if (!el) return;
+    const from = el.volume;
+    const t0 = performance.now();
+    const step = (now: number) => {
+      const k = SOUND_FADE ? Math.min(1, (now - t0) / SOUND_FADE) : 1;
+      el.volume = from + (to - from) * k;
+      if (k < 1) fade = requestAnimationFrame(step);
+      else if (!to) el.pause();
+    };
+    fade = requestAnimationFrame(step);
+  };
+  const hush = () => ramp(0);
+  const say = (state: 'off' | 'loading' | 'on') => {
+    if (!soundBtn) return;
+    soundBtn.dataset.state = state;
+    soundBtn.setAttribute('aria-pressed', String(state !== 'off'));
+    if (soundSays) soundSays.textContent = soundBtn.dataset[state] ?? '';
+  };
   const tuneIn = (id: string) => {
     if (!soundBtn) return;
     const src = SOUND[id];
     soundBtn.hidden = !src;
-    soundBtn.setAttribute('aria-pressed', String(soundOn && !!src));
-    if (!soundOn || !src) return hush();
-    if (sound?.dataset.src !== src) {
-      hush();
-      sound = new Audio(src);
-      sound.dataset.src = src;
-      sound.loop = true;
-      sound.volume = SOUND_VOLUME;
+    if (!soundOn || !src) {
+      say('off');
+      return hush();
     }
-    void sound.play().catch(() => {
-      soundOn = false;
-      soundBtn.setAttribute('aria-pressed', 'false');
-    });
+    if (!sound) {
+      sound = new Audio();
+      sound.loop = true;
+      sound.preload = 'auto';
+      sound.volume = 0;
+      // Said only once it is really heard, and taken back if it never is.
+      sound.addEventListener('playing', () => soundOn && say('on'));
+      sound.addEventListener('waiting', () => soundOn && say('loading'));
+      sound.addEventListener('error', () => {
+        soundOn = false;
+        say('off');
+      });
+    }
+    if (sound.dataset.src !== src) {
+      sound.dataset.src = src;
+      sound.src = src;
+    }
+    if (sound.paused) say('loading');
+    void sound.play().then(
+      () => ramp(SOUND_VOLUME),
+      () => {
+        soundOn = false;
+        say('off');
+      },
+    );
   };
   soundBtn?.addEventListener('click', () => {
     soundOn = !soundOn;
     tuneIn(ids[at]);
   });
   document.addEventListener('visibilitychange', () =>
-    document.hidden ? hush() : soundOn && tuneIn(ids[at]),
+    document.hidden ? sound?.pause() : soundOn && tuneIn(ids[at]),
   );
   // The page was changed without a reload: the stage is gone, and its sound with it.
   const gone = window.setInterval(() => {
