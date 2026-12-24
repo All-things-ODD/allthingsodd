@@ -47,7 +47,13 @@
      change, each scene's turn, and how long a mouse must have been still. */
   --tune-trailer-first: 8500ms;
   --tune-trailer-each: 6500ms;
-  --tune-trailer-still: 2500ms;
+  --tune-trailer-still: 6500ms;
+  /* The wheel: one push is one scene. A push while a scene is arriving is
+     dropped (queue 0) or kept for when it has landed (1). */
+  --tune-wheel-queue: 0;
+  --tune-wheel-pause: 160ms;
+  --tune-wheel-seen: 1250ms;
+  --tune-wheel-enough: 24;
   /* The line that says the picture can be held comes after this long. */
   --tune-hint-wait: 4500ms;
   /* Holding the picture: a mouse press this long is a hold, and one that

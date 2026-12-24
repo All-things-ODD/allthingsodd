@@ -5,9 +5,11 @@
  * notch, all alike. So a new push is a pause, a turn, a clear pick-up in pace,
  * or a pace that has held for as long as it takes to see where you landed.
  */
-const PAUSE = 160; // ms without an event: the hand was lifted
-const SEEN = 1250; // ms between worlds while the wheel keeps turning
-const ENOUGH = 24; // px before a push counts, so that a brush does not
+import { ms, num } from './tuning';
+
+const PAUSE = ms('--tune-wheel-pause', 160); // without an event this long: the hand was lifted
+const SEEN = ms('--tune-wheel-seen', 1250); // between worlds while the wheel keeps turning
+const ENOUGH = num('--tune-wheel-enough', 24); // px before a push counts, so that a brush does not
 
 export function wheelPush() {
   let last = 0;

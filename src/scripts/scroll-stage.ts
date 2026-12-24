@@ -394,6 +394,7 @@ else if (stage) {
   // names no pointer at all (CI's WebKit, 2026-12-24) was left to the
   // browser's own scrolling, and one push went three scenes.
   const push = wheelPush();
+  const WHEEL_QUEUE = num('--tune-wheel-queue', 0);
   if (loop)
     addEventListener(
       'wheel',
@@ -402,7 +403,10 @@ else if (stage) {
         if (!(e.target as Element).closest?.('[data-stage]')) return;
         e.preventDefault();
         const by = push(e);
-        if (by && !leaving) stepBy(by);
+        // A push made while a scene is still arriving is not kept for later
+        // (2026-12-24, Aki: a long roll went on a few scenes past where the
+        // hand had stopped). --tune-wheel-queue: 1 keeps one, as before.
+        if (by && !leaving && (WHEEL_QUEUE || !flying)) stepBy(by);
       },
       { passive: false },
     );

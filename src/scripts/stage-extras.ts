@@ -23,7 +23,7 @@ const saveData =
 
 const FIRST_MS = ms('--tune-trailer-first', 8500); // before the trailer starts: about seven seconds of open picture
 const EACH_MS = ms('--tune-trailer-each', 6500); // a scene's turn in it
-const STILL_MS = ms('--tune-trailer-still', 2500); // a mouse has been still this long before a scene changes under it
+const STILL_MS = ms('--tune-trailer-still', 6500); // a mouse has been still this long before a scene changes under it
 
 export function stageExtras(stage: HTMLElement) {
   if (done.has(stage)) return;
