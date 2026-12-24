@@ -21,6 +21,7 @@
 */
 
 import { askTilt, canAskTilt, lean, startLean } from './school-of-odd-lean';
+import { watchClosing } from './school-of-odd-closing';
 import './school-of-odd-door';
 
 const root = document.documentElement;
@@ -414,6 +415,25 @@ if (left) {
     left.hidden = false;
   }
 }
+
+// The round closes: the days left go, the two deadline lines and the four apply
+// buttons say so. The buttons still open the application page, where receipts are.
+const page = document.querySelector<HTMLElement>('[data-closes-at]');
+if (page)
+  watchClosing(page.dataset.closesAt ?? '', () => {
+    const copy = JSON.parse(page.dataset.closed ?? '{}') as Record<string, string>;
+    left?.remove();
+    page
+      .querySelectorAll('[data-sod-deadline]')
+      .forEach((el) => (el.textContent = copy.line ?? ''));
+    page.querySelectorAll<HTMLElement>('[data-apply-from]').forEach((a) => {
+      const label = a.querySelector<HTMLElement>('[data-t]') ?? a;
+      const text = (a.dataset.applyFrom === 'header' ? copy.short : copy.label) ?? '';
+      label.textContent = text;
+      if (label !== a) label.dataset.t = text;
+      a.setAttribute('aria-label', copy.aria ?? '');
+    });
+  });
 
 if (root.classList.contains('sod-js')) start();
 

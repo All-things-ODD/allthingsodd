@@ -1,0 +1,38 @@
+---
+// What the School of ODD application says once the round has closed: on the
+// cover, and on the last step in place of the hand-in button. Hidden until
+// school-of-odd-apply.ts shows it.
+import Pill from '../primitives/Pill.astro';
+
+interface Props {
+  copy: Record<
+    'title' | 'body' | 'unfinished' | 'storage' | 'read' | 'download' | 'contact',
+    string
+  >;
+  contactEmail: string;
+  // The way to the answers: only where they are not already on the screen.
+  read?: boolean;
+}
+const { copy, contactEmail, read = false } = Astro.props;
+const [before, after] = copy.contact.split('{contactEmail}');
+---
+
+<div class="soa-welcome-back soa-closed" data-soa-view="closed" hidden>
+  <p class="soa-welcome-title" tabindex="-1">{copy.title}</p>
+  <div class="soa-intro">
+    <p>{copy.body}</p>
+    <p data-soa-unfinished>{copy.unfinished}</p>
+    <p data-soa-unfinished>{copy.storage}</p>
+    <p>{before}<a href={`mailto:${contactEmail}`}>{contactEmail}</a>{after}</p>
+  </div>
+  <div class="soa-welcome-actions" data-soa-unfinished>
+    {
+      read && (
+        <Pill variant="solid" data-soa-goto="05">
+          {copy.read}
+        </Pill>
+      )
+    }
+    <Pill variant="outline" data-soa-action="download-answers">{copy.download}</Pill>
+  </div>
+</div>
