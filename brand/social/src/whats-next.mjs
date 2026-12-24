@@ -1517,6 +1517,74 @@ const kit = num1([
   vision[10], //       card, the mission
 ]);
 
+// ── Week 45, 4 Nov 2026: the Blind Bird ticket post, four frames (a LinkedIn multi-image post
+// shows them as a collage; the same frames are an Instagram carousel). Facts from
+// allthingsodd.co/oddference on 4 Nov 2026. Two photo variants: Tanssin talo's own photos
+// (not cleared for public use yet, read from the export folder, never committed) and the
+// cleared ODDference 2026 stand-ins.
+const BB = `${process.env.HOME}/Projects/AI/exports/odd-social/2026-11-04-oddference-blind-bird/photos`;
+const bbFlag = `${BLIND} Tanssin talo’s photos are not cleared for public use: ask Tanssin talo before posting, or post the -standin set.`;
+const blindBird = (hall, hallBy, hallAlt, cardFill, cardBy, cardAlt, flag) =>
+  num1([
+    {
+      alt: `${hallAlt} ODDference, 22–23 April 2027, Tanssin talo, Helsinki: the lowest price ends 1 December. Photo: ${hallBy}.`,
+      flag,
+      credit: by(hallBy),
+      html: cover({
+        img: hall.img,
+        pos: hall.pos,
+        zoom: hall.zoom,
+        dateline: 'ODDference 2027 · 22–23 April · Tanssin talo, Helsinki',
+        title: 'The lowest price ends 1 December',
+        t: 3.4,
+        credit: hallBy,
+      }),
+    },
+    {
+      alt: 'An audience in dark cinema seats. Be there before you know the line-up. Photo: Yoanna Rönnqvist.',
+      credit: by('Yoanna Rönnqvist'),
+      html: ph({ img: ferSeats, point: 'Be there before<br>you know the line-up' }),
+    },
+    {
+      alt: 'Text on Ink. €299 + VAT. Blind Bird, until 1 December or sold out. From 2 December the same ticket is €399 + VAT, and the full price is €499. The <span style="white-space:nowrap">line-up</span> comes later. This price doesn’t come back.',
+      credit: null,
+      html: num({
+        big: '€299',
+        lead: '+ VAT. Blind Bird, until 1&nbsp;December or sold out.',
+        body: 'From 2 December the same ticket is €399 + VAT, and the full price is €499. The <span style="white-space:nowrap">line-up</span> comes later.\n\nThis price doesn’t come back.',
+        url: 'allthingsodd.co/oddference',
+      }),
+    },
+    {
+      alt: `A Paper card: ODDference 2027, 22–23 April, Tanssin talo, Helsinki. Blind Bird €299 + VAT until 1 December or sold out. The ODD mark filled with ${cardAlt}. Tickets at: allthingsodd.co/oddference`,
+      credit: by(cardBy),
+      html: card({
+        top: 'ODDference 2027, 22–23 April\nTanssin talo, Helsinki\n\nBlind Bird €299 + VAT\nuntil 1&nbsp;December or sold out',
+        fill: cardFill,
+        url: 'allthingsodd.co/oddference',
+        more: 'Tickets at:',
+      }),
+    },
+  ]);
+const ferBlindBird = blindBird(
+  { img: `${BB}/erkko-auditorium-700-seats-peter-vuorenrinne.jpg`, pos: '78% 50%', zoom: 1 },
+  'Peter Vuorenrinne',
+  'Rows of red seats rise under a lighting grid in the Erkko hall.',
+  `${BB}/exterior-cube-winter-hannu-rytky.jpg`,
+  'Hannu Rytky',
+  'the dotted facade of Tanssin talo in winter light',
+  bbFlag,
+);
+const ferBlindBirdStandin = blindBird(
+  { img: ferSeats, pos: 'center', zoom: 1 },
+  'Yoanna Rönnqvist',
+  'An audience in dark cinema seats.',
+  ferSeats,
+  'Yoanna Rönnqvist',
+  'the ODDference audience at Bio Rex',
+  `${BLIND} Stand-in photos: the ODDference audience at Bio Rex from 2026, not Tanssin talo.`,
+);
+
 // Option A only from 12 Oct 2026 (Ronny). B and C stay in variant() for the record; add them back to a set to rebuild one.
 const V = { a: 'A', b: 'B', c: 'C' };
 const set = (list, platform, vs) =>
@@ -1601,6 +1669,19 @@ export const carousels = [
       },
     ],
     'linkedin',
+    ['a'],
+  ),
+  // Week 45: node build.mjs --only=w45
+  ...set(
+    [
+      { name: 'w45-oddference-blind-bird', title: 'ODDference · Blind Bird', frames: ferBlindBird },
+      {
+        name: 'w45-oddference-blind-bird-standin',
+        title: 'ODDference · Blind Bird (stand-in photos)',
+        frames: ferBlindBirdStandin,
+      },
+    ],
+    'instagram',
     ['a'],
   ),
   // Week 43: node build.mjs --only=w43 (every name below starts with it)
