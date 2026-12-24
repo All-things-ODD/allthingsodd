@@ -116,7 +116,6 @@ test('the order token never reaches GA4 in page_location', async ({ page }) => {
   expect(JSON.stringify(await gtagCommands(page))).not.toContain('leak-me-abc123');
 });
 
-
 test('a School of ODD resume capability never enters GA4 and campaign tags survive', async ({
   page,
 }) => {

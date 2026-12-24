@@ -11,33 +11,23 @@
   "sections": [
     {
       "title": "E-invoice",
-      "body": [
-        "The quickest way to get paid. Send it here."
-      ],
+      "body": ["The quickest way to get paid. Send it here."],
       "faq": [
         {
           "q": "Recipient · Vastaanottaja",
-          "a": [
-            "New Nordic Way rf"
-          ]
+          "a": ["New Nordic Way rf"]
         },
         {
           "q": "Business ID · Y-tunnus",
-          "a": [
-            "3406363-2"
-          ]
+          "a": ["3406363-2"]
         },
         {
           "q": "E-invoice address · Verkkolaskuosoite",
-          "a": [
-            "003734063632"
-          ]
+          "a": ["003734063632"]
         },
         {
           "q": "Operator · Operaattori",
-          "a": [
-            "Maventa, 003721291126"
-          ]
+          "a": ["Maventa, 003721291126"]
         },
         {
           "q": "Sending through a bank · Pankkiverkosta lähetettäessä",
@@ -55,9 +45,7 @@
       "faq": [
         {
           "q": "Email address · Sähköpostilaskun osoite",
-          "a": [
-            "34063632@scan.netvisor.fi"
-          ]
+          "a": ["34063632@scan.netvisor.fi"]
         },
         {
           "q": "Before you hit send",
@@ -78,12 +66,7 @@
       "faq": [
         {
           "q": "Postal address · Postiosoite",
-          "a": [
-            "New Nordic Way rf",
-            "34063632",
-            "PL 100",
-            "80020 Kollektor Scan"
-          ]
+          "a": ["New Nordic Way rf", "34063632", "PL 100", "80020 Kollektor Scan"]
         },
         {
           "q": "Good to know",
@@ -104,9 +87,7 @@
   ],
   "contact": {
     "title": "Questions about an invoice",
-    "body": [
-      "For payment questions or corrections, email hello@oddfest.co."
-    ],
+    "body": ["For payment questions or corrections, email hello@oddfest.co."],
     "name": "New Nordic Way rf",
     "email": "hello@oddfest.co",
     "address": "Helsinki, Finland"

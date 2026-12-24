@@ -13,9 +13,7 @@
   "sections": [
     {
       "title": "The short version",
-      "body": [
-        "Five lines. The rest of the page is what they mean in practice."
-      ],
+      "body": ["Five lines. The rest of the page is what they mean in practice."],
       "items": [
         "Leave no trace. The space goes back the way you found it, every time.",
         "Everyone here belongs. No assumptions about who does.",
@@ -47,9 +45,7 @@
     },
     {
       "title": "Safer space principles",
-      "body": [
-        "These apply at every event in the space, whoever is hosting it."
-      ],
+      "body": ["These apply at every event in the space, whoever is hosting it."],
       "items": [
         "We don't assume anyone's gender, pronouns, sexuality, background, religion, health or ability. We use the words people use for themselves.",
         "We ask before we touch anyone, and before we photograph or film them. \"No\" needs no explanation, and neither does \"stop\".",
@@ -87,9 +83,7 @@
     },
     {
       "title": "Support beyond us",
-      "body": [
-        "You don't have to come to us first, and some things need people trained for them."
-      ],
+      "body": ["You don't have to come to us first, and some things need people trained for them."],
       "items": [
         "Emergencies: 112.",
         "Victim Support Finland (RIKU): 116 006.",

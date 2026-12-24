@@ -2722,26 +2722,109 @@
 }
 
 /* Final onboarding and worksheet polish: the chrome stays out of the way until the gate opens. */
-.soa:is([data-soa-active-step='cover'], [data-soa-active-step='start'], [data-soa-active-step='00']) :is(.soa-rail, .soa-contents-btn, .soa-title, .soa-progress) { display: none; }
-@media (min-width: 64rem) {
-  .soa:is([data-soa-active-step='cover'], [data-soa-active-step='start'], [data-soa-active-step='00']) { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'bar' 'main'; }
+.soa:is([data-soa-active-step='cover'], [data-soa-active-step='start'], [data-soa-active-step='00'])
+  :is(.soa-rail, .soa-contents-btn, .soa-title, .soa-progress) {
+  display: none;
 }
-.soa[data-soa-active-step='00'], .soa[data-soa-active-step='00'] .soa-bar, .soa section.soa-step[data-soa-step='00'] { background: var(--red); color: var(--swatch-ink); }
-.soa[data-soa-active-step='00'] .soa-bar { border-bottom: 0; }
-.soa [data-soa-step='00'] :is(.soa-intro,.soa-hint,.soa-fact,.soa-legend,.soa-check-text,.soa-label,.soa-welcome-label,.soa-welcome,.soa-why,.soa-why summary,.field-error) { color: var(--swatch-ink); }
-.soa [data-soa-step='00'] .soa-check-box { border-color: var(--swatch-ink); }
-.soa [data-soa-step='00'] :is(a,button).pill { border-color: var(--swatch-ink); color: var(--swatch-ink); }
-.soa [data-soa-step='00'] :is(a,button).pill[data-soa-action='next'] { background: var(--swatch-ink); color: var(--swatch-paper); }
-.soa [data-soa-step='00'] .soa-nav { position: static; margin: 0; padding: var(--space-3) 0 0; background: none; }
-@media (min-width: 80rem) { .soa [data-soa-step='00'] .soa-group { grid-template-columns: minmax(0, 1fr); } .soa [data-soa-step='00'] .soa-group > .soa-why { grid-column: 1; grid-row: auto; } }
-.soa .soa-step[data-soa-ground='grid'] .soa-field :is(input,textarea):not([type='checkbox'],[type='radio']) { background: var(--swatch-paper); border: 1px solid var(--color-paper-35); padding: var(--space-3); }
-.soa .soa-step[data-soa-ground='grid'] .soa-field :is(input,textarea):not([type='checkbox'],[type='radio']):focus { border-color: var(--swatch-ink); }
-.soa .soa-split-card, .soa .soa-offer, .soa .soa-offer-sentence { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
-.soa .soa-offer-sentence { font: var(--text-body); line-height: 1.5; }
-.soa .soa-offer:not(.soa-offer-mini) .soa-offer-sentence { max-height: 18rem; overflow: auto; }
-.soa .soa-check .soa-opt { grid-column: 2; justify-self: start; margin-left: 0; }
-.soa [data-soa-field='consent.marketing'] .soa-hint { padding-left: calc(1.5rem + var(--space-3)); }
-
+@media (min-width: 64rem) {
+  .soa:is(
+    [data-soa-active-step='cover'],
+    [data-soa-active-step='start'],
+    [data-soa-active-step='00']
+  ) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'bar' 'main';
+  }
+}
+.soa[data-soa-active-step='00'],
+.soa[data-soa-active-step='00'] .soa-bar,
+.soa section.soa-step[data-soa-step='00'] {
+  background: var(--red);
+  color: var(--swatch-ink);
+}
+.soa[data-soa-active-step='00'] .soa-bar {
+  border-bottom: 0;
+}
+.soa
+  [data-soa-step='00']
+  :is(
+    .soa-intro,
+    .soa-hint,
+    .soa-fact,
+    .soa-legend,
+    .soa-check-text,
+    .soa-label,
+    .soa-welcome-label,
+    .soa-welcome,
+    .soa-why,
+    .soa-why summary,
+    .field-error
+  ) {
+  color: var(--swatch-ink);
+}
+.soa [data-soa-step='00'] .soa-check-box {
+  border-color: var(--swatch-ink);
+}
+.soa [data-soa-step='00'] :is(a, button).pill {
+  border-color: var(--swatch-ink);
+  color: var(--swatch-ink);
+}
+.soa [data-soa-step='00'] :is(a, button).pill[data-soa-action='next'] {
+  background: var(--swatch-ink);
+  color: var(--swatch-paper);
+}
+.soa [data-soa-step='00'] .soa-nav {
+  position: static;
+  margin: 0;
+  padding: var(--space-3) 0 0;
+  background: none;
+}
+@media (min-width: 80rem) {
+  .soa [data-soa-step='00'] .soa-group {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .soa [data-soa-step='00'] .soa-group > .soa-why {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+.soa
+  .soa-step[data-soa-ground='grid']
+  .soa-field
+  :is(input, textarea):not([type='checkbox'], [type='radio']) {
+  background: var(--swatch-paper);
+  border: 1px solid var(--color-paper-35);
+  padding: var(--space-3);
+}
+.soa
+  .soa-step[data-soa-ground='grid']
+  .soa-field
+  :is(input, textarea):not([type='checkbox'], [type='radio']):focus {
+  border-color: var(--swatch-ink);
+}
+.soa .soa-split-card,
+.soa .soa-offer,
+.soa .soa-offer-sentence {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.soa .soa-offer-sentence {
+  font: var(--text-body);
+  line-height: 1.5;
+}
+.soa .soa-offer:not(.soa-offer-mini) .soa-offer-sentence {
+  max-height: 18rem;
+  overflow: auto;
+}
+.soa .soa-check .soa-opt {
+  grid-column: 2;
+  justify-self: start;
+  margin-left: 0;
+}
+.soa [data-soa-field='consent.marketing'] .soa-hint {
+  padding-left: calc(1.5rem + var(--space-3));
+}
 
 /* The orange fit check is a short, progressive checklist, not a second landing page. */
 .soa.soa-js[data-soa-active-step='00']
@@ -2749,7 +2832,9 @@
   display: none;
 }
 
-.soa [data-soa-step='00'] :is(.soa-intro, .soa-facts, .soa-why, .soa-welcome, .soa-welcome-privacy) {
+.soa
+  [data-soa-step='00']
+  :is(.soa-intro, .soa-facts, .soa-why, .soa-welcome, .soa-welcome-privacy) {
   display: none;
 }
 
@@ -2818,7 +2903,6 @@
   color: var(--swatch-ink);
 }
 
-
 /* Two prompts, one short video. */
 /* Two questions side by side, each with its own recorder (2026-12-23, Aki):
    the question reads as a question, not as a headline, and the whole step
@@ -2867,7 +2951,6 @@
   border: 1px solid var(--color-paper-35);
   background: var(--color-paper-06);
 }
-
 
 /* Final applicant-perspective polish: give form groups and option chips room to breathe. */
 .soa [data-soa-step='01'] .soa-group .soa-legend:not(.soa-legend-hidden),
@@ -2987,7 +3070,13 @@ html:has(.soa) {
 @media (max-width: 63.99rem) {
   /* Only on the steps that pin Back and Next to the bottom: on the cover,
      the welcome and the last step the buttons sit in the page. */
-  html:has(.soa [data-soa-step]:not([hidden]):not([data-soa-step='cover']):not([data-soa-step='start']):not([data-soa-step='00']):not([data-soa-step='06'])) .consent-banner {
+  html:has(
+      .soa
+        [data-soa-step]:not([hidden]):not([data-soa-step='cover']):not([data-soa-step='start']):not(
+          [data-soa-step='00']
+        ):not([data-soa-step='06'])
+    )
+    .consent-banner {
     bottom: calc(5.5rem + env(safe-area-inset-bottom));
   }
 }
@@ -3074,7 +3163,6 @@ html:has(.soa) {
   background: var(--swatch-ink, #0e090b);
   border: 1px solid var(--color-paper-35);
 }
-
 
 .soa .soa-rec-stage video {
   position: absolute;

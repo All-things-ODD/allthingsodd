@@ -189,7 +189,6 @@ test('a page reached from an order-token address gets no pixel, even with consen
   expect(await page.evaluate(() => typeof window.fbq)).toBe('undefined');
 });
 
-
 test('a School of ODD resume link and the private application page never load Meta Pixel', async ({
   page,
   context,

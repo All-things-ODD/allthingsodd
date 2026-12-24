@@ -61,5 +61,8 @@ test('opens the camera and microphone on the application form only', () => {
   assert.match(site, /camera=\(\), microphone=\(\)/);
   const school = lines[lines.indexOf('/school-of-odd/*') + 2];
   assert.match(school, /media-src 'self' blob:/);
-  assert.doesNotMatch(lines.find((l) => l.includes('Content-Security-Policy')), /media-src/);
+  assert.doesNotMatch(
+    lines.find((l) => l.includes('Content-Security-Policy')),
+    /media-src/,
+  );
 });

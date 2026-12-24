@@ -22,11 +22,7 @@ import SoaOffer from '../../components/sections/SoaOffer.astro';
 import SoaRepeat from '../../components/sections/SoaRepeat.astro';
 import SoaStep from '../../components/sections/SoaStep.astro';
 import { deepFill, fill } from '../../components/sections/soa-fill';
-import {
-  ADD_LIMIT,
-  MAX_ITEMS,
-  MIN_ITEMS,
-} from '../../scripts/school-of-odd-application-schema';
+import { ADD_LIMIT, MAX_ITEMS, MIN_ITEMS } from '../../scripts/school-of-odd-application-schema';
 import galleryPhoto from '../../assets/oddspace/gallery-floor.jpg';
 import '../../styles/school-of-odd-apply.css';
 
@@ -411,7 +407,9 @@ const helloGreeting = V(hello.greeting);
                   </video>
                   <details class="soa-hello-transcript">
                     <summary>{hello.transcriptLabel}</summary>
-                    {helloGreeting.map((line) => <p>{line}</p>)}
+                    {helloGreeting.map((line) => (
+                      <p>{line}</p>
+                    ))}
                   </details>
                 </div>
               )
@@ -747,15 +745,34 @@ const helloGreeting = V(hello.greeting);
                       <p class="soa-rec-clock" data-soa-rec-clock hidden />
                       <div class="soa-rec-bar" data-soa-rec-bar />
                     </div>
-                    <p class="soa-rec-status" data-soa-rec-status role="status" aria-live="polite" />
+                    <p
+                      class="soa-rec-status"
+                      data-soa-rec-status
+                      role="status"
+                      aria-live="polite"
+                    />
                     <div class="soa-rec-actions">
-                      <Pill variant="solid" data-soa-rec="on">{recorder.on}</Pill>
-                      <Pill variant="solid" data-soa-rec="record" hidden>{recorder.record}</Pill>
-                      <Pill variant="solid" data-soa-rec="stop" hidden>{recorder.stop}</Pill>
-                      <Pill variant="solid" data-soa-rec="use" hidden>{recorder.use}</Pill>
-                      <Pill variant="solid" data-soa-rec="retry" hidden>{recorder.retry}</Pill>
-                      <Pill variant="outline" data-soa-rec="again" hidden>{recorder.again}</Pill>
-                      <Pill variant="outline" data-soa-rec="remove" hidden>{recorder.remove}</Pill>
+                      <Pill variant="solid" data-soa-rec="on">
+                        {recorder.on}
+                      </Pill>
+                      <Pill variant="solid" data-soa-rec="record" hidden>
+                        {recorder.record}
+                      </Pill>
+                      <Pill variant="solid" data-soa-rec="stop" hidden>
+                        {recorder.stop}
+                      </Pill>
+                      <Pill variant="solid" data-soa-rec="use" hidden>
+                        {recorder.use}
+                      </Pill>
+                      <Pill variant="solid" data-soa-rec="retry" hidden>
+                        {recorder.retry}
+                      </Pill>
+                      <Pill variant="outline" data-soa-rec="again" hidden>
+                        {recorder.again}
+                      </Pill>
+                      <Pill variant="outline" data-soa-rec="remove" hidden>
+                        {recorder.remove}
+                      </Pill>
                     </div>
                   </div>
                 </section>
@@ -763,7 +780,13 @@ const helloGreeting = V(hello.greeting);
             }
           </div>
           <p class="soa-rec-or" data-soa-rec-or hidden>{recorder.orLink}</p>
-          <SoaGroup {...G('why04')} why={undefined} whyLabel={chrome.whyLabel} name="why" hideLegend>
+          <SoaGroup
+            {...G('why04')}
+            why={undefined}
+            whyLabel={chrome.whyLabel}
+            name="why"
+            hideLegend
+          >
             <SoaField {...f('why.videoLink', 'url')} />
           </SoaGroup>
         </SoaStep>

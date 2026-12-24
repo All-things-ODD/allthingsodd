@@ -373,7 +373,11 @@ const drops = Array.from({ length: 10 }, () => {
         <div class="sod-benefits-nav" role="group" aria-label={steps.heading}>
           {
             steps.items.map((s, i) => (
-              <button type="button" data-benefit-index={i} aria-current={i === 0 ? 'true' : 'false'}>
+              <button
+                type="button"
+                data-benefit-index={i}
+                aria-current={i === 0 ? 'true' : 'false'}
+              >
                 {s.label}
               </button>
             ))
@@ -384,7 +388,11 @@ const drops = Array.from({ length: 10 }, () => {
 
     <section class="sod-method" aria-labelledby="sod-method-h">
       <h2 id="sod-method-h">
-        {methodHeading.map((part) => (accents.includes(part) ? <span class="sod-hot">{part}</span> : part))}
+        {
+          methodHeading.map((part) =>
+            accents.includes(part) ? <span class="sod-hot">{part}</span> : part,
+          )
+        }
       </h2>
       <div class="sod-method-items">
         {
@@ -427,12 +435,14 @@ const drops = Array.from({ length: 10 }, () => {
                         <span>{m.title}</span>
                       </span>
                       <span class="sod-phase-date sod-mono">{m.dates}</span>
-                      <span class="sod-phase-toggle" aria-hidden="true"></span>
+                      <span class="sod-phase-toggle" aria-hidden="true" />
                     </summary>
                     <div class="sod-module-weeks">
                       {m.weeks.map((week, j) => (
                         <article>
-                          <p class="sod-mono">{steps.week} {two(3 * i + j + 1)}</p>
+                          <p class="sod-mono">
+                            {steps.week} {two(3 * i + j + 1)}
+                          </p>
                           <h3>{week.title}</h3>
                           <p>{week.task}</p>
                         </article>
@@ -521,68 +531,64 @@ const drops = Array.from({ length: 10 }, () => {
           <div class="sod-people">
             <p class="sod-mono sod-label">{backers.people.label}</p>
             <ul class="sod-faces" role="list" style={`--n:${backers.people.items.length}`}>
-              {
-                backers.people.items.map((m, i) => {
-                  const face = (
-                    <>
-                      <span class="sod-face-pic">
-                        {m.image ? (
-                          <Image src={m.image} alt="" width={640} />
-                        ) : (
-                          <span aria-hidden="true">{initials(m.name)}</span>
-                        )}
-                      </span>
-                      <strong>{m.name}</strong>
-                      <span class="sod-mono">{m.role}</span>
-                    </>
-                  );
-                  return (
-                    <li class="sod-face" data-sod-in style={`--d:${i * 110}ms`}>
-                      {m.bio ? (
-                        <button
-                          type="button"
-                          class="sod-face-open"
-                          data-person={`sod-person-${i}`}
-                          aria-haspopup="dialog"
-                        >
-                          {face}
-                          <span class="sod-mono sod-face-more">{backers.people.more} +</span>
-                        </button>
+              {backers.people.items.map((m, i) => {
+                const face = (
+                  <>
+                    <span class="sod-face-pic">
+                      {m.image ? (
+                        <Image src={m.image} alt="" width={640} />
                       ) : (
-                        face
+                        <span aria-hidden="true">{initials(m.name)}</span>
                       )}
-                    </li>
-                  );
-                })
-              }
+                    </span>
+                    <strong>{m.name}</strong>
+                    <span class="sod-mono">{m.role}</span>
+                  </>
+                );
+                return (
+                  <li class="sod-face" data-sod-in style={`--d:${i * 110}ms`}>
+                    {m.bio ? (
+                      <button
+                        type="button"
+                        class="sod-face-open"
+                        data-person={`sod-person-${i}`}
+                        aria-haspopup="dialog"
+                      >
+                        {face}
+                        <span class="sod-mono sod-face-more">{backers.people.more} +</span>
+                      </button>
+                    ) : (
+                      face
+                    )}
+                  </li>
+                );
+              })}
             </ul>
-            {
-              backers.people.items.map(
-                (m, i) =>
-                  m.bio && (
-                    <dialog
-                      class="sod-person"
-                      id={`sod-person-${i}`}
-                      aria-labelledby={`sod-person-${i}-h`}
-                    >
-                      <form method="dialog">
-                        <button class="sod-person-close" aria-label={backers.people.close}>
-                          <span aria-hidden="true">×</span>
-                        </button>
-                      </form>
-                      {m.image && <Image class="sod-person-pic" src={m.image} alt="" width={720} />}
-                      <div class="sod-person-text">
-                        <h3 id={`sod-person-${i}-h`}>{m.name}</h3>
-                        <p class="sod-mono">{m.role}</p>
-                        {m.bio.map((p) => (
-                          <p>{p}</p>
-                        ))}
-                        {m.credit && <p class="sod-mono sod-person-credit">{m.credit}</p>}
-                      </div>
-                    </dialog>
-                  ),
-              )
-            }
+            {backers.people.items.map(
+              (m, i) =>
+                m.bio && (
+                  <dialog
+                    class="sod-person"
+                    id={`sod-person-${i}`}
+                    aria-labelledby={`sod-person-${i}-h`}
+                  >
+                    <form method="dialog">
+                      <button class="sod-person-close" aria-label={backers.people.close}>
+                        <span aria-hidden="true">×</span>
+                      </button>
+                    </form>
+                    {m.image && <Image class="sod-person-pic" src={m.image} alt="" width={720} />}
+                    <div class="sod-person-text">
+                      <h3 id={`sod-person-${i}-h`}>{m.name}</h3>
+                      <p class="sod-mono">{m.role}</p>
+                      {m.bio.map((p) => (
+                        <p>{p}</p>
+                      ))}
+                      {m.credit && <p class="sod-mono sod-person-credit">{m.credit}</p>}
+                    </div>
+                  </dialog>
+                ),
+            )}
           </div>
         )
       }

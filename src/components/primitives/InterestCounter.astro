@@ -17,7 +17,14 @@ const { signed, goal, label, source } = Astro.props;
 const pct = Math.min(100, (signed / goal) * 100);
 ---
 
-<div class="ic" data-interest-counter data-signed={signed} data-base={signed} data-goal={goal} data-source={source}>
+<div
+  class="ic"
+  data-interest-counter
+  data-signed={signed}
+  data-base={signed}
+  data-goal={goal}
+  data-source={source}
+>
   <p class="ic-line">
     <strong class="ic-n" data-ic-n>{signed}</strong><span class="ic-goal"> / {goal}</span>
     <span class="ic-label">{label}</span>

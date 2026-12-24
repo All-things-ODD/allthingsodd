@@ -19,10 +19,7 @@ test('programme overview reveals three weekly assignments per phase', async ({ p
       await summary.click();
       await expect(phase.locator('article:visible')).toHaveCount(0);
     }
-    await expect(page.locator('.sod-invite a')).toHaveAttribute(
-      'href',
-      '/school-of-odd/apply/',
-    );
+    await expect(page.locator('.sod-invite a')).toHaveAttribute('href', '/school-of-odd/apply/');
   }
 });
 

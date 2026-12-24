@@ -163,7 +163,9 @@ test('on a narrow screen the next action does not cover the revealed fit stateme
   await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '01');
 });
 
-test('the fit check keeps the next action hidden until all five statements are ticked', async ({ page }) => {
+test('the fit check keeps the next action hidden until all five statements are ticked', async ({
+  page,
+}) => {
   await startGate(page);
   const gate = page.locator(step('00'));
   const nextButton = gate.locator('[data-soa-action="next"]');
@@ -885,9 +887,7 @@ test('two video questions require one link, not written answers', async ({ page 
   expect(sent.body.application.why.videoLink).toBe(a.why.videoLink);
 });
 
-test('a written answer without a video stops the hand-in', async ({
-  page,
-}) => {
+test('a written answer without a video stops the hand-in', async ({ page }) => {
   const a = musician();
   a.why.videoLink = '';
   await seed(page, a, '05');
@@ -938,7 +938,10 @@ test('a video recorded under each question is sent to the draft and the two stan
     await route.fulfill({
       status: method === 'PUT' ? 200 : 204,
       contentType: 'application/json',
-      body: method === 'PUT' ? JSON.stringify({ size: 1, type: 'video/webm', uploadedAt: new Date().toISOString() }) : '',
+      body:
+        method === 'PUT'
+          ? JSON.stringify({ size: 1, type: 'video/webm', uploadedAt: new Date().toISOString() })
+          : '',
     });
     return true;
   });
@@ -971,8 +974,14 @@ test('a video recorded under each question is sent to the draft and the two stan
   await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '06');
 });
 
-test('removing one of the recorded videos brings the question back', async ({ page, browserName }) => {
-  test.skip(browserName === 'webkit', 'no MediaRecorder in Playwright WebKit: the recorder stays hidden');
+test('removing one of the recorded videos brings the question back', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(
+    browserName === 'webkit',
+    'no MediaRecorder in Playwright WebKit: the recorder stays hidden',
+  );
   const a = musician();
   a.why.videoLink = '';
   await page.addInitScript(
@@ -997,7 +1006,13 @@ test('removing one of the recorded videos brings the question back', async ({ pa
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({ id: 'd1', rev: 1, status: 'draft', application: a, savedAt: new Date().toISOString() }),
+        body: JSON.stringify({
+          id: 'd1',
+          rev: 1,
+          status: 'draft',
+          application: a,
+          savedAt: new Date().toISOString(),
+        }),
       });
       return true;
     }

@@ -54,10 +54,10 @@ test.describe('reveal system (normal motion)', () => {
       // for the first frames of its fade (the School of ODD building scene's
       // canvas fades in over 1.2 s and failed a deploy on 2026-12-23).
       await expect
-        .poll(
-          async () => (await invisibleContent(page)).map((i) => `${i.cls} h=${i.height}`),
-          { timeout: 6_000, message: `content left at opacity 0 on ${route}` },
-        )
+        .poll(async () => (await invisibleContent(page)).map((i) => `${i.cls} h=${i.height}`), {
+          timeout: 6_000,
+          message: `content left at opacity 0 on ${route}`,
+        })
         .toEqual([]);
     });
   }

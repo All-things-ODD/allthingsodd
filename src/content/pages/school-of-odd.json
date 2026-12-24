@@ -41,11 +41,7 @@
     "In person / In English"
   ],
   "brief": {
-    "lines": [
-      "Make a living",
-      "doing",
-      "what you love."
-    ],
+    "lines": ["Make a living", "doing", "what you love."],
     "accent": 1,
     "sub": "Turn your creative expertise into products and services companies want to buy. Spend 12 weeks building your business alongside 24 other creative professionals at ODDspace."
   },
@@ -174,34 +170,22 @@
     "heading": "What you gain",
     "items": [
       {
-        "big": [
-          "Work on",
-          "your terms"
-        ],
+        "big": ["Work on", "your terms"],
         "label": "Your offer",
         "line": "Shape an offer companies can buy. Set your price and creative terms."
       },
       {
-        "big": [
-          "Reach new",
-          "clients"
-        ],
+        "big": ["Reach new", "clients"],
         "label": "New markets",
         "line": "Find new markets and reach the people who commission creative work."
       },
       {
-        "big": [
-          "More time",
-          "to create"
-        ],
+        "big": ["More time", "to create"],
         "label": "AI tools",
         "line": "Learn to leverage AI for research, proposals and follow-ups. Make more time to create."
       },
       {
-        "big": [
-          "Better",
-          "together"
-        ],
+        "big": ["Better", "together"],
         "label": "Community",
         "line": "Build alongside a group of creative peers. Exchange ideas and find collaborators."
       }

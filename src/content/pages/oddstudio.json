@@ -62,21 +62,13 @@
     {
       "name": "Monitoring & recording",
       "body": "An accurate, comfortable monitoring setup for recording and mixing.",
-      "bullets": [
-        "Genelec 8331 reference monitors",
-        "Audient iD24 interface"
-      ],
+      "bullets": ["Genelec 8331 reference monitors", "Audient iD24 interface"],
       "image": "../../assets/oddstudio/desk-monitors.jpg"
     },
     {
       "name": "Microphones",
       "body": "A small, deliberate set that covers voice, amps and instruments.",
-      "bullets": [
-        "Shure SM7B",
-        "Røde NT1-A",
-        "Shure SM58",
-        "Sennheiser Vintage MD 421-N"
-      ],
+      "bullets": ["Shure SM7B", "Røde NT1-A", "Shure SM58", "Sennheiser Vintage MD 421-N"],
       "image": "../../assets/oddstudio/microphone-detail.jpg"
     },
     {
@@ -92,10 +84,7 @@
     {
       "name": "The space",
       "body": "A place to sit, write, play and record, with company if you want it.",
-      "bullets": [
-        "Two sofas and room to spread out",
-        "All the cables and stands you'll need"
-      ],
+      "bullets": ["Two sofas and room to spread out", "All the cables and stands you'll need"],
       "image": "../../assets/oddstudio/studio-room-sofa.jpg"
     }
   ],

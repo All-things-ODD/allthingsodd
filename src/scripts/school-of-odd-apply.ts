@@ -133,7 +133,8 @@ function setAt(obj: any, path: string, value: unknown): void {
 }
 
 const pad = (n: number): string => String(n).padStart(2, '0');
-const clock = (seconds: number): string => `${Math.floor(seconds / 60)}:${pad(Math.floor(seconds % 60))}`;
+const clock = (seconds: number): string =>
+  `${Math.floor(seconds / 60)}:${pad(Math.floor(seconds % 60))}`;
 const todayIso = (): string => {
   const d = new Date();
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -1380,9 +1381,13 @@ function boot(root: HTMLElement, copy: Copy): void {
       return;
     }
     view.replaceChildren(
-      h('p', 'soa-missing-title', errors.length === 1 && reviewCopy.missingTitleOne
+      h(
+        'p',
+        'soa-missing-title',
+        errors.length === 1 && reviewCopy.missingTitleOne
           ? reviewCopy.missingTitleOne
-          : fill(reviewCopy.missingTitle ?? '', { n: errors.length })),
+          : fill(reviewCopy.missingTitle ?? '', { n: errors.length }),
+      ),
       missingList(errors),
     );
     view.hidden = false;
@@ -2038,9 +2043,13 @@ function boot(root: HTMLElement, copy: Copy): void {
   const recCopy: Loose = copy.recorder ?? {};
   // Safari records mp4, Chrome and Firefox webm: the first one the browser offers.
   const recMime = (): string =>
-    ['video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find(
-      (t) => MediaRecorder.isTypeSupported(t),
-    ) ?? '';
+    [
+      'video/mp4;codecs=avc1,mp4a',
+      'video/mp4',
+      'video/webm;codecs=vp9,opus',
+      'video/webm;codecs=vp8,opus',
+      'video/webm',
+    ].find((t) => MediaRecorder.isTypeSupported(t)) ?? '';
   const hasBothVideos = (): boolean => REC_SLOTS.every((n) => state.videos?.[n]);
 
   interface Rec {
@@ -2054,7 +2063,8 @@ function boot(root: HTMLElement, copy: Copy): void {
   };
 
   function makeRec(box: HTMLElement, slot: string): Rec {
-    const q = <T extends HTMLElement = HTMLElement>(sel: string): T | null => box.querySelector<T>(sel);
+    const q = <T extends HTMLElement = HTMLElement>(sel: string): T | null =>
+      box.querySelector<T>(sel);
     const stage = q('[data-soa-rec-stage]');
     const view = q<HTMLVideoElement>('[data-soa-rec-view]');
     const count = q('[data-soa-rec-count]');
@@ -2112,7 +2122,8 @@ function boot(root: HTMLElement, copy: Copy): void {
       if (v) {
         show('again', 'remove');
         say('saved', { taken: clock(v.seconds) });
-        if (!v.seconds && status) status.textContent = String(recCopy.saved ?? '').replace(' ({taken})', '');
+        if (!v.seconds && status)
+          status.textContent = String(recCopy.saved ?? '').replace(' ({taken})', '');
       } else {
         show('on');
         say('');
@@ -2251,7 +2262,8 @@ function boot(root: HTMLElement, copy: Copy): void {
         };
         xhr.upload.onprogress = (e) => {
           moving();
-          if (e.lengthComputable) say('uploading', { percent: Math.round((e.loaded / e.total) * 100) });
+          if (e.lengthComputable)
+            say('uploading', { percent: Math.round((e.loaded / e.total) * 100) });
         };
         xhr.onload = () => end(xhr.status);
         xhr.onerror = xhr.ontimeout = xhr.onabort = () => end(0);
@@ -2299,7 +2311,12 @@ function boot(root: HTMLElement, copy: Copy): void {
       try {
         const server = state.server;
         const r = server
-          ? await call('DELETE', `/drafts/${server.id}/video/${slot}`, undefined, bearer(server.token))
+          ? await call(
+              'DELETE',
+              `/drafts/${server.id}/video/${slot}`,
+              undefined,
+              bearer(server.token),
+            )
           : { status: 204 };
         if (r.status !== 204 && r.status !== 404) {
           say('failed');
@@ -2331,7 +2348,8 @@ function boot(root: HTMLElement, copy: Copy): void {
     return self;
   }
 
-  const canRecord = typeof MediaRecorder !== 'undefined' && Boolean(navigator.mediaDevices?.getUserMedia);
+  const canRecord =
+    typeof MediaRecorder !== 'undefined' && Boolean(navigator.mediaDevices?.getUserMedia);
   if (canRecord) {
     for (const box of $$('[data-soa-recorder]')) {
       box.hidden = false;
