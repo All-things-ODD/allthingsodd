@@ -489,12 +489,16 @@ for (const route of ['/oddfest', '/oddference']) {
     test.skip(!shown, 'no film moves in this engine, so there is nothing to pause');
 
     for (const part of [0.1, 0.25, 0.4, 0.5, 0.6, 0.75, 0.9]) {
+      // At once: the page scrolls smoothly by its stylesheet, and a slow
+      // engine was still on its way there when the place was noted below.
       await page.evaluate(
         (k) =>
-          window.scrollTo(
-            0,
-            Math.round(document.querySelector<HTMLElement>('[data-roll-over]')!.offsetHeight * k),
-          ),
+          window.scrollTo({
+            top: Math.round(
+              document.querySelector<HTMLElement>('[data-roll-over]')!.offsetHeight * k,
+            ),
+            behavior: 'instant',
+          }),
         part,
       );
       await page.waitForTimeout(400);
