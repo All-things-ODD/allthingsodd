@@ -696,8 +696,13 @@ else if (stage) {
         waited += Math.min(100, wait);
         slow = wait > 600 ? slow + 1 : 0;
         if (slow === 2 || judged === 40 || (judged > 2 && now - since > 2500)) {
-          behind = slow === 2 || waited / judged > (judged < 10 ? 90 : 42);
-          pace.keeps = proven = !behind;
+          const mean = waited / judged;
+          behind = slow === 2 || mean > (judged < 10 ? 90 : 42);
+          // Before giving the picture up, or when frames are only a little
+          // late: the same picture with fewer pixels, a step at a time
+          // (2026-12-24, --tune-stage-lighter).
+          if ((behind || mean > 24) && slow < 2 && gl.lighter()) behind = false;
+          else pace.keeps = proven = !behind;
           judged = waited = since = 0;
         }
         // Fifteen that each came with the screen's next frame are proof enough

@@ -12,6 +12,10 @@
  */
 
 import { TOUCH } from './screen';
+import { num } from './tuning';
+
+const PIXELS = num('--tune-stage-pixels', 2.1) * 1e6; // the canvas never has more than this many (millions)
+const LIGHTER = num('--tune-stage-lighter', 0.8); // each step down in sharpness when frames come late; 1: never
 import { MARK_PATH as MARK, MARK_W, MARK_H } from './stage-mark';
 
 /** Empty border round the mark in the distance field, in mark heights. */
@@ -345,6 +349,7 @@ export function createStageGL(canvas: HTMLCanvasElement) {
     if (s.mix > 0) bind(slot + 1, `${name}1`, s.to, s.toZoom);
   };
 
+  let steps = 0;
   let W = canvas.clientWidth;
   let H = canvas.clientHeight;
   new ResizeObserver(() => {
@@ -370,10 +375,23 @@ export function createStageGL(canvas: HTMLCanvasElement) {
       upload(p);
       return true;
     },
+    /** One step coarser, for a machine that does not keep up. False when there is none left. */
+    lighter() {
+      if (LIGHTER >= 1 || steps >= 3) return false;
+      steps++;
+      return true;
+    },
     draw(f: Frame) {
-      const dpr = Math.min(devicePixelRatio || 1, 1.5);
-      const w = Math.round((W || canvas.clientWidth) * dpr);
-      const h = Math.round((H || canvas.clientHeight) * dpr);
+      const cw = W || canvas.clientWidth;
+      const ch = H || canvas.clientHeight;
+      // Never more pixels than the pictures have to give (the films are 1280
+      // wide): a sharp screen gets a smaller canvas, stretched. And coarser
+      // by a step each time the machine has fallen behind.
+      const dpr =
+        Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(PIXELS / Math.max(1, cw * ch))) *
+        LIGHTER ** steps;
+      const w = Math.round(cw * dpr);
+      const h = Math.round(ch * dpr);
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;

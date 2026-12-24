@@ -48,6 +48,10 @@
   --tune-trailer-first: 8500ms;
   --tune-trailer-each: 6500ms;
   --tune-trailer-still: 6500ms;
+  /* The stage's canvas: never more pixels than this many millions, and each
+     step down in sharpness when frames come late (1: never steps down). */
+  --tune-stage-pixels: 2.1;
+  --tune-stage-lighter: 0.8;
   /* The wheel: one push is one scene. A push while a scene is arriving is
      dropped (queue 0) or kept for when it has landed (1). */
   --tune-wheel-queue: 0;
