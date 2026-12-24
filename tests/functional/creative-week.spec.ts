@@ -207,18 +207,31 @@ test('no timed popup opens it, and the newsletter popup stays away while it is o
   await expect(page.locator(DIALOG)).toHaveAttribute('data-suppress-newsletter-popup', '');
 });
 
+// A place past the hero with no ask of its own on screen. It was the
+// "how it works" layer until concept/scroll-home rebuilt the page; it is the
+// first of the statements that follow the hero. The hero holds for two screens
+// before it and the bar stays hidden for those (global.css), so the statement
+// goes to the very top of the screen, where the hero has gone, and the first
+// test also asks whether the bar can be seen.
+const betweenAsks = (page: Page) =>
+  page
+    .locator('.roll-statement[data-roll="lit"]')
+    .first()
+    .evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY));
+
 test('the sticky bar shows only while no other way in is on screen', async ({ page }) => {
   await load(page);
   const sticky = page.locator('#cw-sticky');
   await expect(sticky).not.toHaveClass(/is-shown/);
   // Past the hero, between asks.
-  await page.locator('.oddf-layer').scrollIntoViewIfNeeded();
+  await betweenAsks(page);
   await expect(sticky).toHaveClass(/is-shown/);
+  await expect(sticky).toBeVisible();
   // How to join has its own button.
   await page.locator(`#join ${ASK}`).scrollIntoViewIfNeeded();
   await expect(sticky).not.toHaveClass(/is-shown/);
   // Back between asks, then the bar opens the dialog.
-  await page.locator('.oddf-layer').scrollIntoViewIfNeeded();
+  await betweenAsks(page);
   await expect(sticky).toHaveClass(/is-shown/);
   await page.click('.cw-sticky-cta');
   await expect(page.locator(DIALOG)).toBeVisible();
@@ -227,7 +240,9 @@ test('the sticky bar shows only while no other way in is on screen', async ({ pa
 
 test('the sticky bar stays down while the cookie banner is up', async ({ page }) => {
   await load(page, { keepConsentBanner: true });
-  await page.locator('.oddf-layer').scrollIntoViewIfNeeded();
+  await betweenAsks(page);
+  // The page is where the bar would show: nothing else keeps it down.
+  await expect(page.locator('body')).toHaveClass(/past-film/);
   await expect(page.locator('#cw-sticky')).not.toHaveClass(/is-shown/);
 });
 

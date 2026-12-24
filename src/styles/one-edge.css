@@ -265,8 +265,11 @@ html.roll-js body.film-top .af-still {
 }
 
 /* ---- the full stop hops (full-stop.ts) */
+/* It stays inline and is moved by its offset, not by a transform. As an
+   inline-block it stood apart from its word in the accessibility tree, and
+   every headline was read out as "…in mind ." (2026-12-24). */
 .full-stop {
-  display: inline-block;
+  position: relative;
 }
 @media (prefers-reduced-motion: no-preference) {
   .is-read .full-stop,
@@ -275,23 +278,23 @@ html.roll-js body.film-top .af-still {
   }
   @keyframes full-stop {
     0% {
-      translate: 0 0;
+      top: 0;
       animation-timing-function: cubic-bezier(0.1, 0.6, 0.4, 1);
     }
     32% {
-      translate: 0 -0.62em;
+      top: -0.62em;
       animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4);
     }
     60% {
-      translate: 0 0;
+      top: 0;
       animation-timing-function: cubic-bezier(0.1, 0.6, 0.4, 1);
     }
     78% {
-      translate: 0 -0.14em;
+      top: -0.14em;
       animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4);
     }
     100% {
-      translate: 0 0;
+      top: 0;
     }
   }
 }

@@ -75,13 +75,24 @@
     }
     location.reload();
   };
+  // Only when the file is really gone. A browser that is leaving the page
+  // for another cancels what was still loading and reports that as an error
+  // as well (Firefox), and a reload then takes the visitor's own way from
+  // them: a link pressed while the page was still arriving led back to the
+  // same page (2026-12-24). Asked again, a cancelled file fails again and a
+  // missing one answers 404.
   add.call(
     window,
     'error',
     function (e) {
       var s = e.target;
       if (s && s.tagName === 'SCRIPT' && s.src && s.src.indexOf(location.origin + '/') === 0)
-        again();
+        fetch(s.src, { method: 'HEAD', cache: 'no-store' }).then(
+          function (r) {
+            if (r.status === 404) again();
+          },
+          function () {},
+        );
     },
     true,
   );
