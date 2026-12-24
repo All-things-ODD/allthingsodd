@@ -62,6 +62,7 @@ const LABELS: Record<string, string> = {
   'leave-least-touch': 'Page opens no sooner, phone',
   'leave-over': 'Longest wait for the fades',
   arrive: 'Words come in',
+  'page-glow': 'The hero’s picture left on as light under a page',
   'mark-travel': 'The mark’s way to its corner on a page',
   'mark-from': 'How many times its size the mark sets off at',
   'arrive-wait': 'Wait before the words',

@@ -86,6 +86,8 @@
 
   /* ---- Arriving on a page */
   /* The words come in on the page, after the name has risen to its place. */
+  /* How much of the hero's picture stays on as light under a page (0: none). */
+  --tune-page-glow: 0.32;
   /* The mark's way from the picture to its corner on a page opened from a
      scene: how long it takes and how many times its size it sets off at. */
   --tune-mark-travel: 1100ms;
