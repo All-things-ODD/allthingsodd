@@ -76,11 +76,19 @@ const POLICY = {
 // textures through blob: URLs it makes itself. Those pages get a policy line of
 // their own, because the site-wide line has no room for them, and they load
 // nothing from the shop's or the Instagram wall's origins.
-const SCHOOL = { 'script-src': ["'wasm-unsafe-eval'"], 'connect-src': ['blob:'] };
+// The application form plays back a video answer the applicant has just
+// recorded (2026-12-23): a blob: URL in a <video>, so media-src names it.
+const SCHOOL = {
+  'script-src': ["'wasm-unsafe-eval'"],
+  'connect-src': ['blob:'],
+  'media-src': ["'self'", 'blob:'],
+};
 const NOT_ON_SCHOOL = /stripe\.com|link\.com|behold\.so/;
 
 function policyLine(scriptHashes, extra = {}, drop = /^$/) {
-  const policy = Object.entries(POLICY)
+  const all = { ...POLICY };
+  for (const name of Object.keys(extra)) all[name] ??= [];
+  const policy = Object.entries(all)
     .map(([name, values]) =>
       [
         name,
@@ -153,6 +161,13 @@ export function headersFile(scriptHashes, videos = []) {
     '/school-of-odd/*',
     '  ! Content-Security-Policy',
     policyLine(scriptHashes, SCHOOL, NOT_ON_SCHOOL),
+    '',
+    // The application form records a video answer in the page, so this one
+    // address may ask for the camera and microphone. Everywhere else they
+    // stay switched off.
+    '/school-of-odd/apply/*',
+    '  ! Permissions-Policy',
+    '  Permissions-Policy: camera=(self), microphone=(self), geolocation=(), browsing-topics=()',
     '',
     // Content-hashed file names: safe to cache for a year.
     '/_astro/*',
