@@ -251,7 +251,7 @@ jobs:
           done
           echo "Preview server did not come up in time" >&2
           exit 1
-      - run: node scripts/perf-budget.mjs --slack 1.5
+      - run: node scripts/perf-budget.mjs
 
   # Pull-request preview (2026-09-23). Publishes the PR's build to ONE fixed
   # preview host so a person can click through a change before it is merged.
