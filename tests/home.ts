@@ -54,13 +54,12 @@ export const OLD_HOME =
   'concept/scroll-home: this section of the old homepage is on no page while the homepage is the stage';
 
 /**
- * Opens the menu and waits until its windows stand in their places. They take
- * most of a second to get there, and a press on the way goes to the window
- * whose place it is pressed in, not to the one passing (worlds.ts); a test
- * that presses a moving window's name would be testing that by accident.
+ * Waits until the open menu's windows stand in their places. They take most
+ * of a second to get there, and a press on the way goes to the window whose
+ * place it is pressed in, not to the one passing (worlds.ts); a test that
+ * presses a moving window's name would be testing that by accident.
  */
-export async function openMenu(page: Page) {
-  await page.locator('#menuToggle').click();
+export async function menuSettled(page: Page) {
   const overlay = page.locator('#menuOverlay');
   await expect(overlay).toHaveClass(/is-set/);
   await expect
@@ -76,6 +75,12 @@ export async function openMenu(page: Page) {
       }),
     )
     .toBe(true);
+}
+
+/** Opens the menu and waits until its windows stand in their places. */
+export async function openMenu(page: Page) {
+  await page.locator('#menuToggle').click();
+  await menuSettled(page);
 }
 
 /**

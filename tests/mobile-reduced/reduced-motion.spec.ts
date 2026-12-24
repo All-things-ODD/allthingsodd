@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { OLD_HOME } from '../home';
 import { ROUTES, invisibleContent, suppressInterruptions } from '../mobile/helpers';
 
 /*
@@ -57,7 +58,9 @@ test.describe('reduced motion', () => {
     });
   }
 
-  for (const route of ['/', '/oddfest', '/oddference']) {
+  // concept/scroll-home: the homepage is the stage, with no [data-video-stage]
+  // of its own; its film has the test after these.
+  for (const route of ['/oddfest', '/oddference']) {
     test(`${route} — video never autoplays, poster is the rendering`, async ({ page }) => {
       await page.goto(route);
       await page.waitForLoadState('load');
@@ -92,7 +95,36 @@ test.describe('reduced motion', () => {
     });
   }
 
+  test('/ — the stage asks for no film, and its still is the rendering', async ({ page }) => {
+    const films: string[] = [];
+    page.on('request', (r) => {
+      if (/\.(mp4|webm)(\?|$)/.test(r.url())) films.push(r.url());
+    });
+    await page.goto('/');
+    await page.waitForLoadState('load');
+    await page.waitForTimeout(3500);
+
+    expect(films, 'no film should be requested under reduced motion').toEqual([]);
+    const stage = await page.evaluate(() => {
+      const films = [...document.querySelectorAll<HTMLVideoElement>('.stage video.stage-video')];
+      const still = document.querySelector<HTMLImageElement>('.stage img.stage-poster');
+      return {
+        films: films.length,
+        moving: films.filter((v) => !v.paused || v.classList.contains('is-playing')).length,
+        stillThere:
+          !!still &&
+          still.complete &&
+          still.naturalWidth > 0 &&
+          parseFloat(getComputedStyle(still).opacity) > 0.5,
+      };
+    });
+    expect(stage.films, 'the stage should have films to hold back').toBeGreaterThan(0);
+    expect(stage.moving, 'no film may play or show').toBe(0);
+    expect(stage.stillThere, 'the first still must be the visible layer').toBe(true);
+  });
+
   test('the hero mosaic does not animate or swap', async ({ page }) => {
+    test.fixme(true, OLD_HOME);
     await page.goto('/');
     await page.waitForLoadState('load');
     await page.waitForTimeout(1000);

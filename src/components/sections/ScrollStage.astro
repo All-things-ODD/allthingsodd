@@ -272,11 +272,17 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
     letter-spacing: var(--tracking-caps);
     color: var(--color-paper);
     opacity: 0;
+    /* Off, it is not there at all, rather than a line nobody can see. */
+    visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.6s ease;
+    transition:
+      opacity 0.6s ease,
+      visibility 0s linear 0.6s;
   }
   .stage-hint.is-on {
     opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
   }
   :global(html.is-leaving) .stage-hint {
     opacity: 0;

@@ -89,6 +89,13 @@ function places() {
   }
 }
 
+/** How much of the hero's words is there. Too faint to read, they take no press either. */
+function heroWords(v: number) {
+  if (!hold) return;
+  setVar(hold, '--hero', v);
+  hold.classList.toggle('is-under', v < 0.15);
+}
+
 /** From the open hero to the same hero at the top. */
 function wrap() {
   if (!hold) return;
@@ -121,7 +128,7 @@ function close(y: number, vh: number) {
     return false;
   }
   hold.style.clipPath = t >= 1 ? '' : markClip(innerWidth, holdH, t);
-  setVar(hold, '--hero', clamp((t - 0.72) * 5));
+  heroWords(clamp((t - 0.72) * 5));
   sayName([hold], () => t > 0.72);
   setVar(hold, '--dim', 0);
   return true;
@@ -189,7 +196,7 @@ function frame() {
   if (!close(y, vh) && hold && over) {
     const top = over.top - y;
     // The hero's words are gone before the statement reaches them.
-    setVar(hold, '--hero', clamp((top / vh - 0.55) / 0.4));
+    heroWords(clamp((top / vh - 0.55) / 0.4));
     setVar(hold, '--dim', clamp((1 - top / vh) * 1.1) * 0.58);
   }
   for (const b of pinned) {
@@ -320,9 +327,11 @@ if (hold || lit.length || pinned.length || steps.length || stacks.length) {
   }).observe(document.body);
   addEventListener('load', () => (start(), request()));
   reduced.addEventListener('change', start);
-  // Tabbing back into the hero brings the hero back.
-  hold?.addEventListener('focusin', () => {
+  // Tabbing back into the hero brings the hero back. Not its pause button,
+  // which is there through the hold: pressing it must not move the page.
+  hold?.addEventListener('focusin', (e) => {
     if (hold.classList.contains('is-closing')) return;
+    if ((e.target as Element).closest('[data-video-toggle]')) return;
     if (!reduced.matches && over && over.top - scrollY < screenH() * 0.55)
       scrollTo({ top: 0, behavior: 'instant' });
   });

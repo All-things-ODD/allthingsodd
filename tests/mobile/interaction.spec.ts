@@ -3,6 +3,15 @@
 // and wrote real page views into the live GA4 property on every run, on both
 // mobile projects. See tests/base.ts.
 import { test, expect } from '../base';
+import {
+  PLAIN_PAGE,
+  SCENES,
+  menuOutside,
+  menuSettled,
+  openHome,
+  pastTheHero,
+  worldName,
+} from '../home';
 import { suppressInterruptions } from './helpers';
 
 /*
@@ -10,6 +19,10 @@ import { suppressInterruptions } from './helpers';
   viewport with motion enabled. The existing functional suite covers these on
   desktop engines at desktop widths; none of it runs where the mobile menu is
   the only navigation and a finger is the only pointer.
+
+  concept/scroll-home: the homepage opens under its hero and is a stage of
+  scenes after it. The menu is tested from both: over the hero, where a first
+  visit starts, and on the stage.
 */
 
 test.describe('mobile navigation', () => {
@@ -33,11 +46,15 @@ test.describe('mobile navigation', () => {
     await expect(page.locator('body')).toHaveClass(/menu-open/);
 
     // Every link is reachable without the overlay itself scrolling — the
-    // whole menu is meant to fit one screen at phone heights.
-    const overflow = await overlay.evaluate((el) => el.scrollHeight - el.clientHeight);
-    expect(overflow, 'mobile menu should fit the viewport without scrolling').toBeLessThanOrEqual(
-      2,
-    );
+    // whole menu is meant to fit one screen at phone heights. Its windows are
+    // laid over each other and slid into place, so the overlay's own
+    // scrollHeight says nothing: what counts is where each thing that can be
+    // pressed stands once they have landed.
+    await menuSettled(page);
+    expect(
+      await menuOutside(page),
+      'everything in the mobile menu should stand inside the screen',
+    ).toEqual([]);
 
     await page.locator('#menuClose').tap();
     await expect(overlay).not.toHaveClass(/is-open/);
@@ -55,11 +72,11 @@ test.describe('mobile navigation', () => {
 
   test('tapping a menu link navigates and closes the menu', async ({ page }) => {
     await page.locator('#menuToggle').tap();
-    // The nav's own hrefs carry a trailing slash (2026-09-21) so Surge's
-    // redirect can never eat a query string off one. Matched with ^= rather
-    // than pinning either form: this test is about the tap navigating, not
-    // about how the href is spelled.
-    await page.locator('#menuOverlay .menu-links a[href^="/oddfest"]').first().tap();
+    await menuSettled(page);
+    // Its name, which is what a finger goes for: each world's link is a whole
+    // screen laid under the next one's, so the middle of its box is another
+    // world's (see worldName).
+    await worldName(page, '/oddfest/').tap();
     // Trailing-slash-tolerant: whether a host serves /oddfest or /oddfest/ is
     // the server's choice (astro preview omits it, a plain static server
     // 301s to it), and this test is about the tap navigating — not about
@@ -67,6 +84,20 @@ test.describe('mobile navigation', () => {
     await page.waitForURL(/\/oddfest\/?$/);
     await expect(page.locator('#menuOverlay')).not.toHaveClass(/is-open/);
   });
+
+  // 2026-12-23, Aki: a world in the menu opened another world's page. Every
+  // one of them, from the stage and from under the hero.
+  for (const [id, href] of SCENES.filter(([scene]) => scene !== 'odd')) {
+    for (const from of ['the stage', 'under the hero'] as const) {
+      test(`from ${from}, the menu's ${id} leads to its own page`, async ({ page }) => {
+        if (from === 'the stage') await pastTheHero(page);
+        await page.locator('#menuToggle').tap();
+        await menuSettled(page);
+        await worldName(page, href).tap();
+        await page.waitForURL(new RegExp(`${href.replace(/\/$/, '')}/?$`));
+      });
+    }
+  }
 });
 
 test.describe('touch targets and card taps', () => {
@@ -74,18 +105,17 @@ test.describe('touch targets and card taps', () => {
     await suppressInterruptions(page);
   });
 
-  test('a program card navigates on the first tap', async ({ page }) => {
-    // No hover-to-reveal-then-tap-to-follow two-step: one tap must go.
-    await page.goto('/');
-    await page.waitForLoadState('load');
-    const card = page.locator('.four-card').first();
-    await card.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(900);
-    const href = await card.getAttribute('href');
-    // A program card with no href would make the rest of this test
-    // meaningless rather than failing usefully, so assert it first.
-    expect(href, 'program card should be a real link').toBeTruthy();
-    await card.tap();
+  test('a scene opens its page on the first tap', async ({ page }) => {
+    // No hover-to-reveal-then-tap-to-follow two-step: one tap must go. The
+    // homepage's programme cards are its scenes now, each one link.
+    await openHome(page);
+    const link = page.locator('[data-cap]:not([inert]) a[data-stage-link]');
+    await expect(link).toBeVisible();
+    const href = await link.getAttribute('href');
+    // A scene with no href would make the rest of this test meaningless
+    // rather than failing usefully, so assert it first.
+    expect(href, 'a scene should be a real link').toBeTruthy();
+    await link.tap();
     // Same trailing-slash tolerance as the menu-link test above.
     await page.waitForURL(new RegExp(`${href!.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/?$`));
   });
@@ -120,9 +150,10 @@ test.describe('touch targets and card taps', () => {
 
 test.describe('interruptions fit the screen', () => {
   test('newsletter popup fits the viewport and is dismissible', async ({ page }) => {
-    // Not suppressed here — this is the spec that exercises it.
+    // Not suppressed here — this is the spec that exercises it. On a page
+    // where the timer runs: the homepage stage has none (the next test).
     await page.addInitScript(() => localStorage.setItem('odd_analytics_consent_v1', 'denied'));
-    await page.goto('/');
+    await page.goto(PLAIN_PAGE);
     await page.waitForLoadState('load');
     // Its own timer is 15s; open it the same way src/scripts/newsletter-popup.ts
     // does (clear the `hidden` attribute, then add `.is-open`) rather than
@@ -147,9 +178,36 @@ test.describe('interruptions fit the screen', () => {
     expect(box!.y, 'popup starts above the top edge').toBeGreaterThanOrEqual(-1);
   });
 
+  test('asked for from the homepage menu, the popup fits the screen and closes', async ({
+    page,
+  }) => {
+    // The homepage has no footer and no timed popup: its newsletter is the
+    // menu's last row, and opens the same popup.
+    await suppressInterruptions(page);
+    await openHome(page);
+    await page.locator('#menuToggle').tap();
+    await menuSettled(page);
+    await page.locator('#menuOverlay [data-newsletter-open]').tap();
+
+    const popup = page.locator('.nl-popup');
+    await expect(popup).toBeVisible();
+    await expect(page.locator('#menuOverlay')).not.toHaveClass(/is-open/);
+    await page.waitForTimeout(500);
+    const box = await popup.boundingBox();
+    const viewport = page.viewportSize()!;
+    expect(box).not.toBeNull();
+    expect(box!.width, 'popup wider than the screen').toBeLessThanOrEqual(viewport.width);
+    expect(box!.height, 'popup taller than the screen').toBeLessThanOrEqual(viewport.height);
+    expect(box!.x, 'popup starts off the left edge').toBeGreaterThanOrEqual(-1);
+    expect(box!.y, 'popup starts above the top edge').toBeGreaterThanOrEqual(-1);
+
+    await page.locator('#newsletterPopupClose').tap();
+    await expect(popup).toBeHidden();
+  });
+
   test('consent banner does not cover the page indefinitely', async ({ page }) => {
-    await page.goto('/');
-    await page.waitForLoadState('load');
+    // It waits under the homepage's hero and comes once the hero has gone.
+    await openHome(page);
     const banner = page.locator('.consent-banner');
     await expect(banner).toBeVisible();
     const box = await banner.boundingBox();
