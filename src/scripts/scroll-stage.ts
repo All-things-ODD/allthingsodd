@@ -367,8 +367,12 @@ else if (stage) {
   // always lands with the picture whole and the words on it. What a trackpad
   // sends after the push (its momentum) is not a new one; a wheel that keeps
   // turning at the same pace is, once the world has been seen.
+  // Whatever the machine says of its pointer: a finger has its own stage
+  // (above), so a wheel event here is a wheel's or a trackpad's. One that
+  // names no pointer at all (CI's WebKit, 2026-12-24) was left to the
+  // browser's own scrolling, and one push went three scenes.
   const push = wheelPush();
-  if (loop && window.matchMedia('(pointer: fine)').matches)
+  if (loop)
     addEventListener(
       'wheel',
       (e) => {

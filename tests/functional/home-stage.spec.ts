@@ -131,8 +131,10 @@ test('one push of the wheel is one scene', async ({ page }) => {
   await openHome(page);
   await sceneIs(page, SCENES[0][0]);
   await page.mouse.move(400, 300);
-  // A push of a wheel or a trackpad comes as a run of small steps.
-  for (let i = 0; i < 6; i++) await page.mouse.wheel(0, 60);
+  // A push of a wheel or a trackpad comes as a run of small steps, each on
+  // the heels of the last: sent together, and not each one once the page has
+  // drawn the one before, which is seconds apart where drawing is slow.
+  await Promise.all(Array.from({ length: 6 }, () => page.mouse.wheel(0, 60)));
   await sceneIs(page, SCENES[1][0]);
   await expect(page).toHaveURL(new RegExp(`#${SCENES[1][0]}$`));
 });
@@ -182,7 +184,9 @@ for (const [id, href] of WORLDS) {
     await page.goto('/#odd');
     await openMenu(page);
     await worldName(page, href).click();
-    await expect(page).toHaveURL(new RegExp(`${href.replace(/\/$/, '')}/?$`));
+    // The long way round is a way here too (see the scenes' links above).
+    test.setTimeout(60_000);
+    await expect(page).toHaveURL(new RegExp(`${href.replace(/\/$/, '')}/?$`), { timeout: 20_000 });
     // Not every page has the menu (School of ODD carries its own header).
     await expect(page.locator('#menuOverlay.is-open')).toHaveCount(0);
   });
@@ -204,7 +208,8 @@ test('a press while the menu’s windows are coming in goes to the window that w
     return ((at + size / 2) / 100) * innerHeight;
   });
   await page.mouse.click(page.viewportSize()!.width * 0.6, y);
-  await expect(page).toHaveURL(new RegExp(`${target.replace(/\/$/, '')}/?$`));
+  test.setTimeout(60_000);
+  await expect(page).toHaveURL(new RegExp(`${target.replace(/\/$/, '')}/?$`), { timeout: 20_000 });
 });
 
 test('the menu opens over the hero too, and every world is still its own', async ({ page }) => {

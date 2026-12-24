@@ -22,7 +22,10 @@ export function wheelPush() {
     const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1;
     const d = e.deltaY * unit;
     if (!d) return 0;
-    const now = performance.now();
+    // When the step was made, not when it is heard. A page busy drawing hears
+    // a run of steps late and in clumps, and the wait between two clumps read
+    // as the hand being lifted: one push, two scenes.
+    const now = e.timeStamp || performance.now();
     if (now - last > PAUSE || (sum && Math.sign(d) !== Math.sign(sum))) {
       sum = 0;
       done = false;

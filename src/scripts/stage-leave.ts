@@ -90,7 +90,9 @@ const LEAVE_OVER_MS = ms('--tune-leave-over', 500);
  * The clock alone was not enough. On a laptop the fades were seen to start
  * 200 ms after the click, a frame held up by drawing, while the page still
  * opened at 420 ms: in the middle of them, as a step (measured 2026-12-23).
- * Never more than `--tune-leave-over` over, whatever is still fading.
+ * Never more than `--tune-leave-over` over, whatever is still fading, and
+ * by the clock as well as by the frames: a machine that draws none for a
+ * second (CI's WebKit, 2026-12-24) kept the page waiting for one.
  */
 export const whenLeft = (stage: Element, least = LEAVE_MS) =>
   new Promise<void>((done) => {
@@ -109,8 +111,9 @@ export const whenLeft = (stage: Element, least = LEAVE_MS) =>
       if ((now >= least && !fading()) || now >= least + LEAVE_OVER_MS) done();
       else requestAnimationFrame(look);
     };
-    if (least) requestAnimationFrame(look);
-    else done();
+    if (!least) return done();
+    requestAnimationFrame(look);
+    setTimeout(done, least + LEAVE_OVER_MS);
   });
 
 /**
