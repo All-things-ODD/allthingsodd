@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import FilmDialog from './FilmDialog.astro';
+import markSvg from '../../assets/logos/odd-mark.svg';
 
 // One aftermovie, shown big on its own event page (2026-10-05): /oddference
 // after "What was actually on stage.", /oddfest before "Want your event in
@@ -26,14 +27,22 @@ interface Props {
   poster: ImageMetadata;
   /** The full film, a path under public/ (/video/….mp4). */
   film: string;
+  /** The still is seen through the ODD mark (the ODDfest page's one rule, 2026-12-24). */
+  mark?: boolean;
 }
-const { title, label, poster, film } = Astro.props;
+const { title, label, poster, film, mark = false } = Astro.props;
 ---
 
 <section class="aftermovie-feature">
   <div class="wrap flow">
     <div class="section-head"><h2>{title}</h2></div>
-    <a class="af-film reveal" href={film} data-film data-film-title={title}>
+    <a
+      class:list={['af-film reveal', mark && 'af-film--mark']}
+      style={mark ? `--mark: url(${markSvg.src})` : undefined}
+      href={film}
+      data-film
+      data-film-title={title}
+    >
       <span class="af-still">
         <Image
           src={poster}
@@ -106,6 +115,18 @@ const { title, label, poster, film } = Astro.props;
     .af-play {
       margin-top: var(--space-3);
     }
+  }
+  /* Through the mark: the window keeps the mark's own shape, and the button
+     stands under it at every width. */
+  .af-film--mark .af-still {
+    aspect-ratio: 434.41 / 137.89;
+    -webkit-mask: var(--mark) center / contain no-repeat;
+    mask: var(--mark) center / contain no-repeat;
+    background: none;
+  }
+  .af-film--mark .af-play {
+    position: static;
+    margin-top: var(--space-5);
   }
   .af-play svg {
     flex: none;

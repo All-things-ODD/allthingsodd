@@ -18,7 +18,6 @@
 // harmless, not a broken state.
 import SubpageRail from './SubpageRail.astro';
 import SubpageTicker from './SubpageTicker.astro';
-import { getImage } from 'astro:assets';
 
 interface RailItem {
   kind: 'logo' | 'word' | 'meta';
@@ -28,16 +27,8 @@ interface Props {
   slug: 'oddfest' | 'oddference' | 'oddagency' | 'oddspace' | 'oddstudio';
   railLeft: RailItem[];
   railRight: RailItem[];
-  /**
-   * The hero's own picture, kept on as the page's light (2026-12-24, a
-   * proposal): under everything after the hero, very small and stretched, so
-   * it is soft without a blur filter and costs one still layer. The page is
-   * no longer flat Ink under its words; it stays in the film's colours.
-   */
-  glow?: ImageMetadata;
 }
-const { slug, railLeft, railRight, glow } = Astro.props;
-const light = glow && (await getImage({ src: glow, width: 48, format: 'webp', quality: 60 }));
+const { slug, railLeft, railRight } = Astro.props;
 ---
 
 <div class="oddf-frame">
@@ -59,7 +50,6 @@ const light = glow && (await getImage({ src: glow, width: 48, format: 'webp', qu
   }
   <SubpageTicker items={[...railLeft, ...railRight]} slug={slug} />
   <div class="oddf-center">
-    {light && <div class="oddf-glow" style={`--glow: url(${light.src})`} aria-hidden="true" />}
     <slot />
   </div>
   <SubpageRail items={railRight} side="right" slug={slug} />
@@ -82,20 +72,7 @@ const light = glow && (await getImage({ src: glow, width: 48, format: 'webp', qu
      --space-section in total, at every width, with no page overriding it.
      On a phone the identity ticker sits between the hero and this column;
      the gap is measured from the ticker, which is flush under the hero. */
-  .oddf-glow {
-    position: sticky;
-    top: 0;
-    z-index: -1;
-    height: 100lvh;
-    margin-block-end: -100lvh;
-    margin-inline: -1.75rem;
-    background: var(--glow) center / cover no-repeat;
-    opacity: var(--tune-page-glow);
-    pointer-events: none;
-  }
   .oddf-center {
-    position: relative;
-    z-index: 0;
     padding-block-start: calc(var(--space-section) / 2);
     padding-inline: 1.75rem;
   }
@@ -103,9 +80,6 @@ const light = glow && (await getImage({ src: glow, width: 48, format: 'webp', qu
     .oddf-center {
       padding-left: 88px;
       padding-right: 88px;
-    }
-    .oddf-glow {
-      margin-inline: -88px;
     }
     /* Layout renders the footer after <main>, outside this frame, but the
        fixed, opaque rails still paint over its edges at the bottom of the

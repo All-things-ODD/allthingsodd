@@ -32,12 +32,7 @@ if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
   ogImage={page.seo.ogImage}
   stagePage="oddfest"
 >
-  <SubpageFrame
-    slug={page._slug}
-    railLeft={page.railLeft}
-    railRight={page.railRight}
-    glow={page.heroMedia.poster}
-  >
+  <SubpageFrame slug={page._slug} railLeft={page.railLeft} railRight={page.railRight}>
     <FullbleedVideoHero
       slot="hero"
       video={page.heroMedia.video}
@@ -170,7 +165,7 @@ if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
       )
     }
 
-    {page.aftermovie && <AftermovieFeature {...page.aftermovie} />}
+    {page.aftermovie && <AftermovieFeature {...page.aftermovie} mark />}
 
     <section class="oddf-sub oddf-bring">
       <div class="wrap">

@@ -26,8 +26,8 @@
   },
   "whatItIs": {
     "eyebrow": "What ODDfest is",
-    "headline": "One week in Helsinki, made by the people who host it.",
-    "body": "ODDfest is a week of independently made events across Helsinki.\n\nArtists, collectives, venues, organisations and companies each make their own: exhibitions, performances, workshops, dinners, club nights and formats nobody has tried yet."
+    "headline": "One week. The whole city. Your event in it.",
+    "body": "From 19 to 25 April 2027, Helsinki fills with exhibitions, club nights, dinners, workshops and things that don’t have a name yet.\n\nNone of them are ours. Each belongs to the artist, collective, venue or company that made it."
   },
   "lookBack": {
     "label": "Look back at 2026",
@@ -39,43 +39,43 @@
   "ownership": {
     "headline": "How ODDfest works.",
     "host": {
-      "title": "You make the event.",
-      "body": "You shape it and produce it, your own way."
+      "title": "The event is yours.",
+      "body": "Your idea, your production, your call."
     },
     "odd": {
-      "title": "ODD builds the week.",
-      "body": "We put every event into one programme under one name, so people can find them."
+      "title": "We hold the week together.",
+      "body": "Every event goes in one programme under one name, so the people who’d love yours can find it."
     },
     "closing": "",
-    "stepsLabel": "From an idea to the programme"
+    "stepsLabel": "Four steps, none of them hard"
   },
   "howItWorks": [
     {
       "number": "01",
-      "title": "Start with what you do best",
+      "title": "Start with the thing you’d make anyway",
       "body": "An exhibition, a performance, a workshop, a screening, a dinner, an open studio, a club night, a conversation. Or a format nobody has tried yet. If it adds something to Helsinki's creative life, we want to hear about it."
     },
     {
       "number": "02",
-      "title": "Tell us about it",
+      "title": "Tell us, even if it’s half an idea",
       "body": "It doesn’t have to be finished, funded or scheduled. Tell us what you’re making, roughly where and when, how far along it is and what you still need."
     },
     {
       "number": "03",
-      "title": "Build it your way",
-      "body": "You shape and produce your event. Where it helps, we connect you with other hosts, venues, partners or resources. Tell us what would make the biggest difference and we’ll be clear about what we can do."
+      "title": "Make it your way",
+      "body": "You shape and produce your event. Where it helps, we connect you with other hosts, venues, partners or resources. Tell us what would make the biggest difference and we’ll be straight about what we can do."
     },
     {
       "number": "04",
-      "title": "Join the shared week",
+      "title": "Show up in the programme",
       "body": "Your event goes into the ODDfest programme and our communications, so people find it alongside everything else happening that week."
     }
   ],
   "join": {
-    "eyebrow": "How to join",
-    "headline": "Bring something to ODDfest 2027.",
+    "eyebrow": "Your move",
+    "headline": "Got something? Bring it.",
     "body": "ODDfest 2027 runs 19–25 April and we’re collecting event ideas now. Tell us what you want to make happen, where you are with it and what help would actually be useful.",
-    "reassurance": "An idea at the notes-on-your-phone stage is enough. Sending it commits you to nothing, and we'd rather hear it early than after the programme has closed.",
+    "reassurance": "Notes on your phone are enough. Sending an idea commits you to nothing, and early beats late.",
     "cta": {
       "label": "Submit an event idea",
       "href": "/oddfest/#creative-week-form"
@@ -87,15 +87,24 @@
   },
   "programme": [],
   "figures": [
-    { "value": "1,000+", "label": "people at partner events across Helsinki in 2026" },
-    { "value": "150+", "label": "acts at ODDfest 2026" },
-    { "value": "5", "label": "venues" }
+    {
+      "value": "1,000+",
+      "label": "people at partner events across Helsinki in 2026"
+    },
+    {
+      "value": "150+",
+      "label": "acts at ODDfest 2026"
+    },
+    {
+      "value": "5",
+      "label": "venues"
+    }
   ],
   "examplesIntro": {
-    "eyebrow": "Highlights",
-    "headline": "One week. Many hosts.",
+    "eyebrow": "Last time",
+    "headline": "Eight events that had nothing in common.",
     "body": "In 2026, the citywide programme was still called Creative Week. It brought more than 1,000 people to partner events across Helsinki, while ODDfest brought more than 150 acts to five venues. A few highlights from both, each built by a different host or collaboration.",
-    "closing": "They don’t look alike, and they’re not supposed to. For one week, they’re just easier to find."
+    "closing": "They don’t look alike. That’s the point. For one week they’re just easier to find."
   },
   "examples": [
     {
@@ -172,8 +181,8 @@
     }
   ],
   "programmeHighlights": {
-    "eyebrow": "On the programme",
-    "headline": "Some of the people and organisations behind ODDfest.",
+    "eyebrow": "Who’s been here",
+    "headline": "Some of the people who made it.",
     "body": "ODDfest 2025 and 2026 were made with artists, speakers, collectives and organisations like these.",
     "groups": [
       {
@@ -203,17 +212,17 @@
     ]
   },
   "aftermovie": {
-    "title": "Watch the ODDfest 2026 aftermovie",
+    "title": "See what 2026 looked like",
     "label": "Play the aftermovie, 1:31",
     "poster": "../../assets/video/oddfest-2026-aftermovie-poster.jpg",
     "film": "/video/oddfest-2026-aftermovie.mp4"
   },
   "hostCta": {
     "eyebrow": "ODDfest 2027",
-    "headline": "Want your event in ODDfest 2027?",
+    "headline": "Still here? Then you probably have an idea.",
     "body": "An exhibition, a club night, a talk, a dinner, an open studio. Or a format nobody has tried yet. We’re collecting ideas for 2027 now, and yours doesn’t need to be finished.",
     "cta": {
-      "label": "Submit your event",
+      "label": "Submit an event idea",
       "href": "/oddfest/#creative-week-form"
     }
   },
@@ -291,7 +300,7 @@
   ],
   "partnerCta": {
     "eyebrow": "For partners",
-    "title": "Partner with ODDfest",
+    "title": "Back the week",
     "body": "A week made by hundreds of people needs partners behind it. Support the week, or make something of your own in it. Tell us what you have in mind and we’ll work out whether there’s a fit.",
     "linkLabel": "Talk to us about partnering →",
     "href": "/work-with-odd/?interest=strategic_partnership#enquiry-form"

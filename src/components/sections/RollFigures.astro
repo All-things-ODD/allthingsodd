@@ -1,9 +1,7 @@
 ---
 /*
   RollFigures — what something came to, said in figures as big as a headline
-  (concept/scroll-home, 2026-12-24, a proposal: show, do not explain). Each
-  figure counts up once as it comes on screen (roll-figures.ts); without JS or
-  with Reduce Motion it simply stands there.
+  (concept/scroll-home, 2026-12-24: show, do not explain). They stand still.
 */
 interface Props {
   items: { value: string; label: string }[];
@@ -17,16 +15,12 @@ const { items } = Astro.props;
       items.map((f) => (
         <div class="roll-figure reveal">
           <dt>{f.label}</dt>
-          <dd data-figure>{f.value}</dd>
+          <dd>{f.value}</dd>
         </div>
       ))
     }
   </dl>
 </section>
-
-<script>
-  import '../../scripts/roll-figures';
-</script>
 
 <style>
   .roll-figures {
