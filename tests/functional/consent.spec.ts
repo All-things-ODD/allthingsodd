@@ -141,6 +141,32 @@ test('a newsletter signup cannot rewrite the session traffic source', async ({ p
   expect(params[0]).toHaveProperty('signup_source', 'footer_newsletter');
 });
 
+test('a staff browser marks its own visits as internal, and can stop', async ({ page }) => {
+  const config = () =>
+    page.evaluate(() => {
+      const entry = (window.dataLayer ?? []).find(
+        (e) => String((e as IArguments)[0] ?? '') === 'config',
+      );
+      return { ...((entry as IArguments | undefined)?.[2] as object) } as Record<string, unknown>;
+    });
+
+  // An ordinary visitor carries no mark at all.
+  await page.goto('/');
+  await page.locator('#consentAccept').click();
+  await expect.poll(() => page.evaluate(() => typeof window.gtag)).toBe('function');
+  expect(await config()).not.toHaveProperty('traffic_type');
+
+  // Once switched on it holds on later pages without the parameter.
+  await page.goto('/?odd-internal=1');
+  await page.goto('/about/');
+  await expect.poll(() => page.evaluate(() => typeof window.gtag)).toBe('function');
+  expect(await config()).toHaveProperty('traffic_type', 'internal');
+
+  await page.goto('/?odd-internal=0');
+  await expect.poll(() => page.evaluate(() => typeof window.gtag)).toBe('function');
+  expect(await config()).not.toHaveProperty('traffic_type');
+});
+
 /** The params of every queued gtag('event', name, …) call. */
 function eventsNamed(page: Page, name: string) {
   return page.evaluate(

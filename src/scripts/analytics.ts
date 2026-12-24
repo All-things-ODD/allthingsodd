@@ -22,6 +22,26 @@ declare global {
 
 let loaded = false;
 
+// Staff switch (2026-12-24). GA4's "Internal Traffic" data filter drops every
+// event whose traffic_type is "internal". The property's own rules mark it by
+// IP address, which stops matching the day a home router or a phone gets a
+// new one. So the browser can mark itself instead: open any page once with
+// ?odd-internal=1 and this browser stays internal on every network, until
+// ?odd-internal=0. It is a preference the person sets on purpose, holds no
+// identifier and is read only after consent, when gtag is configured.
+const INTERNAL_KEY = 'odd-internal';
+
+function isInternal(): boolean {
+  try {
+    const asked = new URLSearchParams(window.location.search).get(INTERNAL_KEY);
+    if (asked === '1') window.localStorage.setItem(INTERNAL_KEY, '1');
+    if (asked === '0') window.localStorage.removeItem(INTERNAL_KEY);
+    return window.localStorage.getItem(INTERNAL_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 // Query parameters that must never reach Google.
 //
 // GA4's automatic page_view sends the full URL as `page_location`, query
@@ -94,8 +114,13 @@ function loadGtag(): void {
   // page_referrer is omitted entirely when there is none — an empty string
   // is not the same thing as "arrived directly" to GA4.
   const referrer = withoutSecrets(document.referrer);
+  const internal = isInternal();
+  // `set` as well as `config`: every later event has to carry it, not only
+  // the page view.
+  if (internal) window.gtag('set', { traffic_type: 'internal' });
   window.gtag('config', GA_MEASUREMENT_ID, {
     anonymize_ip: true,
+    ...(internal ? { traffic_type: 'internal' } : {}),
     page_location: withoutSecrets(window.location.href),
     ...(referrer ? { page_referrer: referrer } : {}),
   });
