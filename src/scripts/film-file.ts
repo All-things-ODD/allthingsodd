@@ -8,6 +8,20 @@ export const filmFile = (url: string) =>
   HEVC && /-2026-mobile\.mp4$/.test(url) ? url.replace(/\.mp4$/, '-hevc.mp4') : url;
 
 /**
+ * WebKit's Linux port (GNOME Web, and the WebKit that CI tests in) holds the
+ * whole page still for some fifteen seconds when a film is sought before it
+ * has started. Measured on the homepage (CI, 2026-12-24): no frame and no
+ * timer from the first second to the fifteenth, with the stage on WebGL and
+ * on the page's own layers alike, and none of it without the films. Films
+ * that are not sought as they load play there as they should (the pages'
+ * own, the phone's upright cuts). So there a film with a place to start from
+ * is not opened, and its scene stands on its photograph. Every WebKit names
+ * Apple as its vendor; only this one runs on Linux.
+ */
+const STANDS_ON_SEEK =
+  navigator.vendor.startsWith('Apple') && navigator.platform.startsWith('Linux');
+
+/**
  * Opens a scene's film. A wide film starts at `from` seconds and comes back
  * there when it has run out: a film's own opening is made for the film
  * (ODDfest's is eleven dark seconds before the first face), and a scene has a
@@ -16,6 +30,7 @@ export const filmFile = (url: string) =>
  */
 export function openFilm(v: HTMLVideoElement, url: string, wide?: string, from?: string | number) {
   const at = url === wide ? Number(from) || 0 : 0;
+  if (at && STANDS_ON_SEEK) return;
   v.src = filmFile(url) + (at ? `#t=${at}` : '');
   if (!at) return;
   let last = 0;
@@ -26,8 +41,12 @@ export function openFilm(v: HTMLVideoElement, url: string, wide?: string, from?:
   });
 }
 
-/** Where the film this screen would play starts from (see openFilm). */
+/**
+ * Where the film this screen would play starts from (see openFilm). The page
+ * that is told a place seeks its own film there as it loads, so where that
+ * holds the page still it is told none.
+ */
 export const filmStart = (v: HTMLVideoElement) =>
-  window.matchMedia('(max-aspect-ratio: 4/5)').matches && v.dataset.srcMobile
+  STANDS_ON_SEEK || (window.matchMedia('(max-aspect-ratio: 4/5)').matches && v.dataset.srcMobile)
     ? 0
     : Number(v.dataset.from) || 0;

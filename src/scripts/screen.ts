@@ -57,7 +57,12 @@ export function hardwareGL() {
       let by = String(gl.getParameter(gl.RENDERER));
       const names = /^webkit webgl$/i.test(by) && gl.getExtension('WEBGL_debug_renderer_info');
       if (names) by = String(gl.getParameter(names.UNMASKED_RENDERER_WEBGL));
-      hardware = !/llvmpipe|softpipe|swiftshader|swrast|software/i.test(by);
+      hardware =
+        !/llvmpipe|softpipe|swiftshader|swrast|software/i.test(by) &&
+        // WebKit names Apple's hardware on every machine. On Linux that is
+        // not what draws, and what does is not told: on CI it drew one frame
+        // a second (2026-12-24).
+        !(/apple/i.test(by) && navigator.platform.startsWith('Linux'));
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     }
   } catch {

@@ -27,9 +27,13 @@ import { pastTheHero } from '../home';
   fifteenth, and none of that time was in a frame callback or a drawing call.
   The page itself stands still, in something the browser does. So the line
   now also says what the page did just before and just after (every call to
-  a film and every event from one, and any callback that took long), and
-  WebKit runs it twice more, once with the stage drawn by the page's own
-  layers and once without the films, to see which of the two it takes.
+  a film and every event from one, and any callback that took long).
+
+  The third, with WebKit also read on the page's own layers and without the
+  films: it stands as long without WebGL, and not at all without the films.
+  Each time the stand began as a film had loaded enough to be sought to the
+  place it starts from, and ended with that seek. That is WebKit's Linux
+  port and its films (film-file.ts), not something a Mac or an iPhone does.
 */
 type Call = { ms: number; worst: number; n: number };
 declare global {
@@ -275,24 +279,23 @@ const report = () => {
     films: [...document.querySelectorAll('video')]
       .map((v) => `${v.readyState}${v.paused ? 'p' : ''}@${v.currentTime.toFixed(1)}`)
       .join(' '),
-    platform: navigator.platform,
+    platform: `${navigator.platform}, ${navigator.vendor}`,
     told: told.join('; '),
   };
 };
 
-type How = { intercepted?: boolean; asked?: boolean; url?: string; films?: boolean };
+type How = { intercepted?: boolean; asked?: boolean };
 
 /** Opens the homepage, lets the hero come together, sends it on and reads what was measured. */
 async function timing(page: Page, context: BrowserContext, how: How) {
   if (how.intercepted)
     await page.route(/googletagmanager\.com|google-analytics\.com/, (route) => route.abort());
-  if (how.films === false) await page.route(/\.(mp4|webm)(\?|$)/, (route) => route.abort());
   await context.addInitScript((answered) => {
     localStorage.setItem('oddNewsletterPopupSeen', '1');
     if (answered) localStorage.setItem('odd_analytics_consent_v1', 'denied');
   }, !how.asked);
   await page.addInitScript(measure);
-  await page.goto(how.url ?? '/');
+  await page.goto('/');
   await expect(page.locator('html'))
     .toHaveClass(/cover-seen/, { timeout: 25_000 })
     .catch(() => {});
@@ -321,22 +324,3 @@ for (const intercepted of [false, true])
       expect(left, JSON.stringify(measured)).toBe(true);
     });
   }
-
-// Readings only, for the log: they assert nothing, and are taken twice because
-// the first tests of a run have not stood still where the later ones did.
-for (const round of [1, 2])
-  for (const [how, with_] of [
-    ['as it is', {}],
-    ['drawn by the page’s own layers', { url: '/?tune=stage-gl:0' }],
-    ['without the films', { films: false }],
-  ] as const)
-    test(`where the hero's time goes in WebKit, ${how} (reading ${round})`, async ({
-      page,
-      context,
-      browserName,
-    }) => {
-      test.skip(browserName !== 'webkit', 'only CI’s WebKit stands still');
-      test.setTimeout(90_000);
-      const { measured } = await timing(page, context, with_);
-      console.log(`[hero-timing] ${browserName}, ${how}: ${JSON.stringify(measured)}`);
-    });
