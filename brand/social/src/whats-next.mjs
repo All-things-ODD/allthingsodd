@@ -1530,7 +1530,172 @@ const set = (list, platform, vs) =>
     })),
   );
 
+// ODDference 2027, W48: Blind Bird last call. The lowest price ends on 1 December; the line-up stays unsaid.
+const BB_SPEAKERS =
+  'Speakers not on allthingsodd.co yet; facts sourced in the W48 speakers NOTES.md (TED stage, the White House, Tate Modern). Ronny’s call.';
+const BB_CONSENT = (what) =>
+  `Identifiable people (${what}) in a ticket-sales post: check consent before posting.`;
+const BB_TIMING =
+  'Timing: “One week left” and “You don’t. Yet.” are true only if this goes out 24–25 Nov, before the W48 speakers reveal. Blind Bird is 12 of 100 as of 23 Nov: no sell-out claim on any frame. /tickets still shows a placeholder, so every address points to /oddference.';
+const bbCover = `${A}/oddfest-2026/2026/crowd-and-stage-wide.jpg`; // a room full of people facing a lit stage
+const bbRoom = `${A}/mosaic/68-55338543639.jpg`;
+const bbCrowd = `${A}/mosaic/10-55325994192.jpg`;
+const bbStage = `${A}/oddfest-2026/2026/stage-full-crowd-front.jpg`;
+const bbTease = `${A}/oddfest-2026/2026/crowd-hands-red.jpg`;
+const bbAsk = `${A}/mosaic/54-55345175594.jpg`;
+const BB_CARD =
+  'ODDference 2027, 22–23 April\n\nBlind Bird tickets now available\n€299 + VAT until 1&nbsp;December or sold out';
+const bbCoverFrame = {
+  alt: 'A packed crowd, hands up, facing a stage lit in orange and red. ODDference, 22–23 April 2027, Tanssin talo, Helsinki: Blind Bird ends 1 December. Photo: Julius Töyrylä.',
+  flag: BB_TIMING,
+  credit: by('Julius Töyrylä'),
+  html: cover({
+    img: bbCover,
+    dateline: 'ODDference · 22–23 April 2027 · Tanssin talo, Helsinki',
+    title: 'Blind Bird ends 1 December',
+    t: 1.4,
+    credit: 'Julius Töyrylä',
+  }),
+};
+const bbPhoto = {
+  alt: 'Rows of people in cinema seats at Bio Rex. Be there before you know the line-up.',
+  flag: BB_CONSENT('audience members in the rows'),
+  credit: by('Yoanna Rönnqvist'),
+  html: ph({ img: bbRoom, pos: '62% center', point: 'Be there before you know the line-up.' }),
+};
+const bbWindow = {
+  alt: 'A band on a red-lit stage with the crowd’s hands up in front, seen through the last lobe of the ODD mark. Be where business doesn’t usually go.',
+  credit: by('Julius Töyrylä'),
+  html: ph({ win: bbStage, lobe: 2, point: 'Be where business doesn’t usually go.' }),
+};
+const bbCard = {
+  alt: 'A Paper card: ODDference 2027, 22–23 April. Blind Bird tickets now available, €299 + VAT until 1 December or sold out. The ODD mark filled with the crowd photo from the cover. Read more at: allthingsodd.co/oddference',
+  flag: BB_TIMING,
+  credit: by('Julius Töyrylä'),
+  html: card({ top: BB_CARD, fill: bbCover, url: 'allthingsodd.co/oddference' }),
+};
+const bbIg = num1([
+  bbCoverFrame,
+  {
+    alt: 'Text on Ink. The lowest ODDference price ends on 1 December. After that, Blind Bird is gone. Early Bird takes over, at a higher price. One week left.',
+    credit: null,
+    html: tx({
+      lead: 'The lowest ODDference price ends on 1&nbsp;December.',
+      body: 'After that, Blind Bird is gone. Early Bird takes over, at a higher price.\n\nOne week left.',
+    }),
+  },
+  bbPhoto,
+  {
+    alt: 'Text on Ink. We know the line-up. You don’t. Yet. It’s international. Our first speakers have worked the TED stage, the White House and Tate Modern. The names come later. Blind Bird is for people who don’t need them first.',
+    flag: BB_SPEAKERS,
+    credit: null,
+    html: tx({
+      lead: 'We know the line-up.\nYou don’t. Yet.',
+      body: 'It’s international. Our first speakers have worked the TED stage, the White House and Tate Modern.\n\nThe names come later. Blind Bird is for people who don’t need them first.',
+    }),
+  },
+  bbWindow,
+  {
+    alt: 'Text on Ink. What we can tell you already. Not a ballroom. A dance house. Not your field. Everyone else’s. Not networking. Encounters. Not a conference. ODDference.',
+    credit: null,
+    html: list({
+      lead: 'What we can tell you already.',
+      items: [
+        'Not a ballroom. A dance house.',
+        'Not your field. Everyone else’s.',
+        'Not networking.<br>Encounters.',
+        '',
+        'Not a conference. ODDference.',
+      ],
+    }),
+  },
+  {
+    alt: 'Black and white: guests standing close together in a pale hall with stone arches, glasses in hand. Be the one who said yes first.',
+    flag: BB_CONSENT('guests in the front rows'),
+    credit: by('Remu Shemeikka'),
+    html: ph({ img: bbCrowd, at: 'top', bw: true, point: 'Be the one who said yes first.' }),
+  },
+  {
+    alt: 'Text on Ink. €399. From 2 December. That’s Early Bird, plus VAT, for the same ticket. Until then, it’s still Blind Bird.',
+    credit: null,
+    html: num({
+      big: '€399',
+      lead: 'From 2 December.',
+      body: 'That’s Early Bird, + VAT, for the same ticket.\n\nUntil then, it’s still Blind Bird.',
+    }),
+  },
+  bbCard,
+]);
+const bbStory = story([
+  {
+    alt: 'Silhouettes of a crowd, hands up, before a stage lit red and gold. We know the line-up. You don’t. Yet.',
+    credit: by('Julius Töyrylä'),
+    html: tease({ img: bbTease, top: 'We know the line-up.', bottom: 'You don’t. Yet.' }),
+  },
+  {
+    alt: 'A stage under purple light, the audience at tables in front, blurred. In the room in April? See more.',
+    credit: by('Julius Töyrylä'),
+    html: ask({ img: bbAsk, q: 'In the room in April?' }),
+  },
+]);
+const bbLi = num1([
+  bbCoverFrame,
+  {
+    alt: 'Text on Ink. Buying for your team? Do it before 1 December. That’s when Blind Bird, the lowest ODDference price, ends. From 2 December the same ticket is €399 plus VAT. Same two days. Same house.',
+    credit: null,
+    html: tx({
+      lead: 'Buying for your team? Do it before 1&nbsp;December.',
+      body: 'That’s when Blind Bird, the lowest ODDference price, ends. From 2 December the same ticket is €399 + VAT.\n\nSame two days. Same house.',
+    }),
+  },
+  bbPhoto,
+  {
+    alt: 'Text on Ink. Who’s speaking? We know. You’ll find out soon. It’s international: our first speakers have worked the TED stage, the White House and Tate Modern. Blind Bird is for people who don’t need the names first.',
+    flag: BB_SPEAKERS,
+    credit: null,
+    html: qa({
+      q: 'Who’s speaking?',
+      a: 'We know. You’ll find out soon. It’s international: our first speakers have worked the TED stage, the White House and Tate Modern.\n\nBlind Bird is for people who don’t need the names first.',
+    }),
+  },
+  bbWindow,
+  {
+    alt: 'Text on Ink. Not a conference. ODDference. Not a ballroom: a dance house. Not your field: everyone else’s. Not networking: encounters. 22–23 April 2027, Tanssin talo, Helsinki. allthingsodd.co/oddference',
+    credit: null,
+    html: tx({
+      lead: 'Not a conference. ODDference.',
+      body: 'Not a ballroom: a dance house. Not your field: everyone else’s. Not networking: encounters.\n\n22–23 April 2027, Tanssin talo, Helsinki.',
+      url: 'allthingsodd.co/oddference',
+    }),
+  },
+  bbCard,
+]);
+
 export const carousels = [
+  ...set(
+    [
+      { name: 'w48-blind-bird-last-call', title: 'ODDference 2027 · Blind Bird last call', frames: bbIg },
+      {
+        name: 'w48-blind-bird-last-call-story',
+        title: 'ODDference 2027 · Blind Bird last call · stories',
+        frames: bbStory,
+      },
+    ],
+    'instagram',
+    ['a'],
+  ),
+  ...set(
+    [
+      {
+        name: 'li-w48-blind-bird-last-call',
+        hook: 'We know who’s on the ODDference stage in April. You don’t. Not yet.',
+        title: 'ODDference 2027 · Blind Bird last call',
+        frames: bbLi,
+      },
+    ],
+    'linkedin',
+    ['a'],
+  ),
   ...set(
     [
       { name: 'oddfest-whats-next', title: 'ODDfest 2027', frames: oddfest },
