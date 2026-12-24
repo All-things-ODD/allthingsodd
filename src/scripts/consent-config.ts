@@ -134,6 +134,44 @@ export function buildDeclaration(
           kind: 'localStorage',
           scope: 'Only on the School of ODD application',
         },
+        // concept/scroll-home (2026-12-24): what the homepage's stage keeps.
+        // None of it leaves the device or says who you are.
+        {
+          name: 'odd-stage-seen',
+          provider: 'ODD (this site)',
+          purpose:
+            'Records that the homepage has already opened once in this tab, so its opening is not played again each time you come back to it.',
+          retention: 'Until the browser tab is closed',
+          kind: 'sessionStorage',
+          scope: 'Only on the homepage',
+        },
+        {
+          name: 'odd-stage-handoff',
+          provider: 'ODD (this site)',
+          purpose:
+            'Keeps the picture a film was on when you move between the homepage and one of its pages, so the film carries on from there instead of starting over. Removed as soon as the next page has read it.',
+          retention: 'Until the next page opens, or the browser tab is closed',
+          kind: 'sessionStorage',
+          scope: 'Only when you move between the homepage and one of its pages',
+        },
+        {
+          name: 'odd-slide',
+          provider: 'ODD (this site)',
+          purpose:
+            'Records that this phone could not keep up with the way the homepage changes from one scene to the next, so a simpler change is used for the rest of the visit.',
+          retention: 'Until the browser tab is closed',
+          kind: 'sessionStorage',
+          scope: 'Only on the homepage, on a phone',
+        },
+        {
+          name: 'odd-held',
+          provider: 'ODD (this site)',
+          purpose:
+            'Records that you have held the picture on the homepage still, so the line that says you can is not shown again.',
+          retention: 'Until you clear it',
+          kind: 'localStorage',
+          scope: 'Only on the homepage',
+        },
         {
           name: '__stripe_mid, __stripe_sid',
           provider: 'Stripe Payments Europe, Ltd.',
