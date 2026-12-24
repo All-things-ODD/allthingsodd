@@ -89,9 +89,14 @@ for (const [id, href] of SCENES) {
     await expect(link).toHaveAttribute('href', href);
     await pressStill(link);
     // The page's own way of changing gives the browser's four seconds to be
-    // ready (soft-nav.ts), after the scene has stepped aside: on a machine
-    // with no time to spare that is the long way round, and still a way.
-    await expect(page).toHaveURL(new RegExp(`${href.replace(/\/$/, '')}/?$`), { timeout: 10_000 });
+    // ready (soft-nav.ts), after the scene has stepped aside, and then the
+    // browser opens the page its own way. Pressed the moment the stage has
+    // loaded, with every request passing through the test runner, that has
+    // taken more than ten seconds on CI (the School, whose page fetches the
+    // most): the long way round, and still a way. A page that never opens
+    // fails here all the same.
+    test.setTimeout(60_000);
+    await expect(page).toHaveURL(new RegExp(`${href.replace(/\/$/, '')}/?$`), { timeout: 20_000 });
     await expect(page.locator('h1').first()).toBeVisible();
   });
 }
