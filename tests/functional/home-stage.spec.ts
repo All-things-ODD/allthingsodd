@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from '../base';
 import { page as content } from '../content';
-import { SCENES, openHome, openMenu, worldName } from '../home';
+import { SCENES, openHome, openMenu, pastTheHero, worldName } from '../home';
 
 /*
   The homepage as the stage (concept/scroll-home): the hero, the scenes and the
@@ -89,6 +89,58 @@ for (const [id, href] of SCENES) {
     await expect(link).toHaveAttribute('href', href);
     await link.click();
     await expect(page).toHaveURL(new RegExp(`${href.replace(/\/$/, '')}/?$`));
+    await expect(page.locator('h1').first()).toBeVisible();
+  });
+}
+
+test('the arrow keys move one scene at a time, and the address follows', async ({ page }) => {
+  await openHome(page);
+  await sceneIs(page, SCENES[0][0]);
+  await page.keyboard.press('ArrowDown');
+  await sceneIs(page, SCENES[1][0]);
+  // At rest the address is the scene's own, ready to be shared.
+  await expect(page).toHaveURL(new RegExp(`#${SCENES[1][0]}$`));
+  await page.keyboard.press('ArrowDown');
+  await sceneIs(page, SCENES[2][0]);
+  await page.keyboard.press('ArrowUp');
+  await sceneIs(page, SCENES[1][0]);
+});
+
+test('one push of the wheel is one scene', async ({ page }) => {
+  await openHome(page);
+  await sceneIs(page, SCENES[0][0]);
+  await page.mouse.move(400, 300);
+  // A push of a wheel or a trackpad comes as a run of small steps.
+  for (let i = 0; i < 6; i++) await page.mouse.wheel(0, 60);
+  await sceneIs(page, SCENES[1][0]);
+  await expect(page).toHaveURL(new RegExp(`#${SCENES[1][0]}$`));
+});
+
+// The scenes' pictures are drawn by WebGL where the machine has graphics
+// hardware and keeps up, and by the page's own layers where it has not
+// (scroll-stage.ts, `--tune-stage-gl` in tuning.css). The machine that runs
+// the tests may have none, so the tests above take whichever way it gets.
+// These ask for each by the knob, the way `?tune` does for a person.
+for (const [way, tune, gl] of [
+  ['WebGL', 'stage-gl:2', true],
+  ['the page’s own layers', 'stage-gl:0', false],
+] as const) {
+  test(`drawn by ${way}, the stage opens, changes scene and leads to a page`, async ({ page }) => {
+    await page.goto(`/?tune=${tune}`);
+    const webgl2 = await page.evaluate(
+      () => !!document.createElement('canvas').getContext('webgl2'),
+    );
+    test.skip(gl && !webgl2, 'this engine has no WebGL2 to draw with');
+    await pastTheHero(page);
+    const html = page.locator('html');
+    if (gl) await expect(html).toHaveClass(/stage-gl/);
+    else await expect(html).not.toHaveClass(/stage-gl/);
+    await sceneIs(page, SCENES[0][0]);
+    await page.keyboard.press('ArrowDown');
+    await sceneIs(page, SCENES[1][0]);
+    await page.locator(`#stage-${SCENES[1][0]} a[data-stage-link]`).click();
+    // The knob's values go along to the next page, as they do for a person.
+    await expect.poll(() => new URL(page.url()).pathname).toBe(SCENES[1][1]);
     await expect(page.locator('h1').first()).toBeVisible();
   });
 }

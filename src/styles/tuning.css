@@ -31,6 +31,11 @@
   --tune-hero-lean: 1;
 
   /* ---- The scenes */
+  /* The scenes' pictures drawn by WebGL (stage-gl.ts): the mark as the window
+     from one scene to the next, the lens and the light. 0: never, the page's
+     own layers and a plain wipe. 1: where the machine draws with its own
+     graphics hardware and keeps up. 2: always. Laptop only. */
+  --tune-stage-gl: 1;
   /* A photograph's turn on a scene without a film: laptop, phone. */
   --tune-photo-turn: 2600ms;
   --tune-photo-turn-touch: 2800ms;

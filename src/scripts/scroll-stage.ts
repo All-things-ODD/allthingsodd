@@ -23,13 +23,13 @@ import { stageHint, stageHintSeen } from './stage-hint';
 import { stageHold } from './stage-hold';
 import { sayName } from './stage-names';
 import { handOffPicture, nameLeft, plainClick, takeHandOff, whenLeft } from './stage-leave';
-import { ms } from './tuning';
+import { ms, num } from './tuning';
 import { openFilm } from './film-file';
 import { go as goTo, warm } from './soft-nav';
 import { scrollableInside } from './wheel-loop';
 import { beat, lightAt } from './stage-story';
 import { wheelPush } from './wheel-push';
-import { TOUCH, setVar } from './screen';
+import { TOUCH, hardwareGL, setVar } from './screen';
 import { touchStage } from './stage-touch';
 import { createStageGL, drawable, frameOf, type Shot } from './stage-gl';
 import { scope } from './page-scope';
@@ -88,8 +88,15 @@ else if (stage) {
 
   // ---- pictures drawn by WebGL. The copy at the end of the loop has no film
   // of its own there: it is the first panel's, so the join cannot show.
+  // Where the machine draws with its own graphics hardware. In software every
+  // film frame is the page's own time, and the layers do the same job with
+  // the browser's: 0 never, 2 on any machine (tuning.css).
+  const STAGE_GL = num('--tune-stage-gl', 1);
   const canvas = stage.querySelector<HTMLCanvasElement>('[data-stage-canvas]');
-  let gl = canvas && !REDUCED.matches ? createStageGL(canvas) : null;
+  let gl =
+    canvas && !REDUCED.matches && STAGE_GL && (STAGE_GL >= 2 || hardwareGL())
+      ? createStageGL(canvas)
+      : null;
   const src = (i: number) => (gl && loop && i === n - 1 ? 0 : i);
   const posters = layers.map((l) => l.querySelector<HTMLImageElement>('.stage-poster')!);
   if (gl) posters.forEach((img) => (img.loading = 'eager'));
@@ -603,10 +610,27 @@ else if (stage) {
     const OPEN = 1700;
     let drawn = '';
     let drawnAt = 0;
+    // The machine keeps up, or the layers take the pictures back: they show
+    // the same films at the screen's own pace where this cannot. What counts
+    // is how long the frame after a drawing takes to come. Forty drawings are
+    // judged, or two and a half seconds of them if those are over first, so
+    // hardware that cannot keep up is found out in seconds; under twenty-four
+    // frames a second it has not (a laptop saving its battery draws thirty,
+    // and that is keeping up). Fewer than ten in that time are too few to go
+    // by unless every one of them was slow, and one or two say nothing: a
+    // tab that comes back, a laptop that wakes. Not in the first second and a
+    // half, while the page itself is still arriving.
+    const began = before;
+    let drew = false;
+    let judged = 0;
+    let waited = 0;
+    let since = 0;
+    let behind = false;
     const paint = (now: number) => {
       if (!gl) return;
-      if (gl.lost || REDUCED.matches) {
+      if (gl.lost || behind || REDUCED.matches) {
         // Back to the layers and the CSS wipe.
+        if (behind) canvas?.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
         gl = null;
         root.classList.remove('stage-gl', 'stage-intro');
         current = -1;
@@ -614,6 +638,17 @@ else if (stage) {
         return;
       }
       requestAnimationFrame(paint);
+      if (drew && STAGE_GL < 2 && now - began > 1500) {
+        since ||= now;
+        judged++;
+        // One stall is one stall, not a slow machine.
+        waited += Math.min(100, now - before);
+        if (judged === 40 || (judged > 2 && now - since > 2500)) {
+          behind = waited / judged > (judged < 10 ? 90 : 42);
+          judged = waited = since = 0;
+        }
+      }
+      drew = false;
       if (document.body.classList.contains('menu-open')) return;
       const dt = Math.min(0.1, (now - before) / 1000) || 0.016;
       before = now;
@@ -634,6 +669,7 @@ else if (stage) {
         openFrom ||= now;
         const k = clamp((now - openFrom) / OPEN, 0, 1);
         gl.draw({ a: null, b: here, t: ease(k), velocity: 0, pointer });
+        drew = true;
         setVar(stage, '--scrim', clamp(k * 2 - 1, 0, 1));
         if (k >= 1) {
           opened = true;
@@ -679,6 +715,7 @@ else if (stage) {
         const color = beat(ids[j % real]).light;
         const light = color && { color, k: lightAt(t) };
         gl.draw({ a: here, b: next, t, light, peek, velocity: speed, pointer });
+        drew = true;
         // The scrim is for the words; it lifts while there are none.
         setVar(stage, '--scrim', 1 - 0.7 * Math.sin(Math.PI * t));
       }

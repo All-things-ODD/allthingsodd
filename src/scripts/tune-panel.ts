@@ -16,7 +16,7 @@ import { tune, tuned, tunedLink } from './tuning';
 
 const GROUPS: [RegExp, string][] = [
   [/^hero-/, 'The hero'],
-  [/^(photo|drift|trailer|hint|hold)/, 'The scenes'],
+  [/^(stage-gl|photo|drift|trailer|hint|hold)/, 'The scenes'],
   [/^leave/, 'Leaving a scene'],
   [/^(arrive|name|page|jump)/, 'Arriving on a page'],
   [/^menu-/, 'The menu'],
@@ -30,6 +30,7 @@ const LABELS: Record<string, string> = {
   'hero-solid': 'Solid mark: 0 off, 1 on, 2 always',
   'hero-looks': 'Pace of its looks, bigger is faster',
   'hero-lean': 'How far a mouse leans it',
+  'stage-gl': 'Pictures by WebGL: 0 off, 1 on, 2 always',
   'photo-turn': 'A photograph’s turn, laptop',
   'photo-turn-touch': 'A photograph’s turn, phone',
   'photo-fade': 'One photograph over the next',

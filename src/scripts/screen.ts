@@ -36,6 +36,36 @@ export function setVar(el: HTMLElement, name: string, value: number | string) {
   el.style.setProperty(name, v);
 }
 
+let hardware: boolean | undefined;
+/**
+ * Whether this machine draws WebGL with its own graphics hardware. One that
+ * would do it in software refuses when asked this way, or names what draws.
+ * There every drawn frame is the page's own time: measured in Chromium's
+ * software renderer (2026-12-24), the hero's solid mark took seconds to set
+ * up in which nothing else moved, and at 1920 by 1080 the scenes' pictures
+ * came at a third of the screen's pace.
+ */
+export function hardwareGL() {
+  if (hardware !== undefined) return hardware;
+  hardware = false;
+  try {
+    const gl = document
+      .createElement('canvas')
+      .getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+    if (gl) {
+      // Firefox names what draws here; the others only when asked for it.
+      let by = String(gl.getParameter(gl.RENDERER));
+      const names = /^webkit webgl$/i.test(by) && gl.getExtension('WEBGL_debug_renderer_info');
+      if (names) by = String(gl.getParameter(names.UNMASKED_RENDERER_WEBGL));
+      hardware = !/llvmpipe|softpipe|swiftshader|swrast|software/i.test(by);
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+    }
+  } catch {
+    /* no WebGL at all */
+  }
+  return hardware;
+}
+
 /** Calls back when a touch scroll, its momentum included, has come to rest. */
 export function onRest(done: () => void, wait = 140) {
   let timer = 0;

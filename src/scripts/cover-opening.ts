@@ -279,9 +279,10 @@ export function coverOpening(
   };
   const step = (now: number) => {
     if (over) return;
-    // The clock is the wall's down to ten frames a second: a slow screen gets
-    // a rougher opening, not a longer one.
-    const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
+    // The clock is the wall's down to four frames a second: a slow screen
+    // gets a rougher opening, not a longer one. (Ten until 2026-12-24: on a
+    // machine that drew two frames a second the mark took most of a minute.)
+    const dt = last ? Math.min(0.25, (now - last) / 1000) : 0;
     last = now;
     // The mark waits for the picture, never the other way round.
     if (t >= T.look - 0.1 && !started) {

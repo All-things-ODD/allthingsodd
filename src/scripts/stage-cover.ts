@@ -31,6 +31,7 @@ import { playFilm } from './film-frames';
 import { openFilm } from './film-file';
 import { MARK_H, MARK_W, markClip } from './stage-mark';
 import type { HeroMark } from './hero-mark';
+import { hardwareGL } from './screen';
 import { ms, num } from './tuning';
 
 const HOP_MS = 800; // the light's turn on a name
@@ -367,26 +368,15 @@ export function stageCover() {
       // the way of the page arriving. The flat one stands until then, and for
       // good where it has not.
       let solid: HeroMark | null = null;
-      // Whether this machine draws 3D with its own hardware. A browser that
-      // would do it in software says so here, and there setting the solid up
-      // takes seconds in which nothing else on the page moves (2026-12-24: a
-      // page chosen from the menu at that moment stood still for four).
-      const hardware = () => {
-        try {
-          const gl = document
-            .createElement('canvas')
-            .getContext('webgl2', { failIfMajorPerformanceCaveat: true });
-          gl?.getExtension('WEBGL_lose_context')?.loseContext();
-          return !!gl;
-        } catch {
-          return false;
-        }
-      };
+      // Only where the machine draws 3D with its own hardware (screen.ts):
+      // in software, setting the solid up takes seconds in which nothing else
+      // on the page moves (2026-12-24: a page chosen from the menu at that
+      // moment stood still for four).
       const alive = () => {
         if (!HERO_SOLID || saveData || opening) return;
         // Not under the open menu or in a tab nobody is looking at: later.
         if (busy()) return void window.setTimeout(alive, 600);
-        if (HERO_SOLID < 2 && !hardware()) return;
+        if (HERO_SOLID < 2 && !hardwareGL()) return;
         void import('./hero-mark')
           .then((m) => {
             if (opening) return;

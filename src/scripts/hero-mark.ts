@@ -407,6 +407,10 @@ export function heroMark(
   // The machine keeps up, or this steps down and then aside.
   let slow = 0;
   let counted = 0;
+  let judging = 0; // when the frames being counted began
+  // A tab nobody is looking at draws nothing, and is not a slow machine.
+  const unseen = () => (slow = counted = judging = 0);
+  document.addEventListener('visibilitychange', unseen);
 
   // A mouse leans it by where it is; a press makes it jump at the viewer.
   let leanX = 0;
@@ -430,6 +434,7 @@ export function heroMark(
     cancelAnimationFrame(frame);
     window.removeEventListener('resize', layout);
     window.removeEventListener('pointermove', move);
+    document.removeEventListener('visibilitychange', unseen);
     host.removeEventListener('pointerdown', press);
     canvas.removeEventListener('webglcontextlost', giveUp);
     geometry.dispose();
@@ -460,6 +465,7 @@ export function heroMark(
     // Under the open menu nobody sees it: it stands still and costs nothing.
     if (!resting && document.body.classList.contains('menu-open')) {
       last = time;
+      unseen();
       return;
     }
     const real = (time - last) / 1000 || 0.016;
@@ -531,13 +537,17 @@ export function heroMark(
 
     // Mostly under 25 frames a second, it draws fewer pixels; still under,
     // and the flat mark is the better hero. (The first frames build shaders.)
-    if (SOLID < 2 && !resting && ++counted > 12) {
-      if (real > 0.04) slow++;
-      if (counted === 52) {
-        const many = slow > 20;
-        slow = 0;
-        counted = 0;
-        if (many && ratio > 1) {
+    // Forty frames are judged, or four seconds if those are over first: a
+    // machine that takes half a second a frame is not given a minute of the
+    // visitor's time to show it. Under five a second there is nothing to try.
+    if (SOLID < 2 && !resting) {
+      judging ||= time;
+      if (++counted > 12 && real > 0.04) slow++;
+      if (counted === 52 || time - judging > 4000) {
+        const many = slow > 20 || counted < 52;
+        const hopeless = counted < 20;
+        unseen();
+        if (many && ratio > 1 && !hopeless) {
           ratio = 1;
           renderer.setPixelRatio(ratio);
           renderer.setSize(fullW, fullH, false);
