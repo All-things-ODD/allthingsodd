@@ -1234,6 +1234,7 @@ const pages = defineCollection({
           home: linkCta,
           left: z.string(),
           right: z.string(),
+          song: z.object({ label: z.string(), title: z.string(), uri: z.string() }).optional(),
           apply: linkCta,
         }),
         film: z.object({ src: z.string(), poster: z.string(), alt: z.string() }),
@@ -1282,6 +1283,8 @@ const pages = defineCollection({
                 role: z.string(),
                 image: image().optional(),
                 bio: z.array(z.string()).optional(),
+                // Big figures on the card, each one already said and sourced in the bio.
+                facts: z.array(z.object({ value: z.string(), label: z.string() })).optional(),
                 credit: z.string().optional(),
               }),
             ),

@@ -119,10 +119,35 @@ const drops = Array.from({ length: 10 }, () => {
           <span>{hud.scroll} <b data-sod-scroll>000</b></span>
         </span>
       </span>
+      {
+        bar.song && (
+          <button
+            class="sod-cell sod-mono sod-song"
+            type="button"
+            data-sod-song={bar.song.uri}
+            aria-label={bar.song.title}
+            aria-pressed="false"
+          >
+            <span class="sod-eq" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+            <span class="sod-song-t">{bar.song.label}</span>
+          </button>
+        )
+      }
       <a class="sod-cell sod-mono sod-apply" href={bar.apply.href}
         ><span class="sod-roll"><span data-t={bar.apply.label}>{bar.apply.label}</span></span></a
       >
     </header>
+    {
+      bar.song && (
+        <div class="sod-song-player" data-sod-song-player hidden>
+          <div />
+        </div>
+      )
+    }
 
     <div class="sod-open" data-scrub="pin">
       <section class="sod-hero" aria-label={nav.name} data-video-stage>
@@ -341,12 +366,33 @@ const drops = Array.from({ length: 10 }, () => {
                       <span aria-hidden="true">×</span>
                     </button>
                   </form>
-                  {m.image && <Image class="sod-person-pic" src={m.image} alt="" width={720} />}
+                  {m.image && (
+                    <div class="sod-person-pic">
+                      <Image src={m.image} alt="" width={960} />
+                    </div>
+                  )}
                   <div class="sod-person-text">
-                    <h3 id={`sod-person-${i}-h`}>{m.name}</h3>
-                    <p class="sod-mono">{m.role}</p>
-                    {m.bio.map((p) => (
-                      <p>{p}</p>
+                    <p class="sod-mono sod-label" style="--i:0">
+                      <i>{two(3)}</i> {backers.people.label}
+                    </p>
+                    <h3 id={`sod-person-${i}-h`} style="--i:1">
+                      {m.name}
+                    </h3>
+                    <p class="sod-mono sod-person-role" style="--i:2">
+                      {m.role}
+                    </p>
+                    {m.facts && (
+                      <ul class="sod-person-facts" role="list" style="--i:3">
+                        {m.facts.map((f) => (
+                          <li>
+                            <strong>{f.value}</strong>
+                            <span class="sod-mono">{f.label}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {m.bio.map((p, j) => (
+                      <p style={`--i:${4 + j}`}>{p}</p>
                     ))}
                     {m.credit && <p class="sod-mono sod-person-credit">{m.credit}</p>}
                   </div>
@@ -496,6 +542,46 @@ const drops = Array.from({ length: 10 }, () => {
     b.addEventListener('click', () => d.showModal());
     d.addEventListener('click', (e) => e.target === d && d.close());
   });
+
+  // The school song. Spotify's player (and its cookies) loads only when the
+  // pill is pressed; browsers allow sound only after a click anyway.
+  // ponytail: Spotify is not in consent-config, the click is the consent;
+  // declare it on /privacy before this page is public, or drop the song.
+  type SpotifyCtrl = {
+    play(): void;
+    togglePlay(): void;
+    addListener(e: string, f: (e: { data: { isPaused: boolean } }) => void): void;
+  };
+  type SpotifyApi = {
+    createController(el: Element, o: object, cb: (c: SpotifyCtrl) => void): void;
+  };
+  const song = document.querySelector<HTMLButtonElement>('[data-sod-song]');
+  const player = document.querySelector<HTMLElement>('[data-sod-song-player]');
+  if (song && player) {
+    let ctrl: SpotifyCtrl | undefined;
+    song.addEventListener('click', () => {
+      if (ctrl) return ctrl.togglePlay();
+      if (!player.hidden) return;
+      player.hidden = false;
+      (
+        window as unknown as { onSpotifyIframeApiReady: (api: SpotifyApi) => void }
+      ).onSpotifyIframeApiReady = (api) =>
+        api.createController(
+          player.firstElementChild!,
+          { uri: song.dataset.sodSong, width: '100%', height: 80 },
+          (c) => {
+            ctrl = c;
+            c.addListener('ready', () => c.play());
+            c.addListener('playback_update', (e) =>
+              song.setAttribute('aria-pressed', String(!e.data.isPaused)),
+            );
+          },
+        );
+      const s = document.createElement('script');
+      s.src = 'https://open.spotify.com/embed/iframe-api/v1';
+      document.head.append(s);
+    });
+  }
 </script>
 
 <style>
@@ -629,7 +715,7 @@ const drops = Array.from({ length: 10 }, () => {
     top: 0;
     z-index: 50;
     display: grid;
-    grid-template-columns: auto 1fr auto 1fr auto;
+    grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) auto auto;
     height: var(--bar-h);
     background: var(--color-ink);
     border-bottom: 1px solid var(--line);
@@ -675,6 +761,60 @@ const drops = Array.from({ length: 10 }, () => {
   }
   .sod-home:hover {
     color: var(--red);
+  }
+  /* The school song: nothing from Spotify loads until this is pressed. */
+  .sod-song {
+    gap: var(--space-2);
+    font: inherit;
+    background: none;
+    border-block: 0;
+    border-left: 0;
+    cursor: pointer;
+    transition: color var(--duration-fast);
+  }
+  .sod-song:hover,
+  .sod-song[aria-pressed='true'] {
+    color: var(--red);
+  }
+  .sod-eq {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 0.75rem;
+  }
+  .sod-eq i {
+    width: 2px;
+    height: 40%;
+    background: currentColor;
+  }
+  .sod-eq i:nth-child(2) {
+    height: 100%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sod-song[aria-pressed='true'] .sod-eq i {
+      animation: sod-eq 0.8s var(--ease-out-expo) infinite alternate;
+    }
+    .sod-song[aria-pressed='true'] .sod-eq i:nth-child(2) {
+      animation-delay: -0.3s;
+    }
+    .sod-song[aria-pressed='true'] .sod-eq i:nth-child(3) {
+      animation-delay: -0.55s;
+    }
+  }
+  @keyframes sod-eq {
+    from {
+      height: 20%;
+    }
+    to {
+      height: 100%;
+    }
+  }
+  .sod-song-player {
+    position: fixed;
+    right: var(--space-4);
+    bottom: var(--space-4);
+    z-index: 60;
+    width: min(22rem, 100vw - 2 * var(--space-4));
   }
   .sod-apply {
     padding-inline: var(--space-10);
@@ -1407,12 +1547,49 @@ const drops = Array.from({ length: 10 }, () => {
   .sod-face-more {
     color: var(--red);
   }
-  /* The card: the page behind goes dark, the person comes forward. */
+  /* A face with a card pops on hover: the portrait lifts out of its frame in
+     colour and leaves a red keyline where it sat. A finger taps instead. */
+  .sod-face-open .sod-face-pic {
+    overflow: visible;
+    transition: border-color var(--duration-base);
+  }
+  /* Out of flow, so a frame without clipping still sizes by its ratio. */
+  .sod-face-open .sod-face-pic {
+    position: relative;
+  }
+  .sod-face-open .sod-face-pic img {
+    position: absolute;
+    inset: 0;
+  }
+  .sod-face-open:is(:hover, :focus-visible) .sod-face-pic {
+    border-color: var(--red);
+  }
+  .sod-face-open:is(:hover, :focus-visible) .sod-face-pic img {
+    filter: none;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .sod-face-open .sod-face-pic img {
+      transition:
+        filter var(--duration-base),
+        transform var(--duration-slow) var(--ease-spring);
+    }
+    .sod-face-open:is(:hover, :focus-visible) .sod-face-pic img {
+      transform: translate(-0.75rem, -0.75rem) scale(1.06);
+    }
+    .sod-face-more {
+      transition: letter-spacing var(--duration-slow) var(--ease-out-expo);
+    }
+    .sod-face-open:hover .sod-face-more {
+      letter-spacing: 0.24em;
+    }
+  }
+  /* The card: the page behind goes dark, the person comes forward. Said loud
+     in Forta, explained quietly in Gabarito, figures between hairlines. */
   :global(html:has(.sod-person[open])) {
     overflow: hidden;
   }
   .sod-person {
-    width: min(100vw - 2 * var(--space-4), 56rem);
+    width: min(100vw - 2 * var(--space-4), 72rem);
     max-height: calc(100dvh - 2 * var(--space-4));
     padding: 0;
     border: 1px solid var(--line);
@@ -1422,15 +1599,15 @@ const drops = Array.from({ length: 10 }, () => {
   }
   .sod-person[open] {
     display: grid;
-    grid-template-columns: 2fr 3fr;
+    grid-template-columns: 5fr 7fr;
   }
   .sod-person::backdrop {
     background: var(--color-ink-80);
   }
   .sod-person form {
     position: absolute;
-    top: var(--space-2);
-    right: var(--space-2);
+    top: var(--space-4);
+    right: var(--space-4);
     z-index: 1;
   }
   .sod-person-close {
@@ -1445,8 +1622,23 @@ const drops = Array.from({ length: 10 }, () => {
     font: inherit;
     font-size: var(--font-size-heading);
     cursor: pointer;
+    transition:
+      border-color var(--duration-base),
+      color var(--duration-base);
+  }
+  .sod-person-close:hover {
+    border-color: var(--red);
+    color: var(--red);
   }
   .sod-person-pic {
+    position: sticky;
+    top: 0;
+    height: min(100%, calc(100dvh - 2 * var(--space-4)));
+    min-height: 100%;
+    overflow: hidden;
+    border-right: 1px solid var(--red);
+  }
+  .sod-person-pic img {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -1456,30 +1648,78 @@ const drops = Array.from({ length: 10 }, () => {
     display: grid;
     align-content: start;
     gap: var(--space-4);
-    padding: var(--space-10) var(--space-8) var(--space-8);
+    padding: var(--space-12) var(--space-10) var(--space-10);
   }
   /* The grid gap spaces the card; no paragraph margins on top of it. */
   .sod-person-text > * {
     margin: 0;
   }
   .sod-person h3 {
-    font: 400 var(--font-size-heading) / 1.1 var(--font-display);
+    margin-top: var(--space-4);
+    font: 400 var(--font-size-hero) / 0.9 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  .sod-person-role {
+    color: var(--red);
+  }
+  .sod-person-facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: var(--space-6) 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .sod-person-facts li {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-4) var(--space-6) 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .sod-person-facts li:nth-child(even) {
+    padding-left: var(--space-4);
+    border-left: 1px solid var(--line);
+  }
+  .sod-person-facts strong {
+    font: 400 var(--font-size-display) / 1 var(--font-display);
+    color: var(--red);
+  }
+  .sod-person-facts span {
+    color: var(--color-paper-80);
   }
   .sod-person-credit {
+    margin-top: var(--space-4);
     color: var(--color-paper-80);
   }
   @media (prefers-reduced-motion: no-preference) {
-    .sod-person[open] {
-      animation: sod-person-in var(--duration-slow) var(--ease-out-expo);
-    }
     .sod-person[open]::backdrop {
       animation: sod-person-fade var(--duration-slow);
     }
+    .sod-person[open] .sod-person-pic {
+      animation: sod-person-wipe 0.9s var(--ease-out-expo);
+    }
+    .sod-person[open] .sod-person-pic img {
+      animation: sod-person-settle 1.4s var(--ease-out-expo);
+    }
+    .sod-person[open] .sod-person-text > [style] {
+      animation: sod-person-rise 0.8s var(--ease-out-expo) both;
+      animation-delay: calc(0.15s + var(--i) * 70ms);
+    }
   }
-  @keyframes sod-person-in {
+  @keyframes sod-person-wipe {
+    from {
+      clip-path: inset(100% 0 0 0);
+    }
+  }
+  @keyframes sod-person-settle {
+    from {
+      transform: scale(1.2);
+    }
+  }
+  @keyframes sod-person-rise {
     from {
       opacity: 0;
-      transform: translateY(2rem);
+      transform: translateY(1.5rem);
     }
   }
   @keyframes sod-person-fade {
@@ -2055,7 +2295,7 @@ const drops = Array.from({ length: 10 }, () => {
      and the name is never in the corner. */
   @media (max-width: 1100px) {
     .sod-bar {
-      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-columns: auto minmax(0, 1fr) auto auto;
     }
     .sod-meta {
       display: none;
@@ -2084,7 +2324,8 @@ const drops = Array.from({ length: 10 }, () => {
         line-height: var(--line-height-body);
       }
     }
-    .sod-home-t {
+    .sod-home-t,
+    .sod-song-t {
       position: absolute;
       width: 1px;
       height: 1px;
@@ -2130,7 +2371,24 @@ const drops = Array.from({ length: 10 }, () => {
       grid-template-columns: 1fr;
     }
     .sod-person-pic {
+      position: static;
+      height: auto;
+      min-height: 0;
+      border-right: 0;
+      border-bottom: 1px solid var(--red);
+    }
+    /* The ratio sits on the image: on the stretched grid item WebKit let
+       the row collapse. */
+    .sod-person-pic img {
+      display: block;
+      height: auto;
       aspect-ratio: 4 / 3;
+    }
+    .sod-person-text {
+      padding: var(--space-8) var(--space-6);
+    }
+    .sod-person h3 {
+      font-size: var(--font-size-display);
     }
     .sod-panel-foot {
       grid-template-columns: 1fr;

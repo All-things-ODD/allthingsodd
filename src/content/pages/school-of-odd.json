@@ -25,6 +25,11 @@
     },
     "left": "B2B for creatives",
     "right": "12 weeks · Free · Helsinki",
+    "song": {
+      "label": "Song",
+      "title": "Play Proper Education by Eric Prydz vs Floyd, from Spotify",
+      "uri": "spotify:track:06Vw2ZOhalTwEw4PhoGRSX"
+    },
     "apply": {
       "label": "Apply",
       "href": "/school-of-odd/apply/"
@@ -108,6 +113,15 @@
             "Peter helped start Slush in Helsinki in 2008, with about a hundred people in the room. Today Slush calls itself the world’s leading startup event, and more than 13,000 people came in 2025.",
             "Then he spent six years as Rovio’s Mighty Eagle, turning Angry Birds from a phone game into a brand the whole world knew. On his watch the birds launched from the International Space Station with NASA, drew 10,000 people to Red Square in Moscow and teamed up with Shakira.",
             "At School of ODD he shows you how to build a brand people love: one that sells, and one that travels."
+          ],
+          "facts": [
+            {
+              "value": "2008",
+              "label": "Slush starts in Helsinki, about a hundred people in the room"
+            },
+            { "value": "13,000+", "label": "people at Slush 2025" },
+            { "value": "6 years", "label": "as Rovio’s Mighty Eagle" },
+            { "value": "10,000", "label": "people on Red Square for an Angry Birds launch" }
           ],
           "credit": "Photo: Mikko Saari, CC BY-SA 3.0, via Wikimedia Commons"
         },
