@@ -5,6 +5,7 @@ import SubpageFrame from '../components/sections/SubpageFrame.astro';
 import AftermovieFeature from '../components/sections/AftermovieFeature.astro';
 import FullbleedVideoHero from '../components/sections/FullbleedVideoHero.astro';
 import RollStatement from '../components/sections/RollStatement.astro';
+import RollPair from '../components/sections/RollPair.astro';
 import RollSteps from '../components/sections/RollSteps.astro';
 import RollStack from '../components/sections/RollStack.astro';
 import RollNames from '../components/sections/RollNames.astro';
@@ -55,8 +56,12 @@ if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
       over
     />
 
-    <RollStatement headline={page.ownership.host.title} body={page.ownership.host.body} />
-    <RollStatement headline={page.ownership.odd.title} body={page.ownership.odd.body} />
+    <RollPair
+      halves={[
+        { ...page.ownership.host, image: page.examples[0].image!, alt: page.examples[0].title },
+        { ...page.ownership.odd, image: page.examples[4].image!, alt: page.examples[4].title },
+      ]}
+    />
     <RollSteps label={page.ownership.stepsLabel} items={page.howItWorks} />
 
     <section id="join" class="oddf-sub oddf-join">

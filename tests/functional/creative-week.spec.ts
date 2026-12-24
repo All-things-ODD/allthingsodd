@@ -210,13 +210,13 @@ test('no timed popup opens it, and the newsletter popup stays away while it is o
 
 // A place past the hero with no ask of its own on screen. It was the
 // "how it works" layer until concept/scroll-home rebuilt the page; it is the
-// first of the statements that follow the hero. The hero holds for two screens
+// pair of statements that follows the hero (2026-12-24). The hero holds for two screens
 // before it and the bar stays hidden for those (global.css), so the statement
 // goes to the very top of the screen, where the hero has gone, and the first
 // test also asks whether the bar can be seen.
 const betweenAsks = (page: Page) =>
   page
-    .locator('.roll-statement[data-roll="lit"]')
+    .locator('.roll-pair')
     .first()
     .evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY));
 
