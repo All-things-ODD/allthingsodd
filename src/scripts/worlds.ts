@@ -56,6 +56,18 @@ export function worldsMenu(overlay: HTMLElement, toggle: HTMLElement, shut: () =
     });
   const bar = overlay.querySelector<HTMLElement>('.menu-topbar')!;
   const lead = worlds[0].querySelector<HTMLElement>('.world-words')!;
+  const foot = cells[cells.length - 1].querySelector<HTMLElement>('.world-words')!;
+  /** What a window's words need, in px: from the top of the first to the foot of the last, and its padding. */
+  const wordsNeed = (words: HTMLElement) => {
+    const kids = [...words.children] as HTMLElement[];
+    const css = getComputedStyle(words);
+    return (
+      Math.max(...kids.map((c) => c.offsetTop + c.offsetHeight)) -
+      Math.min(...kids.map((c) => c.offsetTop)) +
+      parseFloat(css.paddingTop) +
+      parseFloat(css.paddingBottom)
+    );
+  };
   /** All of them, each in its own place. */
   const spread = () => {
     const w: number[] = cells.map((_, i) => {
@@ -63,20 +75,33 @@ export function worldsMenu(overlay: HTMLElement, toggle: HTMLElement, shut: () =
       // The first one lies under the bar as well.
       return i === 0 ? 1.3 : 1;
     });
-    // On a low screen that is not enough: the bar, and its own words under it.
-    const css = getComputedStyle(lead);
-    const need =
-      bar.offsetHeight +
-      [...lead.children].reduce((h, c) => h + (c as HTMLElement).offsetHeight, 0) +
-      2 * parseFloat(css.rowGap) +
-      parseFloat(css.paddingBottom);
-    const others = w.reduce((a, b) => a + b, 0) - w[0];
-    w[0] = Math.max(w[0], (need * others) / Math.max(1, innerHeight - need));
-    const all = w.reduce((a, b) => a + b, 0);
-    const starts = w.map((_, i) => (w.slice(0, i).reduce((a, b) => a + b, 0) / all) * 100);
+    // On a low screen that is not enough for the two at the ends: the first
+    // holds the bar and its own words under it, the last everything that is
+    // not a world. Each of them gets what it needs and the rest share the rest.
+    const need = w.map(() => 0);
+    const first = getComputedStyle(lead);
+    need[0] =
+      bar.offsetHeight + wordsNeed(lead) - parseFloat(first.paddingTop) + parseFloat(first.rowGap);
+    need[w.length - 1] = wordsNeed(foot);
+    const px = w.map(() => 0);
+    const fixed = new Set<number>();
+    for (;;) {
+      const room = innerHeight - [...fixed].reduce((h, i) => h + px[i], 0);
+      const free = w.reduce((a, b, i) => (fixed.has(i) ? a : a + b), 0);
+      w.forEach((b, i) => {
+        if (!fixed.has(i)) px[i] = (b / free) * room;
+      });
+      const short = px.findIndex((h, i) => !fixed.has(i) && h < need[i]);
+      if (short < 0) break;
+      px[short] = need[short];
+      fixed.add(short);
+    }
+    const starts = px.map(
+      (_, i) => (px.slice(0, i).reduce((a, b) => a + b, 0) / innerHeight) * 100,
+    );
     place(
       (i) => starts[i],
-      (i) => (w[i] / all) * 100,
+      (i) => (px[i] / innerHeight) * 100,
     );
   };
   /** Only the k-th, over the whole screen; -1 is none of them. */
@@ -128,6 +153,10 @@ export function worldsMenu(overlay: HTMLElement, toggle: HTMLElement, shut: () =
 
   // ---- the world on screen behind the menu, if its picture is what you see
   const behind = () => {
+    // Under the homepage's hero what you see is the Ink and the mark, not a
+    // world: the windows all come in over it (2026-12-24: the menu opened on
+    // a full screen of ODDfest that had not been on screen).
+    if (document.documentElement.classList.contains('stage-covered')) return -1;
     const cap = document.querySelector('[data-cap]:not([inert])');
     if (cap) return worlds.findIndex((w) => cap.id === `stage-${w.dataset.world}`);
     return here >= 0 && scrollY < innerHeight * 0.4 ? here : -1;
@@ -237,7 +266,8 @@ export function worldsMenu(overlay: HTMLElement, toggle: HTMLElement, shut: () =
         e.stopPropagation();
         return;
       }
-      if (performance.now() > landing) return;
+      // A key has no place on the screen: Enter on a link is for that link.
+      if (performance.now() > landing || !e.detail) return;
       const box = overlay.getBoundingClientRect();
       const y = ((e.clientY - box.top) / box.height) * 100;
       const k = cells.findIndex((c) => {
@@ -251,9 +281,13 @@ export function worldsMenu(overlay: HTMLElement, toggle: HTMLElement, shut: () =
     },
     true,
   );
-  UPRIGHT.addEventListener('change', () => {
+  // A screen that changes while the menu is open: turned over, or a window
+  // made lower, where the two ends need another share of it.
+  const again = () => {
     if (overlay.classList.contains('is-set')) still(spread);
-  });
+  };
+  UPRIGHT.addEventListener('change', again);
+  addEventListener('resize', again);
 
   return {
     open() {

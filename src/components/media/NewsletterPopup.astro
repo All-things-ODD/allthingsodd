@@ -17,13 +17,14 @@ if (!site) throw new Error('Missing site/global.json content entry');
 const { newsletterHref } = site.data;
 ---
 
-<div class="nl-popup-backdrop" id="newsletterPopupBackdrop" hidden></div>
+<div class="nl-popup-backdrop" id="newsletterPopupBackdrop" data-apart hidden></div>
 <div
   class="nl-popup"
   id="newsletterPopup"
   role="dialog"
   aria-modal="true"
   aria-labelledby="newsletterPopupTitle"
+  data-apart
   hidden
 >
   <button type="button" class="nl-popup-close" id="newsletterPopupClose" aria-label="Close">

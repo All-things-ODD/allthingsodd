@@ -126,14 +126,15 @@ Both are custom names, kept as-is because Growth OS already reads them.
 
 ### Engagement (2026-10-07)
 
-| Event                     | Fired when                                  | Carries                                                            |
-| ------------------------- | ------------------------------------------- | ------------------------------------------------------------------ |
-| `scroll`                  | The page bottom passes 25, 50 and 75 %      | `percent_scrolled` (enhanced measurement adds 90)                  |
-| `video_start`             | A full film is opened (`film-player.ts`)    | `video_title`, `video_url`, `video_provider`                       |
-| `video_progress`          | The film passes 25, 50 and 75 %             | the above, `video_percent`, `video_duration`, `video_current_time` |
-| `video_complete`          | The film ends                               | the same                                                           |
-| `newsletter_popup_shown`  | The timed popup opens                       | —                                                                  |
-| `newsletter_popup_closed` | It is closed, by button, backdrop or Escape | —                                                                  |
+| Event                        | Fired when                                                                                                          | Carries                                                            |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `scroll`                     | The page bottom passes 25, 50 and 75 %                                                                              | `percent_scrolled` (enhanced measurement adds 90)                  |
+| `video_start`                | A full film is opened (`film-player.ts`)                                                                            | `video_title`, `video_url`, `video_provider`                       |
+| `video_progress`             | The film passes 25, 50 and 75 %                                                                                     | the above, `video_percent`, `video_duration`, `video_current_time` |
+| `video_complete`             | The film ends                                                                                                       | the same                                                           |
+| `newsletter_popup_shown`     | The timed popup opens                                                                                               | —                                                                  |
+| `newsletter_popup_requested` | The popup is opened from the menu's Newsletter (concept/scroll-home: the homepage has no footer and no timed popup) | —                                                                  |
+| `newsletter_popup_closed`    | It is closed, by button, backdrop or Escape                                                                         | —                                                                  |
 
 The video names are GA4's own, so the films sit in the same Video reports a
 YouTube embed would. Enhanced measurement's video tracking only sees YouTube;

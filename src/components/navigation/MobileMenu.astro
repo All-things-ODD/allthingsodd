@@ -127,6 +127,17 @@ const rest = nav
             </div>
           )
         }
+        {
+          /* What a footer holds besides (2026-12-24): the homepage has no
+            footer, so its newsletter, the privacy notice and the way to
+            withdraw consent (GDPR Article 7(3), see Footer.astro) are here,
+            on every page. */
+        }
+        <div class="menu-legal">
+          <button type="button" data-newsletter-open>Newsletter</button>
+          <a href="/privacy/">Privacy &amp; cookies</a>
+          <button type="button" data-consent-settings>Cookie settings</button>
+        </div>
       </div>
     </div>
   </nav>
@@ -134,6 +145,7 @@ const rest = nav
 
 <script>
   import { worldsMenu } from '../../scripts/worlds';
+  import { openConsentSettings } from '../../scripts/consent';
 
   const toggle = document.getElementById('menuToggle');
   const overlay = document.getElementById('menuOverlay');
@@ -228,8 +240,16 @@ const rest = nav
     toggle.addEventListener('click', () => setOpen(!open));
     closeBtn.addEventListener('click', () => setOpen(false));
     overlay
-      .querySelectorAll('.menu-rest a')
+      .querySelectorAll('.menu-rest a, .menu-legal a, .menu-legal button')
       .forEach((a) => a.addEventListener('click', () => setOpen(false)));
+    // The cookie question comes up once the menu has put itself away and
+    // handed the focus back to its button (two frames, as above): it takes
+    // the focus itself.
+    overlay
+      .querySelector('[data-consent-settings]')
+      ?.addEventListener('click', () =>
+        requestAnimationFrame(() => requestAnimationFrame(() => openConsentSettings())),
+      );
   }
 </script>
 
@@ -514,6 +534,30 @@ const rest = nav
     filter: brightness(0) invert(1);
     opacity: 0.6;
   }
+  .menu-legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5);
+    font: var(--text-small);
+  }
+  .menu-legal a,
+  .menu-legal button {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--color-paper-60);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .menu-legal a:hover,
+  .menu-legal button:hover {
+    color: var(--color-paper);
+    text-decoration: line-through 1.5px;
+  }
 
   /* A wide screen: the name stands at the left of its strip with the film open
      beside it, and what is not a world lies in one line along the foot. */
@@ -527,15 +571,19 @@ const rest = nav
       );
     }
     .world--rest .world-words {
-      flex-direction: row;
+      flex-flow: row wrap;
       align-items: center;
       justify-content: space-between;
-      gap: var(--space-5);
+      gap: 0 var(--space-5);
     }
     /* The links stay on their line; the supporters give way first. */
     .menu-rest,
     .menu-social {
       flex: none;
+    }
+    /* The small print has the line under them to itself. */
+    .menu-legal {
+      flex: 0 0 100%;
     }
   }
   @media (max-width: 760px) {

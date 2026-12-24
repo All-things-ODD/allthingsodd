@@ -279,11 +279,12 @@ const rows = await Promise.all(
     }
   }
   /* While the cover is up, the stage waits under it without its words, and
-     the cookie question waits for the picture. */
+     the cookie question waits for the picture, unless it was asked for (the
+     menu's Cookie settings). */
   :global(html.stage-covered .stage :is(.stage-caps, .stage-index, .stage-count, .stage-hint)) {
     opacity: 0;
   }
-  :global(html.stage-covered.stage-js [data-consent-banner]) {
+  :global(html.stage-covered.stage-js [data-consent-banner]:not([data-asked])) {
     visibility: hidden;
   }
 

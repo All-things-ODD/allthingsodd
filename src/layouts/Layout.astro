@@ -64,7 +64,8 @@ interface Props {
    * the site's Nav, Footer, MobileMenu and newsletter popup. */
   bare?: boolean;
   /** With bare: keep the site menu, opened from a lone Menu pill in the
-   * top corner (the homepage, concept/scroll-home 2026-12-21). */
+   * top corner (the homepage, concept/scroll-home 2026-12-21), and with it
+   * the newsletter popup, which the menu opens on request. */
   menu?: boolean;
   /** A homepage stage panel's own page (its id in lib/stage-panels.ts): the
    * nav lies on the full-screen hero until you scroll past it, the mark leads
@@ -285,7 +286,7 @@ const revealOptIn = `(function(){var d=document.documentElement;try{if(!window.m
         </div>
       )
     }
-    {!bare && <NewsletterPopup />}
+    {(!bare || menu) && <NewsletterPopup />}
     <ConsentBanner />
     <Cursor />
     <script src="../scripts/reveal.ts"></script>

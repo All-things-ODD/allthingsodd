@@ -29,6 +29,7 @@ const categories = togglableCategories(buildDeclaration(GA_MEASUREMENT_ID, META_
       aria-label="Cookie consent"
       data-consent-banner
       data-suppress-newsletter-popup
+      data-apart
     >
       <div class="consent-intro">
         <p>
@@ -129,6 +130,7 @@ const categories = togglableCategories(buildDeclaration(GA_MEASUREMENT_ID, META_
     });
     const hide = () => {
       banner.classList.remove('is-visible');
+      banner.removeAttribute('data-asked');
       root.style.removeProperty('--consent');
       // Collapse the detail panel too, so reopening from the footer starts
       // at the same simple two-button state a first-time visitor sees.
@@ -144,6 +146,9 @@ const categories = togglableCategories(buildDeclaration(GA_MEASUREMENT_ID, META_
     if (!getConsent()) show();
 
     window.addEventListener(CONSENT_OPEN_EVENT, () => {
+      // Asked for, so it does not wait for the homepage's hero to go
+      // (StageCover.astro holds it back until then otherwise).
+      banner.setAttribute('data-asked', '');
       show();
       // Opening from the footer is an explicit "I want to change this", so
       // go straight to the per-category view rather than the summary.
