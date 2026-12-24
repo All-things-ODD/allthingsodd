@@ -448,10 +448,11 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
     top: 0;
     height: calc(100% - (100lvh - 100svh));
     visibility: var(--v, hidden);
-    /* As wide as its words, and the ground with it. */
+    /* As wide as its words, and the ground with it. Never under the names
+       on the right. */
     right: auto;
     width: fit-content;
-    max-width: min(52rem, calc(100% - 2 * var(--gutter-wide)));
+    max-width: min(52rem, calc(100% - 2 * var(--gutter-wide) - 10rem));
   }
   /* The words are gone by the time the mark is fully open, so the middle of
      every change is only pictures. The lines part as they travel (--j, and
@@ -505,11 +506,14 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
     font: var(--text-small);
     color: var(--color-paper);
   }
-  @media (max-width: 760px) {
+  /* Two by two wherever four in a row would reach the names on the right. */
+  @media (max-width: 900px) {
     .stage-figures {
       grid-template-columns: repeat(2, auto);
       gap: var(--space-3) var(--space-6);
     }
+  }
+  @media (max-width: 760px) {
     .stage-figures strong {
       font-size: var(--font-size-heading);
     }
@@ -546,7 +550,10 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
     letter-spacing: var(--tracking-caps);
     text-transform: uppercase;
     min-height: 44px;
+    /* A finger needs the width as well: "ODD" alone is 35px of letters. */
+    min-width: 44px;
     padding: 0;
+    text-align: right;
     cursor: pointer;
     transition: color var(--duration-base) ease;
   }
@@ -807,8 +814,36 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
       letter-spacing: var(--tracking-heading);
       max-width: 26ch;
     }
+    /* On two lines where one would run into Menu (a 320px phone). */
     .stage-hint {
       left: var(--gutter);
+      max-width: calc(100% - 2 * var(--gutter) - 3.5rem);
+    }
+  }
+  /* A phone on its side is a low room (one-edge.css has the same for the
+     pages): the words closer together and on longer lines, the four figures
+     in one row, and no line over the name, which would stand on it. The
+     cookie box is most of that screen, so the words do not wait above it. */
+  @media (max-height: 30rem) and (orientation: landscape) {
+    .stage {
+      --foot: var(--space-8);
+    }
+    .stage-cap {
+      gap: var(--space-2);
+    }
+    .stage-statement,
+    .stage-cap--proof .stage-statement {
+      max-width: none;
+    }
+    .stage-figures {
+      grid-template-columns: repeat(4, auto);
+      gap: var(--space-2) var(--space-5);
+    }
+    .stage-figures strong {
+      font-size: var(--font-size-heading);
+    }
+    .stage-hint {
+      display: none;
     }
   }
   /* No room beside the longest button. */

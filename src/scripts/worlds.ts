@@ -55,19 +55,24 @@ export function worldsMenu(overlay: HTMLElement, toggle: HTMLElement, shut: () =
       c.style.setProperty('--size', size(i).toFixed(3));
     });
   const bar = overlay.querySelector<HTMLElement>('.menu-topbar')!;
-  const lead = worlds[0].querySelector<HTMLElement>('.world-words')!;
-  const foot = cells[cells.length - 1].querySelector<HTMLElement>('.world-words')!;
-  /** What a window's words need, in px: from the top of the first to the foot of the last, and its padding. */
-  const wordsNeed = (words: HTMLElement) => {
-    const kids = [...words.children] as HTMLElement[];
-    const css = getComputedStyle(words);
-    return (
-      Math.max(...kids.map((c) => c.offsetTop + c.offsetHeight)) -
-      Math.min(...kids.map((c) => c.offsetTop)) +
-      parseFloat(css.paddingTop) +
-      parseFloat(css.paddingBottom)
-    );
-  };
+  const words = cells.map((c) => c.querySelector<HTMLElement>('.world-words')!);
+  /**
+   * What each window must have, in px: its words and the air under them (the
+   * air over them is the first to go). The first holds the bar as well, the
+   * last everything that is not a world, with its own air all round.
+   */
+  const needs = () =>
+    words.map((el, i) => {
+      // Not what a low screen has given up (see spread).
+      const kids = ([...el.children] as HTMLElement[]).filter((c) => c.offsetHeight);
+      const css = getComputedStyle(el);
+      const need =
+        Math.max(...kids.map((c) => c.offsetTop + c.offsetHeight)) -
+        Math.min(...kids.map((c) => c.offsetTop)) +
+        parseFloat(css.paddingBottom) +
+        (i === words.length - 1 ? parseFloat(css.paddingTop) : 0);
+      return i ? need : bar.offsetHeight + need + parseFloat(css.rowGap);
+    });
   /** All of them, each in its own place. */
   const spread = () => {
     const w: number[] = cells.map((_, i) => {
@@ -75,14 +80,15 @@ export function worldsMenu(overlay: HTMLElement, toggle: HTMLElement, shut: () =
       // The first one lies under the bar as well.
       return i === 0 ? 1.3 : 1;
     });
-    // On a low screen that is not enough for the two at the ends: the first
-    // holds the bar and its own words under it, the last everything that is
-    // not a world. Each of them gets what it needs and the rest share the rest.
-    const need = w.map(() => 0);
-    const first = getComputedStyle(lead);
-    need[0] =
-      bar.offsetHeight + wordsNeed(lead) - parseFloat(first.paddingTop) + parseFloat(first.rowGap);
-    need[w.length - 1] = wordsNeed(foot);
+    // A screen too low for all of it (a small phone, a phone on its side)
+    // gives things up one step at a time: the supporters and some air, then
+    // the line over each name (MobileMenu.astro).
+    const over = () => needs().reduce((a, b) => a + b, 0) > innerHeight;
+    overlay.classList.remove('is-tight', 'is-tighter');
+    if (over()) overlay.classList.add('is-tight');
+    if (overlay.classList.contains('is-tight') && over()) overlay.classList.add('is-tighter');
+    // Each window gets what it needs and the rest share the rest.
+    const need = needs();
     const px = w.map(() => 0);
     const fixed = new Set<number>();
     for (;;) {
@@ -96,6 +102,9 @@ export function worldsMenu(overlay: HTMLElement, toggle: HTMLElement, shut: () =
       px[short] = need[short];
       fixed.add(short);
     }
+    // Still too much: the foot keeps what is left and scrolls inside it.
+    const last = px.length - 1;
+    px[last] = Math.min(px[last], innerHeight - px.slice(0, last).reduce((a, b) => a + b, 0));
     const starts = px.map(
       (_, i) => (px.slice(0, i).reduce((a, b) => a + b, 0) / innerHeight) * 100,
     );

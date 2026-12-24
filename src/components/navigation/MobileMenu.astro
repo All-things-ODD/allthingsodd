@@ -122,7 +122,13 @@ const rest = nav
             <div class="menu-supported">
               <span class="menu-supported-label">Supported by</span>
               {supportedBy.map((item) => (
-                <img src={item.logo.src} alt={item.name} loading="lazy" />
+                <img
+                  src={item.logo.src}
+                  alt={item.name}
+                  width={item.logo.width}
+                  height={item.logo.height}
+                  loading="lazy"
+                />
               ))}
             </div>
           )
@@ -487,10 +493,11 @@ const rest = nav
   .world--rest .world-words {
     background: none;
   }
+  /* On one line down to a 360px phone: the gaps give way before a link wraps. */
   .menu-rest {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 var(--space-6);
+    gap: 0 min(var(--space-6), 4.4vw);
   }
   .menu-rest a {
     display: flex;
@@ -537,7 +544,7 @@ const rest = nav
   .menu-legal {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 var(--space-5);
+    gap: 0 min(var(--space-5), 4.4vw);
     font: var(--text-small);
   }
   .menu-legal a,
@@ -557,6 +564,28 @@ const rest = nav
   .menu-legal button:hover {
     color: var(--color-paper);
     text-decoration: line-through 1.5px;
+  }
+
+  /* A screen too low for all of it, a step at a time (worlds.ts): first
+     without the supporters and with less air round each name, then without
+     the line over it. Lower still, the foot scrolls inside what is left. */
+  .menu-overlay.is-tight .menu-supported {
+    display: none;
+  }
+  .menu-overlay.is-tight a.world .world-words {
+    padding-block: var(--space-2);
+  }
+  .menu-overlay.is-tighter a.world .eyebrow {
+    display: none;
+  }
+  .menu-overlay.is-tighter .world--rest .world-words {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .menu-overlay.is-tighter .world--rest .world-words {
+      justify-content: flex-start;
+    }
   }
 
   /* A wide screen: the name stands at the left of its strip with the film open
