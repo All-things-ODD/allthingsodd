@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { ROUTES, invisibleContent, scrollToEnd, suppressInterruptions } from './helpers';
 import { pastTheHero } from '../home';
 
@@ -13,6 +13,22 @@ import { pastTheHero } from '../home';
 
   See src/scripts/reveal.ts for the two failure modes these assert against.
 */
+
+/**
+  The lean starts listening in the same step that sets `data-sod-ready`
+  (school-of-odd.ts), and that step can come after `load`: a reading sent
+  before it reaches nobody (mobile-motion-chromium, run 51474786709). So wait
+  until the page is ready, or has been given up on and gone plain, and say
+  which.
+*/
+async function sodSettled(page: Page): Promise<boolean> {
+  await page.waitForFunction(
+    () =>
+      document.documentElement.hasAttribute('data-sod-ready') ||
+      !document.documentElement.classList.contains('sod-js'),
+  );
+  return page.evaluate(() => document.documentElement.classList.contains('sod-js'));
+}
 
 test.describe('reveal system (normal motion)', () => {
   test.beforeEach(async ({ page }) => {
@@ -199,9 +215,7 @@ test.describe('reveal system (normal motion)', () => {
   test('/school-of-odd — a tilt leans the page, and a flip does not throw it', async ({ page }) => {
     await page.goto('/school-of-odd/');
     await page.waitForLoadState('load');
-    const scrubbed = await page.evaluate(() =>
-      document.documentElement.classList.contains('sod-js'),
-    );
+    const scrubbed = await sodSettled(page);
     test.skip(!scrubbed, 'the plain page has no lean');
     // Where tilt needs a tap (iOS), or the browser has no sensor, there is
     // nothing to dispatch to.
@@ -250,9 +264,7 @@ test.describe('reveal system (normal motion)', () => {
   test('/school-of-odd — a finger leans the page and lets go', async ({ page }) => {
     await page.goto('/school-of-odd/');
     await page.waitForLoadState('load');
-    const scrubbed = await page.evaluate(() =>
-      document.documentElement.classList.contains('sod-js'),
-    );
+    const scrubbed = await sodSettled(page);
     test.skip(!scrubbed, 'the plain page has no lean');
 
     // Plain events, not TouchEvent: WebKit will not construct one from a

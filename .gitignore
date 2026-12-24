@@ -4,6 +4,9 @@ dist/
 .astro/
 
 # dependencies
+# No trailing slash: with one, a symlink of this name is not ignored, and one
+# was committed (c4df54e). `npm ci` in a worktree followed it and emptied the
+# main checkout's packages.
 node_modules
 
 # logs

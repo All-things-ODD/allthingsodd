@@ -116,7 +116,6 @@ test('the order token never reaches GA4 in page_location', async ({ page }) => {
   expect(JSON.stringify(await gtagCommands(page))).not.toContain('leak-me-abc123');
 });
 
-
 test('a School of ODD resume capability never enters GA4 and campaign tags survive', async ({
   page,
 }) => {
@@ -184,8 +183,16 @@ test('purchase reports the same item_id the rest of the funnel does', async ({ p
   await page.route(`${API_BASE}/api/tickets/catalog*`, (route) =>
     route.fulfill({ contentType: 'application/json', body: JSON.stringify(CATALOG) }),
   );
-  await page.route(`${API_BASE}/api/tickets/order-status*`, (route) =>
-    route.fulfill({
+  // The order is answered once the page can report it. trackEvent() drops an
+  // event sent before the consent banner's script has defined window.gtag
+  // (analytics.ts), and confirmation.ts has by then marked the order as
+  // reported. An answer that costs no time, as a stub's does, can get there
+  // first: 3 of 25 runs on functional-webkit, 2026-12-24. A real answer
+  // crosses the network, so this is a test's race before it is a visitor's,
+  // but nothing in the site rules it out: see the PR that added this line.
+  await page.route(`${API_BASE}/api/tickets/order-status*`, async (route) => {
+    await page.waitForFunction(() => typeof window.gtag === 'function');
+    await route.fulfill({
       contentType: 'application/json',
       body: JSON.stringify({
         ok: true,
@@ -199,8 +206,8 @@ test('purchase reports the same item_id the rest of the funnel does', async ({ p
           { ticketCode: 'T-2', ticketTypeId: 'tt_blind_bird', attendeeAssigned: false },
         ],
       }),
-    }),
-  );
+    });
+  });
 
   await page.goto('/tickets/confirmation/?order_token=items-token');
   await expect(page.locator('h1')).toHaveText(/thank you for your purchase/i);

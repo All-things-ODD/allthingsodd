@@ -17,6 +17,11 @@ async function openContact(page: Page, query = '') {
   // never reach the form live. astro preview does not redirect, which is
   // exactly how that went unnoticed — see query-string-links.spec.ts.
   await page.goto(`/contact/${query}`);
+  // The site scrolls smoothly, and a press made while the page still moves
+  // starts on the Send button and ends beside it: nothing is sent, and the
+  // test waits for a request that never comes (Firefox, 2026-12-24: the page
+  // moved 29px between mousedown and mouseup). So scrolling lands at once.
+  await page.addStyleTag({ content: 'html { scroll-behavior: auto !important; }' });
   // Not just visible — ready. The submit handler is attached by a module
   // script, and clicking before it runs does nothing.
   await expect(page.locator('#contactForm')).toHaveAttribute('data-ready', 'true');
