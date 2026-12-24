@@ -94,21 +94,15 @@ const ALL_ENGINES = 'chromium webkit firefox';
 // set the wall time of every site-wide pull request.
 //
 // So the full tier is cut per engine, and each engine gets shards roughly in
-// proportion to its cost. Estimated from the old shards' times (minutes of
-// tests at two workers, setup not counted; most old shards mixed two
-// projects, so these are not exact):
+// proportion to its cost. The first run cut this way (51580766194) took 211-396 s
+// per shard, except the one of six WebKit shards that held all of
+// creative-week.spec.ts: 565 s. Seven put the cut in the middle of that file.
 //
-//   desktop Chromium   ~8   -> 2 shards
-//   desktop Firefox    ~9   -> 3
-//   desktop WebKit     ~20  -> 6
-//   phone, Chromium    ~9   -> 2
-//   phone, WebKit      ~12  -> 3
-//
-// Inside a group the cut is still by test count, so its shards differ. When
-// one grows slow, raise its group's number here: nothing else needs to
-// change. The repository is public, so the minutes are free; what is limited
-// is how many jobs run at once (20 on GitHub's free plan), which sixteen plus
-// `checks` and `preview` stay under.
+// Inside a group the cut is still by test count, so adding tests moves it.
+// When a shard grows slow, change its group's number here: nothing else needs
+// to change. The repository is public, so the minutes are free; what is
+// limited is how many jobs run at once (20 on GitHub's free plan), which
+// seventeen plus `checks` and `preview` stay under.
 //
 // Every project in playwright.config.ts must be in exactly one group, or it
 // would stop running in CI without anyone being told. The self-test below
@@ -121,7 +115,7 @@ const FULL_GROUPS = [
   },
   { name: 'firefox', shards: 3, projects: ['functional-firefox'] },
   // `mobile` is devices['iPhone 13'], which is WebKit: see CHROMIUM_ONLY.
-  { name: 'webkit', shards: 6, projects: ['mobile', 'functional-webkit'] },
+  { name: 'webkit', shards: 7, projects: ['mobile', 'functional-webkit'] },
   {
     name: 'phone-chromium',
     shards: 2,
