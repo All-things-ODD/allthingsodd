@@ -185,10 +185,13 @@ test('scroll depth, film opens and ticket buttons are measured', async ({ page }
   await page.evaluate(() => document.addEventListener('click', (e) => e.preventDefault()));
   // /oddference no longer carries ticket buttons (2028 page), so add one:
   // the listener is delegated, and any link to /tickets must be measured.
+  // Fixed to the screen: the page is a loop on concept/scroll-home, and a
+  // link added after its end is scrolled to for ever.
   await page.evaluate(() => {
     const a = document.createElement('a');
     a.href = '/tickets';
     a.textContent = 'Tickets';
+    a.style.cssText = 'position:fixed;top:0;left:0;z-index:2147483647';
     document.body.append(a);
   });
   await page.locator('a[href^="/tickets"]').first().click();

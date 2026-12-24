@@ -224,13 +224,19 @@ const GA4_ATTRIBUTION_PARAMS = ['source', 'medium', 'campaign'];
 // been granted or GA4 isn't configured yet — callers don't need to check
 // either condition themselves.
 export function trackEvent(name: string, params?: Record<string, unknown>): void {
-  if (typeof window.gtag !== 'function') return;
   // Re-checked on every event, not just at load. gtag.js cannot be unloaded
   // once fetched, so without this a visitor who accepts, then withdraws via
   // the footer, keeps sending events for the rest of the page view — the
   // stored value is already gone, so honouring it here costs one lookup and
   // makes withdrawal effective immediately rather than on the next load.
   if (!hasConsent('statistics')) return;
+  // A page's own script can be here before the banner's script has started
+  // the tag: the confirmation page reports a purchase as soon as the order
+  // status answers, and with an answer faster than the page's scripts the
+  // purchase was dropped and marked as reported (measured 2026-12-24). The
+  // consent is on record, so the tag starts here; loadGtag() runs once.
+  loadGtag();
+  if (typeof window.gtag !== 'function') return;
   let safe = params;
   if (params) {
     const clashes = GA4_ATTRIBUTION_PARAMS.filter((k) => k in params);
