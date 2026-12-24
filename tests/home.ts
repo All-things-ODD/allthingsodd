@@ -37,6 +37,29 @@ export const SCENES = [
   ['odd', '/about/'],
 ] as const;
 
+/** Resolves once the element has stood still for a moment. */
+export async function stands(el: Locator) {
+  let before = '';
+  await expect(async () => {
+    const now = JSON.stringify(await el.boundingBox());
+    const still = now === before;
+    before = now;
+    expect(still).toBe(true);
+  }).toPass({ intervals: [120], timeout: 15_000 });
+}
+
+/**
+ * Presses a scene's link once it stands still. Playwright's own click waits
+ * for that too, but each time it has to try again it first scrolls the link
+ * to another edge of the screen, and on the stage a scroll is a change of
+ * scene: the press then lands on a stage that is on its way somewhere else
+ * (2026-12-24, CI: the School's link was pressed and its page never opened).
+ */
+export async function pressScene(link: Locator) {
+  await stands(link);
+  await link.click();
+}
+
 /**
  * A page with the site's top navigation and its footer. The homepage has
  * neither: it is the stage, with the menu as its only navigation.
@@ -91,6 +114,29 @@ export async function openMenu(page: Page) {
  */
 export const worldName = (page: Page, href: string): Locator =>
   page.locator(`#menuOverlay a.world[href="${href}"] .world-name`);
+
+/**
+ * The open menu's names, and the lines over them, that lie partly under
+ * another window. On a low screen the windows used to be given less than
+ * their words need, and the next one covered them (2026-12-24).
+ */
+export async function menuUnder(page: Page) {
+  return page.locator('#menuOverlay').evaluate((overlay) =>
+    [...overlay.querySelectorAll<HTMLElement>('a.world .world-name, a.world .eyebrow')]
+      .filter((el) => el.getClientRects().length)
+      .filter((el) => {
+        const r = el.getBoundingClientRect();
+        const own = el.closest('.world')!;
+        return [
+          [r.left + 2, r.top + 2],
+          [r.right - 2, r.top + 2],
+          [r.left + 2, r.bottom - 2],
+          [r.right - 2, r.bottom - 2],
+        ].some(([x, y]) => !own.contains(document.elementFromPoint(x, y)));
+      })
+      .map((el) => `${el.textContent?.trim()} (${el.className.split(' ')[0]})`),
+  );
+}
 
 /** Everything in the open menu that can be pressed and lies outside the screen. */
 export async function menuOutside(page: Page) {

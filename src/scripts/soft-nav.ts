@@ -111,6 +111,11 @@ export function warm(href: string): Promise<Page> | null {
         el = document.createElement(like.tagName) as Sheet;
         for (const { name, value } of like.attributes) el.setAttribute(name, value);
         el.media = 'not all';
+        // A stylesheet that applies to nothing yet is the last thing a browser
+        // fetches. On a slow line it stood behind every picture the stage was
+        // still loading, the press waited its whole four seconds for it and
+        // the page then opened the long way (measured at 1.5 Mbit/s, 2026-12-24).
+        el.setAttribute('fetchpriority', 'high');
         el.textContent = like.textContent;
         document.head.append(el);
       }

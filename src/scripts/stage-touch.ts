@@ -376,6 +376,11 @@ export function touchStage(stage: HTMLElement) {
     via = null;
     draw();
     drive();
+    // The address named another scene while this one was arriving: on to it,
+    // and the address stays as it was written.
+    const next = asked;
+    asked = -1;
+    if (next >= 0 && next !== goal) return go(next);
     const link = caps[goal].querySelector<HTMLAnchorElement>('[data-stage-link]');
     if (link && !saveData) void warm(link.href)?.catch(() => {});
     // Under the cover nobody has chosen a scene yet, so the address stays
@@ -527,9 +532,15 @@ export function touchStage(stage: HTMLElement) {
     },
     { passive: false },
   );
+  // A change that is running is not interrupted; the scene the address names
+  // comes after it. It used to be dropped, and the address written over with
+  // the scene that had arrived (2026-12-24).
+  let asked = -1;
   addEventListener('hashchange', () => {
     const i = ids.indexOf(location.hash.slice(1));
-    if (i >= 0 && i !== panel(goal)) go(i);
+    if (i < 0) return;
+    if (frame || finger) asked = i;
+    else if (i !== panel(goal)) go(i);
   });
   // The cover (stage-cover.ts) puts a scene in place before it opens on it.
   addEventListener('stage:place', (e) => {
@@ -576,7 +587,10 @@ export function touchStage(stage: HTMLElement) {
       void goTo(link.href);
     });
   });
-  addEventListener('pageshow', () => {
+  // Back by the browser's own memory of the page, as it was left. Not the
+  // first showing: a press made before everything had loaded was undone by it.
+  addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
     leaving = false;
     root.classList.remove('is-leaving');
     drive();

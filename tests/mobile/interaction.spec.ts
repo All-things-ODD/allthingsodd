@@ -120,6 +120,20 @@ test.describe('touch targets and card taps', () => {
     await page.waitForURL(new RegExp(`${href!.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/?$`));
   });
 
+  // A change that is running is not interrupted, and the scene the address
+  // asked for meanwhile used to be dropped, with the address written over by
+  // the scene that had arrived (2026-12-24).
+  test('an address that names a scene while another is arriving brings it next', async ({
+    page,
+  }) => {
+    await page.goto(`/#${SCENES[0][0]}`);
+    await expect(page.locator(`#stage-${SCENES[0][0]}:not([inert])`)).toHaveCount(1);
+    await page.goto(`/#${SCENES[1][0]}`);
+    await page.goto(`/#${SCENES[2][0]}`);
+    await expect(page.locator(`#stage-${SCENES[2][0]}:not([inert])`)).toHaveCount(1);
+    await expect(page).toHaveURL(new RegExp(`#${SCENES[2][0]}$`));
+  });
+
   test('primary buttons meet the 44px touch-target minimum', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('load');

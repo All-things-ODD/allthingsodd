@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from '../base';
 import { page as content } from '../content';
-import { SCENES, openHome, openMenu, pastTheHero, worldName } from '../home';
+import { SCENES, openHome, openMenu, pastTheHero, pressScene, worldName } from '../home';
 
 /*
   The homepage as the stage (concept/scroll-home): the hero, the scenes and the
@@ -87,8 +87,11 @@ for (const [id, href] of SCENES) {
 
     const link = page.locator(`#stage-${id} a[data-stage-link]`);
     await expect(link).toHaveAttribute('href', href);
-    await link.click();
-    await expect(page).toHaveURL(new RegExp(`${href.replace(/\/$/, '')}/?$`));
+    await pressScene(link);
+    // The page's own way of changing gives the browser's four seconds to be
+    // ready (soft-nav.ts), after the scene has stepped aside: on a machine
+    // with no time to spare that is the long way round, and still a way.
+    await expect(page).toHaveURL(new RegExp(`${href.replace(/\/$/, '')}/?$`), { timeout: 10_000 });
     await expect(page.locator('h1').first()).toBeVisible();
   });
 }
@@ -104,6 +107,19 @@ test('the arrow keys move one scene at a time, and the address follows', async (
   await sceneIs(page, SCENES[2][0]);
   await page.keyboard.press('ArrowUp');
   await sceneIs(page, SCENES[1][0]);
+});
+
+// A stylesheet that applies to nothing yet is the last thing a browser
+// fetches. On a slow line the one for a scene's page stood behind every
+// picture the stage was still loading: the press waited its whole four
+// seconds for it and the page then opened as a new document (measured at
+// 1.5 Mbit/s, 2026-12-24; on CI the School's link failed the same way).
+test('a scene’s page is fetched ahead with its stylesheets first in line', async ({ page }) => {
+  await page.goto(`/#${SCENES[0][0]}`);
+  const ahead = page.locator('head link[rel="stylesheet"][media="not all"]');
+  await expect.poll(() => ahead.count()).toBeGreaterThan(0);
+  for (const sheet of await ahead.all())
+    await expect(sheet).toHaveAttribute('fetchpriority', 'high');
 });
 
 test('one push of the wheel is one scene', async ({ page }) => {
@@ -138,7 +154,7 @@ for (const [way, tune, gl] of [
     await sceneIs(page, SCENES[0][0]);
     await page.keyboard.press('ArrowDown');
     await sceneIs(page, SCENES[1][0]);
-    await page.locator(`#stage-${SCENES[1][0]} a[data-stage-link]`).click();
+    await pressScene(page.locator(`#stage-${SCENES[1][0]} a[data-stage-link]`));
     // The knob's values go along to the next page, as they do for a person.
     await expect.poll(() => new URL(page.url()).pathname).toBe(SCENES[1][1]);
     await expect(page.locator('h1').first()).toBeVisible();
