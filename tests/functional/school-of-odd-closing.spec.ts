@@ -136,7 +136,16 @@ const fakeCamera = (page: Page) =>
         g.fillStyle = `hsl(${(i++ * 9) % 360} 60% 40%)`;
         g.fillRect(0, 0, 320, 240);
       }, 50);
-      return canvas.captureStream(20);
+      const stream = canvas.captureStream(20);
+      // The page asks for sound too. Without a track for it Firefox waits for the
+      // opus half of the recording and hands over no data at all.
+      const audio = new AudioContext();
+      const tone = audio.createOscillator();
+      const out = audio.createMediaStreamDestination();
+      tone.connect(out);
+      tone.start();
+      stream.addTrack(out.stream.getAudioTracks()[0]!);
+      return stream;
     };
   });
 
