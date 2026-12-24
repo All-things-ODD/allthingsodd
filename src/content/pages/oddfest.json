@@ -86,6 +86,11 @@
     }
   },
   "programme": [],
+  "figures": [
+    { "value": "1,000+", "label": "people at partner events across Helsinki in 2026" },
+    { "value": "150+", "label": "acts at ODDfest 2026" },
+    { "value": "5", "label": "venues" }
+  ],
   "examplesIntro": {
     "eyebrow": "Highlights",
     "headline": "One week. Many hosts.",

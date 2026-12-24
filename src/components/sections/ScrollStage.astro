@@ -196,6 +196,13 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
     </nav>
     <p class="stage-count" aria-hidden="true" data-count></p>
     {
+      /* A scene's own sound, off until asked for (stage-extras.ts). Hidden on
+         scenes that have none. */
+    }
+    <button type="button" class="stage-sound" data-stage-sound aria-pressed="false" hidden>
+      Sound
+    </button>
+    {
       hint && (
         <p class="stage-hint" aria-hidden="true" data-stage-hint>
           {hint}
@@ -258,6 +265,41 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
   .stage-index,
   .stage-count {
     display: none;
+  }
+  /* Over the scene's link, in the corner under the index. */
+  .stage-sound {
+    position: absolute;
+    z-index: 6;
+    right: var(--gutter-wide);
+    bottom: calc(var(--space-6) + 100lvh - 100svh);
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    border: 1px solid rgb(226 223 222 / 45%);
+    border-radius: var(--radius-pill);
+    background: rgb(14 9 11 / 35%);
+    color: var(--color-paper);
+    font: var(--text-small);
+    font-weight: 600;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .stage-sound[aria-pressed='true'] {
+    background: var(--swatch-paper);
+    color: var(--color-ink);
+  }
+  .stage-sound[hidden] {
+    display: none;
+  }
+  :global(html.stage-covered) .stage-sound,
+  :global(html.is-leaving) .stage-sound {
+    visibility: hidden;
+  }
+  @media (max-width: 760px) {
+    .stage-sound {
+      right: var(--gutter);
+      bottom: calc(var(--space-12) + 100lvh - 100svh);
+    }
   }
   /* On the same line as Menu, from the words' own edge. */
   .stage-hint {

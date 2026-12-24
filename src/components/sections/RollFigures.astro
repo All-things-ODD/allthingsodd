@@ -1,0 +1,64 @@
+---
+/*
+  RollFigures — what something came to, said in figures as big as a headline
+  (concept/scroll-home, 2026-12-24, a proposal: show, do not explain). Each
+  figure counts up once as it comes on screen (roll-figures.ts); without JS or
+  with Reduce Motion it simply stands there.
+*/
+interface Props {
+  items: { value: string; label: string }[];
+}
+const { items } = Astro.props;
+---
+
+<section class="roll-figures">
+  <dl class="wrap roll-figures-row">
+    {
+      items.map((f) => (
+        <div class="roll-figure reveal">
+          <dt>{f.label}</dt>
+          <dd data-figure>{f.value}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>
+
+<script>
+  import '../../scripts/roll-figures';
+</script>
+
+<style>
+  .roll-figures {
+    padding-block: var(--space-section);
+  }
+  .roll-figures-row {
+    display: grid;
+    gap: var(--space-8);
+    margin: 0;
+  }
+  @media (min-width: 760px) {
+    .roll-figures-row {
+      grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    }
+  }
+  .roll-figure {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--space-2);
+    border-top: 1px solid var(--color-paper-20, rgb(226 223 222 / 20%));
+    padding-top: var(--space-4);
+  }
+  dd {
+    margin: 0;
+    font: var(--text-hero);
+    letter-spacing: var(--tracking-hero);
+    color: var(--color-paper);
+    font-variant-numeric: tabular-nums;
+  }
+  dt {
+    max-width: 24ch;
+    font: var(--text-body);
+    color: var(--color-paper-80);
+  }
+</style>

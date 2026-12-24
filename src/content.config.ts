@@ -705,6 +705,11 @@ const pages = defineCollection({
         // moment real, verified Creative Week 2026 examples exist, without
         // needing a code change. Renders only when `examples` is non-empty
         // — see oddfest.astro.
+        // What the last edition came to, as figures (2026-12-24, a proposal
+        // on concept/scroll-home: show, do not explain). Each value repeats a
+        // figure the page already states in `examplesIntro.body`; change one
+        // and change the other.
+        figures: z.array(z.object({ value: z.string(), label: z.string() })).optional(),
         examplesIntro: z.object({
           eyebrow: z.string(),
           headline: z.string(),

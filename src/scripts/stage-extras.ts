@@ -14,7 +14,7 @@
  *   - the closing numbers count up when their scene arrives
  *   - a phone ticks, where it can, when a swiped scene lands
  */
-import { ms } from './tuning';
+import { ms, num } from './tuning';
 
 const done = new WeakSet<HTMLElement>();
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -23,6 +23,7 @@ const saveData =
 
 const FIRST_MS = ms('--tune-trailer-first', 8500); // before the trailer starts: about seven seconds of open picture
 const EACH_MS = ms('--tune-trailer-each', 6500); // a scene's turn in it
+const SOUND_VOLUME = num('--tune-sound', 0.7); // how loud a scene's sound is, 0 to 1
 const STILL_MS = ms('--tune-trailer-still', 6500); // a mouse has been still this long before a scene changes under it
 
 export function stageExtras(stage: HTMLElement) {
@@ -137,10 +138,55 @@ export function stageExtras(stage: HTMLElement) {
     });
   };
 
+  // ---- a scene's own sound (2026-12-24). The films on the stage are silent
+  // cuts, so this is the full film's sound under the picture, not in step
+  // with it. Nothing is fetched until the button is pressed.
+  const SOUND: Record<string, string> = {
+    oddfest: '/audio/oddfest-2026-aftermovie.mp3',
+    oddference: '/audio/oddference-2026.m4a',
+  };
+  const soundBtn = stage.querySelector<HTMLButtonElement>('[data-stage-sound]');
+  let sound: HTMLAudioElement | null = null;
+  let soundOn = false;
+  const hush = () => sound?.pause();
+  const tuneIn = (id: string) => {
+    if (!soundBtn) return;
+    const src = SOUND[id];
+    soundBtn.hidden = !src;
+    soundBtn.setAttribute('aria-pressed', String(soundOn && !!src));
+    if (!soundOn || !src) return hush();
+    if (sound?.dataset.src !== src) {
+      hush();
+      sound = new Audio(src);
+      sound.dataset.src = src;
+      sound.loop = true;
+      sound.volume = SOUND_VOLUME;
+    }
+    void sound.play().catch(() => {
+      soundOn = false;
+      soundBtn.setAttribute('aria-pressed', 'false');
+    });
+  };
+  soundBtn?.addEventListener('click', () => {
+    soundOn = !soundOn;
+    tuneIn(ids[at]);
+  });
+  document.addEventListener('visibilitychange', () =>
+    document.hidden ? hush() : soundOn && tuneIn(ids[at]),
+  );
+  // The page was changed without a reload: the stage is gone, and its sound with it.
+  const gone = window.setInterval(() => {
+    if (stage.isConnected && !document.documentElement.classList.contains('is-leaving')) return;
+    hush();
+    if (!stage.isConnected) window.clearInterval(gone);
+  }, 300);
+  tuneIn(ids[at]);
+
   stage.addEventListener('stage:scene', (e) => {
     const i = ids.indexOf((e as CustomEvent<string>).detail);
     if (i < 0 || i === at) return;
     at = i;
+    tuneIn(ids[i]);
     document.title = i && ids[i] !== 'odd' ? `${names[i]} | All Things ODD` : home;
     if (performance.now() - touched < 1500) navigator.vibrate?.(8);
     const cap = stage.querySelector<HTMLElement>(`#stage-${ids[i]}`);
