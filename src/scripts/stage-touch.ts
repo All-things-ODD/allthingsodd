@@ -25,7 +25,7 @@ import { stageExtras } from './stage-extras';
 import { stageCover } from './stage-cover';
 import { stageHint, stageHintSeen } from './stage-hint';
 import { stageHold } from './stage-hold';
-import { beat, lightAt } from './stage-story';
+import { beat, enterOf, lightAt } from './stage-story';
 import { sayName } from './stage-names';
 import { markAt, markClip } from './stage-mark';
 import {
@@ -150,6 +150,10 @@ export function touchStage(stage: HTMLElement) {
   // Held, the mark opens above the finger: a window into the next world.
   const eye = { x: 0, y: 0, toX: 0, toY: 0, k: 0 };
 
+  // How each scene comes in (stage-story.ts BLOCKS, the same choice as the
+  // desktop's): 0 through the mark, 1 wiped, 2 dissolved, 3 zoomed.
+  const enters = ids.map(enterOf);
+
   // ---- one frame
   const draw = () => {
     const base = Math.floor(p + 1e-4);
@@ -163,6 +167,7 @@ export function touchStage(stage: HTMLElement) {
       if (!on) return;
       const next = i === b && t > 0;
       layer.style.zIndex = next ? '2' : '1';
+      layer.style.opacity = '';
       if (peek > 0) {
         const tall = Math.max(1, width * 0.28 * peek);
         layer.style.zIndex = i === b ? '2' : '1';
@@ -179,10 +184,25 @@ export function touchStage(stage: HTMLElement) {
       const light = lights[i];
       if (light) light.style.opacity = next && through ? lightAt(t).toFixed(3) : '0';
       if (through) {
-        // The next world opens inside the mark, the one before leans towards it.
+        const kind = enters[b] ?? 0;
         layer.style.transform = '';
-        layer.style.clipPath = next ? markClip(width, height, t ** 0.8) : '';
-        medias[i].style.transform = `scale(${(next ? 1.22 - 0.22 * t : 1 + 0.1 * t).toFixed(4)})`;
+        if (kind === 1) {
+          // Wiped in from the foot of the screen, the way the finger pushes.
+          layer.style.clipPath = next ? `inset(${((1 - t) * 100).toFixed(2)}% 0 0 0)` : '';
+          medias[i].style.transform = `scale(${(next ? 1.1 - 0.1 * t : 1).toFixed(4)})`;
+        } else if (kind >= 2) {
+          // Dissolved, and for a zoom from further out: opacity is the
+          // compositor's own work, no clip to redraw.
+          const far = kind === 3 ? 0.5 : 0.08;
+          layer.style.clipPath = '';
+          if (next) layer.style.opacity = t.toFixed(3);
+          medias[i].style.transform =
+            `scale(${(next ? 1 + far * (1 - t) : 1 + far * 0.3 * t).toFixed(4)})`;
+        } else {
+          // The next world opens inside the mark, the one before leans towards it.
+          layer.style.clipPath = next ? markClip(width, height, t ** 0.8) : '';
+          medias[i].style.transform = `scale(${(next ? 1.22 - 0.22 * t : 1 + 0.1 * t).toFixed(4)})`;
+        }
         return;
       }
       layer.style.clipPath = '';
