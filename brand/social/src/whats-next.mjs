@@ -1530,7 +1530,135 @@ const set = (list, platform, vs) =>
     })),
   );
 
+// ODDference 2027: the first three speakers. One photo + one brief a speaker, the Blind Bird ask.
+const SPEAKERS =
+  'Speakers: Ronny confirmed De Sio, Parris and Leberecht in chat on 20 Nov 2026. They are not on allthingsodd.co yet: add them to /oddference before posting.';
+const PRESS = (who, src) =>
+  `Press photo of ${who} from ${src}, photographer unknown. Ask for their preferred photo and credit before posting; caption credit “Photo courtesy of ${who}”.`;
+const spkHenry = `${I}/speaker-henry-de-sio.jpg`;
+const spkAda = `${I}/speaker-ada-parris.jpg`;
+const spkTim = `${I}/speaker-tim-leberecht-stage.jpg`;
+const ferSpeakers = num1([
+  {
+    alt: 'An audience in dark cinema seats at Bio Rex. ODDference, 22–23 April 2027, Tanssin talo, Helsinki: the first three are in. Photo: Yoanna Rönnqvist.',
+    flag: SPEAKERS,
+    credit: by('Yoanna Rönnqvist'),
+    html: cover({
+      img: ferSeats,
+      dateline: 'ODDference · 22–23 April 2027 · Tanssin talo, Helsinki',
+      title: 'The first three are in',
+      t: 2.6,
+      credit: 'Yoanna Rönnqvist',
+    }),
+  },
+  {
+    alt: 'Text on Ink. Our first three speakers are confirmed. Henry De Sio, Ada Parris and Tim Leberecht. A campaign builder, an artist-futurist and a business romantic, in one room at Tanssin talo. More names are coming. These three set the bar.',
+    credit: null,
+    html: tx({
+      lead: 'Our first three speakers are confirmed.',
+      body: 'Henry De Sio, Ada Parris and Tim Leberecht. A campaign builder, an artist-futurist and a business romantic, in one room at Tanssin talo.\n\nMore names are coming. These three set the bar.',
+    }),
+  },
+  {
+    alt: 'Black and white portrait of Henry De Sio in glasses, a white shirt and a tie. Learn how movements get built.',
+    flag: PRESS('Henry De Sio', 'henrydesio.com'),
+    credit: by(null),
+    html: ph({ img: spkHenry, pos: 'center 30%', point: 'Learn how movements get built.' }),
+  },
+  {
+    alt: 'Text on Ink. Henry De Sio was COO of Obama’s 2008 campaign. Then Deputy Assistant to the President in the White House. Author of Campaign Inc. and Changemaker Playbook. Few people have built a movement at that scale. Fewer will tell you how it really worked.',
+    credit: null,
+    html: tx({
+      lead: 'Henry De Sio was COO of Obama’s 2008 campaign.',
+      body: 'Then Deputy Assistant to the President in the White House. Author of Campaign Inc. and Changemaker Playbook.\n\nFew people have built a movement at that scale. Fewer will tell you how it really worked.',
+    }),
+  },
+  {
+    alt: 'Ada Parris’s speaker portrait, a painted face and shoulders in flowing copper and green lines, seen through the O of the ODD mark. Learn to hear what’s coming.',
+    flag: `${PRESS('Ada Parris', 'adahparris.com (speaker kit)')} Spelling: her speaker kit says “Ada”, her emails “Adah”. Confirm with her.`,
+    credit: by(null),
+    html: ph({ win: spkAda, lobe: 0, point: 'Learn to hear what’s coming.' }),
+  },
+  {
+    alt: 'Text on Ink. Ada Parris is an artist, a futurist and an author. Author of Leadership Legacy (Wiley, 2026). Rooms from Google and Meta to Unilever and Tate Modern bring Ada in to hear what hasn’t been said yet. Then act on it.',
+    credit: null,
+    html: tx({
+      lead: 'Ada Parris is an artist, a futurist and an author.',
+      body: 'Author of Leadership Legacy (Wiley, 2026). Rooms from Google and Meta to Unilever and Tate Modern bring Ada in to hear what hasn’t been said yet.\n\nThen act on it.',
+    }),
+  },
+  {
+    alt: 'Tim Leberecht on stage in a red armchair, a book in hand. Learn to lead beautifully.',
+    flag: `${PRESS('Tim Leberecht', 'timleberecht.com')} His site lists a lecture in Madrid on 22 April 2027 (ODDference day one): confirm his day.`,
+    credit: by(null),
+    html: ph({ img: spkTim, pos: '58% center', point: 'Learn to lead beautifully.' }),
+  },
+  {
+    alt: 'Text on Ink. Tim Leberecht co-founded the House of Beautiful Business. Author of The Business Romantic, TED speaker, former CMO of frog design. Today Tim helps people and organisations lead beautifully in an age of AI. Yes, business can be beautiful. Tim will show you how.',
+    credit: null,
+    html: tx({
+      lead: 'Tim Leberecht co-founded the House of Beautiful Business.',
+      body: 'Author of The Business Romantic, TED speaker, former CMO of frog design. Today Tim helps people and organisations lead beautifully in an age of AI.\n\nYes, business can be beautiful. Tim will show you how.',
+    }),
+  },
+  {
+    alt: 'A Paper card: ODDference 2027, 22–23 April. Blind Bird tickets now available, €299 + VAT until 1 December or sold out. The ODD mark filled with the Bio Rex audience photo. Read more at: allthingsodd.co/oddference',
+    flag: 'Blind Bird ends 1 December 2026. Posted later, the card needs the Early Bird line from the site.',
+    credit: by('Yoanna Rönnqvist'),
+    html: card({
+      top: 'ODDference 2027, 22–23 April\n\nBlind Bird tickets now available\n€299 + VAT until 1&nbsp;December or sold out',
+      fill: ferSeats,
+      url: 'allthingsodd.co/oddference',
+    }),
+  },
+]);
+const ferSpeakersStory = story([
+  {
+    alt: 'An audience in dark cinema seats at Bio Rex. Our first speakers are in. Three of them. For now.',
+    credit: by('Yoanna Rönnqvist'),
+    html: tease({
+      img: ferSeats,
+      top: 'Our first speakers are in.',
+      bottom: 'Three of them. For now.',
+    }),
+  },
+  {
+    alt: 'Tim Leberecht on stage in a red armchair, blurred. Want to be in the room? See more.',
+    flag: PRESS('Tim Leberecht', 'timleberecht.com'),
+    credit: by(null),
+    html: ask({ img: spkTim, q: 'Want to be in the room?' }),
+  },
+]);
+
 export const carousels = [
+  ...set(
+    [
+      {
+        name: 'oddference-speakers',
+        title: 'ODDference 2027 · first speakers',
+        frames: ferSpeakers,
+      },
+      {
+        name: 'oddference-speakers-story',
+        title: 'ODDference 2027 · first speakers · stories',
+        frames: ferSpeakersStory,
+      },
+    ],
+    'instagram',
+    ['a'],
+  ),
+  ...set(
+    [
+      {
+        name: 'li-oddference-speakers',
+        hook: 'The first three ODDference 2027 speakers are confirmed: Henry De Sio, Ada Parris and Tim Leberecht. 22–23 April, Tanssin talo, Helsinki.',
+        title: 'ODDference 2027 · first speakers',
+        frames: ferSpeakers,
+      },
+    ],
+    'linkedin',
+    ['a'],
+  ),
   ...set(
     [
       { name: 'oddfest-whats-next', title: 'ODDfest 2027', frames: oddfest },
