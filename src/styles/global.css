@@ -511,14 +511,12 @@ html.roll-js .roll-hold :is(.oddfest-hero-overlay, .space-hero-overlay, .hero-ce
 }
 /* The film goes on behind the words that roll over it, and what moves beside
    something being read has to be stoppable (WCAG 2.2.2): its pause button
-   stays through the hold, and the words' layer lets a press through to it
-   wherever no words are. The hero's own buttons are gone by then, and what
-   cannot be seen takes no press (roll.ts sets `is-under`). */
+   stays through the hold, and the words' layer lets a press through to it.
+   The words too: on a phone they pass over the button, and they are only
+   words (RollStatement.astro). The hero's own buttons are gone by then, and
+   what cannot be seen takes no press (roll.ts sets `is-under`). */
 html.roll-js .roll-film > [data-roll-over] {
   pointer-events: none;
-}
-html.roll-js .roll-film > [data-roll-over] [data-roll-inner] > * {
-  pointer-events: auto;
 }
 html.roll-js
   .roll-hold.is-under

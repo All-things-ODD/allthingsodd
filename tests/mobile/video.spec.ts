@@ -468,9 +468,12 @@ test.describe('the lifecycle around playback', () => {
 });
 
 // concept/scroll-home: a page's first words roll over its hero while the film
-// goes on behind them, for two screens. What moves beside something being
-// read has to be stoppable (WCAG 2.2.2), so the pause button is there through
-// all of it, and pressing it does not move the page.
+// goes on behind them, for as long as the words take to pass (the longer the
+// narrower the screen). What moves beside something being read has to be
+// stoppable (WCAG 2.2.2), so the pause button is there through all of it, a
+// press reaches it through the words that pass over it, and pressing it does
+// not move the page. (Looked at one, one and a half and two screens down
+// until 2026-12-24: on an iPhone the words stood on the button in between.)
 for (const route of ['/oddfest', '/oddference']) {
   test(`${route}: the film's pause button stays within reach under the page's first words`, async ({
     page,
@@ -485,8 +488,15 @@ for (const route of ['/oddfest', '/oddference']) {
       .catch(() => false);
     test.skip(!shown, 'no film moves in this engine, so there is nothing to pause');
 
-    for (const screens of [1, 1.5, 2]) {
-      await page.evaluate((k) => window.scrollTo(0, window.innerHeight * k), screens);
+    for (const part of [0.1, 0.25, 0.4, 0.5, 0.6, 0.75, 0.9]) {
+      await page.evaluate(
+        (k) =>
+          window.scrollTo(
+            0,
+            Math.round(document.querySelector<HTMLElement>('[data-roll-over]')!.offsetHeight * k),
+          ),
+        part,
+      );
       await page.waitForTimeout(400);
       const there = await page.evaluate(() => {
         const stage = document.querySelector<HTMLElement>('[data-video-stage]')!;
@@ -499,7 +509,7 @@ for (const route of ['/oddfest', '/oddference']) {
           pressable: !!hit && t.contains(hit),
         };
       });
-      expect(there, `${screens} screens down`).toEqual({
+      expect(there, `${part} of the way through the words`).toEqual({
         filmOnScreen: true,
         seen: true,
         pressable: true,

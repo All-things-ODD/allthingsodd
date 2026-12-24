@@ -61,6 +61,16 @@ const unseenControls = (page: Page) =>
     return [...found];
   });
 
+/** What stands over the film's pause button, by name; empty when a press reaches it. */
+const overPause = (page: Page) =>
+  page.evaluate(() => {
+    const pause = document.querySelector<HTMLElement>('[data-video-stage] .video-toggle')!;
+    const r = pause.getBoundingClientRect();
+    const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    if (at && pause.contains(at)) return '';
+    return at ? `${at.tagName.toLowerCase()}.${at.className}` : 'off the screen';
+  });
+
 /** The hero fills the screen: it is held, however far the page has moved. */
 const heroFillsScreen = (page: Page) =>
   page.locator('.roll-hold').evaluate((hold) => {
@@ -80,10 +90,15 @@ for (const route of PAGES) {
     await expect(page.locator('html')).toHaveClass(/roll-js/);
     // The hero's words arrive first; from then on every step is looked at once.
     await expect.poll(() => unseenControls(page)).toEqual([]);
-    for (const part of [0.25, 0.5, 0.75, 0.95]) {
+    // Where a film plays, its pause button is there (not in every engine).
+    const pause = page.locator('[data-video-stage] .video-toggle').first();
+    for (const part of [0.1, 0.25, 0.4, 0.5, 0.6, 0.75, 0.95]) {
       await toHold(page, part);
       expect(await heroFillsScreen(page), `the hero is held at ${part} of the hold`).toBe(true);
       expect(await unseenControls(page), `at ${part} of the hold`).toEqual([]);
+      // The words pass over the button, and a press goes through them to it.
+      if (await pause.isVisible())
+        expect(await overPause(page), `over the pause button at ${part} of the hold`).toBe('');
     }
     // Let go, the hero leaves with its faded buttons still on screen.
     await toHold(page, 1.2);
