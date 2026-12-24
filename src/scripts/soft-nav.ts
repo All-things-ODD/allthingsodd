@@ -226,6 +226,16 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
   const old = document.body;
   const body = document.adoptNode(doc.body);
   const scripts = [...body.querySelectorAll('script')].filter(runnable);
+  // The cookie question stays up through the change. The new page's own is
+  // down until its script has come back, a moment after the page: it went
+  // out and rose in again at every change (2026-12-24). Before the page is
+  // in the document, so that it is simply there and does not rise.
+  const asked = old.querySelector('#consentBanner');
+  if (asked?.classList.contains('is-visible')) {
+    const again = body.querySelector('#consentBanner');
+    again?.classList.add('is-visible');
+    again?.toggleAttribute('data-asked', asked.hasAttribute('data-asked'));
+  }
   root.append(body);
   // The drawn pointer stays under the hand; cursor.ts has it again at the
   // next move. Without this the browser's own arrow stood in for it.

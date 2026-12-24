@@ -1,6 +1,6 @@
 import { test, expect } from '../base';
 import type { Page } from '@playwright/test';
-import { PLAIN_PAGE, openHome, openMenu } from '../home';
+import { PLAIN_PAGE, SCENES, openHome, openMenu, pressStill } from '../home';
 
 // The consent gate is the one part of this site whose failure mode is
 // silent, legal, and invisible in a screenshot: if a future change loads
@@ -69,6 +69,37 @@ test('no analytics request before the visitor answers the banner', async ({ page
   await expect(page.locator('#consentBanner')).toBeVisible();
   await settle(page);
   expect(requests.filter((url) => GOOGLE_ANALYTICS.test(url))).toEqual([]);
+});
+
+// The question is on screen at every moment of a change of page. The new
+// page's own was down until its script had come back, so it went out and rose
+// in again at every change (soft-nav.ts, 2026-12-24).
+test('the banner stays up through a change of page', async ({ page }) => {
+  const [id, href] = SCENES[1];
+  await page.goto(`/#${id}`);
+  await expect(page.locator(`#stage-${id}:not([inert])`)).toHaveCount(1);
+  const banner = page.locator('#consentBanner');
+  await expect(banner).toBeVisible();
+  // Frame by frame from here on, across the change: is the question up?
+  await page.evaluate(() => {
+    const w = window as Window & { downFrames?: number };
+    w.downFrames = 0;
+    const look = () => {
+      if (!document.querySelector('#consentBanner.is-visible')) w.downFrames!++;
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  await pressStill(page.locator(`#stage-${id} a[data-stage-link]`));
+  test.setTimeout(60_000);
+  await expect.poll(() => new URL(page.url()).pathname, { timeout: 20_000 }).toBe(href);
+  await expect(page.locator('h1').first()).toBeVisible();
+  await page.waitForTimeout(500);
+  const down = await page.evaluate(() => (window as Window & { downFrames?: number }).downFrames);
+  // Opened the long way, as a new document, the count went with the old one.
+  test.skip(down === undefined, 'the page opened as a new document');
+  expect(down, 'frames with the question down').toBe(0);
+  await expect(banner).toBeVisible();
 });
 
 test('rejecting keeps analytics off, and is remembered on the next page', async ({ page }) => {
