@@ -13,7 +13,7 @@ const { groups } = Astro.props;
 <div class="roll-names">
   {
     groups.map((g) => {
-      const names = g.description.split(' · ');
+      const names = g.description.split(/ · |, /);
       return (
         <div class="group" data-roll="lit" style={`--n: ${names.length}`}>
           <h3 class="eyebrow">{g.label}</h3>

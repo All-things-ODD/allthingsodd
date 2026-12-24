@@ -354,7 +354,10 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
     margin: 0;
     font: var(--text-display);
     letter-spacing: var(--tracking-display);
-    max-width: 20ch;
+    /* Wide enough for the longest line to stand on two rows, never three
+       (2026-12-24, Aki), and the rows even. */
+    max-width: 28ch;
+    text-wrap: balance;
   }
   /* The closing scene's line is a whole sentence over four figures. */
   .stage-cap--proof .stage-statement {

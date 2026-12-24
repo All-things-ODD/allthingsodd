@@ -59,7 +59,7 @@ const { items, maxColumns } = Astro.props;
         )}
         <span class="case-category">
           {c.category}
-          {c.partner && ` · ${c.partner}`}
+          {c.partner && `, ${c.partner}`}
         </span>
         <h3>{c.title}</h3>
         <p>{c.summary}</p>

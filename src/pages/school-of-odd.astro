@@ -190,7 +190,7 @@ const drops = Array.from({ length: 10 }, () => {
         <div class="sod-hero-in">
           <p class="sod-mono sod-hero-top">
             <span class="sod-loc">{bar.right}</span><span class="sod-mobile-type"
-              >{bar.left}<span class="sod-mobile-intake">{ticker[1]} · {ticker[2]}</span></span
+              >{bar.left}<span class="sod-mobile-intake">{ticker[1]}, {ticker[2]}</span></span
             >
             <span>{space.scene.coords}</span>
           </p>
@@ -413,7 +413,7 @@ const drops = Array.from({ length: 10 }, () => {
       <div class="sod-score-in" id="how">
         <div class="sod-score-head">
           <div>
-            <p class="sod-mono">{timeline.run} · {timeline.calendar}</p>
+            <p class="sod-mono">{timeline.run}, {timeline.calendar}</p>
             <h2 id="sod-score-title">{timeline.heading}</h2>
           </div>
           <div>

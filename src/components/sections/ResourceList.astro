@@ -29,7 +29,7 @@ const { items } = Astro.props;
       >
         <div class="resource-body">
           {(item.type || item.year) && (
-            <span class="resource-badge">{[item.type, item.year].filter(Boolean).join(' · ')}</span>
+            <span class="resource-badge">{[item.type, item.year].filter(Boolean).join(', ')}</span>
           )}
           <span class="resource-title">{item.title}</span>
           {item.description && <p class="resource-desc">{item.description}</p>}

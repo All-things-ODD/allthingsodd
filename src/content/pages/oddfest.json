@@ -6,9 +6,9 @@
     "description": "ODDfest 2027 is Helsinki's creative week, 19–25 April: independently made events across the city brought together through one shared programme.",
     "ogImage": "/og/oddfest.jpg"
   },
-  "eyebrow": "ODDfest · Helsinki 2027",
+  "eyebrow": "ODDfest, Helsinki 2027",
   "title": "ODDfest 2027",
-  "meta": "Helsinki · 19–25 April 2027",
+  "meta": "Helsinki, 19–25 April 2027",
   "primaryCta": {
     "label": "Submit an event idea",
     "href": "/oddfest/#creative-week-form"
@@ -94,7 +94,7 @@
   },
   "examples": [
     {
-      "category": "ODDfest 2026 · Vanha Ylioppilastalo",
+      "category": "ODDfest 2026, Vanha Ylioppilastalo",
       "title": "ODDtheatre",
       "host": "With more than ten collectives",
       "body": "Club Theatre took over the main hall with dancers, DJs, actors, models and visual artists building one night together in real time, directed by Tyre.",
@@ -103,7 +103,7 @@
       "external": true
     },
     {
-      "category": "Creative Week 2026 · Maria 01",
+      "category": "Creative Week 2026, Maria 01",
       "title": "Creative x Tech: Ecosystem Convergence",
       "host": "With Junction and Maria 01",
       "body": "Founders, artists, hackers, designers, musicians and cultural operators in one room. People who usually build in separate circles. Talks, fireside chats and participatory programming opened the week.",
@@ -112,7 +112,7 @@
       "external": true
     },
     {
-      "category": "ODDfest 2026 · Bio Rex",
+      "category": "ODDfest 2026, Bio Rex",
       "title": "Smell the Art",
       "host": "With Helsinki Perfume Club and Artishok.me",
       "body": "An exhibition for two senses: artworks paired with chosen fragrances, so scent could deepen, disrupt or extend what the eye saw. Created by Katia Los and Adriana Knispel.",
@@ -121,7 +121,7 @@
       "external": true
     },
     {
-      "category": "Creative Week 2026 · Taidehalli",
+      "category": "Creative Week 2026, Taidehalli",
       "title": "Soirée of Serendipity",
       "host": "Concept and curation by Vivian White",
       "body": "An invitation-only evening exploring what a good life in the future could look like, bringing together around 300 leaders, entrepreneurs, artists and thinkers from business, culture and society.",
@@ -130,7 +130,7 @@
       "external": true
     },
     {
-      "category": "ODDfest 2026 · Oodi",
+      "category": "ODDfest 2026, Oodi",
       "title": "Decoration, product or societal structure?",
       "host": "With Hanaholmen and Nordic Culture Point",
       "body": "A public panel, in Swedish, on where culture's value lies as funding tightens, with voices from the Kordelin Foundation, Kulturanalys Norden, Way Out West and Espoo Theatre.",
@@ -139,7 +139,7 @@
       "external": true
     },
     {
-      "category": "ODDfest 2026 · Tavastia",
+      "category": "ODDfest 2026, Tavastia",
       "title": "ODDgames",
       "host": "With Espoo Game LAB, Odd Latent and Super Bario",
       "body": "ODDgames turned Tavastia into a playground for games, creativity and new technology. Across two days, visitors explored indie games, experimented with AI-assisted game-making and played together across different formats.",
@@ -148,7 +148,7 @@
       "external": true
     },
     {
-      "category": "Creative Week 2026 · Amos Rex",
+      "category": "Creative Week 2026, Amos Rex",
       "title": "Creative Capital Gathering",
       "host": "With FiBAN and Joy for Innovation",
       "body": "Investors, foundations, funds and angels came together around one question: what does it really mean to invest in the creative industries? The focus was conversation rather than pitching.",
@@ -157,7 +157,7 @@
       "external": true
     },
     {
-      "category": "ODDfest 2026 · Kamppi Chapel",
+      "category": "ODDfest 2026, Kamppi Chapel",
       "title": "ODD Deep Space",
       "host": "With Simo Vassinen and 13 facilitators",
       "body": "ODD Deep Space turned Kamppi Chapel into a space for movement, sound and reflection on urgent questions about the future. Across two days, visitors explored themes ranging from work and wellbeing to AI and planetary limits.",
@@ -173,33 +173,33 @@
     "groups": [
       {
         "label": "Music",
-        "description": "Valerie June (US) · Föllakzoid (CL) · Paleface & Avanti! · Stacy Epps (US) · Dominga (CL) · Kaukolampi · A. Blomqvist · Gone Future (SE) · Clavert · Electric Elisa · Heith (IT) · Lauer & DENA (DE)"
+        "description": "Valerie June (US), Föllakzoid (CL), Paleface & Avanti!, Stacy Epps (US), Dominga (CL), Kaukolampi, A. Blomqvist, Gone Future (SE), Clavert, Electric Elisa, Heith (IT), Lauer & DENA (DE)"
       },
       {
         "label": "Performance & live art",
-        "description": "Nuua Company · Ballroom Extravaganza · DanceWorks Helsinki · Q-teatteri · Espoo Theatre · Tyre"
+        "description": "Nuua Company, Ballroom Extravaganza, DanceWorks Helsinki, Q-teatteri, Espoo Theatre, Tyre"
       },
       {
         "label": "Talks & ideas",
-        "description": "Arthur C. Brooks (US) · Otto “YOTTO” Yliperttula · Salomé Daoudi (DK) · Juska “DJ Orion” Wendland · Pascal Fischer (DE) · Lotta Savolainen · Oki Tåg · Filip Hiltmann (SE) · Heidi Backman · Lottaliina Pokkinen"
+        "description": "Arthur C. Brooks (US), Otto “YOTTO” Yliperttula, Salomé Daoudi (DK), Juska “DJ Orion” Wendland, Pascal Fischer (DE), Lotta Savolainen, Oki Tåg, Filip Hiltmann (SE), Heidi Backman, Lottaliina Pokkinen"
       },
       {
         "label": "Collectives & culture makers",
-        "description": "DocPoint · Bar25 — Days Out of Time (DE) · Indie Showcase · Aavistus · Uneton48 · Tanssin talo · Espoo Game LAB · Helsinki Film Lab"
+        "description": "DocPoint, Bar25 — Days Out of Time (DE), Indie Showcase, Aavistus, Uneton48, Tanssin talo, Espoo Game LAB, Helsinki Film Lab"
       },
       {
         "label": "Partners",
-        "description": "Genelec · Marimekko · Holvi · Junction · Maria 01 · FiBAN · Amos Rex · Hanaholmen · Nordic Culture Point · Humak · Lassila & Tikanoja · Helsinki Film Lab · Innovestor · Radio Helsinki · Bonnier News · EIT Culture & Creativity"
+        "description": "Genelec, Marimekko, Holvi, Junction, Maria 01, FiBAN, Amos Rex, Hanaholmen, Nordic Culture Point, Humak, Lassila & Tikanoja, Helsinki Film Lab, Innovestor, Radio Helsinki, Bonnier News, EIT Culture & Creativity"
       },
       {
         "label": "Supported by",
-        "description": "City of Helsinki · Finnish Cultural Foundation · Alfred Kordelin Foundation · Yksityisyrittäjäin Säätiö · Amos Anderson Foundation · Bo and Allan Hjelt Art Foundation"
+        "description": "City of Helsinki, Finnish Cultural Foundation, Alfred Kordelin Foundation, Yksityisyrittäjäin Säätiö, Amos Anderson Foundation, Bo and Allan Hjelt Art Foundation"
       }
     ]
   },
   "aftermovie": {
     "title": "Watch the ODDfest 2026 aftermovie",
-    "label": "Play the aftermovie · 1:31",
+    "label": "Play the aftermovie, 1:31",
     "poster": "../../assets/video/oddfest-2026-aftermovie-poster.jpg",
     "film": "/video/oddfest-2026-aftermovie.mp4"
   },
