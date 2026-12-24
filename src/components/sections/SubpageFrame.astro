@@ -27,14 +27,8 @@ interface Props {
   slug: 'oddfest' | 'oddference' | 'oddagency' | 'oddspace' | 'oddstudio';
   railLeft: RailItem[];
   railRight: RailItem[];
-  /**
-   * Sections off screen wait to be laid out (see .oddf-lazy below). Only for
-   * a page with no link that jumps to a section further down it: the jump
-   * lands short while the sections above it are still a guessed height.
-   */
-  lazy?: boolean;
 }
-const { slug, railLeft, railRight, lazy = false } = Astro.props;
+const { slug, railLeft, railRight } = Astro.props;
 ---
 
 <div class="oddf-frame">
@@ -55,7 +49,7 @@ const { slug, railLeft, railRight, lazy = false } = Astro.props;
        content model. */
   }
   <SubpageTicker items={[...railLeft, ...railRight]} slug={slug} />
-  <div class:list={['oddf-center', lazy && 'oddf-lazy']}>
+  <div class="oddf-center">
     <slot />
   </div>
   <SubpageRail items={railRight} side="right" slug={slug} />
@@ -78,16 +72,6 @@ const { slug, railLeft, railRight, lazy = false } = Astro.props;
      --space-section in total, at every width, with no page overriding it.
      On a phone the identity ticker sits between the hero and this column;
      the gap is measured from the ticker, which is flush under the hero. */
-  /* A section that is not on screen is not laid out or painted until it is
-     near (2026-12-24, the performance budget: a change of page froze a slow
-     phone for half a second laying out twenty screens nobody was looking
-     at). The size is a guess the browser replaces with the real one once it
-     has seen the section. Not for a section that holds a dialog: one opened
-     from elsewhere on the page must be able to show. */
-  .oddf-lazy > :global(section:not(:has(dialog))) {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 48rem;
-  }
   .oddf-center {
     padding-block-start: calc(var(--space-section) / 2);
     padding-inline: 1.75rem;
