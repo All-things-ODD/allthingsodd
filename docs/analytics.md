@@ -259,6 +259,21 @@ Both GA4 and the ticket database pick these up automatically. The order
 attribution view (`v_intel_ticket_attribution` in Growth OS) is what turns
 them into "this channel sold this many tickets".
 
+## Our own visits
+
+GA4's "Internal Traffic" data filter is **active** since 2026-12-24 and drops
+every event whose `traffic_type` is `internal`. Two things set that mark:
+
+- the property's IP rules (Google tag settings, "Define internal traffic"),
+  which stop matching whenever a network hands out a new address;
+- the browser itself: open any page once with `?odd-internal=1` and that
+  browser is internal on every network from then on. `?odd-internal=0` turns
+  it off. Do it once per browser and per phone. See `isInternal()` in
+  `src/scripts/analytics.ts`.
+
+Filtered events are gone for good, so do not switch it on in a browser whose
+visits should count.
+
 ## Test safety
 
 No test may write into the live property, and two have. `tests/base.ts`
