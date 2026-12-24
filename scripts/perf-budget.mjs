@@ -79,6 +79,10 @@ const METRICS = {
   longest: ['longest freeze ms', 'time'],
   frozen: ['frozen in all ms', 'time'],
 };
+// Its 3D mark is drawn in software where there is no graphics card, which is
+// every machine this runs on: its times say nothing about a real device, and
+// swing by seconds from run to run. Its weights are held like any other's.
+const NO_TIMES = ['/school-of-odd/'];
 const line = (kind, v) =>
   kind === 'weight'
     ? Math.ceil(v * 1.1)
@@ -201,11 +205,16 @@ const best = (a, b) => {
 };
 
 // PW_CHROME: a Chromium of your own, where Playwright's is not installed.
-const browser = await chromium.launch(
-  process.env.PW_CHROME ? { executablePath: process.env.PW_CHROME } : {},
-);
-const got = {};
-for (const device of Object.keys(DEVICES)) {
+// --from <file>: write the line from numbers measured elsewhere (CI prints
+// them as one line starting "measured:"), because the line has to come from
+// the machine that enforces it: CI's build has what a local one lacks (the
+// Instagram wall's feed, a working 3D context), and weighs more for it.
+const FROM = arg('--from', null);
+const browser = FROM
+  ? null
+  : await chromium.launch(process.env.PW_CHROME ? { executablePath: process.env.PW_CHROME } : {});
+const got = FROM ? JSON.parse(readFileSync(FROM, 'utf8')) : {};
+for (const device of FROM ? [] : Object.keys(DEVICES)) {
   got[device] = { pages: {}, change: Infinity };
   for (const path of PAGES) {
     let m = await measure(browser, device, path);
@@ -221,7 +230,8 @@ for (const device of Object.keys(DEVICES)) {
   }
   if (got[device].change === Infinity) got[device].change = null;
 }
-await browser.close();
+await browser?.close();
+if (!FROM) console.log(`measured: ${JSON.stringify(got)}`);
 
 if (UPDATE) {
   const budget = { note: 'Written by scripts/perf-budget.mjs --update. See that file.' };
@@ -249,6 +259,7 @@ for (const device of Object.keys(got)) {
     const cells = Object.entries(m).map(([k, v]) => {
       const set = budget?.[device]?.pages?.[path]?.[k];
       if (set === undefined) return `${v}`;
+      if (METRICS[k][1] === 'time' && NO_TIMES.includes(path)) return `${v}`;
       const max = METRICS[k][1] === 'time' ? Math.round(set * SLACK) : set;
       if (v > max) over.push(`${device} ${path}: ${METRICS[k][0]} is ${v}, the line is ${max}`);
       return v > max ? `**${v}** (line ${max})` : `${v} of ${max}`;
