@@ -377,6 +377,7 @@ export function stageCover() {
       // in software, setting the solid up takes seconds in which nothing else
       // on the page moves (2026-12-24: a page chosen from the menu at that
       // moment stood still for four).
+      let asked = 0;
       const alive = () => {
         if (!HERO_SOLID || saveData || opening) return;
         // Not under the open menu or in a tab nobody is looking at: later.
@@ -387,7 +388,16 @@ export function stageCover() {
         // up, setting the solid up took six seconds in which nothing moved
         // (software WebGL that does not say it is one, 2026-12-24).
         if (HERO_SOLID < 2 && pace.keeps === false) return;
-        if (HERO_SOLID < 2 && pace.keeps === undefined && root.classList.contains('stage-gl'))
+        // No word after a dozen askings: the stage has had nothing new to
+        // draw (a film that has not started), and the name of what draws is
+        // all there is to go by. Askings and not seconds, because a page
+        // that stood still for ten of them has learnt nothing meanwhile.
+        if (
+          HERO_SOLID < 2 &&
+          pace.keeps === undefined &&
+          root.classList.contains('stage-gl') &&
+          ++asked < 12
+        )
           return void window.setTimeout(alive, 200);
         void import('./hero-mark')
           .then((m) => {
