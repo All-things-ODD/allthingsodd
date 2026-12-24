@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { escapeHtml, page as content } from '../content';
+import { OLD_HOME } from '../home';
 
 // The site's own identity, asserted on the rendered HTML.
 //
@@ -197,6 +198,7 @@ test('the homepage does not render a "What\'s happening" section', async ({ requ
 });
 
 test("the homepage renders ODD's cumulative two-year proof", async ({ page }) => {
+  test.fixme(true, OLD_HOME);
   await page.goto('/');
   const section = page.locator('.home-proof');
   await expect(section).toHaveCount(1);
@@ -267,6 +269,7 @@ test('About carries the two-year figures, both buttons, the launch photo and the
 });
 
 test('the four-stat proof row does not overflow at supported mobile widths', async ({ page }) => {
+  test.fixme(true, OLD_HOME);
   for (const width of [320, 375, 390, 430, 768, 1024]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
@@ -305,14 +308,25 @@ test('ODDference is positioned as where creative expertise meets business and so
   await page.goto('/oddference');
   await expect(page).toHaveTitle(/^ODDference 2028/);
   await expect(page.locator('h1')).toContainText(content('oddference').title);
-  // copy-pin: the approved ODDference positioning line (decision of 2026-09-28, named in this test's title)
-  const POSITIONING = 'Where creative expertise meets business and society.';
   for (const meta of ['meta[name="description"]', 'meta[property="og:description"]']) {
     await expect(page.locator(meta)).toHaveAttribute(
       'content',
       content('oddference').seo.description,
     );
   }
+});
+
+test('the homepage introduces ODDference with the approved positioning line', async ({ page }) => {
+  // The old homepage's ODDference card carried the line. On the stage the
+  // ODDference scene says the page's own headline under a two-word label, and
+  // the line is nowhere on the homepage. Whether it goes on the stage, and
+  // where, is an open copy decision (Aki, PR #305): parked, not dropped.
+  test.fixme(
+    true,
+    'concept/scroll-home: the ODDference scene does not carry the approved positioning line yet (open copy decision)',
+  );
   await page.goto('/');
+  // copy-pin: the approved ODDference positioning line (decision of 2026-09-28, named in the test above)
+  const POSITIONING = 'Where creative expertise meets business and society.';
   await expect(page.locator('main')).toContainText(POSITIONING);
 });
