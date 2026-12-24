@@ -18,7 +18,7 @@
         "scriptKb": 58,
         "fcp": 950,
         "lcp": 1090,
-        "cls": 0.077,
+        "cls": 0.02,
         "longest": 150,
         "frozen": 150
       },
@@ -28,7 +28,7 @@
         "scriptKb": 49,
         "fcp": 980,
         "lcp": 1120,
-        "cls": 0.09,
+        "cls": 0.02,
         "longest": 180,
         "frozen": 150
       },
@@ -48,7 +48,7 @@
         "scriptKb": 42,
         "fcp": 1230,
         "lcp": 2230,
-        "cls": 0.084,
+        "cls": 0.02,
         "longest": 190,
         "frozen": 150
       },
@@ -58,7 +58,7 @@
         "scriptKb": 44,
         "fcp": 860,
         "lcp": 1200,
-        "cls": 0.183,
+        "cls": 0.02,
         "longest": 150,
         "frozen": 150
       }
@@ -93,7 +93,7 @@
         "scriptKb": 49,
         "fcp": 360,
         "lcp": 360,
-        "cls": 0.021,
+        "cls": 0.02,
         "longest": 150,
         "frozen": 150
       },
@@ -123,7 +123,7 @@
         "scriptKb": 44,
         "fcp": 270,
         "lcp": 360,
-        "cls": 0.042,
+        "cls": 0.02,
         "longest": 150,
         "frozen": 150
       }
