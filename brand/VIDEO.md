@@ -26,6 +26,10 @@ more. It needs to be better.
   pulldown), no black frame, no blown highlight, no flash. Every move eases, and
   anything that turns fast carries motion blur, so a cut reads as a cut and a move as a
   move.
+- **On the centre line, both ways.** The lockup and the end card sit on the frame's
+  centre, left to right and top to bottom; on Reels and TikTok on the centre of the safe
+  box, clear of the caption and the buttons. Measured on the render (`centre.py`), not
+  judged by eye: a 5% nudge "for optical balance" read as off-centre.
 - **The file:** 30 fps, H.264 High, 4:2:0, limited range, BT.709 in the matrix and in
   the stream's tags (check them: ffmpeg's own colour flags do not write them), crf 16 or
   better at a slow preset, faststart. AAC 256k at 48 kHz.
@@ -79,12 +83,15 @@ This is the line the teasers missed first, so it is the strictest.
     inky stretches, dim shots and still shots.
   - `sync.py`: every landing comes to rest in its hit's frame; a stand not early, not
     late, a tick stillest on the hit.
+  - `centre.py`: the lockup (median over its stands) and the end card within 6 px of the
+    centre line, both ways.
   - the page itself refuses a cue the track has no hit for.
 - **Nothing is posted by an agent.** Files are handed over with a README: what each cut
   is, timed from the music, the checks it passes, and what to check before posting.
 - **The bar rises.** When a note from the team finds something the checks let through,
   the check is added before the fix, so the next video cannot have it. Aki's note on the
-  text's rhythm became `sync.py` and the page's refusal.
+  text's rhythm became `sync.py` and the page's refusal; Ronny's centring check became
+  `centre.py`.
 
 ## Where the reference build lives
 
