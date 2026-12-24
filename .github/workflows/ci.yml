@@ -63,6 +63,7 @@ jobs:
       mode: ${{ steps.pick.outputs.mode }}
       projects: ${{ steps.pick.outputs.projects }}
       browsers: ${{ steps.pick.outputs.browsers }}
+      matrix: ${{ steps.pick.outputs.matrix }}
       playwright: ${{ steps.pick.outputs.playwright }}
     steps:
       - uses: actions/checkout@v7
@@ -151,7 +152,7 @@ jobs:
       - run: npm run build
 
   functional:
-    name: Functional (${{ needs.scope.outputs.mode }} ${{ matrix.shard }}/10)
+    name: Functional (${{ needs.scope.outputs.mode }} ${{ matrix.name }})
     runs-on: ubuntu-latest
     # Shards finish in under 10 minutes. Without a limit a hung one holds every
     # deploy queued behind it for GitHub's default of 6 hours (2026-10-05: 46
@@ -169,19 +170,16 @@ jobs:
       options: --user 1001
     # Docs-only changes never reach a browser.
     if: needs.scope.outputs.mode != 'docs'
-    # Ten runners in parallel. This repo is public, so Actions minutes are
-    # unmetered and extra runners are free; each shard pays ~1.5 minutes of
-    # fixed setup. Six was right at 838 tests. At ~1,520 (2026-11-26) Playwright
-    # cuts shards by test count in project order, so one shard got nothing but
-    # functional-webkit (~3x slower per test) and ran 12-16 minutes while the
-    # rest finished in ~6 (run 45688753789), close to the 20-minute
-    # timeout. Ten spreads WebKit over two shards and halves the wall time.
-    # `fail-fast: false` so one shard failing doesn't hide what the others
-    # would have caught.
+    # One runner per entry of the matrix scripts/ci-scope.mjs writes: which
+    # projects, and which shard of them. The cut and the reasons for it live
+    # there (2026-12-24: per engine in the full tier, because one shard of
+    # ten held only slow WebKit tests and set the wall time). Each runner pays
+    # ~1.5 minutes of fixed setup. `fail-fast: false` so one shard failing
+    # doesn't hide what the others would have caught.
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        include: ${{ fromJSON(needs.scope.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -213,11 +211,11 @@ jobs:
       # else real cross-browser coverage buys — functional interaction tests
       # plus the console-error check, neither of which compares pixels. See
       # docs/deployment.md#ci-history.
-      - run: npx playwright test --grep-invert "full page|404 page" ${{ needs.scope.outputs.projects }} --shard=${{ matrix.shard }}/10
+      - run: npx playwright test --grep-invert "full page|404 page" ${{ matrix.args }}
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report-${{ matrix.shard }}
+          name: playwright-report-${{ strategy.job-index }}
           path: playwright-report/
           retention-days: 14
 

@@ -31,6 +31,23 @@ test.beforeEach(async ({ context }, testInfo) => {
   if (!testInfo.title.startsWith('stays away')) await seedConsent(context);
 });
 
+/**
+  Fifteen seconds in one step, for a test that expects the popup to open.
+
+  The popup looks, when its timer fires, for anything on screen that holds it
+  off: the menu and the cookie banner among them, which put themselves away
+  with `visibility: hidden` over a 0.3 s transition. A visitor's fifteen
+  seconds outlast that. The clock's jump does not: it moves timers, not CSS
+  transitions, so a jump made at once after `goto` can fire the timer while
+  WebKit still computes those two as visible, and the popup then stays away
+  for good (9 of 25 runs on functional-webkit, 2026-12-24). So wait until
+  nothing that holds the popup off is on screen, then jump.
+*/
+async function theDelayPasses(page: Page) {
+  await expect(page.locator('[data-suppress-newsletter-popup]:visible')).toHaveCount(0);
+  await page.clock.fastForward(20_000);
+}
+
 test('newsletter popup appears ~15s after page load and can be closed via the close button', async ({
   page,
 }) => {
@@ -87,7 +104,7 @@ test('newsletter popup does not reappear in a new tab or a later visit', async (
 }) => {
   await page.clock.install();
   await page.goto('/');
-  await page.clock.fastForward(20_000);
+  await theDelayPasses(page);
   await expect(page.locator('#newsletterPopup')).toBeVisible();
   await page.locator('#newsletterPopupClose').click();
 
@@ -139,7 +156,7 @@ test('newsletter popup never appears to someone arriving from the newsletter', a
 test("someone else's newsletter does not count as ODD's", async ({ page }) => {
   await page.clock.install();
   await page.goto('/?utm_source=www.therundown.ai&utm_medium=newsletter');
-  await page.clock.fastForward(20_000);
+  await theDelayPasses(page);
   await expect(page.locator('#newsletterPopup')).toBeVisible();
 });
 
@@ -210,7 +227,7 @@ test('stays away while the cookie banner is waiting for an answer', async ({ pag
   await expect(banner).not.toHaveClass(/is-visible/);
   // Nothing was marked as seen: the next page can still show it.
   await page.goto('/about/');
-  await page.clock.fastForward(20_000);
+  await theDelayPasses(page);
   await expect(page.locator('#newsletterPopup')).toBeVisible();
 });
 
