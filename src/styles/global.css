@@ -425,8 +425,15 @@ body.film-top .roll-hold [data-video-toggle] {
 @media (prefers-reduced-motion: no-preference) {
   /* Menu was already there on the homepage, in this very place: only the mark
      beside it is new. */
-  html.from-stage body.film-top > nav .nav-left {
-    animation: from-stage-in 0.8s ease 0.35s both;
+  /* The mark comes along (2026-12-24): it sets off big, in the middle of the
+     picture, and lands in its corner as the way back, which then says where
+     it leads. One movement says that this is a page of its own. */
+  html.from-stage body.film-top > nav .mark {
+    transform-origin: 0 50%;
+    animation: mark-comes-along var(--tune-mark-travel) var(--ease-out-expo) 0.1s both;
+  }
+  html.from-stage body.film-top > nav .nav-back {
+    animation: from-stage-in 0.6s ease calc(var(--tune-mark-travel) * 0.8) both;
   }
   html.from-stage :is(.oddfest-hero-scrim, .space-hero-scrim) {
     animation: from-stage-in 0.8s ease backwards;
@@ -443,6 +450,16 @@ html.from-stage .sod-loader {
 }
 html.from-stage .sod-hero > :is(img, video) {
   animation: none !important;
+}
+@keyframes mark-comes-along {
+  from {
+    opacity: 0;
+    transform: translate(calc(50vw - 100% - var(--tune-mark-from) * 50%), 38vh)
+      scale(var(--tune-mark-from));
+  }
+  25% {
+    opacity: 1;
+  }
 }
 @keyframes from-stage-in {
   from {
