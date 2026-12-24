@@ -22,7 +22,8 @@
      of a mouse wheel is about 100. */
   --tune-hero-push: 80;
   /* The mark as a solid thing (hero-mark.ts). 0: the flat mark only. 1: the
-     solid, where the machine keeps up. 2: the solid, always. */
+     solid, where the machine draws 3D with its own hardware and keeps up.
+     2: the solid, always. */
   --tune-hero-solid: 1;
   /* The pace of its loop of looks: bigger is faster. */
   --tune-hero-looks: 1;

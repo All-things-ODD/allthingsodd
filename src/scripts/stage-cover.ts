@@ -42,7 +42,7 @@ const IDLE_MS = 5200; // left alone this long, the first name opens
 const OPEN_MS = 1150;
 const HERO_HOLD_MS = ms('--tune-hero-hold', 0); // the hero opens by itself after this long; 0: never
 const HERO_PUSH = num('--tune-hero-push', 80); // px of scroll that send the hero on
-const HERO_SOLID = num('--tune-hero-solid', 1) > 0; // the mark comes alive as a solid (hero-mark.ts)
+const HERO_SOLID = num('--tune-hero-solid', 1); // the mark comes alive as a solid (hero-mark.ts): 0 never, 2 on any machine
 
 export function stageCover() {
   const root = document.documentElement;
@@ -367,8 +367,26 @@ export function stageCover() {
       // the way of the page arriving. The flat one stands until then, and for
       // good where it has not.
       let solid: HeroMark | null = null;
+      // Whether this machine draws 3D with its own hardware. A browser that
+      // would do it in software says so here, and there setting the solid up
+      // takes seconds in which nothing else on the page moves (2026-12-24: a
+      // page chosen from the menu at that moment stood still for four).
+      const hardware = () => {
+        try {
+          const gl = document
+            .createElement('canvas')
+            .getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+          gl?.getExtension('WEBGL_lose_context')?.loseContext();
+          return !!gl;
+        } catch {
+          return false;
+        }
+      };
       const alive = () => {
-        if (!HERO_SOLID || saveData) return;
+        if (!HERO_SOLID || saveData || opening) return;
+        // Not under the open menu or in a tab nobody is looking at: later.
+        if (busy()) return void window.setTimeout(alive, 600);
+        if (HERO_SOLID < 2 && !hardware()) return;
         void import('./hero-mark')
           .then((m) => {
             if (opening) return;

@@ -457,6 +457,11 @@ export function heroMark(
   const draw = (time: number) => {
     if (ended) return;
     frame = requestAnimationFrame(draw);
+    // Under the open menu nobody sees it: it stands still and costs nothing.
+    if (!resting && document.body.classList.contains('menu-open')) {
+      last = time;
+      return;
+    }
     const real = (time - last) / 1000 || 0.016;
     const dt = Math.min(0.033, real);
     last = time;
