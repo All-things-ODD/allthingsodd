@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 /*
   The homepage opens under its hero (StageCover.astro): the ODD mark at the
@@ -36,3 +36,78 @@ export const SCENES = [
   ['work-with-odd', '/work-with-odd/'],
   ['odd', '/about/'],
 ] as const;
+
+/**
+ * A page with the site's top navigation and its footer. The homepage has
+ * neither: it is the stage, with the menu as its only navigation.
+ */
+export const PLAIN_PAGE = '/about';
+
+/**
+ * Why a test of the old homepage is parked. The homepage used to be a column
+ * of sections (the mosaic hero, the proof figures, the films, the ways to take
+ * part). On this branch it is the stage, and those sections are on no page
+ * until somebody decides where each of them goes. Their components and their
+ * tests are kept for that day.
+ */
+export const OLD_HOME =
+  'concept/scroll-home: this section of the old homepage is on no page while the homepage is the stage';
+
+/**
+ * Opens the menu and waits until its windows stand in their places. They take
+ * most of a second to get there, and a press on the way goes to the window
+ * whose place it is pressed in, not to the one passing (worlds.ts); a test
+ * that presses a moving window's name would be testing that by accident.
+ */
+export async function openMenu(page: Page) {
+  await page.locator('#menuToggle').click();
+  const overlay = page.locator('#menuOverlay');
+  await expect(overlay).toHaveClass(/is-set/);
+  await expect
+    .poll(() =>
+      overlay.evaluate((el) => {
+        const h = el.getBoundingClientRect().height;
+        return [...el.querySelectorAll<HTMLElement>('.world')].every(
+          (w) =>
+            Math.abs(
+              w.getBoundingClientRect().top - (Number(w.style.getPropertyValue('--at')) / 100) * h,
+            ) < 1,
+        );
+      }),
+    )
+    .toBe(true);
+}
+
+/**
+ * A world in the open menu, by the page it leads to: its name, which is what a
+ * visitor presses. Each world's link is a whole screen laid under the next
+ * one's (MobileMenu.astro), so the middle of its box belongs to another world;
+ * its name stands in the part of it that shows.
+ */
+export const worldName = (page: Page, href: string): Locator =>
+  page.locator(`#menuOverlay a.world[href="${href}"] .world-name`);
+
+/** Everything in the open menu that can be pressed and lies outside the screen. */
+export async function menuOutside(page: Page) {
+  return page.locator('#menuOverlay').evaluate((overlay) => {
+    const all = [
+      ...overlay.querySelectorAll<HTMLElement>(
+        '.world-name, .menu-topbar a, button, .world--rest a',
+      ),
+    ];
+    return all
+      .map((el) => ({ el, r: el.getBoundingClientRect() }))
+      .filter(
+        ({ r }) =>
+          r.width < 1 ||
+          r.top < -1 ||
+          r.left < -1 ||
+          r.bottom > innerHeight + 1 ||
+          r.right > innerWidth + 1,
+      )
+      .map(
+        ({ el, r }) =>
+          `${el.textContent?.trim() || el.getAttribute('aria-label')} at ${Math.round(r.top)}-${Math.round(r.bottom)} of ${innerHeight}`,
+      );
+  });
+}

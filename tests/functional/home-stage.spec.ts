@@ -1,0 +1,220 @@
+import type { Page } from '@playwright/test';
+import { test, expect } from '../base';
+import { page as content } from '../content';
+import { SCENES, openHome, openMenu, worldName } from '../home';
+
+/*
+  The homepage as the stage (concept/scroll-home): the hero, the scenes and the
+  menu of worlds. What these guard is what went wrong while it was being made:
+
+  - the hero left by itself before anybody had read it;
+  - a scene's button opened another scene's page (2026-12-23, Aki: pressed
+    ODDference, got ODDfest);
+  - a world in the menu opened another world's page;
+  - the way home from a page led to the hero instead of the scene it came from.
+
+  Copy is read from the content files, never repeated here.
+*/
+
+const home = content('index');
+const PAGE_OF = Object.fromEntries(SCENES);
+// The menu's worlds: every scene but the closing one, which is ODD itself.
+const WORLDS = SCENES.filter(([id]) => id !== 'odd');
+
+test.beforeEach(async ({ context }) => {
+  // The cookie question and the timed newsletter popup have their own specs.
+  await context.addInitScript(() => {
+    localStorage.setItem('oddNewsletterPopupSeen', '1');
+    localStorage.setItem('odd_analytics_consent_v1', 'denied');
+  });
+});
+
+const covered = /stage-covered/;
+/** One scene's words are on screen, and it is this one. */
+async function sceneIs(page: Page, id: string) {
+  await expect(page.locator(`#stage-${id}:not([inert])`)).toHaveCount(1);
+  await expect(page.locator('[data-cap]:not([inert])')).toHaveCount(1);
+}
+
+test('the homepage opens under its hero, which stays until it is sent on', async ({ page }) => {
+  await page.goto('/');
+  const html = page.locator('html');
+  const hero = page.locator('[data-stage-cover]');
+  await expect(html).toHaveClass(covered);
+
+  // What ODD is, in one line round the mark, and one way on.
+  await expect(hero.locator('.arrive-what')).toHaveText(home.opening.headline);
+  const on = hero.getByRole('button', { name: home.opening.primaryCta.label });
+  await expect(on).toBeVisible();
+
+  // It never ends by itself: longer than the six seconds after which the
+  // page shows itself anyway when its script has not come.
+  await page.waitForTimeout(7_000);
+  await expect(html).toHaveClass(covered);
+  // A press that is not on its button is not a decision to move on.
+  await page.mouse.click(40, 300);
+  await page.waitForTimeout(1_000);
+  await expect(html).toHaveClass(covered);
+
+  await on.click();
+  await expect(html).not.toHaveClass(covered, { timeout: 10_000 });
+  // It opens onto the first scene.
+  await sceneIs(page, SCENES[0][0]);
+  await expect(page.locator(`#stage-${SCENES[0][0]} a[data-stage-link]`)).toBeVisible();
+});
+
+for (const key of ['Enter', 'ArrowDown']) {
+  test(`the ${key} key sends the hero on`, async ({ page }) => {
+    await page.goto('/');
+    const html = page.locator('html');
+    await expect(html).toHaveClass(covered);
+    // Pressed until it is heard: the page's script may not be listening yet.
+    await expect(async () => {
+      if (covered.test((await html.getAttribute('class')) ?? '')) await page.keyboard.press(key);
+      await expect(html).not.toHaveClass(covered, { timeout: 6_000 });
+    }).toPass({ timeout: 30_000 });
+    await sceneIs(page, SCENES[0][0]);
+  });
+}
+
+for (const [id, href] of SCENES) {
+  test(`the ${id} scene has an address of its own and leads to its own page`, async ({ page }) => {
+    // /#oddspace is the stage on ODDspace, with no hero in the way: it is what
+    // the way home from every page links to.
+    await page.goto(`/#${id}`);
+    await expect(page.locator('html')).not.toHaveClass(covered);
+    await sceneIs(page, id);
+
+    const link = page.locator(`#stage-${id} a[data-stage-link]`);
+    await expect(link).toHaveAttribute('href', href);
+    await link.click();
+    await expect(page).toHaveURL(new RegExp(`${href.replace(/\/$/, '')}/?$`));
+    await expect(page.locator('h1').first()).toBeVisible();
+  });
+}
+
+test('the mark on a scene’s page leads back to that scene', async ({ page }) => {
+  for (const id of ['oddference', 'oddspace']) {
+    await page.goto(PAGE_OF[id]);
+    await page.locator('nav .mark').click();
+    await expect(page).toHaveURL(`/#${id}`);
+    await expect(page.locator('html')).not.toHaveClass(covered);
+    await sceneIs(page, id);
+  }
+});
+
+for (const [id, href] of WORLDS) {
+  test(`the menu’s ${id} window leads to its own page`, async ({ page }) => {
+    // From the closing scene, which is no world: every window comes in.
+    await page.goto('/#odd');
+    await openMenu(page);
+    await worldName(page, href).click();
+    await expect(page).toHaveURL(new RegExp(`${href.replace(/\/$/, '')}/?$`));
+    // Not every page has the menu (School of ODD carries its own header).
+    await expect(page.locator('#menuOverlay.is-open')).toHaveCount(0);
+  });
+}
+
+test('a press while the menu’s windows are coming in goes to the window that will stand there', async ({
+  page,
+}) => {
+  // The menu opens as the scene you are on, whole, and the other windows slide
+  // in over it. A press in that second used to go to whichever window was
+  // passing under the pointer (2026-12-23, Aki). It goes to the window whose
+  // place it is, so what you aim at is what you get, however early.
+  await page.goto(`/#${WORLDS[0][0]}`);
+  await openMenu(page);
+  const [, target] = WORLDS[2];
+  const y = await page.locator(`#menuOverlay a.world[href="${target}"]`).evaluate((el) => {
+    const at = Number(el.style.getPropertyValue('--at'));
+    const size = Number(el.style.getPropertyValue('--size'));
+    return ((at + size / 2) / 100) * innerHeight;
+  });
+  await page.mouse.click(page.viewportSize()!.width * 0.6, y);
+  await expect(page).toHaveURL(new RegExp(`${target.replace(/\/$/, '')}/?$`));
+});
+
+test('the menu opens over the hero too, and every world is still its own', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveClass(covered);
+  await openMenu(page);
+  // Nothing was on screen behind it but the hero, so no window is "where you
+  // are": none of them covers the screen.
+  for (const [, href] of WORLDS) await expect(worldName(page, href)).toBeVisible();
+  const [, last] = WORLDS[WORLDS.length - 1];
+  await worldName(page, last).click();
+  await expect(page).toHaveURL(new RegExp(`${last.replace(/\/$/, '')}/?$`));
+});
+
+test('the menu holds the focus, keeps the stage behind it out of reach and gives the focus back', async ({
+  page,
+}) => {
+  await page.goto('/#oddspace');
+  const toggle = page.locator('#menuToggle');
+  await toggle.focus();
+  await openMenu(page);
+  await expect(page.locator('#menuClose')).toBeFocused();
+  await expect(page.locator('main')).toHaveAttribute('inert', '');
+
+  // Enter on a world, at once: a key is for the link it is on, wherever the
+  // windows are on their way to.
+  const [, href] = WORLDS[1];
+  await page.locator(`#menuOverlay a.world[href="${href}"]`).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(new RegExp(`${href.replace(/\/$/, '')}/?$`));
+
+  await page.goto('/#oddspace');
+  await openMenu(page);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#menuOverlay')).not.toHaveClass(/is-open/);
+  await expect(toggle).toBeFocused();
+  await expect(page.locator('main')).not.toHaveAttribute('inert', '');
+});
+
+// The homepage has no footer, so what a footer holds besides its links is at
+// the foot of the menu: the privacy notice, the way to withdraw consent (GDPR
+// Article 7(3)) and the newsletter.
+test.describe('the foot of the menu', () => {
+  test('leads to the privacy notice', async ({ page }) => {
+    await openHome(page);
+    await openMenu(page);
+    const privacy = page.locator('#menuOverlay .menu-legal a[href="/privacy/"]');
+    await expect(privacy).toBeVisible();
+    await privacy.click();
+    await expect(page).toHaveURL(/\/privacy\/?$/);
+  });
+
+  test('opens the newsletter signup on request, and closing it returns to the Menu button', async ({
+    page,
+  }) => {
+    await openHome(page);
+    const popup = page.locator('#newsletterPopup');
+    await expect(popup).toBeHidden();
+    await openMenu(page);
+    await page.locator('#menuOverlay [data-newsletter-open]').click();
+
+    await expect(popup).toBeVisible();
+    await expect(page.locator('#menuOverlay')).not.toHaveClass(/is-open/);
+    await expect(page.locator('#newsletterPopupClose')).toBeFocused();
+    await expect(popup.locator('input[name="email"]')).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(popup).toBeHidden();
+    await expect(page.locator('#menuToggle')).toBeFocused();
+
+    // Asked for, it opens as often as it is asked for.
+    await openMenu(page);
+    await page.locator('#menuOverlay [data-newsletter-open]').click();
+    await expect(popup).toBeVisible();
+  });
+
+  test('does not put the timed newsletter popup over the stage', async ({ page, context }) => {
+    // A returning visitor who has not seen the popup yet: on any other page it
+    // would come after fifteen seconds (newsletter-popup.spec.ts).
+    test.setTimeout(60_000);
+    await context.addInitScript(() => localStorage.removeItem('oddNewsletterPopupSeen'));
+    await openHome(page);
+    await page.waitForTimeout(17_000);
+    await expect(page.locator('#newsletterPopup')).toBeHidden();
+  });
+});

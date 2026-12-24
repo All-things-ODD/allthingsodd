@@ -1,5 +1,6 @@
 import { test, expect } from '../base';
 import type { Page } from '@playwright/test';
+import { PLAIN_PAGE, openHome, openMenu } from '../home';
 
 // The consent gate is the one part of this site whose failure mode is
 // silent, legal, and invisible in a screenshot: if a future change loads
@@ -10,6 +11,13 @@ import type { Page } from '@playwright/test';
 //
 // See src/scripts/consent.ts for the store these exercise and
 // src/scripts/consent-config.ts for what each category gates.
+//
+// concept/scroll-home: the homepage opens under its hero, and the banner waits
+// until the hero has been sent on (StageCover.astro). openHome() sends it on.
+// Requests are recorded from the first byte, so the time under the hero is
+// inside every "nothing was requested" assertion below, not outside it. The
+// homepage has no footer either: its Cookie settings is in the menu, and the
+// tests of the footer's start from a page that has one (PLAIN_PAGE).
 
 const GOOGLE_ANALYTICS = /googletagmanager\.com|google-analytics\.com/;
 
@@ -57,7 +65,7 @@ test.beforeEach(async ({ context }) => {
 
 test('no analytics request before the visitor answers the banner', async ({ page }) => {
   const requests = trackRequests(page);
-  await page.goto('/');
+  await openHome(page);
   await expect(page.locator('#consentBanner')).toBeVisible();
   await settle(page);
   expect(requests.filter((url) => GOOGLE_ANALYTICS.test(url))).toEqual([]);
@@ -65,7 +73,7 @@ test('no analytics request before the visitor answers the banner', async ({ page
 
 test('rejecting keeps analytics off, and is remembered on the next page', async ({ page }) => {
   const requests = trackRequests(page);
-  await page.goto('/');
+  await openHome(page);
   await page.locator('#consentReject').click();
   await expect(page.locator('#consentBanner')).not.toBeVisible();
 
@@ -79,7 +87,7 @@ test('rejecting keeps analytics off, and is remembered on the next page', async 
 
 test('accepting loads gtag.js with the configured measurement ID', async ({ page }) => {
   const requests = trackRequests(page);
-  await page.goto('/');
+  await openHome(page);
   await page.locator('#consentAccept').click();
 
   await expect
@@ -112,7 +120,7 @@ test('a newsletter signup cannot rewrite the session traffic source', async ({ p
   await page.route('**/api/newsletter', (route) =>
     route.fulfill({ json: { ok: true, message: 'Thanks!' } }),
   );
-  await page.goto('/');
+  await page.goto(PLAIN_PAGE);
   await page.locator('#consentAccept').click();
   await expect.poll(() => page.evaluate(() => typeof window.gtag)).toBe('function');
 
@@ -153,7 +161,7 @@ function eventsNamed(page: Page, name: string) {
 }
 
 test('scroll depth, film opens and ticket buttons are measured', async ({ page }) => {
-  await page.goto('/');
+  await page.goto(PLAIN_PAGE);
   await page.locator('#consentAccept').click();
   await expect.poll(() => page.evaluate(() => typeof window.gtag)).toBe('function');
 
@@ -162,6 +170,9 @@ test('scroll depth, film opens and ticket buttons are measured', async ({ page }
     .poll(async () => (await eventsNamed(page, 'scroll')).map((p) => p.percent_scrolled))
     .toEqual([25, 50, 75]);
 
+  // A page with a film to open: ODDfest's aftermovie.
+  await page.goto('/oddfest');
+  await expect.poll(() => page.evaluate(() => typeof window.gtag)).toBe('function');
   await page.locator('a[data-film]').first().click();
   await expect.poll(async () => (await eventsNamed(page, 'video_start')).length).toBe(1);
   const [start] = await eventsNamed(page, 'video_start');
@@ -209,7 +220,7 @@ test('ODDspace embeds no third-party content, and the banner asks about none', a
   // would come back without anyone re-reading the declaration.
   await expect(page.locator('iframe')).toHaveCount(0);
 
-  await page.goto('/');
+  await openHome(page);
   await expect(page.locator('#consentBanner')).toBeVisible();
   await page.locator('#consentCustomise').click();
   await expect(page.locator('#consentDetail')).toBeVisible();
@@ -219,7 +230,7 @@ test('ODDspace embeds no third-party content, and the banner asks about none', a
 test('cookie settings in the footer reopens the banner and clears the stored choice', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto(PLAIN_PAGE);
   await page.locator('#consentAccept').click();
   await expect(page.locator('#consentBanner')).not.toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('odd_consent_v3'))).not.toBeNull();
@@ -232,8 +243,61 @@ test('cookie settings in the footer reopens the banner and clears the stored cho
   expect(await page.evaluate(() => localStorage.getItem('odd_consent_v3'))).toBeNull();
 });
 
-test('per-category choices are stored independently', async ({ page }) => {
+test('cookie settings in the menu does the same on the homepage, which has no footer', async ({
+  page,
+}) => {
+  const requests = trackRequests(page);
+  await openHome(page);
+  await page.locator('#consentAccept').click();
+  await expect(page.locator('#consentBanner')).not.toBeVisible();
+  await expect
+    .poll(() => requests.filter((url) => GOOGLE_ANALYTICS.test(url)).length)
+    .toBeGreaterThan(0);
+
+  await openMenu(page);
+  await page.locator('#menuOverlay [data-consent-settings]').click();
+  await expect(page.locator('#consentBanner')).toBeVisible();
+  await expect(page.locator('#consentDetail')).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('odd_consent_v3'))).toBeNull();
+
+  // Walked away from: the next page asks again and requests nothing.
+  await page.goto(PLAIN_PAGE);
+  const after = trackRequests(page);
+  await page.reload();
+  await settle(page);
+  await expect(page.locator('#consentBanner')).toBeVisible();
+  expect(after.filter((url) => GOOGLE_ANALYTICS.test(url))).toEqual([]);
+});
+
+test('cookie settings asked for under the hero shows the banner at once', async ({
+  page,
+  context,
+}) => {
+  // The banner waits for the hero to go when it comes by itself. Asked for, it
+  // must not: a visitor who presses Cookie settings and sees nothing happen
+  // has been refused the withdrawal Article 7(3) promises.
+  await context.addInitScript(() => {
+    localStorage.setItem('odd_analytics_consent_v1', 'denied');
+  });
   await page.goto('/');
+  await expect(page.locator('html')).toHaveClass(/stage-covered/);
+  await expect(page.locator('#consentBanner')).not.toBeVisible();
+
+  await openMenu(page);
+  await page.locator('#menuOverlay [data-consent-settings]').click();
+  await expect(page.locator('#consentBanner')).toBeVisible();
+  await expect(page.locator('html')).toHaveClass(/stage-covered/);
+  // Its choices are its own: Space ticks one and does not send the hero on.
+  const first = page.locator('.consent-check').first();
+  await expect(first).toBeFocused();
+  const before = await first.isChecked();
+  await page.keyboard.press('Space');
+  expect(await first.isChecked()).toBe(!before);
+  await expect(page.locator('html')).toHaveClass(/stage-covered/);
+});
+
+test('per-category choices are stored independently', async ({ page }) => {
+  await openHome(page);
   await page.locator('#consentCustomise').click();
   await page.locator('.consent-check[data-category="statistics"]').check();
   await page.locator('#consentSave').click();
@@ -255,7 +319,7 @@ test('a pre-2026-09-03 acceptance is discarded and the banner asks again', async
     localStorage.setItem('odd_analytics_consent_v1', 'granted');
   });
   const requests = trackRequests(page);
-  await page.goto('/');
+  await openHome(page);
 
   await expect(page.locator('#consentBanner')).toBeVisible();
   await page.waitForTimeout(1500);
@@ -267,7 +331,7 @@ test('a pre-2026-09-03 refusal is kept, not re-asked', async ({ page, context })
   await context.addInitScript(() => {
     localStorage.setItem('odd_analytics_consent_v1', 'denied');
   });
-  await page.goto('/');
+  await openHome(page);
 
   await expect(page.locator('#consentBanner')).not.toBeVisible();
   const stored = await page.evaluate(() => localStorage.getItem('odd_consent_v3'));
