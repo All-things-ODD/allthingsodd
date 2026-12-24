@@ -1,4 +1,5 @@
 import { test, expect } from '../base';
+import { pressStill } from '../home';
 import type { Page, Route } from '@playwright/test';
 
 // The ODDfest 2027 Creative Week submission on /oddfest/ (2026-10-04). The
@@ -37,7 +38,7 @@ async function load(page: Page, { keepConsentBanner = false, url = PAGE } = {}) 
 
 async function openForm(page: Page) {
   await load(page);
-  await page.locator(`.oddfest-hero-cta ${ASK}`).click();
+  await pressStill(page.locator(`.oddfest-hero-cta ${ASK}`));
   await expect(page.locator(DIALOG)).toBeVisible();
 }
 
@@ -121,7 +122,7 @@ test('every "Submit an event idea" on the page opens the dialog', async ({ page 
   const asks = page.locator(ASK);
   await expect(asks).toHaveCount(3);
   for (const where of ['.oddfest-hero-cta', '#join', '.oddf-bring']) {
-    await page.locator(`${where} ${ASK}`).click();
+    await pressStill(page.locator(`${where} ${ASK}`));
     await expect(page.locator(DIALOG)).toBeVisible();
     await expect(page).toHaveURL(/#creative-week-form$/);
     await page.keyboard.press('Escape');

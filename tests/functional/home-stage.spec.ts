@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from '../base';
 import { page as content } from '../content';
-import { SCENES, openHome, openMenu, pastTheHero, pressScene, worldName } from '../home';
+import { SCENES, openHome, openMenu, pastTheHero, pressStill, worldName } from '../home';
 
 /*
   The homepage as the stage (concept/scroll-home): the hero, the scenes and the
@@ -87,7 +87,7 @@ for (const [id, href] of SCENES) {
 
     const link = page.locator(`#stage-${id} a[data-stage-link]`);
     await expect(link).toHaveAttribute('href', href);
-    await pressScene(link);
+    await pressStill(link);
     // The page's own way of changing gives the browser's four seconds to be
     // ready (soft-nav.ts), after the scene has stepped aside: on a machine
     // with no time to spare that is the long way round, and still a way.
@@ -154,7 +154,7 @@ for (const [way, tune, gl] of [
     await sceneIs(page, SCENES[0][0]);
     await page.keyboard.press('ArrowDown');
     await sceneIs(page, SCENES[1][0]);
-    await pressScene(page.locator(`#stage-${SCENES[1][0]} a[data-stage-link]`));
+    await pressStill(page.locator(`#stage-${SCENES[1][0]} a[data-stage-link]`));
     // The knob's values go along to the next page, as they do for a person.
     await expect.poll(() => new URL(page.url()).pathname).toBe(SCENES[1][1]);
     await expect(page.locator('h1').first()).toBeVisible();

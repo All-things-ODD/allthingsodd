@@ -49,13 +49,16 @@ export async function stands(el: Locator) {
 }
 
 /**
- * Presses a scene's link once it stands still. Playwright's own click waits
- * for that too, but each time it has to try again it first scrolls the link
- * to another edge of the screen, and on the stage a scroll is a change of
- * scene: the press then lands on a stage that is on its way somewhere else
- * (2026-12-24, CI: the School's link was pressed and its page never opened).
+ * Presses a link once it stands still. Playwright's own click waits for that
+ * too, but each time it has to try again it first scrolls the link to
+ * another edge of the screen. On the stage a scroll is a change of scene:
+ * the press then lands on a stage that is on its way somewhere else (CI,
+ * 2026-12-24: the School's link was pressed and its page never opened). On a
+ * scene's page the hero stays where it is while the page rolls over it, so
+ * the scroll leaves its buttons under the words, out of reach (CI's Firefox,
+ * the same day: the hero's button was still coming in when it was pressed).
  */
-export async function pressScene(link: Locator) {
+export async function pressStill(link: Locator) {
   await stands(link);
   await link.click();
 }

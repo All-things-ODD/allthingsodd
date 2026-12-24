@@ -156,13 +156,16 @@ test.describe('the homepage on a small or a low screen', () => {
     test(`${w}x${h}: every scene's words and the whole menu are on the screen`, async ({
       page,
     }) => {
+      // Six scenes, each loaded afresh with its menu opened: more than the
+      // usual half minute on CI's WebKit, where it ran out on the fourth.
+      test.setTimeout(90_000);
       await page.setViewportSize({ width: w, height: h });
       await suppressInterruptions(page);
       for (const [id] of SCENES) {
         // Loaded at the scene, not brought to it from the one before: a
         // change of the hash alone is a change of scene, with its own motion.
-        await page.goto(`/#${id}`);
-        await page.reload();
+        // The query is nothing to the page and makes the address a new one.
+        await page.goto(`/?at=${id}#${id}`);
         const cap = page.locator(`#stage-${id}:not([inert])`);
         await expect(cap).toHaveCount(1);
         await page.evaluate(() => document.fonts.ready);
