@@ -97,6 +97,29 @@ export const css = `
 .card .cb.big { font-size: 48px } .card .cb.big span { margin-top: 10px; font-size: 30px } /* the address readable at phone size (Ronny, 12 Oct) */
 .card svg { width: 132px; height: auto; fill: currentColor }
 .card svg.filled { width: 760px }
+
+/* ── Slush poster (6.11): a club poster for Venga's 3:4 cover and the feed. The brand's blue (Indigo, Signal)
+   over the night photo; type stays Paper. Tints: a = multiply + screen, b = full duotone map, c = light tint. */
+.poster { position: absolute; inset: 0; overflow: hidden; background: #1C2B66; color: var(--color-paper) }
+.poster > img { width: 100%; height: 100%; object-fit: cover; display: block }
+.poster.ta > img { filter: saturate(1.1) contrast(1.05) }
+.poster.ta .tint { position: absolute; inset: 0; background: #1C2B66; mix-blend-mode: multiply; opacity: .6 }
+.poster.ta .lift { position: absolute; inset: 0; background: #507AAF; mix-blend-mode: screen; opacity: .22 }
+.poster.tb > img { filter: url(#duo) contrast(1.08) }
+.poster.tc > img { filter: saturate(1.2) }
+.poster.tc .tint { position: absolute; inset: 0; background: #1C2B66; mix-blend-mode: multiply; opacity: .35 }
+.poster .scrim { position: absolute; inset: 0; background: linear-gradient(to top, rgb(14 9 11 / 82%), rgb(14 9 11 / 0%) 50%), linear-gradient(to bottom, rgb(14 9 11 / 60%), rgb(14 9 11 / 0%) 38%) }
+.poster .head { position: absolute; left: 64px; right: 64px; top: 112px }
+.poster .dateline { font: 600 28px/1.4 var(--font-body); letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-paper-80); margin: 0 0 14px }
+.poster h1 { font: 400 176px/0.92 var(--font-display); letter-spacing: -0.03em; margin: 0; filter: url(#wd); white-space: nowrap }
+.poster h1 span { display: inline-block }
+.poster .sub { font: 400 56px/1.04 var(--font-display); letter-spacing: -0.01em; margin: 14px 0 0; max-width: 20ch }
+.poster .foot { position: absolute; left: 64px; right: 80px; bottom: 96px; display: grid; gap: 34px }
+.poster.tall .head { top: 300px } .poster.tall .foot, .poster.tall .credit { bottom: 300px }
+.poster .lineup { display: grid; gap: 8px } .poster .lineup p { margin: 0; font: 400 56px/1.1 var(--font-display); letter-spacing: -0.01em }
+.poster .info p { margin: 0; font: 600 26px/1.55 var(--font-body); letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-paper-80) }
+.poster .credit { position: absolute; right: 40px; bottom: 96px; margin: 0; writing-mode: vertical-rl; transform: rotate(180deg);
+  font: 400 22px/1 var(--font-body); letter-spacing: 0.04em; color: var(--color-paper-60) }
 `;
 
 // ── The warp, frozen. Same maths as warping-text.ts at one instant t: the map is
@@ -438,6 +461,75 @@ const oddspace = num1([
     html: card({ fill: spaceCover, line: 'ODDspace · Teollisuuskatu 9D, Vallila' }),
   },
 ]);
+
+// ── Slush Day 0 · ODDparty, Tuesday 17 November 2026 (Slush is 18–19 Nov). Brief from
+// Ronny 6.11: programme + a simple bio; free, first come first served, full is full.
+// No start time was given, so none is printed. Photo: the opening set (credit inferred
+// from the two credited frames of the same shoot — confirm before posting).
+const slushCover = `${A}/oddspace/opening-crowd-dj.jpg`;
+const slush = num1([
+  {
+    alt: 'A full room at ODDspace, people on sofas and standing, a DJ at the decks by the window. ODDparty, Slush Day 0, Tuesday 17 November: the ODDest afterparty in town. Photo: Remu Shemeikka.',
+    credit: by('Remu Shemeikka'),
+    flag: 'Credit inferred from the opening set; no start time on the frame (none given).',
+    html: cover({
+      img: slushCover,
+      pos: '68% center',
+      dateline: 'ODDparty · Slush Day 0 · Tuesday 17 November',
+      title: 'The ODDest afterparty in town.',
+      t: 2.2,
+      credit: 'Remu Shemeikka',
+    }),
+  },
+  {
+    alt: 'Text on Ink. Tuesday night at ODDspace: AI stand-up comedy. Robot uprising: human vs AI. Smell the Art exhibition. DJ NikoNiko.',
+    credit: null,
+    html: list({
+      lead: 'Tuesday night at ODDspace.',
+      items: ['AI stand-up comedy', 'Robot uprising: human vs AI', 'Smell the Art exhibition', 'DJ NikoNiko'],
+    }),
+  },
+  {
+    alt: 'Text on Ink. Free. First come, first served. When it’s full, it’s full. Founders, artists and decision makers in one room in the heart of Vallila. See you on the ODDer side.',
+    credit: null,
+    html: tx({
+      lead: 'Free. First come, first served.',
+      body: 'When it’s full, it’s full. Founders, artists and decision makers in one room in the heart of Vallila. See you on the ODDer side.',
+    }),
+  },
+  {
+    alt: 'A Paper card: the ODD mark filled with the ODDspace crowd photo. Tuesday 17 November. allthingsodd.co. ODDspace, Teollisuuskatu 9D, Vallila.',
+    credit: by('Remu Shemeikka'),
+    html: card({ fill: slushCover, top: 'Tuesday 17 November.', line: 'ODDspace · Teollisuuskatu 9D, Vallila', big: true }),
+  },
+]);
+
+// ── The Slush poster. `tint` a|b|c picks the blue treatment (see the css).
+const DUO = `<svg width="0" height="0" style="position:absolute"><filter id="duo" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.11 0.31 0.89"/><feFuncG type="table" tableValues="0.17 0.48 0.87"/><feFuncB type="table" tableValues="0.40 0.69 0.87"/></feComponentTransfer></filter></svg>`;
+const poster = ({ img, pos = 'center', dateline, title, sub, lineup, info, credit, t = 1.4, tint = 'a', tall = false }) => {
+  const { defs, h1 } = warp(title.toUpperCase(), t, 176, 320, 952, 120);
+  return `<div class="poster t${tint}${tall ? ' tall' : ''}">${DUO}<img src="${img}" style="object-position:${pos}" alt=""><div class="tint"></div><div class="lift"></div><div class="scrim"></div>${defs}
+    <div class="head"><p class="dateline">${dateline}</p><h1>${h1}</h1><p class="sub">${sub}</p></div>
+    <div class="foot"><div class="lineup">${lineup.map((l) => `<p>${l}</p>`).join('')}</div><div class="info">${info.map((l) => `<p>${l}</p>`).join('')}</div></div>
+    ${credit ? `<p class="credit">Photo: ${credit}</p>` : ''}</div>`;
+};
+const slushPhoto = `${A}/oddfest-2026/2026/blue-crowd-hands.jpg`; // ODDfest 2026, Julius Töyrylä (photo-credits.json)
+const slushPoster = (tint, h) => ({
+  alt: 'ODDfest 2026: hands in the air in blue and white stage light, a singer and band on stage behind the crowd. ODDparty, Slush Day 0, Tuesday 17 November. The ODDest afterparty in town. AI stand-up comedy, Robot uprising: human vs AI, Smell the Art exhibition, DJ NikoNiko. Free, first come first served, full is full. ODDspace, Teollisuuskatu 9D, Vallila. Photo: Julius Töyrylä.',
+  credit: by('Julius Töyrylä'),
+  flag: 'No start time (none given).',
+  w: 1080, h,
+  html: poster({
+    img: slushPhoto, pos: '64% 50%', tint, tall: h === 1920,
+    dateline: 'Slush Day 0 · Tuesday 17 November',
+    title: 'ODDparty',
+    sub: 'The ODDest afterparty in town.',
+    lineup: ['AI stand-up comedy', 'Robot uprising: human vs AI', 'Smell the Art exhibition', 'DJ NikoNiko'],
+    info: ['Free · first come, first served · full is full', 'ODDspace · Teollisuuskatu 9D, Vallila'],
+    credit: 'Julius Töyrylä',
+  }),
+});
+const slushPosters = num1([slushPoster('b', 1440), slushPoster('b', 1350), slushPoster('b', 1920), slushPoster('c', 1440)]);
 
 // ── Vision & mission: the About page, in its own order, one word a photograph.
 const visionCover = `${A}/about/oddfest-2026-confetti.jpg`;
@@ -1052,6 +1144,8 @@ export const carousels = [
       { name: 'oddference-whats-next', title: 'ODDference 2027', frames: oddference },
       { name: 'oddspace-whats-next', title: 'ODDspace', frames: oddspace },
       { name: 'odd-vision-mission', title: 'Why ODD exists', frames: vision },
+      { name: 'slush-oddparty', title: 'ODDparty · Slush Day 0', frames: slush },
+      { name: 'slush-poster', title: 'ODDparty poster', frames: slushPosters },
     ],
     'instagram',
     ['a'],
