@@ -23,6 +23,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { trackEvent } from './analytics';
 import { API_BASE } from './api-base';
+import { closingGate, watchClosing } from './school-of-odd-closing';
 import { turnstileHeaders } from './turnstile';
 import {
   ELIGIBILITY,
@@ -47,6 +48,7 @@ const TIMEOUT_MS = 20_000;
 const SYNC_MS = 5000;
 const RETRY_MS = 60_000;
 const ENTER_MS = 700;
+const CLOSED = 'applications_closed'; // the forms' server's word for it, with a 410
 const TURN_MS = 850;
 const ERROR_CODES: readonly string[] = [
   'required',
@@ -344,12 +346,88 @@ function boot(root: HTMLElement, copy: Copy): void {
     storageOk = false;
   }
 
+  // ---- the round closes (2026-12-23) ----------------------------------------
+  // From the closing moment no save, link or hand-in is started. The screen says
+  // so once nothing is on its way any more, so a hand-in sent before midnight
+  // gets its real answer. Nothing typed is ever cleared.
+
+  let closedShown = false;
+  const gate = closingGate(() => {
+    closedShown = true;
+    // An open dialog keeps the closed text from being read out. Closing it gives
+    // focus back to its button, which goes too.
+    if (dialog?.open) dialog.close();
+    const focused = document.activeElement;
+    if (canRecord) recIdleAll();
+    // An empty form is not worth staying in: the cover has the closed text.
+    if (current !== 'cover' && !state.submitted && !state.begun && !hasAnswers())
+      goTo('cover', { replace: true });
+    else refresh();
+    updateStatus();
+    if (!state.submitted && focused && !focused.getClientRects().length)
+      (
+        $(`[data-soa-step="${current}"] [data-soa-view="closed"] .soa-welcome-title`) ??
+        $('[data-soa-view="closed-bar"] p')
+      )?.focus();
+  });
+
+  /** The round is over, by the clock or by the server's own word (410). */
+  function closeRound(): void {
+    if (gate.isClosed()) return;
+    if (state.server && !state.submitted && !submitting) void gate.track(findReceipt);
+    gate.close();
+  }
+
+  // A hand-in whose answer never arrived may still be in: only the server knows.
+  // Ask it before saying "not handed in", and until it answers. Only a hand-in
+  // this page saw go unanswered holds the closed text back past the first try:
+  // after a reload, or on another device, the asking goes on behind it.
+  let answerLost = false;
+  async function findReceipt(again = false): Promise<void> {
+    for (;;) {
+      const server = state.server;
+      if (!server || state.submitted) return;
+      const r = await call('GET', `/drafts/${server.id}`, undefined, bearer(server.token));
+      if (state.submitted) return;
+      if (r.status === 200 && r.data?.ref)
+        return succeed(r.data.ref, r.data.submittedAt, normalizeApplication(state.app));
+      if (r.status !== 0 && r.status < 500) return;
+      const wait = new Promise((next) => window.setTimeout(next, 15_000));
+      if (!answerLost && !again) return void wait.then(() => findReceipt(true));
+      await wait;
+    }
+  }
+
+  const closedTitle = $('[data-soa-view="closed"] .soa-welcome-title')?.textContent ?? '';
+  const lastHeading = $('#h-05');
+  const lastHeadingOpen = lastHeading?.textContent ?? '';
+  function refreshClosed(): void {
+    const on = closedShown && !state.submitted;
+    const unfinished = hasAnswers();
+    root.toggleAttribute('data-soa-closed', on);
+    $$('[data-soa-view="closed"]').forEach((panel) => {
+      panel.hidden = !on;
+      $$('[data-soa-unfinished]', panel).forEach((el) => {
+        el.hidden = !unfinished;
+      });
+    });
+    if (lastHeading)
+      lastHeading.textContent = on ? closedTitle : lastHeadingOpen;
+    const bar = $('[data-soa-view="closed-bar"]');
+    if (!bar) return;
+    const hide = !on || current === 'cover';
+    // Read aloud the first time only, not again after every visit to the cover.
+    if (hide && !bar.hidden) bar.removeAttribute('role');
+    bar.hidden = hide;
+  }
+
   const hasAnswers = (): boolean => JSON.stringify(normalizeApplication(state.app)) !== EMPTY_JSON;
 
   // ---- save status and local storage ----------------------------------------
 
   let syncState: 'idle' | 'saving' | 'ok' | 'offline' | 'missing' = 'idle';
   let syncDirty = false;
+  let linkFailed = false; // a private link was opened and its answers did not arrive
 
   function updateStatus(): void {
     if (!statusEl) return;
@@ -357,6 +435,11 @@ function boot(root: HTMLElement, copy: Copy): void {
     let text = statusCopy.savedLocal ?? '';
     if (syncState === 'missing') {
       kind = 'error';
+      text = statusCopy.onlineMissing;
+    } else if (closedShown && linkFailed) {
+      kind = 'offline';
+      text = statusCopy.offline;
+    } else if (closedShown && storageOk) {
       text = statusCopy.onlineMissing;
     } else if (state.server && syncState === 'saving') {
       kind = 'saving';
@@ -438,6 +521,7 @@ function boot(root: HTMLElement, copy: Copy): void {
         signal: ctl.signal,
       });
       const data = (await res.json().catch(() => null)) as Loose | null;
+      if (res.status === 410 && data?.error === CLOSED) closeRound();
       return { status: res.status, data };
     } catch {
       return { status: 0, data: null };
@@ -1095,6 +1179,7 @@ function boot(root: HTMLElement, copy: Copy): void {
     refreshGate();
     refreshRail();
     refreshWelcome();
+    refreshClosed();
     const received = $('.soa-received[data-soa-stamp]');
     if (received && current === '06')
       window.requestAnimationFrame(() => received.classList.add('is-stamped'));
@@ -1356,18 +1441,22 @@ function boot(root: HTMLElement, copy: Copy): void {
     return `${lines.join('\n').trim()}\n`;
   }
 
-  function download(): void {
-    const s = state.submitted;
-    if (!s) return;
-    const url = URL.createObjectURL(
-      new Blob([answersAsText(s.app)], { type: 'text/plain;charset=utf-8' }),
-    );
+  function saveFile(url: string, name: string): void {
     const a = document.createElement('a');
     a.href = url;
-    a.download = `school-of-odd-application-${s.ref}.txt`;
+    a.download = name;
     document.body.append(a);
     a.click();
     a.remove();
+  }
+
+  function download(): void {
+    const s = state.submitted;
+    if (!s && !closedShown) return;
+    const url = URL.createObjectURL(
+      new Blob([answersAsText(s?.app ?? state.app)], { type: 'text/plain;charset=utf-8' }),
+    );
+    saveFile(url, s ? `school-of-odd-application-${s.ref}.txt` : 'school-of-odd-answers.txt');
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
@@ -1400,10 +1489,18 @@ function boot(root: HTMLElement, copy: Copy): void {
     let id = ORDER.includes(requested) ? requested : 'cover';
     if (id === '06' && !state.submitted) id = '05';
     // Two doors hold for every way in (contents, #step links, back/forward, Resume),
-    // in order: name and email first, then the fit gate.
-    if (id !== 'cover' && id !== 'start' && id !== '06' && !startReady()) id = 'start';
+    // in order: name and email first, then the fit gate. Neither once the round has
+    // closed: whatever was written can be read.
+    if (!closedShown && id !== 'cover' && id !== 'start' && id !== '06' && !startReady()) id = 'start';
     const gateOpen = ELIGIBILITY.every((k) => state.app.eligibility?.[k] === true);
-    if (id !== 'cover' && id !== 'start' && id !== '00' && id !== '06' && !gateOpen) {
+    if (
+      !closedShown &&
+      id !== 'cover' &&
+      id !== 'start' &&
+      id !== '00' &&
+      id !== '06' &&
+      !gateOpen
+    ) {
       id = '00';
       refreshGate(true);
     }
@@ -1515,7 +1612,9 @@ function boot(root: HTMLElement, copy: Copy): void {
 
   async function submit(button: HTMLElement): Promise<void> {
     if (submitting) return;
+    if (gate.isClosed()) return say(closedTitle, true);
     submitting = true;
+    answerLost = false;
     let slow: number | undefined;
     try {
       clearAllErrors();
@@ -1547,6 +1646,9 @@ function boot(root: HTMLElement, copy: Copy): void {
       submitting = false;
       (button as HTMLButtonElement).disabled = false;
       button.removeAttribute('aria-busy');
+      // Disabling it dropped the focus; the closed text takes it over from here.
+      if (gate.isClosed() && document.activeElement === document.body)
+        button.focus({ preventScroll: true });
     }
   }
 
@@ -1624,10 +1726,17 @@ function boot(root: HTMLElement, copy: Copy): void {
       say(submitCopy.tooMany ?? '', true);
       return;
     }
+    if (res.status === 410 && d.error === CLOSED) {
+      say('');
+      trackEvent('school_of_odd_apply_error', { code: CLOSED });
+      return;
+    }
     say(fill(submitCopy.network ?? '', contactVars), true);
     trackEvent('school_of_odd_apply_error', {
       code: res.status === 0 ? 'network' : `http_${res.status}`,
     });
+    answerLost = true;
+    if (gate.isClosed()) await findReceipt();
     if (PREVIEW_BUILD && (res.status === 0 || res.status === 404)) {
       const note = h('span', 'soa-preview-note', ` ${submitCopy.previewNote ?? ''}`);
       submitStatus?.append(note);
@@ -1657,6 +1766,7 @@ function boot(root: HTMLElement, copy: Copy): void {
   let lastSaved = '';
 
   function ensureDraft(application: unknown): Promise<boolean> {
+    if (gate.isClosed()) return Promise.resolve(false);
     creating ??= (async () => {
       const r = await call(
         'POST',
@@ -1680,6 +1790,7 @@ function boot(root: HTMLElement, copy: Copy): void {
   }
 
   function syncSoon(delay = SYNC_MS): void {
+    if (gate.isClosed()) return;
     if ((!state.server && !state.begun) || state.submitted || conflict) return;
     window.clearTimeout(syncTimer);
     syncDirty = true;
@@ -1688,6 +1799,7 @@ function boot(root: HTMLElement, copy: Copy): void {
   }
 
   async function syncNow(): Promise<void> {
+    if (gate.isClosed()) return;
     if ((!state.server && !state.begun) || state.submitted || conflict) return;
     if (syncing) {
       syncDirty = true;
@@ -1786,6 +1898,7 @@ function boot(root: HTMLElement, copy: Copy): void {
     flush();
     const server = state.server;
     if (!server || state.submitted || conflict || syncing || !navigator.onLine) return;
+    if (gate.isClosed()) return;
     const application = normalizeApplication(state.app);
     if (JSON.stringify([application, current]) === lastSaved) return;
     const body = JSON.stringify({ application, rev: server.rev, step: current });
@@ -1859,12 +1972,14 @@ function boot(root: HTMLElement, copy: Copy): void {
     // The token never stays in the address bar or the history.
     history.replaceState(null, '', location.pathname + location.search);
     const r = await call('GET', `/drafts/${id}`, undefined, bearer(token));
+    linkFailed = false;
     if (r.status === 404) {
       syncState = 'missing';
       updateStatus();
       return;
     }
     if (r.status !== 200 || !r.data?.application) {
+      linkFailed = true;
       syncState = 'offline';
       updateStatus();
       return;
@@ -1957,6 +2072,7 @@ function boot(root: HTMLElement, copy: Copy): void {
   async function createLink(): Promise<void> {
     if (creating) await creating;
     if (!state.server) {
+      if (gate.isClosed()) return dialogSay(copy.dialog?.failed ?? '');
       dialogSay(copy.dialog?.creating ?? '');
       // The open dialog covers the page, so a bot check Cloudflare wants
       // clicked has to be drawn inside it: behind it nobody could reach it,
@@ -2119,6 +2235,10 @@ function boot(root: HTMLElement, copy: Copy): void {
     }
 
     async function on(): Promise<void> {
+      if (gate.isClosed()) {
+        if (status) status.textContent = closedTitle;
+        return;
+      }
       // One camera at a time: the other question goes back to rest.
       for (const r of recs) if (r !== self && !r.busy()) r.idle();
       dropTake();
@@ -2133,6 +2253,8 @@ function boot(root: HTMLElement, copy: Copy): void {
         show(saved() ? 'again' : 'on');
         return;
       }
+      // The permission prompt can be answered after the round has closed.
+      if (gate.isClosed()) return idle();
       if (!view || !stage) return;
       stage.hidden = false;
       view.muted = true;
@@ -2224,7 +2346,7 @@ function boot(root: HTMLElement, copy: Copy): void {
         view.muted = false;
         view.controls = true;
       }
-      show('use', 'again');
+      show('use', 'again', 'save');
       say('recorded', { taken: clock(seconds) });
     }
 
@@ -2251,7 +2373,10 @@ function boot(root: HTMLElement, copy: Copy): void {
           moving();
           if (e.lengthComputable) say('uploading', { percent: Math.round((e.loaded / e.total) * 100) });
         };
-        xhr.onload = () => end(xhr.status);
+        xhr.onload = () => {
+          if (xhr.status === 410 && xhr.responseText.includes(CLOSED)) closeRound();
+          end(xhr.status);
+        };
         xhr.onerror = xhr.ontimeout = xhr.onabort = () => end(0);
         moving();
         xhr.send(body);
@@ -2267,7 +2392,7 @@ function boot(root: HTMLElement, copy: Copy): void {
         if (creating) await creating;
         if (!state.server && !(await ensureDraft(normalizeApplication(state.app)))) {
           say('failed');
-          show('retry', 'again');
+          show('retry', 'again', 'save');
           return;
         }
         const server = state.server as ServerInfo;
@@ -2285,9 +2410,11 @@ function boot(root: HTMLElement, copy: Copy): void {
           return;
         }
         say(code === 413 ? 'tooLarge' : code === 503 || code === 415 ? 'unavailable' : 'failed');
-        show(code === 0 || code >= 500 || code === 429 ? 'retry' : '', 'again');
+        show(code === 0 || code >= 500 || code === 429 ? 'retry' : '', 'again', 'save');
       } finally {
         busy = false;
+        // Too late to send, not too late to keep: the take is still here to download.
+        if (gate.isClosed() && blob) say('recorded', { taken: clock(seconds) });
       }
     }
 
@@ -2321,11 +2448,19 @@ function boot(root: HTMLElement, copy: Copy): void {
       if (name === 'on' || name === 'again') void on();
       else if (name === 'record') countIn();
       else if (name === 'stop') stop();
-      else if (name === 'use' || name === 'retry') void use();
+      else if (name === 'use' || name === 'retry') void gate.track(use);
+      else if (name === 'save' && blob)
+        saveFile(url, `school-of-odd-video-${slot}.${blob.type.includes('mp4') ? 'mp4' : 'webm'}`);
       else if (name === 'remove') void remove();
     });
 
-    const self: Rec = { idle, busy: () => busy, release };
+    // Once the round has closed a recording runs to its end and the take stays, on
+    // whatever step the person is: it cannot be sent, so downloading it is all that is left.
+    const self: Rec = {
+      idle,
+      busy: () => busy || (gate.isClosed() && (recording || blob !== null)),
+      release,
+    };
     return self;
   }
 
@@ -2415,7 +2550,9 @@ function boot(root: HTMLElement, copy: Copy): void {
     // The part of the screen no keyboard reaches: below the form's own bar, and
     // down to a little under half the height.
     const room = (): { top: number; bottom: number } => {
-      const bar = $<HTMLElement>('.soa-bar')?.getBoundingClientRect().height ?? 56;
+      const bar =
+        ($<HTMLElement>('.soa-bar')?.getBoundingClientRect().height ?? 56) +
+        ($('[data-soa-view="closed-bar"]')?.offsetHeight ?? 0);
       return { top: bar + 12, bottom: Math.round(window.innerHeight * 0.42) };
     };
     const move = (dy: number): void => {
@@ -2559,7 +2696,7 @@ function boot(root: HTMLElement, copy: Copy): void {
         break;
       }
       case 'submit':
-        void submit(act);
+        void gate.track(() => submit(act));
         break;
       case 'preview-finish': {
         const app = normalizeApplication(state.app);
@@ -2572,6 +2709,7 @@ function boot(root: HTMLElement, copy: Copy): void {
         window.print();
         break;
       case 'download-text':
+      case 'download-answers':
         download();
         break;
       case 'save-online':
@@ -2646,4 +2784,5 @@ function boot(root: HTMLElement, copy: Copy): void {
   window.addEventListener('hashchange', () => {
     if (location.hash.startsWith('#resume=')) void resumeFromLink(location.hash);
   });
+  watchClosing(facts.closesAt, closeRound);
 }

@@ -2191,6 +2191,43 @@
   font-weight: 600;
 }
 
+/* The round has closed. The bar is the conflict bar, kept in sight under the
+   header; everything that would send, start or record something goes. */
+.soa .soa-closed-bar {
+  position: sticky;
+  top: var(--bar-h);
+  z-index: 40;
+  border-bottom: 1px solid var(--color-paper-20);
+}
+
+.soa .soa-cover .soa-closed .soa-intro {
+  color: var(--swatch-ink);
+}
+
+.soa .soa-cover .soa-closed :is(a, button).pill[data-soa-action='download-answers'] {
+  background: transparent;
+  color: var(--swatch-ink);
+}
+
+.soa[data-soa-closed]
+  :is(
+    .soa-save-btn,
+    [data-soa-action='start'],
+    [data-soa-view='welcome-back'],
+    [data-soa-view='missing'],
+    [data-soa-step='05'] > .soa-intro,
+    [data-group='confirm'],
+    [data-group='marketing'],
+    [data-soa-turnstile],
+    .soa-submit-hint,
+    .soa-submit-status,
+    [data-soa-action='submit'],
+    [data-soa-rec]:not([data-soa-rec='stop'], [data-soa-rec='save'])
+  ),
+.soa:not([data-soa-closed]) [data-soa-rec='save'] {
+  display: none;
+}
+
 .soa-dialog {
   width: min(34rem, calc(100% - 2rem));
   max-height: calc(100svh - 2rem);

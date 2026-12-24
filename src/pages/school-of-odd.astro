@@ -34,6 +34,11 @@ import oddspaceWordmark from '../assets/logos/oddspace-wordmark.svg';
 const entry = await getEntry('pages', 'school-of-odd');
 if (!entry || entry.data._template !== 'school-of-odd')
   throw new Error('school-of-odd.json content entry missing or malformed');
+// One closing moment for both pages, kept with the application's facts.
+const apply = await getEntry('pages', 'school-of-odd-apply');
+if (!apply || apply.data._template !== 'school-of-odd-apply')
+  throw new Error('school-of-odd-apply.json content entry missing or malformed');
+const { closesAt } = apply.data.facts;
 const {
   seo,
   nav,
@@ -41,6 +46,7 @@ const {
   film,
   deadline,
   deadlineIso,
+  closed,
   hud,
   brief,
   why,
@@ -127,7 +133,7 @@ const drops = Array.from({ length: 10 }, () => {
 >
   <script is:inline src="/school-of-odd/boot.js"></script>
 
-  <div class="sod">
+  <div class="sod" data-closes-at={closesAt} data-closed={JSON.stringify(closed)}>
     <div class="sod-loader" aria-hidden="true">
       <p class="sod-loader-mark">{nav.name}</p>
       <p class="sod-mono sod-loader-meta">
@@ -209,7 +215,7 @@ const drops = Array.from({ length: 10 }, () => {
           <div class="sod-mono sod-deadbar">
             <p class="sod-dead-main">
               <span class="sod-dead-run">
-                <span>{ticker[0]}</span>{' '}
+                <span data-sod-deadline>{ticker[0]}</span>{' '}
                 <b
                   class="sod-left"
                   data-sod-left={deadlineIso}
@@ -615,7 +621,7 @@ const drops = Array.from({ length: 10 }, () => {
 
     <section class="sod-cta" data-scrub="view" aria-label={bar.apply.label}>
       <div class="sod-cta-in">
-        <p class="sod-cta-line" data-sod-in>
+        <p class="sod-cta-line" data-sod-in data-sod-deadline>
           {ctaBefore}<strong>{deadline}</strong>{ctaAfter}
         </p>
         <div class="sod-invite">
@@ -2739,6 +2745,7 @@ const drops = Array.from({ length: 10 }, () => {
     border: 1px solid var(--color-paper);
     border-radius: var(--radius-pill);
     color: var(--color-paper);
+    text-align: center;
     text-decoration: none;
     background: rgb(14 9 11 / 45%);
     backdrop-filter: blur(10px);

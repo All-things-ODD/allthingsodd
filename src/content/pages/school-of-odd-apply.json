@@ -9,6 +9,7 @@
     "batch": "Batch 1",
     "deadline": "31 January 2027",
     "deadlineIso": "2027-01-31",
+    "closesAt": "2027-02-01T00:00:00+02:00",
     "cohortSize": 25,
     "schedule": "Tuesdays and Thursdays, 15:00–17:00",
     "language": "English",
@@ -883,6 +884,17 @@
   },
   "preview": {
     "finish": "Show the finish (preview only)"
+  },
+  "closed": {
+    "title": "Applications are closed.",
+    "body": "Applications for spring 2027 closed on 31 January at midnight, Helsinki time. If you handed yours in, we'll email you a decision during February 2027.",
+    "unfinished": "Your answers were not handed in. You can still read and download them here. Nothing you write now will be sent.",
+    "storage": "We delete unfinished online drafts 30 days after the deadline. The copy in this browser stays until you clear it.",
+    "read": "Read my answers",
+    "download": "Download my answers",
+    "video": "Download this video",
+    "bar": "Applications closed at midnight. This application has not been handed in.",
+    "contact": "Something go wrong before midnight? Write to {contactEmail} and tell us what you saw."
   },
   "client": {
     "errors": {
