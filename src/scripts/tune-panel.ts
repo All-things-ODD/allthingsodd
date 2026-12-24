@@ -58,6 +58,7 @@ const LABELS: Record<string, string> = {
   'page-fade': 'Page fades into page, no picture',
   'jump-open': 'The picture opens, page to page',
   'menu-move': 'Windows move to their places',
+  'menu-wide': 'The window under the mouse opens this much (1: still)',
   'menu-dissolve': 'Menu dissolves in and out',
   'menu-words': 'Words come in',
   'menu-words-wait': 'Wait before the words',

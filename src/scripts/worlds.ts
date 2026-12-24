@@ -18,7 +18,7 @@ import { openFilm } from './film-file';
 import { go as goTo, warm } from './soft-nav';
 import { handOffPicture, plainClick } from './stage-leave';
 import { TOUCH } from './screen';
-import { ms } from './tuning';
+import { ms, num } from './tuning';
 
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
 const UPRIGHT = window.matchMedia('(max-aspect-ratio: 1/1)');
@@ -26,6 +26,7 @@ const TALL = window.matchMedia('(max-aspect-ratio: 4/5)');
 const saveData =
   (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
 const MOVE = ms('--tune-menu-move', 850) + 30; // the way there, as --go in the CSS, and a frame or two
+const WIDE = num('--tune-menu-wide', 2.4); // the window under a mouse takes this many shares of the screen; 1: it stands still
 const TURN = ms('--tune-menu-film-turn', 3400); // a film's turn on a phone
 
 export function worldsMenu(overlay: HTMLElement, toggle: HTMLElement, shut: () => void) {
@@ -74,8 +75,11 @@ export function worldsMenu(overlay: HTMLElement, toggle: HTMLElement, shut: () =
       return i ? need : bar.offsetHeight + need + parseFloat(css.rowGap);
     });
   /** All of them, each in its own place. */
-  const spread = () => {
+  const spread = (wide = -1) => {
     const w: number[] = cells.map((_, i) => {
+      // The one under a mouse opens, so that its film can be seen
+      // (2026-12-24, Aki). It only grows, so the mouse stays inside it.
+      if (i === wide) return WIDE;
       if (i === cells.length - 1) return UPRIGHT.matches ? 1.45 : 1.25;
       // The first one lies under the bar as well.
       return i === 0 ? 1.3 : 1;
@@ -222,7 +226,17 @@ export function worldsMenu(overlay: HTMLElement, toggle: HTMLElement, shut: () =
       run(i);
       void warm(w.href)?.catch(() => {});
     };
-    w.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && look());
+    w.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      look();
+      if (WIDE > 1 && !going && overlay.classList.contains('is-set')) spread(i);
+    });
+    w.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'mouse' || WIDE <= 1 || going) return;
+      // On to another window: that one opens. Off them all: back to even.
+      const to = e.relatedTarget as Element | null;
+      if (!to?.closest?.('[data-world]') && overlay.classList.contains('is-set')) spread();
+    });
     w.addEventListener('focus', () => w.matches(':focus-visible') && look());
     w.addEventListener('click', (e) => {
       if (!plainClick(e)) return;

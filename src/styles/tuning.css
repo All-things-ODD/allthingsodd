@@ -90,6 +90,8 @@
   /* ---- The menu */
   /* The windows' way to their places and back, and the curve they take. */
   --tune-menu-move: 850ms;
+  /* The window under a mouse takes this many shares of the screen (1: still). */
+  --tune-menu-wide: 2.4;
   --tune-menu-ease: cubic-bezier(0.65, 0, 0.12, 1);
   /* The menu comes over the page, and goes, as a dissolve. */
   --tune-menu-dissolve: 250ms;
