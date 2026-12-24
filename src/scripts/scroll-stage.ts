@@ -198,10 +198,20 @@ else if (stage) {
     v.addEventListener(
       'timeupdate',
       () => {
-        if (v.currentTime > 0) v.classList.add('is-playing');
+        if (!v.currentTime || v.classList.contains('is-playing')) return;
+        v.classList.add('is-playing');
+        loadNext();
       },
       { once: false },
     );
+  };
+  // One at a time (2026-12-24): the next scene's film and photographs wait
+  // until the film on screen is running. Asked for together, two films of nine
+  // megabytes shared the line and the one on screen started late. A scene
+  // that is scrolled to before then is fetched as it comes (setPlaying).
+  const loadNext = () => {
+    const shown = videos[src(Math.max(0, current))];
+    if (!shown || shown.classList.contains('is-playing')) load(current + 1);
   };
   const setPlaying = (wanted: Set<number>) => {
     videos.forEach((v, i) => {
@@ -334,7 +344,10 @@ else if (stage) {
       there = false;
       if (count)
         count.textContent = `${String(shownActive + 1).padStart(2, '0')} / ${String(real).padStart(2, '0')}`;
-      if (filmsAllowed()) [active, active + 1].forEach(load);
+      if (filmsAllowed()) {
+        load(active);
+        loadNext();
+      }
       stage.dispatchEvent(new CustomEvent('stage:scene', { detail: ids[shownActive] }));
     }
 

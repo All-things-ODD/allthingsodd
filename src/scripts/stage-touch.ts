@@ -276,7 +276,11 @@ export function touchStage(stage: HTMLElement) {
       if (!v.src) return;
       if (v.paused && !v.ended && (seen(i) || !v.classList.contains('is-playing'))) void start(v);
     });
-    layers.forEach((_, i) => near(i) && fetchReel(i));
+    // Only the scene that has landed: a neighbour makes its entrance on its
+    // first photograph, which is its poster. Fetched for the neighbours too,
+    // the last scene's five photographs took the line from the first film
+    // as the page opened (2026-12-24).
+    if (current >= 0 && resting()) void fetchReel(current);
   };
   // Whatever stopped a film (a call, a lost connection), it goes on again.
   setInterval(() => {
@@ -290,24 +294,26 @@ export function touchStage(stage: HTMLElement) {
   // ---- photographs that take turns, each slowly coming closer
   const photos: HTMLImageElement[][] = layers.map((_, i) => [posters[i]]);
   const turn = layers.map(() => 0);
-  const fetchReel = (i: number) => {
+  // One after the other, in the order of their turns: the next photograph is
+  // there first, and no two are being unpacked at once.
+  const fetchReel = async (i: number) => {
     const urls = JSON.parse(layers[i].dataset.reel ?? '[]') as string[];
     delete layers[i].dataset.reel;
     if (!urls.length || !moving()) return;
     posters[i].classList.add('stage-photo', 'is-on');
-    urls.slice(1).forEach((url, k) => {
+    for (const [k, url] of urls.slice(1).entries()) {
       const img = new Image();
       img.alt = '';
       img.className = 'stage-photo';
       img.src = url;
-      img
-        .decode()
-        .then(() => {
-          medias[i].append(img);
-          photos[i][k + 1] = img;
-        })
-        .catch(() => {});
-    });
+      try {
+        await img.decode();
+      } catch {
+        continue;
+      }
+      medias[i].append(img);
+      photos[i][k + 1] = img;
+    }
   };
   setInterval(() => {
     const set = photos[current];
