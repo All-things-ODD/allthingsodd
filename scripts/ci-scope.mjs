@@ -81,17 +81,89 @@ const CHROMIUM_ONLY =
 // Installing an engine this run will never launch costs ~30s on every shard.
 const ALL_ENGINES = 'chromium webkit firefox';
 
+// How the chosen projects are cut into runners. Each entry is one job in the
+// workflow's matrix: a name for the job and the arguments `playwright test`
+// gets.
+//
+// Until 2026-12-24 every tier ran `--shard=N/10` over all its projects at
+// once. Playwright cuts shards by test count, in project order, and knows
+// nothing of what a test costs. In the full tier shard 6 got 175
+// functional-webkit tests and nothing else, among them the slowest files that
+// engine has. It took 631-908 s while the other nine took 257-613 s (runs
+// 51573212843, 51474786709, 51467805388, 51426215095), so one runner in ten
+// set the wall time of every site-wide pull request.
+//
+// So the full tier is cut per engine, and each engine gets shards roughly in
+// proportion to its cost. The first run cut this way (51580766194) took 211-396 s
+// per shard, except the one of six WebKit shards that held all of
+// creative-week.spec.ts: 565 s. Seven put the cut in the middle of that file.
+//
+// Inside a group the cut is still by test count, so adding tests moves it.
+// When a shard grows slow, change its group's number here: nothing else needs
+// to change. The repository is public, so the minutes are free; what is
+// limited is how many jobs run at once (20 on GitHub's free plan), which
+// seventeen plus `checks` and `preview` stay under.
+//
+// Every project in playwright.config.ts must be in exactly one group, or it
+// would stop running in CI without anyone being told. The self-test below
+// reads the config and fails if one is missing or listed twice.
+const FULL_GROUPS = [
+  {
+    name: 'chromium',
+    shards: 2,
+    projects: ['tablet', 'laptop', 'desktop', 'wide', 'functional-chromium'],
+  },
+  { name: 'firefox', shards: 3, projects: ['functional-firefox'] },
+  // `mobile` is devices['iPhone 13'], which is WebKit: see CHROMIUM_ONLY.
+  { name: 'webkit', shards: 7, projects: ['mobile', 'functional-webkit'] },
+  {
+    name: 'phone-chromium',
+    shards: 2,
+    projects: ['mobile-motion-chromium', 'mobile-reduced-chromium'],
+  },
+  { name: 'phone-webkit', shards: 3, projects: ['mobile-motion-webkit', 'mobile-reduced-webkit'] },
+];
+
+// The reduced tiers run one engine, so test count is a fair measure of cost
+// and plain shards do.
+const PLAIN_SHARDS = 10;
+
+const cut = (name, projects, shards) =>
+  Array.from({ length: shards }, (_, i) => ({
+    name: `${name ? `${name} ` : ''}${i + 1}/${shards}`,
+    args: `${projects} --shard=${i + 1}/${shards}`.trim(),
+  }));
+
+const FULL_MATRIX = FULL_GROUPS.flatMap((g) =>
+  cut(g.name, g.projects.map((p) => `--project=${p}`).join(' '), g.shards),
+);
+
 export function scope(files) {
   // No file list means we can't tell what changed (first push on a branch, a
   // force push, the nightly run) — assume the worst and run everything.
-  if (!files.length) return { mode: 'full', projects: '', browsers: ALL_ENGINES };
+  if (!files.length)
+    return { mode: 'full', projects: '', browsers: ALL_ENGINES, matrix: FULL_MATRIX };
+  // The functional job is skipped for docs. One entry all the same: an empty
+  // matrix is an error in a workflow, skipped or not.
   if (files.every((f) => DOCS_ONLY.some((r) => r.test(f))))
-    return { mode: 'docs', projects: '', browsers: 'chromium' };
-  if (files.every((f) => [...DOCS_ONLY, ...CONTENT_ONLY].some((r) => r.test(f))))
-    return { mode: 'content', projects: '--project=functional-chromium', browsers: 'chromium' };
+    return { mode: 'docs', projects: '', browsers: 'chromium', matrix: cut('', '', 1) };
+  if (files.every((f) => [...DOCS_ONLY, ...CONTENT_ONLY].some((r) => r.test(f)))) {
+    const projects = '--project=functional-chromium';
+    return {
+      mode: 'content',
+      projects,
+      browsers: 'chromium',
+      matrix: cut('', projects, PLAIN_SHARDS),
+    };
+  }
   if (files.some((f) => SITE_WIDE.some((r) => r.test(f))))
-    return { mode: 'full', projects: '', browsers: ALL_ENGINES };
-  return { mode: 'fast', projects: CHROMIUM_ONLY, browsers: 'chromium' };
+    return { mode: 'full', projects: '', browsers: ALL_ENGINES, matrix: FULL_MATRIX };
+  return {
+    mode: 'fast',
+    projects: CHROMIUM_ONLY,
+    browsers: 'chromium',
+    matrix: cut('', CHROMIUM_ONLY, PLAIN_SHARDS),
+  };
 }
 
 function selfTest() {
@@ -136,6 +208,38 @@ function selfTest() {
   if (engines([]) !== ALL_ENGINES) throw new Error('unknown diff must install all engines');
   if (scope(['src/content/pages/oddspace.json']).projects !== '--project=functional-chromium')
     throw new Error('content tier must run the functional specs: layout, links, wording rules');
+
+  // The full tier names its projects one by one, so a project added to
+  // playwright.config.ts and not to FULL_GROUPS would never run in CI.
+  // `contract` is the one that must not: it calls the live Worker.
+  const config = readFileSync(new URL('../playwright.config.ts', import.meta.url), 'utf8');
+  const configured = [...config.matchAll(/^\s*(?:\{ )?name: '([a-z-]+)'/gm)]
+    .map((m) => m[1])
+    .filter((name) => name !== 'contract')
+    .sort();
+  const grouped = FULL_GROUPS.flatMap((g) => g.projects).sort();
+  if (configured.length < 12)
+    throw new Error('could not read the projects in playwright.config.ts');
+  if (JSON.stringify(configured) !== JSON.stringify(grouped))
+    throw new Error(
+      `FULL_GROUPS must hold every project in playwright.config.ts once.\n` +
+        `  config: ${configured.join(' ')}\n  groups: ${grouped.join(' ')}`,
+    );
+  const full = scope(['src/styles/global.css']).matrix;
+  if (full.length !== FULL_GROUPS.reduce((n, g) => n + g.shards, 0))
+    throw new Error('full tier: one runner per shard of every group');
+  if (new Set(full.map((j) => j.name)).size !== full.length)
+    throw new Error('full tier: two runners share a name, and so an artifact name');
+  if (full.length + 2 > 20)
+    throw new Error('more than 20 jobs at once queue behind each other on this plan');
+  // Each reduced tier still cuts the projects it chose, and nothing else.
+  for (const files of [['src/pages/index.astro'], ['src/content/pages/oddspace.json']]) {
+    const s = scope(files);
+    if (s.matrix.length !== PLAIN_SHARDS || !s.matrix.every((j) => j.args.startsWith(s.projects)))
+      throw new Error(`${s.mode} tier: every runner must be limited to the tier's projects`);
+  }
+  if (scope(['docs/deployment.md']).matrix.length !== 1)
+    throw new Error('docs tier: the matrix must not be empty');
   console.log('ci-scope self-test: all cases pass');
 }
 
@@ -146,8 +250,9 @@ if (process.argv[2] === '--self-test') {
     .split('\n')
     .map((l) => l.trim())
     .filter(Boolean);
-  const { mode, projects, browsers } = scope(files);
+  const { mode, projects, browsers, matrix } = scope(files);
   console.log(`mode=${mode}`);
   console.log(`projects=${projects}`);
   console.log(`browsers=${browsers}`);
+  console.log(`matrix=${JSON.stringify(matrix)}`);
 }
