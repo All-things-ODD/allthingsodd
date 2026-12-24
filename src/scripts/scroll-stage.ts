@@ -29,7 +29,7 @@ import { go as goTo, warm } from './soft-nav';
 import { scrollableInside } from './wheel-loop';
 import { beat, lightAt } from './stage-story';
 import { wheelPush } from './wheel-push';
-import { TOUCH, hardwareGL, setVar } from './screen';
+import { TOUCH, hardwareGL, pace, setVar } from './screen';
 import { touchStage } from './stage-touch';
 import { createStageGL, drawable, frameOf, type Shot } from './stage-gl';
 import { scope } from './page-scope';
@@ -551,8 +551,11 @@ else if (stage) {
     if (logo) logo.style.viewTransitionName = 'hero-logo';
     const t0 = performance.now();
     const leave = () => {
-      // Not before the change it was clicked in has finished.
+      // Not before the change it was clicked in has finished. A scroll from
+      // somewhere else since the click (a key, a script) is put back, or the
+      // page would wait the whole time for a scene that never arrives.
       if (Math.abs(progress() - i) > 0.002 && performance.now() - t0 < 1600) {
+        if (!flying) go(i);
         requestAnimationFrame(leave);
         return;
       }
@@ -579,7 +582,10 @@ else if (stage) {
     };
     void whenLeft(stage).then(leave);
   });
-  addEventListener('pageshow', () => {
+  // Back by the browser's own memory of the page, as it was left. Not the
+  // first showing: a press made before everything had loaded was undone by it.
+  addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
     leaving = false;
     root.classList.remove('is-leaving');
     caps.forEach((c) => {
@@ -618,14 +624,28 @@ else if (stage) {
     // frames a second it has not (a laptop saving its battery draws thirty,
     // and that is keeping up). Fewer than ten in that time are too few to go
     // by unless every one of them was slow, and one or two say nothing: a
-    // tab that comes back, a laptop that wakes. Not in the first second and a
-    // half, while the page itself is still arriving.
+    // tab that comes back, a laptop that wakes. Two in a row that each took
+    // most of a second are not drawing at all, and are enough (WebKit on a
+    // machine without graphics hardware says it has some, and drew one frame
+    // a second: CI, 2026-12-24). Not in the first second and a half, while
+    // the page itself is still arriving.
     const began = before;
     let drew = false;
     let judged = 0;
     let waited = 0;
     let since = 0;
+    let slow = 0;
     let behind = false;
+    // Under the hero the stage is not seen until the hero is sent on and its
+    // mark becomes a window on it (stage-cover.ts). It is drawn there until
+    // it is known that the machine keeps up, so that this is settled before
+    // anyone looks; from then on its frames would only be taken from the
+    // hero's own.
+    let under = root.classList.contains('cover-hero');
+    // Asked for on any machine (--tune-stage-gl: 2), there is nothing to prove.
+    let proven = STAGE_GL > 1;
+    if (proven) pace.keeps = true;
+    addEventListener('stage:uncovering', () => (under = false), { once: true });
     const paint = (now: number) => {
       if (!gl) return;
       if (gl.lost || behind || REDUCED.matches) {
@@ -641,12 +661,18 @@ else if (stage) {
       if (drew && STAGE_GL < 2 && now - began > 1500) {
         since ||= now;
         judged++;
+        const wait = now - before;
         // One stall is one stall, not a slow machine.
-        waited += Math.min(100, now - before);
-        if (judged === 40 || (judged > 2 && now - since > 2500)) {
-          behind = waited / judged > (judged < 10 ? 90 : 42);
+        waited += Math.min(100, wait);
+        slow = wait > 600 ? slow + 1 : 0;
+        if (slow === 2 || judged === 40 || (judged > 2 && now - since > 2500)) {
+          behind = slow === 2 || waited / judged > (judged < 10 ? 90 : 42);
+          pace.keeps = proven = !behind;
           judged = waited = since = 0;
         }
+        // Fifteen that each came with the screen's next frame are proof enough
+        // for what waits on it (the hero's solid mark); the judging goes on.
+        else if (judged === 15 && waited / judged < 25) pace.keeps = proven = true;
       }
       drew = false;
       if (document.body.classList.contains('menu-open')) return;
@@ -705,7 +731,8 @@ else if (stage) {
           here.fromZoom.toFixed(5),
         ];
         const key = shown.join();
-        if (still && (key === drawn || (here.fromZoom > 1 && now - drawnAt < 30))) {
+        const unseen = under && proven && root.classList.contains('stage-covered');
+        if (unseen || (still && (key === drawn || (here.fromZoom > 1 && now - drawnAt < 30)))) {
           // Nothing to draw: send the next photographs ahead instead.
           if (now - drawnAt > 8) reelImages[src(Math.min(n - 1, i + 1))].some((q) => gl!.warm(q));
           return;

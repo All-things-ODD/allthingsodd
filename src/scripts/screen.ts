@@ -66,6 +66,14 @@ export function hardwareGL() {
   return hardware;
 }
 
+/**
+ * Whether this machine's WebGL has kept up, once something has drawn enough
+ * to know: the stage judges its own frames (scroll-stage.ts). Not every
+ * software renderer says that it is one. WebKit's names Apple's hardware on
+ * any machine.
+ */
+export const pace: { keeps?: boolean } = {};
+
 /** Calls back when a touch scroll, its momentum included, has come to rest. */
 export function onRest(done: () => void, wait = 140) {
   let timer = 0;

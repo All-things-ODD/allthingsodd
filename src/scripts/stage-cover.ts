@@ -31,7 +31,7 @@ import { playFilm } from './film-frames';
 import { openFilm } from './film-file';
 import { MARK_H, MARK_W, markClip } from './stage-mark';
 import type { HeroMark } from './hero-mark';
-import { hardwareGL } from './screen';
+import { hardwareGL, pace } from './screen';
 import { ms, num } from './tuning';
 
 const HOP_MS = 800; // the light's turn on a name
@@ -181,17 +181,21 @@ export function stageCover() {
     removeEventListener('keydown', keys, true);
     dispatchEvent(new Event('stage:uncovered'));
     // The wheel goes back to the stage once it has been still for a moment:
-    // what a trackpad still sends after the push is not a step to the next scene.
+    // what a trackpad still sends after the push is not a step to the next
+    // scene. Sent on by a key or a press, it has been still all along, and a
+    // scroll right after the opening is the visitor's first one.
     opened = performance.now();
     quiet();
   };
   let opened = 0;
   let still = 0;
+  let wheeled = -Infinity;
   const quiet = () => {
     window.clearTimeout(still);
-    if (performance.now() - opened > 2500)
+    const left = 220 - (performance.now() - wheeled);
+    if (left <= 0 || performance.now() - opened > 2500)
       return removeEventListener('wheel', wheel, { capture: true });
-    still = window.setTimeout(() => removeEventListener('wheel', wheel, { capture: true }), 220);
+    still = window.setTimeout(() => removeEventListener('wheel', wheel, { capture: true }), left);
   };
 
   const open = (i: number) => {
@@ -301,6 +305,7 @@ export function stageCover() {
     if (document.body.classList.contains('menu-open') || apart(e)) return;
     e.preventDefault();
     e.stopImmediatePropagation();
+    wheeled = performance.now();
     if (opened) return quiet();
     if (HERO) {
       // Sent on by a scroll that means it: a notch of a wheel, a push on a
@@ -377,6 +382,13 @@ export function stageCover() {
         // Not under the open menu or in a tab nobody is looking at: later.
         if (busy()) return void window.setTimeout(alive, 600);
         if (HERO_SOLID < 2 && !hardwareGL()) return;
+        // The stage under the hero draws with WebGL too, and judges its own
+        // frames (scroll-stage.ts): its word first. Where it could not keep
+        // up, setting the solid up took six seconds in which nothing moved
+        // (software WebGL that does not say it is one, 2026-12-24).
+        if (HERO_SOLID < 2 && pace.keeps === false) return;
+        if (HERO_SOLID < 2 && pace.keeps === undefined && root.classList.contains('stage-gl'))
+          return void window.setTimeout(alive, 200);
         void import('./hero-mark')
           .then((m) => {
             if (opening) return;
@@ -414,6 +426,8 @@ export function stageCover() {
       skip = () => {
         if (opening) return;
         opening = true;
+        // From here on the stage is looked at through the mark (scroll-stage.ts).
+        dispatchEvent(new Event('stage:uncovering'));
         if (!solid?.shown) return drawn.go();
         const there = solid;
         void there.rest().then(() => {

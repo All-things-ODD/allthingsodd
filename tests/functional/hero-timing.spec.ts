@@ -13,15 +13,83 @@ import { pastTheHero } from '../home';
   to the log as one line: what draws WebGL in that browser, whether the stage
   kept its WebGL drawing or gave the pictures back to the page's own layers
   (scroll-stage.ts), and the frames drawn in each second.
+
+  The first readings (CI, 2026-12-24) showed WebKit drawing no frame at all
+  from the second second to the fifteenth, every time the stage's WebGL was
+  on. To say what holds the page there, the line also carries the longest
+  wait between two frames and between two timers and when each began (a
+  timer that kept coming means the page was free and only its frames were
+  not), the time spent inside frame callbacks, and the drawing calls that
+  took the longest in all.
 */
+type Call = { ms: number; worst: number; n: number };
 declare global {
   interface Window {
-    __hero?: { at: Record<string, number>; frames: number[] };
+    __hero?: {
+      at: Record<string, number>;
+      frames: number[];
+      gap: { frame: number[]; timer: number[] };
+      inFrames: number;
+      calls: Record<string, Call>;
+    };
   }
 }
 
 const measure = () => {
-  const hero = (window.__hero = { at: {} as Record<string, number>, frames: [] as number[] });
+  const hero = (window.__hero = {
+    at: {} as Record<string, number>,
+    frames: [] as number[],
+    gap: { frame: [0, 0], timer: [0, 0] },
+    inFrames: 0,
+    calls: {} as Record<string, Call>,
+  });
+  // Every call of these, timed: what the page's drawing costs it.
+  const timed = (proto: object | undefined, kind: string, names?: string[]) => {
+    if (!proto) return;
+    for (const name of names ?? Object.getOwnPropertyNames(proto)) {
+      const d = Object.getOwnPropertyDescriptor(proto, name);
+      if (!d || typeof d.value !== 'function' || name === 'constructor') continue;
+      const real = d.value as (...a: unknown[]) => unknown;
+      Object.defineProperty(proto, name, {
+        ...d,
+        value(this: unknown, ...a: unknown[]) {
+          const t = performance.now();
+          try {
+            return real.apply(this, a);
+          } finally {
+            const ms = performance.now() - t;
+            const c = (hero.calls[`${kind}.${name}`] ??= { ms: 0, worst: 0, n: 0 });
+            c.ms += ms;
+            c.n++;
+            if (ms > c.worst) c.worst = ms;
+          }
+        },
+      });
+    }
+  };
+  timed(window.WebGL2RenderingContext?.prototype, 'gl');
+  timed(window.CanvasRenderingContext2D?.prototype, '2d', [
+    'fill',
+    'stroke',
+    'drawImage',
+    'fillRect',
+    'clearRect',
+  ]);
+  timed(window.HTMLCanvasElement?.prototype, 'canvas', ['getContext']);
+  const realFrame = window.requestAnimationFrame.bind(window);
+  window.requestAnimationFrame = (run) =>
+    realFrame((now) => {
+      const t = performance.now();
+      run(now);
+      hero.inFrames += performance.now() - t;
+    });
+  let timerAt = performance.now();
+  setInterval(() => {
+    const now = performance.now();
+    if (now - timerAt > hero.gap.timer[0]) hero.gap.timer = [now - timerAt, timerAt];
+    timerAt = now;
+  }, 50);
+  let frameAt = 0;
   const start = () => {
     const root = document.documentElement;
     const note = () => {
@@ -38,6 +106,8 @@ const measure = () => {
     const frame = (now: number) => {
       const second = Math.floor(now / 1000);
       hero.frames[second] = (hero.frames[second] ?? 0) + 1;
+      if (frameAt && now - frameAt > hero.gap.frame[0]) hero.gap.frame = [now - frameAt, frameAt];
+      frameAt = now;
       requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);
@@ -56,9 +126,25 @@ const report = () => {
     .getContext('webgl2', { failIfMajorPerformanceCaveat: true });
   const gl = document.createElement('canvas').getContext('webgl2');
   const names = gl?.getExtension('WEBGL_debug_renderer_info');
+  const hero = window.__hero;
+  const whole = (n: number) => Math.round(n);
   return {
-    ...window.__hero,
-    frames: [...(window.__hero?.frames ?? [])].map((n) => n ?? 0).join(' '),
+    at: hero?.at,
+    frames: [...(hero?.frames ?? [])].map((n) => n ?? 0).join(' '),
+    longestWait: hero && {
+      frame: `${whole(hero.gap.frame[0])} from ${whole(hero.gap.frame[1])}`,
+      timer: `${whole(hero.gap.timer[0])} from ${whole(hero.gap.timer[1])}`,
+    },
+    inFrames: hero && whole(hero.inFrames),
+    calls: Object.entries(hero?.calls ?? {})
+      .filter(([, c]) => c.ms > 20)
+      .sort(([, a], [, b]) => b.ms - a.ms)
+      .slice(0, 8)
+      .map(([name, c]) => `${name} ${whole(c.ms)} (${c.n}, worst ${whole(c.worst)})`)
+      .join(', '),
+    canvases: [...document.querySelectorAll('canvas')]
+      .map((c) => `${c.width}x${c.height}`)
+      .join(' '),
     webgl: gl ? String(gl.getParameter(gl.RENDERER)) : 'none',
     drawnBy: gl && names ? String(gl.getParameter(names.UNMASKED_RENDERER_WEBGL)) : 'not told',
     strict,
