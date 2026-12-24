@@ -237,7 +237,12 @@ jobs:
   preview:
     name: Publish PR preview
     runs-on: ubuntu-latest
-    needs: [checks]
+    # concept/scroll-home, 2026-12-24 (Aki: a quicker loop while the front is
+    # being shaped): no longer waits for `checks`. This job builds for itself,
+    # so a build that fails still publishes nothing; what it no longer waits
+    # for is the type check and the lint, which still report on the PR. Halves
+    # the time from a push to the preview. Put `needs: [checks]` back before
+    # this branch is ever merged, if the old order is wanted on main.
     if: >-
       github.event_name == 'pull_request'
       && github.event.pull_request.head.repo.full_name == github.repository
