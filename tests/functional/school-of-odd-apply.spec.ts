@@ -1015,3 +1015,38 @@ test('removing one of the recorded videos brings the question back', async ({ pa
   await next(page, '04');
   await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '04');
 });
+
+test('one missing thing is counted as one thing', async ({ page }) => {
+  const a = musician();
+  a.consent.commitment = false;
+  await seed(page, a, '05');
+  await mockApi(page);
+  await open(page, '#step-05');
+  await page.locator('[data-soa-action="submit"]').click();
+  await expect(page.locator('[data-soa-view="missing"] li')).toHaveCount(1);
+  await expect(page.locator('.soa-missing-title')).toHaveText(client.review.missingTitleOne);
+});
+
+test('on a phone the contents button says Close while the list is open, and a tap outside closes it', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seed(page, musician(), '05');
+  await mockApi(page);
+  await open(page, '#step-05');
+  const button = page.locator('.soa-contents-btn');
+  const rail = page.locator('#soa-rail');
+  await expect(button).toHaveText(copy.chrome.contentsLabel);
+  await button.click();
+  await expect(rail).toHaveClass(/is-open/);
+  await expect(button).toHaveText(copy.chrome.contentsClose);
+  await expect(button).toHaveAttribute('aria-expanded', 'true');
+  await button.click();
+  await expect(rail).not.toHaveClass(/is-open/);
+  await expect(button).toHaveText(copy.chrome.contentsLabel);
+  await button.click();
+  await expect(rail).toHaveClass(/is-open/);
+  await page.locator(`${step('05')} [data-soa-action="submit"]`).dispatchEvent('pointerdown');
+  await expect(rail).not.toHaveClass(/is-open/);
+  await expect(button).toHaveAttribute('aria-expanded', 'false');
+});

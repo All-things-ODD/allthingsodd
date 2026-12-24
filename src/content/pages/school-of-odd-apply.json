@@ -49,6 +49,7 @@
     "titleAccent": "Zero",
     "saveLabel": "Save & get link",
     "contentsLabel": "Contents",
+    "contentsClose": "Close",
     "railLabel": "Chapters",
     "formLabel": "Assignment Zero, the School of ODD application",
     "chapterLabel": "Chapter {num} / {total}",
@@ -943,6 +944,7 @@
       "edit": "Edit",
       "empty": "Nothing here yet",
       "missingTitle": "{n} things left",
+      "missingTitleOne": "1 thing left",
       "picked": "Most promising"
     },
     "worksheet": {
