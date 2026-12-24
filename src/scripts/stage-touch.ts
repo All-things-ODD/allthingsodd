@@ -32,6 +32,7 @@ import {
   LEAVE_TOUCH_MS,
   handOffPicture,
   nameLeft,
+  onButton,
   plainClick,
   takeHandOff,
   whenLeft,
@@ -431,9 +432,12 @@ export function touchStage(stage: HTMLElement) {
       frame = 0;
       const y = e.touches[0].clientY;
       finger = { y, p, dragging: false };
-      hold(true);
+      // A finger on a button is pressing the button, not holding the picture.
+      const pressing = onButton(e.target, e.touches[0].clientX, y);
+      if (pressing) breath.pass();
+      else hold(true);
       window.clearTimeout(lean);
-      if (moving())
+      if (moving() && !pressing)
         lean = window.setTimeout(() => {
           if (!finger) return;
           root.classList.add('is-held');

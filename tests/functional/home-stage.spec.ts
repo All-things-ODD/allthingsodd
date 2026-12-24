@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from '../base';
 import { page as content } from '../content';
-import { SCENES, openHome, openMenu, pastTheHero, pressStill, worldName } from '../home';
+import { SCENES, openHome, openMenu, pastTheHero, pressStill, stands, worldName } from '../home';
 
 /*
   The homepage as the stage (concept/scroll-home): the hero, the scenes and the
@@ -100,6 +100,28 @@ for (const [id, href] of SCENES) {
     await expect(page.locator('h1').first()).toBeVisible();
   });
 }
+
+// A press is a click or a hold, never both (stage-hold.ts). Pressed for long
+// enough to hold the picture, the scene's button used not to open its page at
+// all, and pressed a little less it opened the window to the next scene and
+// then the page, which cut the window off (2026-12-24, Aki: something
+// flashed). The button is a button however long the press takes.
+test('a slow press on a scene’s button still opens its page', async ({ page }) => {
+  // With motion: only then can a press hold the picture at all.
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const [id, href] = SCENES[1];
+  await page.goto(`/#${id}`);
+  await sceneIs(page, id);
+  const pill = page.locator(`#stage-${id} .stage-cta`);
+  await stands(pill);
+  const box = (await pill.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(700);
+  await page.mouse.up();
+  test.setTimeout(60_000);
+  await expect.poll(() => new URL(page.url()).pathname, { timeout: 20_000 }).toBe(href);
+});
 
 test('the arrow keys move one scene at a time, and the address follows', async ({ page }) => {
   await openHome(page);

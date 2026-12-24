@@ -50,11 +50,10 @@
   --tune-trailer-still: 2500ms;
   /* The line that says the picture can be held comes after this long. */
   --tune-hint-wait: 4500ms;
-  /* Holding the picture: a press shorter than the first is a flick, one
-     longer than the second is not a click when let go, and the film slows
-     to this share of its speed. On a phone a finger must rest this long. */
-  --tune-hold-wait: 110ms;
-  --tune-hold-long: 420ms;
+  /* Holding the picture: a mouse press this long is a hold, and one that
+     ends sooner is a click; a finger must rest still for the last value.
+     Held, the film slows to this share of its speed. */
+  --tune-hold-wait: 260ms;
   --tune-hold-slowest: 0.1;
   --tune-hold-rest: 260ms;
 

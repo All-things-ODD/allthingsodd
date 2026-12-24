@@ -75,6 +75,20 @@ export function takeHandOff(): {
 export const plainClick = (e: MouseEvent) =>
   e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
 
+/**
+ * A press on a scene's button, or on one of the stage's own buttons: it is
+ * for the button and does not hold the picture (stage-hold.ts). The link's
+ * own box is the whole scene and lies over its button too, so the press is
+ * placed by where it landed and not by what it hit, with a finger's width of
+ * slack round the button.
+ */
+export const onButton = (target: EventTarget | null, x: number, y: number) => {
+  const el = target as Element;
+  if (el.closest('button')) return true;
+  const r = el.closest('[data-stage-link]')?.querySelector('.stage-cta')?.getBoundingClientRect();
+  return !!r && x > r.left - 8 && x < r.right + 8 && y > r.top - 8 && y < r.bottom + 8;
+};
+
 /** The page opens no sooner than this after the press (tuning.css). */
 export const LEAVE_MS = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   ? 0

@@ -3,6 +3,7 @@
 // and wrote real page views into the live GA4 property on every run, on both
 // mobile projects. See tests/base.ts.
 import { test, expect } from '../base';
+import type { Page } from '@playwright/test';
 import {
   PLAIN_PAGE,
   SCENES,
@@ -10,6 +11,7 @@ import {
   menuSettled,
   openHome,
   pastTheHero,
+  stands,
   worldName,
 } from '../home';
 import { suppressInterruptions } from './helpers';
@@ -118,6 +120,76 @@ test.describe('touch targets and card taps', () => {
     await link.tap();
     // Same trailing-slash tolerance as the menu-link test above.
     await page.waitForURL(new RegExp(`${href!.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/?$`));
+  });
+
+  // A press is a tap or a hold, never both (stage-hold.ts). A finger that took
+  // a third of a second over a scene used to open the window to the next one,
+  // and the page that then opened cut it off: something flashed at every
+  // unhurried press (2026-12-24, Aki). A test's own tap is over in no time, so
+  // these put the finger down and lift it themselves. Plain events, not
+  // TouchEvent: WebKit will not construct one from a script (reveal.spec.ts).
+  const finger = (page: Page, type: 'touchstart' | 'touchend' | 'click', x: number, y: number) =>
+    page.evaluate(
+      ([kind, px, py]) => {
+        const at = document.elementFromPoint(px, py) as HTMLElement;
+        if (kind === 'click') at.click();
+        else {
+          const e = new Event(kind, { bubbles: true });
+          const touches = kind === 'touchend' ? [] : [{ clientX: px, clientY: py }];
+          Object.defineProperty(e, 'touches', { value: touches });
+          at.dispatchEvent(e);
+        }
+        return !!at.closest('[data-stage-link]');
+      },
+      [type, x, y] as const,
+    );
+  /** The scene a phone's stage stands on, or a skip where the stage is the desktop's. */
+  const phoneScene = async (page: Page) => {
+    const [id, href] = SCENES[1];
+    await page.goto(`/#${id}`);
+    await expect(page.locator(`#stage-${id}:not([inert])`)).toHaveCount(1);
+    const html = page.locator('html');
+    test.skip(
+      !(await html.evaluate((el) => el.classList.contains('stage-touch'))),
+      'this engine takes the stage the way a desktop does',
+    );
+    const pill = page.locator(`#stage-${id} .stage-cta`);
+    await stands(pill);
+    return { html, href, pill };
+  };
+
+  test('an unhurried press on a scene’s button opens its page and holds nothing', async ({
+    page,
+  }) => {
+    const { html, href, pill } = await phoneScene(page);
+    const box = (await pill.boundingBox())!;
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    expect(await finger(page, 'touchstart', x, y), 'the button is the scene’s link').toBe(true);
+    // Well past the time a finger rests to hold the picture (--tune-hold-rest).
+    await page.waitForTimeout(700);
+    await expect(html).not.toHaveClass(/is-held/);
+    await finger(page, 'touchend', x, y);
+    await finger(page, 'click', x, y);
+    await page.waitForURL(new RegExp(`${href.replace(/\/$/, '')}/?$`));
+  });
+
+  test('a finger resting on the picture holds it, and letting go opens no page', async ({
+    page,
+  }) => {
+    const { html } = await phoneScene(page);
+    const { width, height } = page.viewportSize()!;
+    // The picture, clear of the words, the button and the menu.
+    const [x, y] = [width / 2, height * 0.3];
+    expect(await finger(page, 'touchstart', x, y), 'the picture is the scene’s link').toBe(true);
+    await expect(html).toHaveClass(/is-held/);
+    // Let go the moment the hold has begun: a third of a second in, which
+    // used to count as a tap as well.
+    await finger(page, 'touchend', x, y);
+    await finger(page, 'click', x, y);
+    await expect(html).not.toHaveClass(/is-held/);
+    await page.waitForTimeout(1_500);
+    await expect(html).not.toHaveClass(/is-leaving/);
+    expect(new URL(page.url()).pathname, 'letting go of a held picture opened a page').toBe('/');
   });
 
   // A change that is running is not interrupted, and the scene the address

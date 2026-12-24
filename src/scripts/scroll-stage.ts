@@ -22,7 +22,14 @@ import { stageCover } from './stage-cover';
 import { stageHint, stageHintSeen } from './stage-hint';
 import { stageHold } from './stage-hold';
 import { sayName } from './stage-names';
-import { handOffPicture, nameLeft, plainClick, takeHandOff, whenLeft } from './stage-leave';
+import {
+  handOffPicture,
+  nameLeft,
+  onButton,
+  plainClick,
+  takeHandOff,
+  whenLeft,
+} from './stage-leave';
 import { ms, num } from './tuning';
 import { openFilm } from './film-file';
 import { go as goTo, warm } from './soft-nav';
@@ -136,6 +143,8 @@ else if (stage) {
   let reelNow = performance.now();
   stage.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || leaving || !filmsAllowed()) return;
+    // A press on a button is for the button, not for the picture.
+    if (onButton(e.target, e.clientX, e.clientY)) return breath.pass();
     breath.down();
     // The next world's film is running by the time the window to it opens.
     if (!flying) {

@@ -5,11 +5,17 @@
  *
  * Only playbackRate and one number: `breath.k`, 0 running to 1 held, for
  * whoever draws the picture.
+ *
+ * A press is a click or a hold, never both (2026-12-24, Aki: something
+ * flashed as a page opened). The hold used to begin after a tenth of a second
+ * with a mouse and a quarter with a finger, while letting go counted as a
+ * click for four tenths: an unhurried press opened the window to the next
+ * world, and then the page, which cut it off. Now the press is a click until
+ * the hold begins, and from then on it is not one.
  */
 import { ms, num } from './tuning';
 
-const WAIT = ms('--tune-hold-wait', 110); // a flick is over by then
-const LONG = ms('--tune-hold-long', 420); // after this, letting go is not a click
+const WAIT = ms('--tune-hold-wait', 260); // a press this long is a hold; a click is over by then
 const SLOWEST = num('--tune-hold-slowest', 0.1);
 
 export function stageHold(film: () => HTMLVideoElement | null | undefined, wait = WAIT) {
@@ -62,10 +68,16 @@ export function stageHold(film: () => HTMLVideoElement | null | undefined, wait 
         go(1);
       }, wait);
     },
+    /** A press on a button is for the button: nothing holds, and letting go is a click however long it took. */
+    pass() {
+      window.clearTimeout(timer);
+      long = false;
+      since = 0;
+    },
     up() {
       window.clearTimeout(timer);
       if (!since) return;
-      long = performance.now() - since > LONG;
+      long = want === 1;
       since = 0;
       if (want || breath.k) go(0);
     },
