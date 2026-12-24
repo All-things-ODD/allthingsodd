@@ -77,9 +77,7 @@ export async function stagePanels({ finale = false } = {}): Promise<StagePanel[]
   // last), and taken by position the ODDfest scene then opened School of ODD
   // and the ODDference scene opened ODDfest.
   const card = (path: string) => {
-    const found = (page.platforms as { href: string }[]).find(
-      (p) => p.href.split('#')[0] === path,
-    );
+    const found = (page.platforms as { href: string }[]).find((p) => p.href.split('#')[0] === path);
     if (!found) throw new Error(`index.json platforms has no card that opens ${path}`);
     return found as Record<string, any>;
   };
