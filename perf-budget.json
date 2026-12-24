@@ -3,126 +3,126 @@
   "phone": {
     "pages": {
       "/": {
-        "files": 79,
+        "files": 77,
         "kb": 919,
         "scriptKb": 85,
-        "fcp": 1080,
-        "lcp": 5720,
+        "fcp": 1020,
+        "lcp": 5600,
         "cls": 0.02,
-        "longest": 190,
-        "frozen": 190
+        "longest": 180,
+        "frozen": 150
       },
       "/oddfest/": {
-        "files": 62,
+        "files": 61,
         "kb": 446,
         "scriptKb": 58,
-        "fcp": 1240,
-        "lcp": 1340,
-        "cls": 0.083,
+        "fcp": 1160,
+        "lcp": 1270,
+        "cls": 0.08,
         "longest": 150,
         "frozen": 150
       },
       "/oddference/": {
-        "files": 60,
+        "files": 58,
         "kb": 373,
         "scriptKb": 49,
-        "fcp": 1270,
-        "lcp": 1470,
-        "cls": 0.099,
+        "fcp": 1180,
+        "lcp": 1340,
+        "cls": 0.102,
         "longest": 150,
         "frozen": 150
       },
       "/school-of-odd/": {
-        "files": 43,
+        "files": 42,
         "kb": 389,
         "scriptKb": 223,
-        "fcp": 870,
-        "lcp": 1070,
-        "cls": 0.062,
-        "longest": 3270,
-        "frozen": 5510
+        "fcp": 860,
+        "lcp": 1040,
+        "cls": 0.09,
+        "longest": 2540,
+        "frozen": 4480
       },
       "/oddspace/": {
-        "files": 63,
+        "files": 62,
         "kb": 764,
         "scriptKb": 42,
-        "fcp": 1570,
-        "lcp": 2550,
-        "cls": 0.101,
-        "longest": 150,
+        "fcp": 1540,
+        "lcp": 2380,
+        "cls": 0.086,
+        "longest": 170,
         "frozen": 150
       },
       "/work-with-odd/": {
-        "files": 56,
+        "files": 54,
         "kb": 563,
         "scriptKb": 44,
-        "fcp": 1140,
-        "lcp": 1280,
-        "cls": 0.185,
+        "fcp": 1070,
+        "lcp": 1260,
+        "cls": 0.183,
         "longest": 150,
         "frozen": 150
       }
     },
-    "change": 690
+    "change": 510
   },
   "laptop": {
     "pages": {
       "/": {
-        "files": 79,
+        "files": 77,
         "kb": 1195,
         "scriptKb": 85,
-        "fcp": 340,
-        "lcp": 340,
+        "fcp": 330,
+        "lcp": 330,
         "cls": 0.02,
         "longest": 150,
         "frozen": 150
       },
       "/oddfest/": {
-        "files": 62,
+        "files": 61,
         "kb": 434,
         "scriptKb": 58,
-        "fcp": 480,
-        "lcp": 480,
+        "fcp": 420,
+        "lcp": 420,
         "cls": 0.02,
         "longest": 150,
         "frozen": 150
       },
       "/oddference/": {
-        "files": 59,
-        "kb": 247,
+        "files": 57,
+        "kb": 246,
         "scriptKb": 49,
-        "fcp": 440,
-        "lcp": 440,
+        "fcp": 410,
+        "lcp": 410,
         "cls": 0.021,
         "longest": 150,
         "frozen": 150
       },
       "/school-of-odd/": {
-        "files": 43,
+        "files": 42,
         "kb": 389,
         "scriptKb": 223,
-        "fcp": 270,
-        "lcp": 420,
-        "cls": 0.021,
-        "longest": 3320,
-        "frozen": 4120
+        "fcp": 260,
+        "lcp": 400,
+        "cls": 0.023,
+        "longest": 3300,
+        "frozen": 3920
       },
       "/oddspace/": {
-        "files": 63,
+        "files": 62,
         "kb": 928,
         "scriptKb": 42,
-        "fcp": 460,
-        "lcp": 530,
+        "fcp": 450,
+        "lcp": 500,
         "cls": 0.02,
         "longest": 150,
         "frozen": 150
       },
       "/work-with-odd/": {
-        "files": 56,
+        "files": 54,
         "kb": 563,
         "scriptKb": 44,
-        "fcp": 350,
-        "lcp": 570,
+        "fcp": 330,
+        "lcp": 540,
         "cls": 0.042,
         "longest": 150,
         "frozen": 150

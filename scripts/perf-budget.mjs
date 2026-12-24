@@ -9,7 +9,8 @@
 //
 // What it measures, per page, as a slow phone (4G, processor slowed four
 // times) and as a laptop:
-//   files, kB ........ what comes over the wire by 4 s after load, films apart
+//   files, kB ........ everything the page asks this site for by 4 s after
+//                      load, films and sound apart
 //   scripts kB ....... the part of that which is JavaScript
 //   first content .... when the first words or picture are painted
 //   largest content .. when the biggest thing on the first screen is painted
@@ -125,13 +126,21 @@ const open = async (browser, device) => {
 const measure = async (browser, device, path) => {
   const { context, page, cdp } = await open(browser, device);
   const reqs = new Map();
-  cdp.on('Network.requestWillBeSent', (e) => reqs.set(e.requestId, { type: e.type }));
+  cdp.on('Network.requestWillBeSent', (e) =>
+    reqs.set(e.requestId, { type: e.type, url: e.request.url }),
+  );
+  cdp.on('Network.loadingFailed', (e) => reqs.delete(e.requestId));
   cdp.on('Network.loadingFinished', (e) => {
     const r = reqs.get(e.requestId);
     if (r) r.bytes = e.encodedDataLength;
   });
   await page.goto(BASE + path, { waitUntil: 'load', timeout: 90_000 });
   await page.waitForTimeout(4000);
+  // A weight is only a weight if it is the same on a fast machine and a slow
+  // one: every file the page has asked for by now is waited for, not only
+  // those that happened to arrive.
+  const due = () => [...reqs.values()].filter((r) => counts(r) && r.bytes === undefined).length;
+  for (let i = 0; i < 40 && due(); i++) await page.waitForTimeout(500);
   const m = await page.evaluate(() => ({
     long: window.__long,
     fcp: window.__fcp,
@@ -139,9 +148,7 @@ const measure = async (browser, device, path) => {
     cls: window.__cls,
   }));
   await context.close();
-  // Films stream for as long as they play: how much has arrived by now says
-  // nothing about the page, so they are left out of its weight.
-  const done = [...reqs.values()].filter((r) => r.bytes !== undefined && r.type !== 'Media');
+  const done = [...reqs.values()].filter((r) => r.bytes !== undefined && counts(r));
   const sum = (list) => list.reduce((s, r) => s + r.bytes, 0);
   return {
     files: done.length,
@@ -154,6 +161,13 @@ const measure = async (browser, device, path) => {
     frozen: Math.round(m.long.reduce((s, l) => s + Math.max(0, l[1] - 50), 0)),
   };
 };
+
+// Films and sound stream for as long as they play, so how much has arrived
+// says nothing about the page: they are left out of its weight. So is
+// anything from another site (a feed, a tag), which this build cannot change
+// and a closed network does not even reach.
+const counts = (r) =>
+  r.url.startsWith(BASE) && r.type !== 'Media' && !/\.(mp4|webm|m4a|mp3)(\?|$)/.test(r.url);
 
 // From the homepage's first scene to its page: the longest freeze from the
 // press until the page has settled.
