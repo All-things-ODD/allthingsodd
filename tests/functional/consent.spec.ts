@@ -189,8 +189,9 @@ test('a staff browser marks its own visits as internal, and can stop', async ({ 
       return { ...((entry as IArguments | undefined)?.[2] as object) } as Record<string, unknown>;
     });
 
-  // An ordinary visitor carries no mark at all.
-  await page.goto('/');
+  // An ordinary visitor carries no mark at all. Not the homepage here: on
+  // concept/scroll-home its hero stands before the cookie question.
+  await page.goto(PLAIN_PAGE);
   await page.locator('#consentAccept').click();
   await expect.poll(() => page.evaluate(() => typeof window.gtag)).toBe('function');
   expect(await config()).not.toHaveProperty('traffic_type');
