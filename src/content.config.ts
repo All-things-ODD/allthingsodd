@@ -1478,6 +1478,7 @@ const pages = defineCollection({
           titleAccent: z.string(),
           saveLabel: z.string(),
           contentsLabel: z.string(),
+          contentsClose: z.string(),
           railLabel: z.string(),
           formLabel: z.string(),
           chapterLabel: z.string(),

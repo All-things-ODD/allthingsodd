@@ -1380,7 +1380,9 @@ function boot(root: HTMLElement, copy: Copy): void {
       return;
     }
     view.replaceChildren(
-      h('p', 'soa-missing-title', fill(reviewCopy.missingTitle ?? '', { n: errors.length })),
+      h('p', 'soa-missing-title', errors.length === 1 && reviewCopy.missingTitleOne
+          ? reviewCopy.missingTitleOne
+          : fill(reviewCopy.missingTitle ?? '', { n: errors.length })),
       missingList(errors),
     );
     view.hidden = false;
@@ -2346,10 +2348,24 @@ function boot(root: HTMLElement, copy: Copy): void {
 
   const rail = $('#soa-rail');
   const contents = $('[data-soa-action="contents"]');
-  const closeRail = (): void => {
-    rail?.classList.remove('is-open');
-    contents?.setAttribute('aria-expanded', 'false');
+  // The button says what it will do: "Contents" opens, "Close" closes (Aki,
+  // 23.12.: closing with a button still labelled Contents was confusing).
+  const contentsOpenLabel = contents?.textContent?.trim() ?? '';
+  const contentsCloseLabel = contents?.dataset.soaCloseLabel || contentsOpenLabel;
+  const setRail = (on: boolean): void => {
+    rail?.classList.toggle('is-open', on);
+    if (!contents) return;
+    contents.setAttribute('aria-expanded', String(on));
+    contents.textContent = on ? contentsCloseLabel : contentsOpenLabel;
   };
+  const closeRail = (): void => setRail(false);
+  // A tap anywhere outside the open list closes it too.
+  document.addEventListener('pointerdown', (e) => {
+    if (!rail?.classList.contains('is-open')) return;
+    const t = e.target as Node | null;
+    if (t && (rail.contains(t) || contents?.contains(t))) return;
+    closeRail();
+  });
 
   function touch(): void {
     state.pending = true;
@@ -2506,8 +2522,7 @@ function boot(root: HTMLElement, copy: Copy): void {
         goTo(nextOf(current), { push: true });
         break;
       case 'contents': {
-        const on = rail?.classList.toggle('is-open') ?? false;
-        act.setAttribute('aria-expanded', String(on));
+        setRail(!(rail?.classList.contains('is-open') ?? false));
         break;
       }
       case 'add': {

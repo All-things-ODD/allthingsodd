@@ -917,6 +917,22 @@ and the tests, with a matching copy in the Worker. Answers sit in localStorage
 Preview builds (`PUBLIC_API_BASE` set) can finish without a Worker; production
 cannot.
 
+Step 04 asks two questions and each has its own recorder (2026-12-24): the
+camera opens in the page, a take stops by itself at 75 seconds with a warning
+at 60, and the person watches it back before keeping it. A kept take is sent
+straight to the draft (`PUT /api/school-of-odd/drafts/<id>/video/<1|2>`, stored
+in the Worker's R2 bucket), so it needs the server draft the start step makes.
+Two kept takes stand in for the video link; the link field stays as the other
+way to answer. The camera is allowed on this one page only:
+`scripts/security-headers.mjs` sends `camera=(self), microphone=(self)` and
+`media-src 'self' blob:` for `/school-of-odd/apply/` and `camera=()` everywhere
+else. The team opens the videos from signed links in the hand-in notice and in
+the applications sheet; those links work without a login, so they never go
+into a public place.
+
+On a phone the Contents button reads Close while the chapter list is open, and
+a tap outside the list closes it (2026-12-24).
+
 ## Old site relationship
 
 `../ODD NEW WEBPAGE/index.html` (the single-file build) was the site's
