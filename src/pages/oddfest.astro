@@ -142,9 +142,9 @@ if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
     }
     {
       page.examples.length > 0 && (
-        <section class="oddf-sub">
+        <section class="oddf-sub oddf-still">
           <div class="wrap">
-            <p class="oddf-examples-closing reveal">{page.examplesIntro.closing}</p>
+            <p class="oddf-examples-closing">{page.examplesIntro.closing}</p>
           </div>
         </section>
       )
@@ -159,7 +159,7 @@ if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
               <h2>{page.programmeHighlights.headline}</h2>
             </div>
             <p class="oddf-names-lede reveal">{page.programmeHighlights.body}</p>
-            <RollNames groups={page.programmeHighlights.groups} />
+            <RollNames groups={page.programmeHighlights.groups} credits />
           </div>
         </section>
       )
@@ -328,13 +328,20 @@ if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
     font: var(--text-body);
     color: var(--color-paper-60);
   }
+  /* The still moment (2026-12-24): a whole screen of Ink, one sentence, and
+     nothing that moves. After eight pictures in a row the page stops once. */
+  .oddf-still {
+    display: grid;
+    align-items: center;
+    min-height: 100svh;
+  }
   .oddf-examples-closing {
-    max-width: var(--measure-prose);
-    margin-inline: auto;
-    margin-block-end: 0;
-    text-align: center;
-    font: var(--text-body);
-    color: var(--color-paper-40);
+    max-width: 22ch;
+    margin: 0;
+    font: var(--text-display);
+    letter-spacing: var(--tracking-display);
+    color: var(--color-paper);
+    text-wrap: balance;
   }
 
   .oddf-names-lede {

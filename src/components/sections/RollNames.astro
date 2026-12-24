@@ -3,14 +3,19 @@
   RollNames — everyone who made it, name by name (concept/scroll-home,
   2026-12-22). Each group lights up as it rolls past. The content file holds
   the names as one " · " list; here they are a sentence of names, with commas.
+
+  `credits` (2026-12-24): set like a film's end credits instead, the role on
+  one side and one name to a line on the other, so scrolling the page is the
+  credits rolling. The reader rolls them, nothing moves by itself.
 */
 interface Props {
   groups: { label: string; description: string }[];
+  credits?: boolean;
 }
-const { groups } = Astro.props;
+const { groups, credits = false } = Astro.props;
 ---
 
-<div class="roll-names">
+<div class:list={['roll-names', credits && 'is-credits']}>
   {
     groups.map((g) => {
       const names = g.description.split(/ · |, /);
@@ -21,7 +26,7 @@ const { groups } = Astro.props;
             {names.map((name, i) => (
               <>
                 <span class="w" style={`--i: ${i}`}>
-                  {i < names.length - 1 ? `${name},` : name}
+                  {credits || i === names.length - 1 ? name : `${name},`}
                 </span>{' '}
               </>
             ))}
@@ -50,6 +55,36 @@ const { groups } = Astro.props;
     letter-spacing: var(--tracking-heading);
     line-height: 1.32;
     color: var(--color-paper);
+  }
+  /* End credits: role and names face each other across the middle. */
+  .is-credits {
+    max-width: 56rem;
+  }
+  .is-credits .group {
+    text-align: center;
+  }
+  .is-credits .w {
+    display: block;
+  }
+  .is-credits p {
+    line-height: 1.22;
+  }
+  @media (min-width: 760px) {
+    .is-credits .group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-8);
+      align-items: start;
+    }
+    .is-credits h3 {
+      text-align: right;
+      /* On the first name's own line. */
+      padding-top: 0.6em;
+    }
+    .is-credits p {
+      margin: 0;
+      text-align: left;
+    }
   }
   :global(html.roll-js) .w {
     opacity: clamp(0.6, (var(--p, 0) * (var(--n) + 2) - var(--i)) / 2, 1);
