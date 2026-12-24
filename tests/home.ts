@@ -57,10 +57,18 @@ export async function stands(el: Locator) {
  * scene's page the hero stays where it is while the page rolls over it, so
  * the scroll leaves its buttons under the words, out of reach (CI's Firefox,
  * the same day: the hero's button was still coming in when it was pressed).
+ *
+ * So the press is made where the link stands, as a hand makes it, and
+ * Playwright's click is not asked at all: a hero's words come in one after
+ * the other, and a link that had stood still for a moment moved again under
+ * the click, which then scrolled (Firefox on CI, seven tests in one run).
+ * A link further down the page is brought up first, once.
  */
 export async function pressStill(link: Locator) {
+  await link.scrollIntoViewIfNeeded();
   await stands(link);
-  await link.click();
+  const box = (await link.boundingBox())!;
+  await link.page().mouse.click(box.x + box.width / 2, box.y + box.height / 2);
 }
 
 /**
