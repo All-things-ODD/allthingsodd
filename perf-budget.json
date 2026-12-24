@@ -6,29 +6,29 @@
         "files": 79,
         "kb": 919,
         "scriptKb": 85,
-        "fcp": 1100,
-        "lcp": 5760,
+        "fcp": 1080,
+        "lcp": 5720,
         "cls": 0.02,
-        "longest": 240,
-        "frozen": 300
+        "longest": 190,
+        "frozen": 190
       },
       "/oddfest/": {
         "files": 62,
         "kb": 446,
         "scriptKb": 58,
-        "fcp": 1290,
-        "lcp": 1510,
-        "cls": 0.093,
-        "longest": 180,
-        "frozen": 190
+        "fcp": 1240,
+        "lcp": 1340,
+        "cls": 0.083,
+        "longest": 150,
+        "frozen": 150
       },
       "/oddference/": {
         "files": 60,
         "kb": 373,
         "scriptKb": 49,
-        "fcp": 1290,
-        "lcp": 1480,
-        "cls": 0.105,
+        "fcp": 1270,
+        "lcp": 1470,
+        "cls": 0.099,
         "longest": 150,
         "frozen": 150
       },
@@ -36,34 +36,34 @@
         "files": 43,
         "kb": 389,
         "scriptKb": 223,
-        "fcp": 880,
-        "lcp": 1040,
-        "cls": 0.081,
-        "longest": 3210,
-        "frozen": 5500
+        "fcp": 870,
+        "lcp": 1070,
+        "cls": 0.062,
+        "longest": 3270,
+        "frozen": 5510
       },
       "/oddspace/": {
         "files": 63,
         "kb": 764,
         "scriptKb": 42,
-        "fcp": 1610,
-        "lcp": 2400,
-        "cls": 0.104,
+        "fcp": 1570,
+        "lcp": 2550,
+        "cls": 0.101,
         "longest": 150,
-        "frozen": 190
+        "frozen": 150
       },
       "/work-with-odd/": {
         "files": 56,
         "kb": 563,
         "scriptKb": 44,
-        "fcp": 1100,
+        "fcp": 1140,
         "lcp": 1280,
-        "cls": 0.183,
+        "cls": 0.185,
         "longest": 150,
         "frozen": 150
       }
     },
-    "change": 760
+    "change": 690
   },
   "laptop": {
     "pages": {
@@ -81,8 +81,8 @@
         "files": 62,
         "kb": 434,
         "scriptKb": 58,
-        "fcp": 530,
-        "lcp": 630,
+        "fcp": 480,
+        "lcp": 480,
         "cls": 0.02,
         "longest": 150,
         "frozen": 150
@@ -101,17 +101,17 @@
         "files": 43,
         "kb": 389,
         "scriptKb": 223,
-        "fcp": 260,
+        "fcp": 270,
         "lcp": 420,
-        "cls": 0.023,
-        "longest": 3360,
-        "frozen": 4060
+        "cls": 0.021,
+        "longest": 3320,
+        "frozen": 4120
       },
       "/oddspace/": {
         "files": 63,
         "kb": 928,
         "scriptKb": 42,
-        "fcp": 470,
+        "fcp": 460,
         "lcp": 530,
         "cls": 0.02,
         "longest": 150,
@@ -121,13 +121,13 @@
         "files": 56,
         "kb": 563,
         "scriptKb": 44,
-        "fcp": 340,
-        "lcp": 530,
+        "fcp": 350,
+        "lcp": 570,
         "cls": 0.042,
         "longest": 150,
         "frozen": 150
       }
     },
-    "change": 170
+    "change": 150
   }
 }
