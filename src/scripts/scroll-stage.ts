@@ -34,7 +34,7 @@ import { ms, num } from './tuning';
 import { openFilm } from './film-file';
 import { go as goTo, warm } from './soft-nav';
 import { scrollableInside } from './wheel-loop';
-import { beat, lightAt } from './stage-story';
+import { beat, enterOf, lightAt } from './stage-story';
 import { wheelPush } from './wheel-push';
 import { TOUCH, hardwareGL, pace, setVar } from './screen';
 import { touchStage } from './stage-touch';
@@ -394,6 +394,7 @@ else if (stage) {
   // names no pointer at all (CI's WebKit, 2026-12-24) was left to the
   // browser's own scrolling, and one push went three scenes.
   const push = wheelPush();
+  const enters = ids.map(enterOf);
   const WHEEL_QUEUE = num('--tune-wheel-queue', 0);
   if (loop)
     addEventListener(
@@ -776,7 +777,16 @@ else if (stage) {
         drawnAt = now;
         const color = beat(ids[j % real]).light;
         const light = color && { color, k: lightAt(t) };
-        gl.draw({ a: here, b: next, t, light, peek, velocity: speed, pointer });
+        gl.draw({
+          a: here,
+          b: next,
+          t,
+          light,
+          peek,
+          kind: enters[j % real],
+          velocity: speed,
+          pointer,
+        });
         drew = true;
         // The scrim is for the words; it lifts while there are none.
         setVar(stage, '--scrim', 1 - 0.7 * Math.sin(Math.PI * t));

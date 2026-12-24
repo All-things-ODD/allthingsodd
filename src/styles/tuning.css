@@ -48,6 +48,14 @@
   --tune-trailer-first: 8500ms;
   --tune-trailer-each: 6500ms;
   --tune-trailer-still: 6500ms;
+  /* How each scene arrives (stage-story.ts, BLOCKS): 0 as the story says,
+     1 the mark as a window, 2 wipe, 3 dissolve, 4 zoom. Desktop stage. */
+  --tune-enter-oddfest: 0;
+  --tune-enter-oddference: 0;
+  --tune-enter-school-of-odd: 0;
+  --tune-enter-oddspace: 0;
+  --tune-enter-work-with-odd: 0;
+  --tune-enter-odd: 0;
   /* The stage's canvas: never more pixels than this many millions, and each
      step down in sharpness when frames come late (1: never steps down). */
   --tune-stage-pixels: 2.1;

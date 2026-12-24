@@ -41,6 +41,8 @@ export interface Frame {
   /** A look into b through the mark, held open under the hand: its middle, 0..1
    * across the canvas, and its height in screens. */
   peek?: { x: number; y: number; tall: number };
+  /** How b arrives: a BLOCKS index (stage-story.ts). 0, the mark as a window, if left out. */
+  kind?: number;
   /** Scroll speed in screens per second, smoothed. */
   velocity: number;
   /** 0..1 across the canvas, y down, and how hard it is moving (0..1). */
@@ -56,7 +58,7 @@ precision highp float;
 in vec2 st; out vec4 frag;
 uniform sampler2D uA0,uA1,uB0,uB1,uSdf;
 uniform vec2 uA0s,uA1s,uB0s,uB1s,uRes;
-uniform float uMixA,uMixB,uT,uInk,uVel,uForce,uMarkW;
+uniform float uMixA,uMixB,uT,uInk,uVel,uForce,uMarkW,uKind;
 uniform vec2 uPtr;
 uniform vec4 uLight;
 uniform vec3 uPeek;
@@ -112,6 +114,31 @@ void main(){
   }
   else if (uT <= .0005) col = uInk > .5 ? INK : grade(shot(uA0,uA1,uA0s,uA1s,uMixA,uv));
   else if (uT >= .9995) col = grade(shot(uB0,uB1,uB0s,uB1s,uMixB,uv));
+  else if (uKind > .5) {
+    // The other ways from one scene to the next (stage-story.ts, BLOCKS).
+    vec3 A, B;
+    float k;
+    if (uKind > 2.5) {
+      // zoom: on through the picture, and the next one settles from close up.
+      k = smoothstep(.3, .7, uT);
+      A = grade(shot(uA0,uA1,uA0s,uA1s,uMixA,(uv-.5)*(1.-.45*uT)+.5));
+      B = grade(shot(uB0,uB1,uB0s,uB1s,uMixB,(uv-.5)*(1.-.3*(1.-uT))+.5));
+    } else if (uKind > 1.5) {
+      // dissolve: one picture gives way to the other where it stands.
+      k = smoothstep(.15, .85, uT);
+      A = grade(shot(uA0,uA1,uA0s,uA1s,uMixA,uv));
+      B = grade(shot(uB0,uB1,uB0s,uB1s,uMixB,uv));
+    } else {
+      // wipe: a soft edge comes up the screen, the two pictures sliding a
+      // little against each other.
+      k = smoothstep(-.06, .06, st.y - (1. - uT*1.12 + .06));
+      A = grade(shot(uA0,uA1,uA0s,uA1s,uMixA,uv + vec2(0., .08*uT)));
+      B = grade(shot(uB0,uB1,uB0s,uB1s,uMixB,uv - vec2(0., .08*(1.-uT))));
+    }
+    if (uInk > .5) A = INK;
+    B = mix(B, uLight.rgb, uLight.a);
+    col = mix(A, B, k);
+  }
   else {
     // Height of the mark in px. The curve keeps it readable as the mark
     // through the middle of the scroll and passes the corners at the end.
@@ -404,6 +431,7 @@ export function createStageGL(canvas: HTMLCanvasElement) {
       gl.uniform1f(u('uMixB'), f.b.mix);
       gl.uniform1f(u('uInk'), f.a ? 0 : 1);
       gl.uniform1f(u('uT'), f.t);
+      gl.uniform1f(u('uKind'), f.kind ?? 0);
       gl.uniform1f(u('uVel'), f.velocity);
       const [r, g, b] = f.light?.color ?? [0, 0, 0];
       gl.uniform4f(u('uLight'), r / 255, g / 255, b / 255, f.light?.k ?? 0);

@@ -16,7 +16,10 @@ import { tune, tuned, tunedLink } from './tuning';
 
 const GROUPS: [RegExp, string][] = [
   [/^hero-/, 'The hero'],
-  [/^(stage-gl|stage-pixels|stage-lighter|photo|drift|trailer|hint|hold|wheel)/, 'The scenes'],
+  [
+    /^(enter|stage-gl|stage-pixels|stage-lighter|photo|drift|trailer|hint|hold|wheel)/,
+    'The scenes',
+  ],
   [/^leave/, 'Leaving a scene'],
   [/^(arrive|name|page|jump)/, 'Arriving on a page'],
   [/^menu-/, 'The menu'],
@@ -38,6 +41,12 @@ const LABELS: Record<string, string> = {
   'trailer-first': 'Before the scenes run on by themselves',
   'trailer-each': 'Each scene’s turn then',
   'trailer-still': 'The mouse is still this long first',
+  'enter-oddfest': 'ODDfest arrives by: 0 story, 1 mark, 2 wipe, 3 dissolve, 4 zoom',
+  'enter-oddference': 'ODDference arrives by: 0 story, 1 mark, 2 wipe, 3 dissolve, 4 zoom',
+  'enter-school-of-odd': 'School of ODD arrives by: 0 story, 1 mark, 2 wipe, 3 dissolve, 4 zoom',
+  'enter-oddspace': 'ODDspace arrives by: 0 story, 1 mark, 2 wipe, 3 dissolve, 4 zoom',
+  'enter-work-with-odd': 'Work with ODD arrives by: 0 story, 1 mark, 2 wipe, 3 dissolve, 4 zoom',
+  'enter-odd': 'ODD arrives by: 0 story, 1 mark, 2 wipe, 3 dissolve, 4 zoom',
   'stage-pixels': 'Most pixels the stage draws (millions)',
   'stage-lighter': 'Each step coarser when frames come late (1: never)',
   'wheel-queue': 'A push while a scene arrives: 0 dropped, 1 kept',
