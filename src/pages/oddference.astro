@@ -53,6 +53,8 @@ import SubpageFrame from '../components/sections/SubpageFrame.astro';
 import AftermovieFeature from '../components/sections/AftermovieFeature.astro';
 import FullbleedVideoHero from '../components/sections/FullbleedVideoHero.astro';
 import RollStatement from '../components/sections/RollStatement.astro';
+import RollWindow from '../components/sections/RollWindow.astro';
+import RollNames from '../components/sections/RollNames.astro';
 import RollStack from '../components/sections/RollStack.astro';
 import FAQList from '../components/sections/FAQList.astro';
 import NewsletterForm from '../components/primitives/NewsletterForm.astro';
@@ -71,6 +73,10 @@ if (!page.heroMedia.video || !page.heroMedia.poster)
   throw new Error('oddference.json is missing required fullbleed-video hero fields');
 
 const pastSpeakers = page.speakers ?? [];
+// Two of the three questions ODDference asks, each with a screen to itself: the
+// first is what a picture is seen through, the last is the page's still moment.
+const firstQuestion = page.reasons[0];
+const lastQuestion = page.reasons[page.reasons.length - 1];
 
 // The newsletter link the footer uses, so the no-JS fallback goes to the same place.
 const site = await getEntry('site', 'global');
@@ -143,6 +149,19 @@ const experience = [
       over
     />
 
+    {
+      /* The first question, with a speaker from 2026 seen through its letters. */
+      firstQuestion && page.reasons[1]?.image && (
+        <RollWindow
+          headline={firstQuestion.title}
+          image={page.reasons[1].image}
+          alt="Elisabet Lahti on stage at ODDference, fists raised"
+          phoneAt="68%"
+          size="11.5vw"
+        />
+      )
+    }
+
     <!-- 3. Experience: the missing answer to what makes this more than a
          conventional conference. Intent-led, not a fictional 2027 run sheet. -->
     <section class="oddc-sub oddc-experience" aria-labelledby="oddc-experience-title">
@@ -161,6 +180,17 @@ const experience = [
       </div>
     </section>
     <RollStack label="The experience" items={experience} />
+
+    {
+      /* The still moment, as on ODDfest: one question, nothing that moves. */
+      lastQuestion && (
+        <section class="oddc-sub oddc-still">
+          <div class="wrap">
+            <p>{lastQuestion.title}</p>
+          </div>
+        </section>
+      )
+    }
 
     {
       /* 4. The 2026 speakers as a rolling banner: credibility, not a
@@ -251,6 +281,20 @@ const experience = [
       /* 6. The 2026 aftermovie, under the sign-up. */
       page.aftermovie && <AftermovieFeature {...page.aftermovie} mark />
     }
+    {
+      /* ...and its end credits: everyone from the banner above, by name. */
+      pastSpeakers.length > 0 && (
+        <section class="oddc-sub" aria-label="Past speakers, ODDference 2026">
+          <RollNames
+            credits
+            people={pastSpeakers.map((p) => ({
+              name: p.name,
+              role: p.organisation ? `${p.role}, ${p.organisation}` : p.role,
+            }))}
+          />
+        </section>
+      )
+    }
 
     {
       // No ODDference-specific partner/collaborator list could be verified
@@ -291,6 +335,19 @@ const experience = [
 </Layout>
 
 <style>
+  .oddc-still {
+    display: grid;
+    align-items: center;
+    min-height: 100svh;
+  }
+  .oddc-still p {
+    max-width: 16ch;
+    margin: 0;
+    font: var(--text-display);
+    letter-spacing: var(--tracking-display);
+    color: var(--color-paper);
+    text-wrap: balance;
+  }
   .oddc-experience-heading {
     display: flex;
     flex-direction: column;

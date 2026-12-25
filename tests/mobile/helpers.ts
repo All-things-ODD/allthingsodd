@@ -142,6 +142,9 @@ const INVISIBLE_BY_DESIGN = [
   // a decoration with nothing in it.
   '.stage .stage-video',
   '.stage .stage-light',
+  // One wash of colour for each world, crossfading at the foot of the stage
+  // (world.css): only the one for the scene on screen shows, none has content.
+  '.stage-world[aria-hidden] > i',
   // RollWindow: two flat grounds with nothing in them. One lightens the
   // photograph while it is seen through the words, the other opens the sheet
   // over it, so each is clear at one end of the scroll. The line itself and

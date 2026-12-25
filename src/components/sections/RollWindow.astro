@@ -21,15 +21,23 @@ interface Props {
   alt: string;
   /** Which part of the picture a phone sees, from the left. */
   phoneAt?: string;
+  /** The letters' size on a laptop, for a line longer than two short words a row. */
+  size?: string;
 }
-const { headline, image, alt, phoneAt } = Astro.props;
+const { headline, image, alt, phoneAt, size } = Astro.props;
 ---
 
-<section class="roll-window" data-roll="pinned" style={phoneAt && `--phone-at: ${phoneAt}`}>
+<section
+  class="roll-window"
+  data-roll="pinned"
+  style={{ '--phone-at': phoneAt, '--letters': size }}
+>
   <div class="roll-window-in">
     <Image
       src={image}
       alt={alt}
+      format="avif"
+      quality={50}
       widths={[800, 1200, 1600]}
       sizes="100vw"
       loading="lazy"
@@ -99,12 +107,12 @@ const { headline, image, alt, phoneAt } = Astro.props;
   h2 {
     position: relative;
     margin: 0;
-    max-width: 12ch;
+    max-width: 14ch;
     text-align: center;
     font: var(--text-hero);
     /* As wide as the screen allows, outside the five sizes on purpose: these
        letters are the picture's frame, and a small one shows no picture. */
-    font-size: min(15.5vw, 27svh);
+    font-size: min(var(--letters, 15.5vw), 27svh);
     line-height: 0.92;
     letter-spacing: var(--tracking-hero);
     color: #fff;
