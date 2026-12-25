@@ -12,7 +12,7 @@
  * anything here is missing or fails, the browser simply goes there.
  */
 import { hasConsent, ROOM } from './consent';
-import { framesOf } from './film-frames';
+import { dropFrames, framesOf } from './film-frames';
 import { scope } from './page-scope';
 import { nameArrives, nameLeft } from './stage-leave';
 import { ms } from './tuning';
@@ -56,6 +56,9 @@ let runs = 0;
 const turns = new Map<string, number>();
 const turn = (key: string) => `#${PAGES.indexOf(key)}.${(turns.get(key) ?? 0) + 1}`;
 let busy = false;
+/** Where the change under way leads, and whether another page was pressed since. */
+let bound = '';
+let overtaken = false;
 /** The change under way, if there is one, is done. */
 let settled = Promise.resolve();
 
@@ -79,8 +82,9 @@ const can = (url: URL) =>
   PAGES.includes(slash(url.pathname)) &&
   PAGES.includes(slash(here)) &&
   slash(url.pathname) !== slash(here) &&
-  // Each page's modules hold on to it for as long as the document lives, so a
-  // long visit gets a clean one now and then.
+  // Each change runs a page's modules anew and the browser keeps their code (0.1
+  // MB; not the page, see scripts/release-pages.mjs), so a long visit gets a
+  // clean document now and then.
   runs < 12 &&
   // A loaded Turnstile has listeners of its own that must not be taken down.
   !('turnstile' in window) &&
@@ -300,6 +304,7 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
   const boxes = new Map(films.map((f) => [f, boxOf(f)]));
   let carried = false;
   runs++;
+  dimmed = [];
   scope!.soft = true;
   scope!.leave();
 
@@ -450,6 +455,7 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
     c.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
   });
   old.remove();
+  dropFrames();
 
   here = url.pathname;
   scrollTo({ top: back ?? 0, behavior: 'instant' });
@@ -608,12 +614,18 @@ async function change(url: URL, page: Page, back: number | null) {
 /** Goes there: without a new document if it can be done, with one if not. */
 export async function go(href: string, link?: Element) {
   const url = new URL(href, location.href);
+  // The same link once more while its page is coming: it threw the change away
+  // for a whole new document (a double click, 2026-12-25).
+  if (busy && url.href === bound) return;
   const ready = busy ? null : warm(url.href);
   if (!ready) {
+    overtaken = true;
     location.href = url.href;
     return;
   }
   busy = true;
+  bound = url.href;
+  overtaken = false;
   let over = () => {};
   settled = new Promise<void>((free) => (over = free));
   const dim = setTimeout(() => waiting(url, link), 120);
@@ -624,6 +636,8 @@ export async function go(href: string, link?: Element) {
       new Promise<never>((_, no) => setTimeout(() => no(new Error('slow')), 4000)),
     ]);
     clearTimeout(dim);
+    // The visitor is on the way to the page pressed last, not to this one.
+    if (overtaken) return;
     history.scrollRestoration = 'manual';
     scrolls.set(place, scrollY);
     history.replaceState({ ...history.state, odd: place }, '');
@@ -631,6 +645,7 @@ export async function go(href: string, link?: Element) {
     history.pushState({ odd: place }, '', url.href);
     await change(url, page, null);
   } catch {
+    if (overtaken) return;
     location.href = url.href;
     if (location.pathname === url.pathname) location.reload();
   } finally {
@@ -649,13 +664,17 @@ if (scope) {
     const page = busy ? null : warm(url.href);
     if (!page) return location.reload();
     busy = true;
+    bound = url.href;
+    overtaken = false;
     let over = () => {};
     settled = new Promise<void>((free) => (over = free));
     try {
       scrolls.set(place, scrollY);
       place = (e.state as { odd?: number } | null)?.odd ?? 0;
-      await change(url, await page, scrolls.get(place) ?? 0);
+      const next = await page;
+      if (!overtaken) await change(url, next, scrolls.get(place) ?? 0);
     } catch {
+      if (overtaken) return;
       location.reload();
     } finally {
       busy = false;

@@ -156,6 +156,14 @@ export interface Frames {
   readonly showing: boolean;
 }
 const running = new WeakMap<HTMLVideoElement, Frames>();
+/** Ends each drawing whose page has been left. */
+const drawings = new Set<() => void>();
+/**
+ * For soft-nav.ts, once the old page is out: its frames have stopped, so a
+ * drawing there cannot see for itself that it is over, and a phone has only so
+ * many decoders to give (one more was held for every page left, 2026-12-25).
+ */
+export const dropFrames = () => drawings.forEach((end) => end());
 export const framesOf = (v: HTMLVideoElement | null | undefined) => {
   const f = v ? running.get(v) : undefined;
   return f?.showing ? f : undefined;
@@ -226,8 +234,11 @@ export function drawFilm(
         if (decoder && decoder.state !== 'closed') decoder.close();
         decoder = null;
       };
+      const left = () => void (canvas.isConnected || end());
+      drawings.add(left);
       const end = () => {
         dead = true;
+        drawings.delete(left);
         stop();
         canvas.remove();
         if (running.get(video)?.canvas === canvas) running.delete(video);
