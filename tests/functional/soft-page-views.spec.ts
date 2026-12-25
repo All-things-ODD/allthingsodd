@@ -204,7 +204,10 @@ test('Menu is there, and opens, after every change of page', async ({ page }) =>
   await page.evaluate(() => ((window as W).same = true));
   for (const to of ['/about/', '/oddspace/']) {
     await page.locator('#menuToggle').click();
-    await page.locator(`#menuOverlay a[href="${to}"]:visible`).first().click();
+    // By its words: a world's own box is the whole screen, cut to a strip.
+    const link = page.locator(`#menuOverlay a[href="${to}"]:visible`).first();
+    const words = link.locator('.world-words');
+    await ((await words.count()) ? words : link).click();
     await expect(page).toHaveURL(new RegExp(`${to}$`));
     // The page itself, not only its address: the menu it was chosen in is gone.
     await expect(page.locator('body')).not.toHaveClass(/menu-open/);
