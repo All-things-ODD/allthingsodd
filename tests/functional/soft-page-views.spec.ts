@@ -196,3 +196,20 @@ test('/#newsletter still leads to the newsletter on the homepage', async ({ page
   await page.goto('/#newsletter');
   await expect(page.locator('[role="dialog"] input[name="email"]').first()).toBeVisible();
 });
+
+// The page that comes in is parsed without scripting, so what it holds in
+// <noscript> once applied to it: Menu was gone after every change (2026-12-25).
+test('Menu is there, and opens, after every change of page', async ({ page }) => {
+  await start(page, '/oddfest/', '#consentReject');
+  await page.evaluate(() => ((window as W).same = true));
+  for (const to of ['/about/', '/oddspace/']) {
+    await page.locator('#menuToggle').click();
+    await page.locator(`#menuOverlay a[href="${to}"]:visible`).first().click();
+    await expect(page).toHaveURL(new RegExp(`${to}$`));
+    // The page itself, not only its address: the menu it was chosen in is gone.
+    await expect(page.locator('body')).not.toHaveClass(/menu-open/);
+    await page.waitForTimeout(800);
+    await expect(page.locator('#menuToggle')).toBeVisible();
+  }
+  expect(await same(page)).toBe(true);
+});
