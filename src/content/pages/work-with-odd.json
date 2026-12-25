@@ -6,8 +6,8 @@
     "ogImage": "/og/work-with-odd.jpg"
   },
   "eyebrow": "For organisations",
-  "title": "Bring us the question. We’ll work out the format.",
-  "intro": "A brief, an event, a partnership idea. It doesn’t need a format yet. We’re most useful when a project needs someone who understands culture and someone who can deliver, and you’d like them to be the same team.",
+  "title": "Start with the question, not the format.",
+  "intro": "Bring us a brief, event or partnership idea — even if the format is still open. ODD is most useful when the work needs cultural understanding, strategy and production in the same project.",
   "heroImages": [
     "../../assets/work-with-odd/bajamyart-gold-booth.jpg",
     "../../assets/work-with-odd/oddlygood-booth.jpg",
@@ -21,36 +21,36 @@
   },
   "whenOddIsUseful": {
     "eyebrow": "When to call us",
-    "headline": "When we’re the right call.",
+    "headline": "For projects that need cultural understanding, concept development and delivery in one team.",
     "items": [
       {
         "number": "01",
         "title": "The brief is open and the right format isn’t obvious yet.",
-        "body": "We help work out what the job actually needs before anyone decides it’s an event, a partnership, a programme or a campaign."
+        "body": "We can help frame what the work actually needs before deciding whether the answer is an event, partnership, programme, campaign or something else."
       },
       {
         "number": "02",
         "title": "You need cultural understanding and reliable delivery in the same project.",
-        "body": "We work inside creative and cultural circles, and we build and deliver work with companies, cities and institutions."
+        "body": "ODD works inside creative and cultural contexts, but we also build and deliver work with companies, cities and institutions."
       },
       {
         "number": "03",
         "title": "You need people who don't usually end up in the same room.",
-        "body": "Sometimes the value is in getting people from different disciplines into one room, each with a clear reason to be there."
+        "body": "Sometimes the value is in giving people from different disciplines a clear reason, role and setting in which to work together."
       }
     ]
   },
   "whatWeDo": {
     "eyebrow": "Why ODD",
-    "headline": "Every brief gets its own team.",
-    "body": "ODD runs its own events and its own space, works with artists and cultural organisations, and delivers work with companies and institutions. Each brief gets a team built for it."
+    "headline": "We combine creative practice, cultural understanding and production.",
+    "body": "ODD runs its own events and its own space, works with artists and cultural organisations, and delivers work with companies and institutions. We build each team around the brief rather than working from a fixed roster."
   },
   "pathways": [
     {
       "number": "01",
-      "meta": "Moved to spring 2028",
+      "meta": "Returns in 2028",
       "title": "ODDference",
-      "body": "ODDference has moved to spring 2028. Dates and venue aren’t set yet. Sign up and we’ll tell you when they are.",
+      "body": "ODDference returns in 2028. Dates and venue are not set yet. Sign up your interest and we will tell you when they are.",
       "goLabel": "Sign up your interest →",
       "href": "/oddference/#interest",
       "image": "../../assets/programs/oddference-pathway.jpg"
@@ -59,7 +59,7 @@
       "number": "02",
       "meta": "Across ODDfest and ODDspace",
       "title": "Partnerships",
-      "body": "Bring resources, expertise or an idea into ODDfest, ODDspace or another project where there’s a good reason to build something together.",
+      "body": "Bring resources, expertise or an idea into ODDfest, ODDspace or another project where there is a clear reason to build something together.",
       "goLabel": "Explore partnerships →",
       "href": "/work-with-odd/?interest=strategic_partnership#enquiry-form",
       "image": "../../assets/programs/partnerships-card.jpg"
@@ -68,7 +68,7 @@
       "number": "03",
       "meta": "A concrete brief, question or idea",
       "title": "ODDagency",
-      "body": "For briefs and questions that need cultural understanding, a concept and a team built for the work.",
+      "body": "For briefs and questions that need cultural understanding, concept development and a team built for the work.",
       "goLabel": "Explore ODDagency →",
       "href": "/oddagency/",
       "image": "../../assets/programs/oddagency-pathway.jpg"
@@ -122,14 +122,14 @@
   "casesIntro": {
     "eyebrow": "Selected work",
     "headline": "What we’ve built with our partners",
-    "body": "A few things partners have made happen with us."
+    "body": "Examples of what partners have made possible with ODD."
   },
   "cases": [
     {
       "category": "Public art",
       "title": "BajaMyArt",
       "partner": "Humak, Lassila & Tikanoja",
-      "summary": "At ODDfest 2025 the festival's portable toilets became artworks. Humak's cultural-production students produced it, Lassila & Tikanoja provided the units, and an open call brought in artists, a collective and a community workshop, including a gold-draped shrine people queued for.",
+      "summary": "At ODDfest 2025 the festival's portable toilets became artworks. Humak's cultural-production students produced it, Lassila & Tikanoja provided the units, and an open call brought in artists, a collective and a community workshop — including a gold-draped shrine people queued for.",
       "image": "../../assets/cases/bajamyart-golden-blessing.jpg",
       "href": "https://www.flickr.com/photos/oddfest/albums/72177720328472563",
       "linkLabel": "See the photos →",
@@ -245,7 +245,7 @@
   },
   "contact": {
     "eyebrow": "Get in touch",
-    "title": "Tell us what you have in mind.",
-    "body": "Tell us the situation in your own words. You don’t need to know which route fits. We’ll work that out together."
+    "title": "What should we make happen together?",
+    "body": "Tell us the situation in your own words. You do not need to know which route fits; we can work that out together."
   }
 }

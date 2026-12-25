@@ -17,6 +17,9 @@ import ProofGrid from '../components/sections/ProofGrid.astro';
 import PhotoBreak from '../components/sections/PhotoBreak.astro';
 import PhotoWall from '../components/sections/PhotoWall.astro';
 import LogoStrip from '../components/sections/LogoStrip.astro';
+import Converge from '../components/sections/Converge.astro';
+import VideoAndPictures from '../components/sections/VideoAndPictures.astro';
+import ParticipateBand from '../components/sections/ParticipateBand.astro';
 
 const entry = await getEntry('pages', 'about');
 if (!entry || entry.data._template !== 'about')
@@ -24,6 +27,14 @@ if (!entry || entry.data._template !== 'about')
 const page = entry.data;
 const site = await getEntry('site', 'global');
 const supportedBy = site?.data.supportedBy ?? [];
+// concept/scroll-home (2026-12-25): the homepage is the stage, and its last
+// scene leads here. What the homepage says in production and the stage has no
+// room for is said on this page, in the same words and from the same file.
+const homeEntry = await getEntry('pages', 'index');
+if (!homeEntry || homeEntry.data._template !== 'home')
+  throw new Error('index.json content entry missing or malformed');
+const home = homeEntry.data;
+const press = (site?.data.featuredIn ?? []).filter((item) => item.pressCoverage).slice(0, 12);
 ---
 
 <Layout
@@ -48,6 +59,14 @@ const supportedBy = site?.data.supportedBy ?? [];
       {page.argument.map((paragraph) => <p class="reveal">{paragraph}</p>)}
     </div>
   </section>
+
+  <Converge
+    audienceEyebrow="Who ODD is for"
+    intro={home.twoWaysIn.intro}
+    business={home.twoWaysIn.business}
+    creative={home.twoWaysIn.creative}
+    creativeFirst
+  />
 
   {
     /* The ODDfest 2026 launch group photo (2026-09-14). It sits straight
@@ -135,6 +154,12 @@ const supportedBy = site?.data.supportedBy ?? [];
   />
 
   {
+    press.length > 0 && (
+      <LogoStrip eyebrow="Press" title="Featured in" items={press} size="large" scroll />
+    )
+  }
+
+  {
     /* The foundations behind those figures — site/global.json's
        `supportedBy`, the same list as Home, the Info menu and the footer. */
     supportedBy.length > 0 && (
@@ -162,25 +187,13 @@ const supportedBy = site?.data.supportedBy ?? [];
     )
   }
 
-  <section class="about-sub about-continue">
-    <div class="wrap flow">
-      <div class="section-head">
-        <h2>Keep exploring</h2>
-      </div>
-      <ul class="about-continue-list reveal">
-        {
-          page.participate.map((item) => (
-            <li>
-              <a href={item.href}>
-                <span class="about-continue-title">{item.title}</span>
-                <span class="about-continue-go">{item.linkLabel}</span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
+  <VideoAndPictures {...home.videoAndPictures} />
+
+  {
+    /* The homepage's own way out in production, in place of this page's
+       shorter "Keep exploring": the same doors, and by audience. */
+  }
+  <ParticipateBand title={home.participateTitle} items={home.participate} groupByAudience />
 </Layout>
 
 <style>
@@ -273,63 +286,5 @@ const supportedBy = site?.data.supportedBy ?? [];
     .about-principles-list li {
       grid-template-columns: 1fr;
     }
-    .about-continue-list a {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-  }
-
-  /* Get involved, replaced 2026-08-31 — ParticipateBand's card-wall
-     treatment read as a sales CTA block; the brief asked for a light
-     continuation instead, so this is a plain underlined-link list, the
-     same weight as SectionIntro's own link treatment. */
-  .about-continue-list {
-    list-style: none;
-    margin-inline: auto;
-    margin-block-end: 0;
-    padding: 0;
-    max-width: 42rem;
-    display: flex;
-    flex-direction: column;
-  }
-  .about-continue-list li {
-    border-top: 1px solid var(--color-paper-12);
-  }
-  .about-continue-list li:last-child {
-    border-bottom: 1px solid var(--color-paper-12);
-  }
-  .about-continue-list a {
-    display: flex;
-    /* Wraps, so a long title pushes the link onto its own line rather than
-       past the screen edge; on phones every row stacks (below), so rows
-       don't alternate between the two arrangements. */
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-2) 1rem;
-    padding: 1.3rem 0;
-    text-decoration: none;
-    color: inherit;
-  }
-  .about-continue-title {
-    font: var(--text-heading);
-    letter-spacing: var(--tracking-heading);
-    color: var(--color-paper);
-    text-wrap: balance;
-  }
-  .about-continue-go {
-    flex-shrink: 0;
-    font: var(--text-small);
-    font-weight: 600;
-    color: var(--color-paper-60);
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 4px;
-    text-decoration-color: var(--color-paper-20);
-    transition: color var(--duration-fast) ease;
-  }
-  .about-continue-list a:hover .about-continue-go {
-    color: var(--color-heat);
-    text-decoration-color: var(--color-heat);
   }
 </style>

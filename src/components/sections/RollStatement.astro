@@ -122,7 +122,7 @@ const [head, ...rest] = lines;
     display: flow-root;
   }
   :global(html.roll-js) .is-over {
-    height: 230lvh;
+    height: calc(100lvh * var(--tune-roll-read));
     padding: 0;
   }
   :global(html.roll-js) .is-over .roll-statement-in {

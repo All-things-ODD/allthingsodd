@@ -35,6 +35,7 @@ const { items, label } = Astro.props;
   style={`--n: ${items.length}`}
   aria-label={label}
 >
+  {items.map((_, i) => <span class="roll-stop" style={`--i: ${i}`} aria-hidden="true" />)}
   <div class="roll-stack-pin">
     {
       items.map((item) => (
@@ -204,7 +205,27 @@ const { items, label } = Astro.props;
   }
 
   :global(html.roll-js) .roll-stack {
-    height: calc(100lvh + (var(--n) - 1) * 150lvh);
+    height: calc(100lvh * (1 + (var(--n) - 1) * var(--tune-roll-picture)));
+  }
+  /* Where each picture is whole: a finger's flick stops there (roll.ts). */
+  .roll-stop {
+    display: none;
+  }
+  :global(html.roll-js.roll-snaps) {
+    scroll-snap-type: y proximity;
+  }
+  :global(html.roll-js.roll-snaps) .roll-stop {
+    display: block;
+    position: absolute;
+    top: calc(100lvh * var(--i) * var(--tune-roll-picture));
+    left: 0;
+    width: 1px;
+    height: 100lvh;
+    pointer-events: none;
+    scroll-snap-align: start;
+    /* The page keeps room for the bar (scroll-padding); a picture has none. */
+    scroll-margin-top: calc(-1 * (var(--nav-h)));
+    scroll-snap-stop: always;
   }
   :global(html.roll-js) .roll-stack-pin {
     position: sticky;

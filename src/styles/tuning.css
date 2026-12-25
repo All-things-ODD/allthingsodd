@@ -112,6 +112,14 @@
   /* From one page to another through the names: the picture opens. */
   --tune-jump-open: 1050ms;
 
+  /* ---- How far a page rolls (2026-12-25: the pages were twice as long as
+     the same pages in production). In screens: one picture of a stack to the
+     next, and how long the first words stay over the hero's film. */
+  --tune-roll-picture: 1;
+  --tune-roll-read: 1.7;
+  /* A flick of a finger is one picture: 0 lets the stack run freely. */
+  --tune-roll-snap: 1;
+
   /* ---- A line the picture is seen through (RollWindow) */
   /* Where in the section's scroll it starts to open, and how much of the
      scroll that takes. Both are shares: 0.45 is a little under halfway. */

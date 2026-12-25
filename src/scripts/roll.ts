@@ -23,6 +23,7 @@ import { wheelLoop } from './wheel-loop';
 import { hopping } from './full-stop';
 import { nameArrives } from './stage-leave';
 import { sayName } from './stage-names';
+import { num } from './tuning';
 
 const root = document.documentElement;
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -283,6 +284,7 @@ function measure() {
 
 function start() {
   root.classList.toggle('roll-js', !reduced.matches);
+  root.classList.toggle('roll-snaps', TOUCH && !!stacks.length && !!num('--tune-roll-snap', 1));
   if (reduced.matches) {
     hold?.classList.remove('is-closing');
     if (hold) hold.style.clipPath = '';
