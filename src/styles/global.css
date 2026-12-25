@@ -862,3 +862,16 @@ html[data-folded]
   content-visibility: auto;
   contain-intrinsic-size: auto 100vh;
 }
+
+/* On paper: all of the page's words, in ink, and nothing that floats over them. */
+@media print {
+  #consentBanner,
+  .grain,
+  .cursor {
+    display: none !important;
+  }
+  html.reveal-js .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

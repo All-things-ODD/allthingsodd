@@ -547,7 +547,7 @@ else if (stage) {
     const link = caps[at % real].querySelector<HTMLAnchorElement>('[data-stage-link]');
     if (link && !saveData) void warm(link.href)?.catch(() => {});
     const id = ids[at % real];
-    if (id && location.hash !== `#${id}`) history.replaceState(history.state, '', `#${id}`);
+    if (id && location.hash !== `#${id}`) scope?.address('replace', history.state, `#${id}`);
   };
   addEventListener('touchstart', () => (touching = true), { passive: true });
   ['touchend', 'touchcancel'].forEach((t) =>

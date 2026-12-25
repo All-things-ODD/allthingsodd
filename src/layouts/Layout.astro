@@ -144,7 +144,18 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 // visitor on the old host to a domain that doesn't answer, i.e. take
 // production down for exactly the audience it exists to protect.
 // See docs/deployment.md#domain-migration.
-const legacyRedirect = import.meta.env.PUBLIC_LEGACY_REDIRECT === '1';
+//
+// Only the retired host redirects: the preview deployment
+// (allthingsodd-preview.surge.sh) shows a build that is NOT production.
+// `replace`, not `assign`: the old URL must not sit in the back-stack. It is
+// the first thing in the one inline script of <head> and not a script of its
+// own (2026-12-25): the deploy's build alone had it, its hash made the security
+// policy 2,035 characters of the 2,000 Cloudflare takes, and the deploy would
+// have failed where every pull request had passed.
+const legacyRedirect =
+  import.meta.env.PUBLIC_LEGACY_REDIRECT === '1'
+    ? "if(location.hostname==='odd-field-guide.surge.sh')location.replace('https://allthingsodd.co'+location.pathname+location.search+location.hash);"
+    : '';
 
 /** See the <script is:inline> in <head> below for what this is and why.
  *  A rolling page (roll.ts, `data-roll`) is also drawn as such from the first
@@ -153,7 +164,7 @@ const legacyRedirect = import.meta.env.PUBLIC_LEGACY_REDIRECT === '1';
  *  again once loaded. Opened from outside, everything under its first screens
  *  waits folded (global.css) and roll.ts lays it out a piece at a time. One script for both: each has a hash in the CSP header,
  *  and that line is as long as Cloudflare takes. */
-const revealOptIn = `(function(){var d=document.documentElement;try{if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){d.classList.add('reveal-js');if(d.hasAttribute('data-roll')){d.classList.add('roll-js');var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='navigate'&&!location.hash&&!(window.oddScope&&oddScope.soft))d.setAttribute('data-folded','');addEventListener('load',function(){if(!d.hasAttribute('data-roll-ready')){d.classList.remove('roll-js');d.removeAttribute('data-folded');}});}setTimeout(function(){if(!d.hasAttribute('data-reveal-ready'))d.classList.remove('reveal-js');},4000);}}catch(e){d.classList.remove('reveal-js','roll-js');}})();`;
+const revealOptIn = `${legacyRedirect}(function(){var d=document.documentElement;try{if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){d.classList.add('reveal-js');if(d.hasAttribute('data-roll')){d.classList.add('roll-js');var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='navigate'&&!location.hash&&!(window.oddScope&&oddScope.soft))d.setAttribute('data-folded','');addEventListener('load',function(){if(!d.hasAttribute('data-roll-ready')){d.classList.remove('roll-js');d.removeAttribute('data-folded');}});}setTimeout(function(){if(!d.hasAttribute('data-reveal-ready'))d.classList.remove('reveal-js');},4000);}}catch(e){d.classList.remove('reveal-js','roll-js');}})();`;
 ---
 
 <!doctype html>
@@ -164,21 +175,6 @@ const revealOptIn = `(function(){var d=document.documentElement;try{if(!window.m
 >
   <head>
     <meta charset="utf-8" />
-    {
-      /* First script in <head>, is:inline and synchronous, so an old-host
-         visitor is forwarded before any of this page paints. Only the
-         retired production host redirects — the preview deployment
-         (allthingsodd-preview.surge.sh) deliberately does not, since its
-         whole job is showing a build that is NOT production. `replace`, not
-         `assign`: the old URL must not sit in the back-stack, or Back from
-         the new site bounces the visitor straight forward again. */
-      legacyRedirect && (
-        <script
-          is:inline
-          set:html="if(location.hostname==='odd-field-guide.surge.sh')location.replace('https://allthingsodd.co'+location.pathname+location.search+location.hash)"
-        />
-      )
-    }
     {softPage && <script is:inline src="/page-scope.js" />}
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>

@@ -87,6 +87,7 @@ if (backdrop && popup && closeBtn) {
   };
 
   let previouslyFocused: HTMLElement | null = null;
+  let closing = 0;
 
   function getFocusable(): HTMLElement[] {
     if (!popup) return [];
@@ -98,7 +99,9 @@ if (backdrop && popup && closeBtn) {
   }
 
   function open(asked = false) {
-    if (!backdrop || !popup || !popup.hidden) return;
+    if (!backdrop || !popup || popup.classList.contains('is-open')) return;
+    // Asked for again while it was still fading out.
+    clearTimeout(closing);
     previouslyFocused = document.activeElement as HTMLElement | null;
     backdrop.hidden = false;
     popup.hidden = false;
@@ -141,7 +144,7 @@ if (backdrop && popup && closeBtn) {
       popup.hidden = true;
     };
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) finish();
-    else setTimeout(finish, 300); // matches --duration-base
+    else closing = window.setTimeout(finish, 300); // matches --duration-base
     // Return focus to wherever it was before the popup opened — never
     // left stranded on a now-hidden close button.
     (previouslyFocused ?? document.body).focus?.();
@@ -184,6 +187,10 @@ if (backdrop && popup && closeBtn) {
         requestAnimationFrame(() => requestAnimationFrame(() => open(true))),
       ),
     );
+
+  // /#newsletter is the footer's form on every page but the homepage, which had
+  // it too: a link or a bookmark to it opens the popup there.
+  if (location.hash === '#newsletter' && !document.getElementById('newsletter')) open(true);
 
   if (!isSuppressed && !seen()) {
     // A page can hold the popup off while something more important is on

@@ -40,35 +40,48 @@ test('lets WebAssembly run in the School building worker only, never on a page',
   // The file is a script of this origin, which is what a page may start.
   assert.match(policies[0], /script-src 'self'/);
   assert.doesNotMatch(policies[0], /worker-src|child-src/);
-  const at = lines.indexOf('/school-of-odd/*');
+  const at = lines.indexOf('/school-of-odd/apply/*');
   assert.equal(lines[at + 1], '  ! Content-Security-Policy');
-  assert.match(lines[at + 2], /script-src 'self' [^;]*'sha256-/);
+  assert.match(lines[at + 3], /script-src 'self' [^;]*'sha256-/);
   assert.doesNotMatch(lines.join('\n'), /connect-src [^;]*blob:/);
-  assert.doesNotMatch(lines[at + 2], /stripe|behold/);
+  assert.doesNotMatch(lines[at + 3], /stripe|behold/);
 });
 
 test('refuses a policy longer than Cloudflare accepts', () => {
   assert.throws(() => headersFile(Array(40).fill(sha('x'))), /over 2000/);
 });
 
-test("stamps each film with its size for the video Worker's ranges", async () => {
+test('no page that is changed without a new document has a policy of its own', () => {
+  // soft-nav.ts: the next page keeps the policy of the one it was opened from.
+  const patterns = headersFile([]).match(/^\/.*$/gm);
+  assert.deepEqual(
+    patterns.filter((p) => p.startsWith('/school-of-odd')),
+    ['/school-of-odd/apply/*'],
+  );
+});
+
+test("stamps each film and sound with its size for the video Worker's ranges", async () => {
   const dir = await mkdtemp(join(tmpdir(), 'headers-'));
   await mkdir(join(dir, 'video'));
   await writeFile(join(dir, 'video', 'a.mp4'), Buffer.alloc(1234));
+  await mkdir(join(dir, 'audio'));
+  await writeFile(join(dir, 'audio', 'a.m4a'), Buffer.alloc(56));
   const videos = await videoSizes(dir);
-  assert.deepEqual(videos, [['/video/a.mp4', 1234]]);
+  assert.deepEqual(videos, [
+    ['/video/a.mp4', 1234],
+    ['/audio/a.m4a', 56],
+  ]);
   assert.match(headersFile([], videos), /\n\/video\/a\.mp4\n {2}X-Asset-Size: 1234\n/);
 });
 
 test('opens the camera and microphone on the application form only', () => {
   const lines = headersFile(["'sha256-abc'"]).split('\n');
   const at = lines.indexOf('/school-of-odd/apply/*');
-  assert.equal(lines[at + 1], '  ! Permissions-Policy');
-  assert.match(lines[at + 2], /camera=\(self\), microphone=\(self\)/);
+  assert.equal(lines[at + 2], '  ! Permissions-Policy');
+  assert.match(lines[at + 4], /camera=\(self\), microphone=\(self\)/);
   const site = lines.slice(0, lines.indexOf('')).find((l) => l.includes('Permissions-Policy'));
   assert.match(site, /camera=\(\), microphone=\(\)/);
-  const school = lines[lines.indexOf('/school-of-odd/*') + 2];
-  assert.match(school, /media-src 'self' blob:/);
+  assert.match(lines[at + 3], /media-src 'self' blob:/);
   assert.doesNotMatch(
     lines.find((l) => l.includes('Content-Security-Policy')),
     /media-src/,

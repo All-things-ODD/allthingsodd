@@ -11,6 +11,7 @@
 // declared in consent-config.ts's `statistics` category.
 import { GA_MEASUREMENT_ID } from './analytics-config';
 import { hasConsent, onConsentChange } from './consent';
+import { scope } from './page-scope';
 
 declare global {
   interface Window {
@@ -94,6 +95,30 @@ function withoutSecrets(raw: string): string {
   }
 }
 
+/** The page as a full load would report it. The title is the page's own and not
+ *  document.title, which names the scene on screen on the homepage: one page
+ *  would have had seven names in the reports. */
+function thisPage() {
+  const referrer = withoutSecrets(scope?.referrer ?? document.referrer);
+  return {
+    page_title:
+      document.querySelector<HTMLMetaElement>('meta[property="og:title"]')?.content ??
+      document.title,
+    page_location: withoutSecrets(window.location.href),
+    page_referrer: referrer || undefined,
+  };
+}
+
+/** A page put in without a new document (soft-nav.ts): the page view a full
+ *  load sends. Nothing while the tag is not running: started here on a later
+ *  consent, loadGtag() reports this page itself. */
+export function trackPageView(): void {
+  if (!loaded || !hasConsent('statistics')) return;
+  const page = thisPage();
+  window.gtag?.('set', page);
+  window.gtag?.('event', 'page_view', page);
+}
+
 function loadGtag(): void {
   if (loaded || !GA_MEASUREMENT_ID) return;
   loaded = true;
@@ -116,7 +141,11 @@ function loadGtag(): void {
   // reports the sanitised URL rather than whatever is in the address bar.
   // page_referrer is omitted entirely when there is none — an empty string
   // is not the same thing as "arrived directly" to GA4.
-  const referrer = withoutSecrets(document.referrer);
+  // Where the document outlives the page (soft-nav.ts) the address is `set` and
+  // not part of `config`: config wins over a later `set`, and everything GA4
+  // reports by itself would carry the first page's address for the whole visit.
+  const { page_title, page_location, page_referrer } = thisPage();
+  if (scope) window.gtag('set', { page_title, page_location, page_referrer });
   const internal = isInternal();
   // `set` as well as `config`: every later event has to carry it, not only
   // the page view.
@@ -125,8 +154,7 @@ function loadGtag(): void {
   window.gtag('config', GA_MEASUREMENT_ID, {
     anonymize_ip: true,
     ...(internal ? { traffic_type: 'internal' } : {}),
-    page_location: withoutSecrets(window.location.href),
-    ...(referrer ? { page_referrer: referrer } : {}),
+    ...(scope ? {} : { page_location, ...(page_referrer ? { page_referrer } : {}) }),
   });
   const script = document.createElement('script');
   script.async = true;

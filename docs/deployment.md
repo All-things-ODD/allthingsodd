@@ -47,8 +47,8 @@ Google mail records were carried over unchanged.
   policies, and a year's cache on `/_astro/*`. The CSP allows inline scripts
   by hash, computed from the HTML being deployed. A new third-party origin
   goes into its `POLICY` table first, or browsers refuse it.
-- `worker/index.js` runs for two paths only (`run_worker_first`) and hands
-  each to its script. `/video/*` goes to `worker/video-range.js`: the asset
+- `worker/index.js` runs for three paths only (`run_worker_first`) and hands
+  each to its script. `/video/*` and `/audio/*` go to `worker/video-range.js`: the asset
   store answers a `Range` request with the whole file, and Safari will not
   play a video from a server that does, so the script serves the bytes asked
   for, learning each film's size from `X-Asset-Size`, which the build writes

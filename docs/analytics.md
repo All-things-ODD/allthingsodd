@@ -49,6 +49,28 @@ consenting visitors.** Session counts are a floor, not a total.
 
 ## Events
 
+### Page views and changes of page without a new document
+
+A full load sends one `page_view` through `config`, as always. Seven pages (`/`,
+`/oddfest/`, `/oddference/`, `/school-of-odd/`, `/oddspace/`, `/work-with-odd/`,
+`/about/`) also change places without a new document (`src/scripts/soft-nav.ts`).
+Each such change sends one `page_view` from `trackPageView()`, with the new
+page's title and address and, as `page_referrer`, the page it was opened from.
+
+- **Never twice.** GA4's enhanced measurement can count pages by itself from the
+  browser's history. `public/page-scope.js` changes the address with the
+  browser's own `pushState`, taken before gtag.js wraps it, and `soft-nav.ts`
+  stops `popstate` and `hashchange` for those changes before gtag.js hears them.
+  A scene of the homepage (`/#oddspace`) is not a page view.
+- **The rest of the visit.** On these seven pages the address and title are
+  given with `set`, not `config`, so what GA4 reports by itself carries the page
+  it happened on. The tags' own listeners and clocks outlive the page.
+- **Withdrawal.** With consent taken back and a tag already running, the next
+  page opens as a new document, which starts without it.
+- **Enhanced measurement's own 90 % scroll** is counted once per document, not
+  once per page. Our 25, 50 and 75 % marks are per page.
+- Tests: `tests/functional/soft-page-views.spec.ts`, with a stand-in for gtag.js.
+
 Everything goes through `trackEvent()` in `src/scripts/analytics.ts`. It is
 a no-op without consent, so callers never check.
 
@@ -371,8 +393,8 @@ Added 2026-12-15 so ODD can measure ads (ODDspace first). Pixel ID
   load at all on a page whose query string has a parameter in
   `SECRET_QUERY_PARAMS` (`analytics.ts`: `order_token`, `session_id`), i.e. the
   ticket confirmation page. GA4 strips those instead; Meta has no such hook.
-- **Events, and only these:** `PageView` on load (the site has no client-side
-  navigation) and `Lead` on a successful ODDspace enquiry, with a fixed
+- **Events, and only these:** `PageView` on load and on a change of page without a
+  new document (once, from `soft-nav.ts`), and `Lead` on a successful ODDspace enquiry, with a fixed
   `content_name`: `oddspace-booking-enquiry` (`booking-enquiry-form.ts`) or
   `oddspace-membership-enquiry` (`membership-form.ts`). Nothing the visitor
   types is ever a parameter. No Conversions API. `fbq.disablePushState` is set

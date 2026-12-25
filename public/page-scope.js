@@ -13,6 +13,15 @@
   var generation = 0;
   var enter = {};
 
+  // The two measuring tags belong to the visit, not to the page they were started
+  // on. Their listeners and clocks taken down with it, GA4 lost the events it was
+  // holding back to send together, the time spent and every click on a way out
+  // after the first change of page (2026-12-25).
+  var TAGS = /googletagmanager\.com|google-analytics\.com|connect\.facebook\.net/;
+  var tag = function () {
+    return !!(window.gtag || window.fbq) && TAGS.test(new Error().stack || '');
+  };
+
   var shared = function (t) {
     return (
       t === window ||
@@ -28,7 +37,7 @@
   };
   proto.addEventListener = function (type, fn, options) {
     var target = this || window;
-    if (fn && shared(target))
+    if (fn && shared(target) && !tag())
       undo.push(function () {
         remove.call(target, type, fn, options);
       });
@@ -41,7 +50,7 @@
     window[name] = class extends Native {
       constructor(done, options) {
         super(done, options);
-        undo.push(() => this.disconnect());
+        if (!tag()) undo.push(() => this.disconnect());
       }
     };
   });
@@ -64,7 +73,7 @@
   ['setTimeout', 'setInterval'].forEach(function (name) {
     var native = window[name].bind(window);
     window[name] = function (fn, wait) {
-      if (typeof fn !== 'function') return native(fn, wait);
+      if (typeof fn !== 'function' || tag()) return native.apply(window, arguments);
       var rest = [].slice.call(arguments, 2);
       var id = native(function () {
         if (name === 'setTimeout') timers.delete(id);
@@ -109,8 +118,17 @@
     true,
   );
 
+  // The browser's own, taken before GA4 lays its ear to them: a change of page
+  // is reported once, by analytics.ts, and a scene of the homepage not at all.
+  var past = window.history;
+  var put = { push: past.pushState, replace: past.replaceState };
+
   window.oddScope = {
     again: again,
+    /** The address changes, and no measuring tag hears of it. */
+    address: function (how, state, url) {
+      put[how].call(past, state, '', url);
+    },
     /** A listener that outlives the page. */
     keep: function (target, type, fn, options) {
       add.call(target, type, fn, options);
