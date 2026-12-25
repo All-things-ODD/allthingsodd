@@ -8,14 +8,14 @@
   },
   "eyebrow": "ODDspace · As a venue",
   "title": "Host your event at ODDspace.",
-  "meta": "Vallila · Helsinki · No membership needed",
+  "meta": "From €300 + VAT, companies from €750 + VAT",
   "primaryCta": {
     "label": "Plan your event",
     "href": "#booking-form"
   },
   "secondaryCta": {
-    "label": "See the spaces",
-    "href": "#spaces"
+    "label": "Book a visit",
+    "href": "#join-visit"
   },
   "heroMedia": {},
   "heroPhotos": [
@@ -56,7 +56,7 @@
   "whatItIs": {
     "eyebrow": "What it's good for",
     "headline": "A gallery, an event & workshop space and an auditorium.",
-    "body": "ODDspace is a working creative space in Vallila with several bookable event spaces: the Gallery, Aula, Event & workshop space and Auditorium. Exhibitions, launches, workshops, talks, screenings, shoots, gatherings and performances have all happened here. It is more raw and flexible than a conventional conference venue."
+    "body": "ODDspace is a working creative space in Vallila with several bookable event spaces: the Gallery, Aula, Event & workshop space and Auditorium. In 2026 it held Ornamo’s Design Pulse launch, a Slush side event on circular economy, Helsinki Photo Festival’s seminar and a Rolf Ekroth sample sale. It is more raw and flexible than a conventional conference venue."
   },
   "eventTypes": [
     "Exhibitions and openings",
@@ -79,9 +79,12 @@
         "Up to 150 people, 320 m²",
         "Exhibitions, launches and receptions",
         "Concerts, club nights and performances",
+        "The Aula (30 people) can be added for registration and coats",
         "Member rate: €200 for a full day"
       ],
-      "image": "../../assets/oddspace/gallery-floor.jpg"
+      "image": "../../assets/oddspace/gallery-floor.jpg",
+      "href": "/oddspace/venue/?room=gallery#booking-form",
+      "goLabel": "Ask about the Gallery"
     },
     {
       "name": "Event & workshop space",
@@ -91,18 +94,23 @@
         "Seminars, workshops and away-days",
         "Dinners and smaller parties"
       ],
-      "image": "../../assets/oddspace/lounge.jpg"
+      "image": "../../assets/oddspace/lounge.jpg",
+      "href": "/oddspace/venue/?room=second_floor#booking-form",
+      "goLabel": "Ask about this space"
     },
     {
       "name": "Auditorium",
       "body": "Tiered seating for talks, panels, screenings, presentations and smaller events. Fixed seating keeps the focus forward without adding a stage.",
       "bullets": [
-        "Tiered, fixed seating",
+        "50 fixed, tiered seats, 150.2 m²",
+        "Large screen, sound system and a microphone",
         "Talks, panels and screenings",
         "Presentations and workshops",
         "Member rate: €100 for a half day"
       ],
-      "image": "../../assets/oddspace/auditorium.jpg"
+      "image": "../../assets/oddspace/auditorium.jpg",
+      "href": "/oddspace/venue/?room=auditorium#booking-form",
+      "goLabel": "Ask about the Auditorium"
     },
     {
       "name": "ODDstudio",
@@ -131,6 +139,38 @@
     }
   ],
   "ratesNote": "All prices are + VAT 25.5%, with setup and teardown included within your booked hours. Cleaning, catering, bar licensing and rigging are either arranged by you or quoted separately.",
+  "included": {
+    "eyebrow": "What you get",
+    "headline": "Every booking includes",
+    "items": [
+      "The room for your booked hours, with setup and clean-up inside them",
+      "Tables and chairs, set out in the layout you ask for",
+      "PA sound system and one microphone",
+      "House lighting, heating and Wi-Fi",
+      "Toilets and the coffee point",
+      "A walkthrough of the room, exits and equipment before the day"
+    ]
+  },
+  "notIncluded": {
+    "eyebrow": "What to plan for",
+    "headline": "Arranged by you, or added to your quote",
+    "items": [
+      "Food, drinks and a bar licence. Bring your own or your own caterer. There is a coffee point and a fridge, but no commercial kitchen.",
+      "Cleaning, a technician, a host or event staff.",
+      "Extra microphones, camera and livestream gear, staging, rigging and special lighting.",
+      "A licensed security steward for events with more than 100 guests."
+    ],
+    "note": "Your written quote spells out what is in it. The full detail is in the event info pack further down."
+  },
+  "visit": {
+    "eyebrow": "See it first",
+    "headline": "Come and see the rooms.",
+    "body": "Half an hour with someone from the team: the rooms, the way in and what fits where. Pick up to three times and we confirm one by email.",
+    "cta": {
+      "label": "Book a visit",
+      "href": "#join-visit"
+    }
+  },
   "whatWeCanDo": {
     "eyebrow": "Beyond the room",
     "headline": "Need more than a venue?",
@@ -161,15 +201,13 @@
   "askUs": {
     "eyebrow": "Ask us directly",
     "headline": "Details we confirm for your event.",
-    "body": "Tell us what you're planning and when. We'll confirm the relevant capacities, technical setup, access, availability and anything else you need to know for your event.",
+    "body": "Tell us what you're planning and when. We confirm these in writing with your price.",
     "items": [
-      "Exact capacities and layouts for your format",
-      "Room dimensions and what fits in them",
-      "AV, sound and lighting — what's in the building and what we bring in",
+      "Combined capacity when you take several rooms",
+      "Room dimensions, ceiling height, power and rigging points",
+      "AV, sound and lighting beyond the house PA",
       "Accessibility — we confirm the current route, lifts and toilets for your event",
-      "Load-in, parking and getting gear through the door",
-      "Catering, drinks and who can serve what",
-      "How late the space can run",
+      "Load-in and getting gear through the door",
       "Staffing, technical support and what we can produce for you"
     ]
   },
@@ -211,11 +249,27 @@
     },
     {
       "question": "How many people fit?",
-      "answer": "Capacity depends on the room and layout. Tell us the date and type of event and we'll confirm the right number for your format."
+      "answer": "The Gallery holds up to 150 people, the Event & workshop space up to 150, the Auditorium 50 in fixed seats and the Aula 30. That counts everyone in the room, crew included. If you take several rooms, we confirm the combined number for your event."
     },
     {
       "question": "What AV and technical equipment is there?",
-      "answer": "Tell us your technical plan and we'll confirm what is available in the building, what we can bring in and what you need to bring yourself."
+      "answer": "Every booking comes with a PA sound system and one microphone. The Auditorium also has a large screen. Tell us what else you need and we'll confirm what is in the building, what we can bring in and what you need to bring yourself."
+    },
+    {
+      "question": "Can we see the space before we book?",
+      "answer": "Yes. Pick up to three times under “Book a visit” on this page and someone from the team confirms one by email. You don't need a date or a finished plan."
+    },
+    {
+      "question": "How late can the event run?",
+      "answer": "Being in the building between 22:00 and 06:00, and amplified music after 22:00, both need the property's approval in advance. We arrange it, so tell us in the enquiry."
+    },
+    {
+      "question": "What if we have to cancel?",
+      "answer": "Cancelling 14 days or more before the event is free. After that you pay part of the booking: 50% at 7 to 13 days, 75% at 3 to 6 days and 100% under 3 days. Your signed venue hire agreement has the full terms."
+    },
+    {
+      "question": "Is there parking?",
+      "answer": "There is no visitor parking. Trams and buses stop on Teollisuuskatu and Sturenkatu, so point your guests at public transport. Your crew's loading route is in the event info pack."
     },
     {
       "question": "Is the space accessible?",
@@ -239,7 +293,7 @@
     },
     {
       "question": "How far ahead should I ask?",
-      "answer": "As early as you can — the space is in daily use and popular dates go first. If your date is soon, ask anyway; sometimes it works."
+      "answer": "As early as you can. We need at least 5 working days for a simple booking, and 14 days for anything with production or over 100 guests. If your date is sooner, ask anyway; sometimes it works."
     }
   ],
   "finalCta": {

@@ -372,8 +372,9 @@ Added 2026-12-15 so ODD can measure ads (ODDspace first). Pixel ID
   ticket confirmation page. GA4 strips those instead; Meta has no such hook.
 - **Events, and only these:** `PageView` on load (the site has no client-side
   navigation) and `Lead` on a successful ODDspace enquiry, with a fixed
-  `content_name`: `oddspace-booking-enquiry` (`booking-enquiry-form.ts`) or
-  `oddspace-membership-enquiry` (`membership-form.ts`). Nothing the visitor
+  `content_name`: `oddspace-booking-enquiry` (`booking-enquiry-form.ts`),
+  `oddspace-membership-enquiry` or, from the venue page's "Book a visit",
+  `oddspace-event-visit` (both `membership-form.ts`). Nothing the visitor
   types is ever a parameter. No Conversions API. `fbq.disablePushState` is set
   before `fbevents.js` loads, so the hash the enquiry dialogs push sends no
   extra `PageView`.

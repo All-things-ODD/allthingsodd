@@ -38,8 +38,15 @@ interface Props {
   body: string;
   /** The opener's label, from the page's final CTA. */
   ctaLabel: string;
+  /** "event" (2026-12-25, /oddspace/venue): a look round for someone planning
+   *  an event. Two steps, the times and who they are, because the way to see
+   *  the space is already chosen. The payload is an ordinary viewing request,
+   *  so the Worker needs no change; `source` is the venue page and the notes
+   *  open with a line saying it is about an event (membership-form.ts). */
+  purpose?: 'membership' | 'event';
 }
-const { eyebrow, headline, body, ctaLabel } = Astro.props;
+const { eyebrow, headline, body, ctaLabel, purpose = 'membership' } = Astro.props;
+const forEvent = purpose === 'event';
 ---
 
 <section class="msf" id="join" aria-labelledby="msf-heading">
@@ -65,7 +72,9 @@ const { eyebrow, headline, body, ctaLabel } = Astro.props;
 
     <div class="msf-opener" id="msf-opener">
       <Pill type="button" variant="solid" id="msf-open" disabled>{ctaLabel}</Pill>
-      <p class="msf-opener-note">Three short steps. A visit costs nothing.</p>
+      <p class="msf-opener-note">
+        {forEvent ? 'Two short steps.' : 'Three short steps.'} A visit costs nothing.
+      </p>
     </div>
     <p class="msf-sent" id="msf-sent" role="status" tabindex="-1" hidden>
       Your request is in, reference <strong data-sent-ref></strong>. We reply within one working
@@ -79,12 +88,15 @@ const { eyebrow, headline, body, ctaLabel } = Astro.props;
     class="msf-dialog"
     id="msf-dialog"
     aria-labelledby="msf-dialog-title"
+    data-purpose={purpose}
     data-suppress-newsletter-popup
   >
     <header class="msf-dhead">
       <div class="msf-dhead-row">
-        <p class="msf-dhead-title" id="msf-dialog-title">ODDspace membership</p>
-        <p class="msf-count" id="msf-count" aria-live="polite">Step 1 of 3</p>
+        <p class="msf-dhead-title" id="msf-dialog-title">
+          {forEvent ? 'Visit ODDspace' : 'ODDspace membership'}
+        </p>
+        <p class="msf-count" id="msf-count" aria-live="polite">Step 1 of {forEvent ? 2 : 3}</p>
         <button type="button" class="msf-close" aria-label="Close">
           <span aria-hidden="true">×</span>
         </button>
@@ -92,7 +104,7 @@ const { eyebrow, headline, body, ctaLabel } = Astro.props;
       <ol class="msf-progress" aria-hidden="true">
         <li></li>
         <li></li>
-        <li></li>
+        {!forEvent && <li />}
       </ol>
     </header>
 
@@ -143,7 +155,7 @@ const { eyebrow, headline, body, ctaLabel } = Astro.props;
         <!-- 02 When (a visit) ------------------------------------------------- -->
         <section class="msf-step" data-step="times" aria-labelledby="msf-step-times" hidden>
           <h2 class="msf-step-head" id="msf-step-times" tabindex="-1">
-            <span class="msf-step-num" aria-hidden="true">02</span>
+            <span class="msf-step-num" aria-hidden="true">{forEvent ? '01' : '02'}</span>
             <span id="msf-times-title">When suits you?</span>
           </h2>
           <fieldset class="field msf-times" data-field="times">
@@ -229,7 +241,7 @@ const { eyebrow, headline, body, ctaLabel } = Astro.props;
         <!-- 03 About you ------------------------------------------------------ -->
         <section class="msf-step" data-step="about" aria-labelledby="msf-step-about" hidden>
           <h2 class="msf-step-head" id="msf-step-about" tabindex="-1">
-            <span class="msf-step-num" aria-hidden="true">03</span>
+            <span class="msf-step-num" aria-hidden="true">{forEvent ? '02' : '03'}</span>
             <span>About you</span>
           </h2>
           <p class="msf-key">
@@ -257,7 +269,8 @@ const { eyebrow, headline, body, ctaLabel } = Astro.props;
             </div>
             <div class="field msf-wide" data-field="works_on">
               <label for="msf-works"
-                >What do you work on? <span class="req" aria-hidden="true">*</span></label
+                >{forEvent ? 'What are you planning?' : 'What do you work on?'}{' '}
+                <span class="req" aria-hidden="true">*</span></label
               >
               <input
                 id="msf-works"
@@ -265,13 +278,16 @@ const { eyebrow, headline, body, ctaLabel } = Astro.props;
                 type="text"
                 required
                 maxlength="200"
-                placeholder="In a line: ceramics, a game studio, film sound…"
+                placeholder={forEvent
+                  ? 'In a line: a launch for 80 in March, a team day…'
+                  : 'In a line: ceramics, a game studio, film sound…'}
               />
               <p class="field-error" id="msf-err-works_on" hidden></p>
             </div>
             <div class="field msf-wide" data-field="link">
               <label for="msf-link"
-                >A link to your work <span class="req" aria-hidden="true">*</span></label
+                >{forEvent ? 'Your website' : 'A link to your work'}{' '}
+                <span class="req" aria-hidden="true">*</span></label
               >
               <input
                 id="msf-link"
@@ -285,7 +301,11 @@ const { eyebrow, headline, body, ctaLabel } = Astro.props;
                 aria-describedby="msf-link-hint"
               />
               <p class="field-hint" id="msf-link-hint">
-                Website, portfolio, Instagram, SoundCloud: whatever shows what you make.
+                {
+                  forEvent
+                    ? 'Your organisation’s site, or an Instagram or LinkedIn page.'
+                    : 'Website, portfolio, Instagram, SoundCloud: whatever shows what you make.'
+                }
               </p>
               <p class="field-error" id="msf-err-link" hidden></p>
             </div>
@@ -320,7 +340,8 @@ const { eyebrow, headline, body, ctaLabel } = Astro.props;
             </div>
             <div class="field msf-wide" data-field="notes">
               <label for="msf-notes">Anything else? <span class="optional">(optional)</span></label>
-              <textarea id="msf-notes" name="notes" rows="3" maxlength="2000"></textarea>
+              <textarea id="msf-notes" name="notes" rows="3" maxlength={forEvent ? 1900 : 2000}
+              ></textarea>
             </div>
           </div>
 
@@ -376,11 +397,18 @@ const { eyebrow, headline, body, ctaLabel } = Astro.props;
   </dialog>
 
   <!-- Keeps the ask in reach between the hero and this section. Hidden while
-       the dialog is open, while the cookie banner is up, and once sent. -->
-  <div class="msf-sticky" id="msf-sticky">
-    <p class="msf-sticky-text">See ODDspace before you decide.</p>
-    <Pill type="button" variant="solid" class="msf-sticky-cta">Book a visit</Pill>
-  </div>
+       the dialog is open, while the cookie banner is up, and once sent. The
+       venue page has its own bar ("Plan your event"), so not there. -->
+  {
+    !forEvent && (
+      <div class="msf-sticky" id="msf-sticky">
+        <p class="msf-sticky-text">See ODDspace before you decide.</p>
+        <Pill type="button" variant="solid" class="msf-sticky-cta">
+          Book a visit
+        </Pill>
+      </div>
+    )
+  }
 </section>
 
 <script src="../../scripts/membership-form.ts"></script>
@@ -403,7 +431,13 @@ const { eyebrow, headline, body, ctaLabel } = Astro.props;
     display: grid;
     gap: var(--space-3);
   }
+  .msf-head h2 {
+    margin: 0;
+    font: var(--text-heading);
+    letter-spacing: var(--tracking-heading);
+  }
   .msf-head p {
+    margin: 0;
     color: var(--color-paper-80);
   }
   .msf-opener {
@@ -1022,7 +1056,8 @@ const { eyebrow, headline, body, ctaLabel } = Astro.props;
   }
   .msf-progress {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     gap: var(--space-1);
     margin: var(--space-3) 0 0;
     padding: 0;

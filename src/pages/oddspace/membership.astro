@@ -16,6 +16,7 @@ import { oddspacePlace } from '../../components/media/structured-data';
 import SubpageFrame from '../../components/sections/SubpageFrame.astro';
 import SpaceHero from '../../components/sections/SpaceHero.astro';
 import SectionIntro from '../../components/sections/SectionIntro.astro';
+import IncludedLists from '../../components/sections/IncludedLists.astro';
 import PricingGrid from '../../components/sections/PricingGrid.astro';
 import FeatureGrid from '../../components/sections/FeatureGrid.astro';
 import AudienceList from '../../components/sections/AudienceList.astro';
@@ -60,29 +61,10 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
     />
     <p class="odsm-intro-line reveal">{page.intro}</p>
 
-    <!-- 2 + 3. Included and not included, side by side at the same weight.
-         Two columns rather than a long list and a footnote: the comparison
-         IS the information, and a visitor who reads only one of them has
-         been misled by the layout. -->
+    <!-- 2 + 3. Included and not included, side by side at the same weight. -->
     <section class="odsm-sub">
       <div class="wrap">
-        <div class="odsm-lists">
-          <div class="odsm-list-block">
-            <span class="eyebrow">{page.included.eyebrow}</span>
-            <h2>{page.included.headline}</h2>
-            <ul class="odsm-list reveal">
-              {page.included.items.map((item) => <li>{item}</li>)}
-            </ul>
-          </div>
-          <div class="odsm-list-block odsm-list-block--out">
-            <span class="eyebrow">{page.notIncluded.eyebrow}</span>
-            <h2>{page.notIncluded.headline}</h2>
-            <ul class="odsm-list reveal">
-              {page.notIncluded.items.map((item) => <li>{item}</li>)}
-            </ul>
-            {page.notIncluded.note && <p class="odsm-list-note reveal">{page.notIncluded.note}</p>}
-          </div>
-        </div>
+        <IncludedLists included={page.included} notIncluded={page.notIncluded} />
       </div>
     </section>
 
@@ -177,70 +159,6 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
     text-align: center;
     font: var(--text-body);
     color: var(--color-paper-80);
-  }
-
-  .odsm-lists {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-12);
-  }
-  /* Stacked, the two lists sit one content step either side of the rule
-     that divides them (the row gap above it, .odsm-list-block--out's
-     padding below it). */
-  @media (max-width: 860px) {
-    .odsm-lists {
-      grid-template-columns: 1fr;
-      gap: var(--space-content);
-    }
-  }
-  .odsm-list-block h2 {
-    margin: var(--space-3) 0 0;
-    font: var(--text-heading);
-    letter-spacing: var(--tracking-heading);
-  }
-  .odsm-list {
-    margin: var(--space-6) 0 0;
-    padding: 0;
-    list-style: none;
-    display: grid;
-    gap: var(--space-3);
-  }
-  .odsm-list li {
-    max-width: var(--measure-prose);
-    padding-left: 1.4rem;
-    position: relative;
-    font: var(--text-body);
-    color: var(--color-paper-80);
-  }
-  .odsm-list li::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0.65em;
-    width: 0.5rem;
-    height: 1px;
-    background: var(--color-paper-40);
-  }
-  /* The exclusions read at the same size as the inclusions — the only
-     difference is the rule down the side, which marks the column rather
-     than demoting it. */
-  .odsm-list-block--out {
-    padding-left: var(--space-8);
-    border-left: 1px solid var(--color-paper-12);
-  }
-  @media (max-width: 860px) {
-    .odsm-list-block--out {
-      padding-left: 0;
-      padding-top: var(--space-content);
-      border-left: 0;
-      border-top: 1px solid var(--color-paper-12);
-    }
-  }
-  .odsm-list-note {
-    max-width: var(--measure-prose);
-    margin: var(--space-5) 0 0;
-    font: var(--text-body);
-    color: var(--color-paper-60);
   }
 
   /* Centred and block-end only: the top is the wrap's flow step. */
