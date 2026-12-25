@@ -29,8 +29,10 @@ interface Props {
   film: string;
   /** The still is seen through the ODD mark (the ODDfest page's one rule, 2026-12-24). */
   mark?: boolean;
+  /** False for a page's second film: one player serves them all. */
+  dialog?: boolean;
 }
-const { title, label, poster, film, mark = false } = Astro.props;
+const { title, label, poster, film, mark = false, dialog = true } = Astro.props;
 ---
 
 <section class="aftermovie-feature">
@@ -61,7 +63,7 @@ const { title, label, poster, film, mark = false } = Astro.props;
       </span>
     </a>
   </div>
-  <FilmDialog />
+  {dialog && <FilmDialog />}
 </section>
 
 <style>

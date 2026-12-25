@@ -60,13 +60,17 @@ const { items, label } = Astro.props;
                   href={item.href}
                   target={item.external ? '_blank' : undefined}
                   rel={item.external ? 'noreferrer' : undefined}
+                  aria-label={
+                    item.cta ? `${item.title}, ${item.cta.replace(/\s*→$/, '')}` : undefined
+                  }
                 >
                   {item.title}
                   {/* The whole picture is this one link, and the words at its
                       foot are its visible label too: they belong in its name,
                       or "Enquire about the gallery" is a label nobody can ask
-                      for by voice or find in a list of links (WCAG 2.5.3). */}
-                  {item.cta && <span class="sr-only">, {item.cta.replace(/\s*→$/, '')}</span>}
+                      for by voice or find in a list of links (WCAG 2.5.3). In
+                      aria-label, so the heading a search engine reads is
+                      the title alone, as in production. */}
                 </a>
               ) : (
                 item.title

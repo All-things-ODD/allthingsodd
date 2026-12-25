@@ -323,7 +323,7 @@ const paragraphs = (body: string) =>
                 <dt>
                   {g.label} <span>{g.names.length}</span>
                 </dt>
-                <dd>{g.names.join(' · ')}</dd>
+                <dd>{g.names.join(', ')}</dd>
               </div>
             ))
           }
@@ -365,7 +365,7 @@ const paragraphs = (body: string) =>
                 <>
                   <span class="ir-press-outlet">
                     {p.outlet}
-                    {p.date && ` · ${p.date}`}
+                    {p.date && `, ${p.date}`}
                   </span>
                   <span class="ir-press-title">{p.title}</span>
                 </>
@@ -393,7 +393,7 @@ const paragraphs = (body: string) =>
       items={page.media.owned.items}
     />
 
-    {films[1] && <AftermovieFeature {...films[1]} />}
+    {films[1] && <AftermovieFeature {...films[1]} dialog={!films[0]} />}
 
     <!-- Voices: the scores, then anonymous lines from the feedback forms. -->
     <section class="ir-sub">

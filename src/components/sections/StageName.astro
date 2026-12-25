@@ -19,8 +19,14 @@ interface Props {
   name: string;
   /** The wordmark's SVG source. Without one the name is set in type. */
   svg?: string;
+  /** A heading with the name as real text: the homepage's scenes, which had
+      no headings for a search engine or a screen reader to go by. */
+  heading?: boolean;
 }
-const { id, name, svg } = Astro.props;
+const { id, name, svg, heading = false } = Astro.props;
+// Storeys repeat the name four times, so there only the first is the heading.
+const stacked = !svg && id === 'school-of-odd';
+const Tag = heading && !stacked ? 'h2' : 'span';
 const box = svg?.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
 const [mark, ...letters] = svg ? [...svg.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1]) : [];
 if (svg && (!box || !mark)) throw new Error(`StageName: unexpected wordmark for ${id}`);
@@ -34,7 +40,13 @@ const ratio = box ? Number(box[1]) / Number(box[2]) : 1;
 const storeys = [0, 1, 2, 3];
 ---
 
-<span class:list={['say', `say--${id}`]} role="img" aria-label={name} data-stage-logo>
+<Tag
+  class:list={['say', `say--${id}`]}
+  role={heading ? undefined : 'img'}
+  aria-label={heading ? undefined : name}
+  data-stage-logo
+>
+  {heading && svg && <span class="sr-only">{name}</span>}
   {
     svg ? (
       <span class="say-lockup" style={`--r: ${ratio.toFixed(4)}`} aria-hidden="true">
@@ -46,16 +58,19 @@ const storeys = [0, 1, 2, 3];
           </svg>
         ))}
       </span>
-    ) : id === 'school-of-odd' ? (
-      <span class="say-type" aria-hidden="true">
-        {storeys.map((k) => (
-          <span class="say-storey" style={`--k: ${k}`}>
-            School <span class="say-of">of</span> ODD
-          </span>
-        ))}
+    ) : stacked ? (
+      <span class="say-type" aria-hidden={heading ? undefined : 'true'}>
+        {storeys.map((k) => {
+          const Storey = heading && k === 0 ? 'h2' : 'span';
+          return (
+            <Storey class="say-storey" style={`--k: ${k}`} aria-hidden={k > 0 ? 'true' : undefined}>
+              School <span class="say-of">of</span> ODD
+            </Storey>
+          );
+        })}
       </span>
     ) : (
-      <span class="say-type" aria-hidden="true">
+      <span class="say-type" aria-hidden={heading ? undefined : 'true'}>
         {name.split(' ').map((w, k) => (
           <>
             <span class="say-word" data-word style={`--k: ${k}`}>
@@ -66,11 +81,14 @@ const storeys = [0, 1, 2, 3];
       </span>
     )
   }
-</span>
+</Tag>
 
 <style>
   .say {
     display: block;
+    margin: 0;
+    font-weight: inherit;
+    text-wrap: inherit;
     max-width: 100%;
     /* The lockup's height; the movements are measured in it. */
     --h: clamp(2.75rem, 7vw, 5.5rem);
@@ -109,6 +127,9 @@ const storeys = [0, 1, 2, 3];
      hair so that no seam shows between them. */
   .say-storey {
     display: block;
+    margin: 0;
+    font: inherit;
+    text-wrap: inherit;
     --top: calc((3 - var(--k)) * 25%);
     clip-path: inset(calc(var(--top) - 0.6%) -5% calc(75% - var(--top) - 0.6%) -5%);
   }

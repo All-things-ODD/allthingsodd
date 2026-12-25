@@ -38,7 +38,13 @@ const { halves } = Astro.props;
               decoding="async"
             />
           </div>
-          <h2>{h.title}</h2>
+          {/* A sentence standing alone is the body of the heading above it,
+              not a heading of its own (outline as in production). */}
+          {h.body ? (
+            <h3 class="roll-pair-title">{h.title}</h3>
+          ) : (
+            <p class="roll-pair-title">{h.title}</p>
+          )}
           {h.body && <p>{h.body}</p>}
         </article>
       ))
@@ -76,7 +82,8 @@ const { halves } = Astro.props;
     height: 100%;
     object-fit: cover;
   }
-  h2 {
+  .roll-pair-half .roll-pair-title {
+    max-width: none;
     margin: var(--space-6) 0 0;
     font: var(--text-display);
     letter-spacing: var(--tracking-display);

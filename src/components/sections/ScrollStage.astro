@@ -174,7 +174,7 @@ const flat = await Promise.all(
                 address of a scene is a real id in the document, which is what
                 the way home from every page links to. */}
             {i < panels.length && <span id={p.id} hidden />}
-            <StageName id={p.id} name={p.name} svg={p.logoSvg} />
+            <StageName id={p.id} name={p.name} svg={p.logoSvg} heading={i < panels.length} />
             {/* What it is, for somebody who has never heard the name
                 (2026-12-23, Aki: it has to be clear what each of these is).
                 The closing scene is ODD itself, which the hero has said. */}
