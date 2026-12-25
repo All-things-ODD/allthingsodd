@@ -17,7 +17,7 @@ import { tune, tuned, tunedLink } from './tuning';
 const GROUPS: [RegExp, string][] = [
   [/^hero-/, 'The hero'],
   [
-    /^(enter|mark-lobes|stage-gl|stage-pixels|stage-lighter|photo|drift|trailer|hint|hold|wheel)/,
+    /^(enter|mark-lobes|stage-gl|stage-pixels|stage-lighter|photo|drift|trailer|hint|hold|wheel|hand|flick|name-answers)/,
     'The scenes',
   ],
   [/^(leave|change)/, 'Leaving a scene'],
@@ -54,6 +54,10 @@ const LABELS: Record<string, string> = {
   'stage-lighter': 'Each step coarser when frames come late (1: never)',
   sound: 'How loud a scene’s sound is (0 to 1)',
   'sound-fade': 'A scene’s sound comes up and goes down in this long',
+  'hand-give': 'The picture answers a wheel’s first pixels (0: not)',
+  'hand-turn': 'A push back turns a change round: 0 off, 1 on',
+  flick: 'A hard flick opens the mark harder (0: all alike)',
+  'name-answers': 'A name answers the hand (0: not)',
   'wheel-queue': 'A push while a scene arrives: 0 dropped, 1 kept',
   'wheel-pause': 'A wheel quiet this long was let go',
   'wheel-seen': 'A wheel kept turning moves on after this long',

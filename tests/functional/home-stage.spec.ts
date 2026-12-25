@@ -31,9 +31,9 @@ test.beforeEach(async ({ context }) => {
 
 const covered = /stage-covered/;
 /** One scene's words are on screen, and it is this one. */
-async function sceneIs(page: Page, id: string) {
-  await expect(page.locator(`#stage-${id}:not([inert])`)).toHaveCount(1);
-  await expect(page.locator('[data-cap]:not([inert])')).toHaveCount(1);
+async function sceneIs(page: Page, id: string, timeout?: number) {
+  await expect(page.locator(`#stage-${id}:not([inert])`)).toHaveCount(1, { timeout });
+  await expect(page.locator('[data-cap]:not([inert])')).toHaveCount(1, { timeout });
 }
 
 test('the homepage opens under its hero, which stays until it is sent on', async ({ page }) => {
@@ -124,6 +124,7 @@ test('a slow press on a scene’s button still opens its page', async ({ page })
 });
 
 test('the arrow keys move one scene at a time, and the address follows', async ({ page }) => {
+  test.setTimeout(60_000);
   await openHome(page);
   await sceneIs(page, SCENES[0][0]);
   await page.keyboard.press('ArrowDown');
@@ -133,7 +134,28 @@ test('the arrow keys move one scene at a time, and the address follows', async (
   await page.keyboard.press('ArrowDown');
   await sceneIs(page, SCENES[2][0]);
   await page.keyboard.press('ArrowUp');
-  await sceneIs(page, SCENES[1][0]);
+  // Back from the School its film is stopped, and WebKit on Linux now and then
+  // stands still for sixteen seconds inside that one pause() (measured
+  // 2026-12-25: "SLOW pause 16387 intro-v2.mp4"). The scene is on by then, but
+  // the page cannot be asked until it is over.
+  await sceneIs(page, SCENES[1][0], 25_000);
+});
+
+// A press is answered where it is heard (2026-12-25). The words used to change
+// two frames after the key, which on a machine that draws a frame in seconds
+// was a press nobody saw answered.
+test('a key changes the scene without waiting for a frame to be drawn', async ({ page }) => {
+  // Nothing moves: the change is there or it is not.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(`/#${SCENES[0][0]}`);
+  await sceneIs(page, SCENES[0][0]);
+  const live = await page.evaluate(() => {
+    document.body.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }),
+    );
+    return document.querySelector('[data-cap]:not([inert])')?.id;
+  });
+  expect(live).toBe(`stage-${SCENES[1][0]}`);
 });
 
 // The School's 3D used to set itself up once in a document, so opening it a
@@ -198,6 +220,57 @@ test('one push of the wheel is one scene', async ({ page }) => {
   await Promise.all(Array.from({ length: 6 }, () => page.mouse.wheel(0, 60)));
   await sceneIs(page, SCENES[1][0]);
   await expect(page).toHaveURL(new RegExp(`#${SCENES[1][0]}$`));
+});
+
+// The change is in the hand (2026-12-25): a push the other way while it is
+// still going turns it round where it is. It used to be dropped, and the scene
+// nobody wanted any more arrived first.
+test('a push back turns a change round halfway', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(`/#${SCENES[1][0]}`);
+  await sceneIs(page, SCENES[1][0]);
+  // Both pushes in one go, from inside the page: over the wire the second could
+  // come after the first has landed, and there would be nothing to turn.
+  const furthest = await page.evaluate(async () => {
+    const from = scrollY;
+    const at = document.querySelector('[data-cap]:not([inert]) [data-stage-link]')!;
+    for (const deltaY of [100, -100])
+      at.dispatchEvent(new WheelEvent('wheel', { deltaY, bubbles: true, cancelable: true }));
+    let most = 0;
+    for (let i = 0; i < 40; i++) {
+      await new Promise((r) => setTimeout(r, 40));
+      most = Math.max(most, Math.abs(scrollY - from) / innerHeight);
+    }
+    return most;
+  });
+  expect(furthest).toBeLessThan(0.5);
+  await sceneIs(page, SCENES[1][0]);
+  await expect(page).toHaveURL(new RegExp(`#${SCENES[1][0]}$`));
+});
+
+// A name answers the mouse (stage-answer.ts), and is the official wordmark
+// again as soon as the mouse is still.
+test('a scene’s name answers the hand and then stands as it was', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(`/#${SCENES[0][0]}`);
+  await sceneIs(page, SCENES[0][0]);
+  const name = page.locator(`#stage-${SCENES[0][0]} [data-stage-logo]`);
+  await stands(name);
+  const box = (await name.boundingBox())!;
+  const moved = () =>
+    name.evaluate(
+      (el) =>
+        [...el.querySelectorAll<SVGElement>('.say-bit')].filter((bit) => bit.style.transform)
+          .length,
+    );
+  await expect
+    .poll(async () => {
+      await page.mouse.move(box.x + box.width * 0.8, box.y + box.height / 2, { steps: 4 });
+      await page.mouse.move(box.x + box.width * 0.6, box.y + box.height / 2, { steps: 4 });
+      return moved();
+    })
+    .toBeGreaterThan(0);
+  await expect.poll(moved).toBe(0);
 });
 
 // The scenes' pictures are drawn by WebGL where the machine has graphics

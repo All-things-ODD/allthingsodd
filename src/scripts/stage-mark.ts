@@ -9,14 +9,16 @@ const PARTS = MARK_PATH.split(/(-?[\d.]+)/);
 /**
  * The mark's height in px when it is open by t. By itself it grows from a
  * point. Made lobe by lobe (`share`, below), it stands at three quarters of
- * the screen's width while the lobes come, and only then opens.
+ * the screen's width while the lobes come, and only then opens. Thrown
+ * (`rush`, 0 to 1: how hard the flick was) it does not stand and wait.
  */
-export function tallAt(w: number, h: number, t: number, share = 0) {
+export function tallAt(w: number, h: number, t: number, share = 0, rush = 0) {
   const full = Math.hypot(w, h) * 1.18;
   const grown = Math.max(1, full * t ** (w < h ? 3.5 : 2.7));
   if (!share) return grown;
   const stand = ((w * 0.74) / MARK_W) * MARK_H * (0.86 + 0.3 * t);
-  const k = Math.min(1, Math.max(0, (t - 0.34) / 0.66)) ** 1.5;
+  const wait = 0.34 * (1 - 0.7 * rush);
+  const k = Math.min(1, Math.max(0, (t - wait) / (1 - wait))) ** 1.5;
   const made = stand * (full / stand) ** k;
   return grown ** (1 - share) * made ** share;
 }
@@ -27,8 +29,8 @@ export function tallAt(w: number, h: number, t: number, share = 0) {
  * Safari cuts a path on the GPU but paints a referenced clip as a mask, a
  * full screen of pixels for every frame of the scroll.
  */
-export function markClip(w: number, h: number, t: number, share = 0) {
-  const tall = tallAt(w, h, t, share);
+export function markClip(w: number, h: number, t: number, share = 0, rush = 0) {
+  const tall = tallAt(w, h, t, share, rush);
   const off = 17 * Math.min(1, Math.max(0, (t - 0.45) / 0.45));
   return markAt(w / 2 - (off * tall) / MARK_H, h / 2, tall);
 }
@@ -41,10 +43,12 @@ export function markClip(w: number, h: number, t: number, share = 0) {
  * (--tune-mark-lobes): 1 as designed, 0 all three at once.
  */
 export const LOBE = { at: [-0.98, 0.12, 1.08], from: 0.03, each: 0.11, over: 0.2, r: 1.05 };
-/** How far each lobe's circle has reached at t, in mark heights. */
-export const lobes = (t: number, share: number) =>
+/** How far each lobe's circle has reached at t, in mark heights. A hard flick
+ *  (`rush`) brings them all at once. */
+export const lobes = (t: number, share: number, rush = 0) =>
   LOBE.at.map((_, i) => {
-    const k = Math.min(1, Math.max(0, (t - share * (LOBE.from + LOBE.each * i)) / LOBE.over));
+    const wait = share * (1 - rush) * (LOBE.from + LOBE.each * i);
+    const k = Math.min(1, Math.max(0, (t - wait) / LOBE.over));
     return LOBE.r * k * k * (3 - 2 * k);
   });
 /** The lobes as the hero draws them (cover-opening.ts): middle, left and right edge. */
@@ -58,10 +62,10 @@ const SHAPES = [
  * grows where it stands, and once all three are whole it is the mark itself.
  * One clip on one layer all the way.
  */
-export function stageClip(w: number, h: number, t: number, share: number) {
-  const reach = lobes(t, share);
-  if (!share || reach[2] >= LOBE.r) return markClip(w, h, t, share);
-  const k = tallAt(w, h, t, share) / MARK_H;
+export function stageClip(w: number, h: number, t: number, share: number, rush = 0) {
+  const reach = lobes(t, share, rush);
+  if (!share || reach[2] >= LOBE.r) return markClip(w, h, t, share, rush);
+  const k = tallAt(w, h, t, share, rush) / MARK_H;
   const n = (v: number) => v.toFixed(1);
   const d = SHAPES.map(({ c, l, r }, i) => {
     const z = (k * reach[i]) / LOBE.r;

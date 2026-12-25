@@ -69,6 +69,19 @@
   --tune-words-travel: 0.6;
   /* The mark is made lobe by lobe as it opens: 1 as designed, 0 all at once. */
   --tune-mark-lobes: 1;
+  /* The change is in the hand. Laptop: the next world shows from the first
+     pixels of a push and closes again if the hand stops there (hand-give: how
+     much of it, 0 none), and a push the other way turns a change round while
+     it is still going (hand-turn: 0 it lands first, 1 it turns). */
+  --tune-hand-give: 1;
+  --tune-hand-turn: 1;
+  /* The speed of a flick or a push shapes the opening: hard, the mark comes
+     whole, flies the way it was thrown and lands sooner; soft, it is made lobe
+     by lobe as before. 0: every change alike. */
+  --tune-flick: 1;
+  /* A scene's name answers the mouse or the finger, each in its own way
+     (stage-answer.ts). 0: it stands still. More is further. */
+  --tune-name-answers: 1;
   /* The stage's canvas: never more pixels than this many millions, and each
      step down in sharpness when frames come late (1: never steps down). */
   --tune-stage-pixels: 2.1;

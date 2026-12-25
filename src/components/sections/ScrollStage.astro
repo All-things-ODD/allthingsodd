@@ -664,8 +664,10 @@ const flat = await Promise.all(
   }
   /* The words are gone by the time the mark is fully open, so the middle of
      every change is only pictures. The lines part as they travel (--j, and
-     --sg: 1 leaving, -1 arriving), whichever way that is. */
-  :global(html.stage-js) .stage-cap > * {
+     --sg: 1 leaving, -1 arriving), whichever way that is. The name too: it is
+     another component's element, and without :global it stood whole while the
+     rest went, and was then gone in one frame (2026-12-25). */
+  :global(html.stage-js) .stage-cap > :global(*) {
     opacity: var(--a, 0);
     transform: translate3d(
       0,
@@ -853,7 +855,7 @@ const flat = await Promise.all(
     z-index: 3;
     will-change: transform, opacity;
   }
-  :global(html.stage-touch) .stage-cap > * {
+  :global(html.stage-touch) .stage-cap > :global(*) {
     opacity: 1;
     transform: none;
   }

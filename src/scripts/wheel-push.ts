@@ -11,7 +11,9 @@ const PAUSE = ms('--tune-wheel-pause', 160); // without an event this long: the 
 const SEEN = ms('--tune-wheel-seen', 1250); // between worlds while the wheel keeps turning
 const ENOUGH = num('--tune-wheel-enough', 24); // px before a push counts, so that a brush does not
 
-export function wheelPush() {
+/** `lean`: told how much of a push there has been so far (-1 to 1) while it is
+ *  not one yet, so that the picture can answer the first pixel of it. */
+export function wheelPush(lean?: (share: number) => void) {
   let last = 0;
   let taken = -Infinity;
   let sum = 0;
@@ -48,6 +50,7 @@ export function wheelPush() {
       }
     }
     sum += d;
+    if (!done && Math.abs(sum) < ENOUGH) lean?.(sum / ENOUGH);
     if (done || Math.abs(sum) < ENOUGH) return 0;
     done = true;
     taken = now;

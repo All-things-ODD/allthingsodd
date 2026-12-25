@@ -22,6 +22,7 @@ import { openFilm } from './film-file';
 import { framesOf, playFilm } from './film-frames';
 import { keepMoving } from './film-watch';
 import { stageExtras } from './stage-extras';
+import { stageAnswer } from './stage-answer';
 import { stageCover } from './stage-cover';
 import { stageHint, stageHintSeen } from './stage-hint';
 import { stageHold } from './stage-hold';
@@ -45,6 +46,7 @@ const LOBES = num('--tune-mark-lobes', 1); // the mark opens lobe by lobe
 const WINDOW = num('--tune-next-window', 1); // the next scene stands small in the mark; 0: not there
 const WINDOW_GROW = ms('--tune-next-grow', 550); // how long that window takes to open
 const WINDOW_WAIT = ms('--tune-next-wait', 100); // after the scene has landed
+const FLICK = num('--tune-flick', 1); // how much the speed of a flick shapes the opening; 0: not at all
 const TRAVEL = 0.45 * num('--tune-words-travel', 0.6); // screens the words come and go by
 const REST = ms('--tune-hold-rest', 260); // a finger that stays this long without moving holds the film
 const HOLD = ms('--tune-photo-turn-touch', 2800); // a photograph's turn
@@ -152,6 +154,10 @@ export function touchStage(stage: HTMLElement) {
   let goal = p;
   let current = -1;
   let pair = '';
+  // How hard the change was thrown (0 let go of, 1 a hard flick), and the same
+  // with its direction: below nothing is back.
+  let rush = 0;
+  let fly = 0;
   // Put in place of a page (soft-nav.ts): the name on it has been read already.
   let there = !!scope?.soft;
   // Held, the mark opens above the finger: a window into the next world.
@@ -179,7 +185,9 @@ export function touchStage(stage: HTMLElement) {
     return k * k * (3 - 2 * k);
   };
   /** The mark on its way from that small window (0) to past the corners (1). */
-  const doorAt = (e: number) => {
+  const doorAt = (o: number) => {
+    // Let go gently (rush 0) it opens as it was drawn; thrown, it opens sooner.
+    const e = o && o ** (0.8 - 0.2 * rush);
     const full = Math.hypot(width, height) * 1.18;
     const small = Math.max(1, ((door.wide * MARK_H) / MARK_W) * (e > 0 ? 1 : door.k));
     const tall = small * (full / small) ** e;
@@ -187,11 +195,12 @@ export function touchStage(stage: HTMLElement) {
     // it is gone through at its middle lobe, as everywhere (markClip).
     const m = smooth(e / 0.4);
     const x = door.x + (width / 2 - door.x) * m;
-    const y = door.y + (height / 2 - door.y) * m;
+    // Thrown, it flies past the middle the way the finger went, and comes back.
+    const y = door.y + (height / 2 - door.y) * m - fly * 1.4 * height * e * (1 - e) * (1 - e);
     const off = (17 * clamp((e - 0.45) / 0.45) * tall) / MARK_H;
     // The picture in it is the whole scene from further away, never smaller
     // than the window, with what is a little above its middle in view.
-    const near = 1 + 0.2 * (1 - e);
+    const near = 1 + (0.2 + 0.25 * rush) * (1 - e);
     const least = Math.max(0.26, (door.wide * 1.3) / width);
     const scale = least * (near / least) ** clamp(e / 0.4);
     const up = 0.1 * height * scale * (1 - m);
@@ -263,10 +272,7 @@ export function touchStage(stage: HTMLElement) {
     }
     const small = through && door.wide > 0 && door.k > 0;
     if (small && peek < 0.999)
-      line(
-        doorAt(t && !enters[b] ? t ** 0.8 : 0),
-        t ? 1 - t / (enters[b] ? GONE : 0.3) : 1 - peek * 4,
-      );
+      line(doorAt(enters[b] ? 0 : t), t ? 1 - t / (enters[b] ? GONE : 0.3) : 1 - peek * 4);
     else line(null);
     const into = small ? clamp((t - GONE) / (1 - GONE)) : t;
     layers.forEach((layer, i) => {
@@ -342,10 +348,10 @@ export function touchStage(stage: HTMLElement) {
             `scale(${(next ? 1 + far * (1 - into) : 1 + far * 0.3 * t).toFixed(4)})`;
         } else if (next && small) {
           // The small window opens, from the first pixel the finger moves.
-          show(i, doorAt(t ** 0.8));
+          show(i, doorAt(t));
         } else {
           // The next world opens inside the mark, the one before leans towards it.
-          layer.style.clipPath = next ? stageClip(width, height, t ** 0.8, LOBES) : '';
+          layer.style.clipPath = next ? stageClip(width, height, t ** 0.8, LOBES, rush) : '';
           medias[i].style.transform = `scale(${(next ? 1.22 - 0.22 * t : 1 + 0.1 * t).toFixed(4)})`;
         }
         return;
@@ -509,7 +515,9 @@ export function touchStage(stage: HTMLElement) {
     cancelAnimationFrame(frame);
     goal = to;
     const x0 = p - to;
-    const SPRING = beat(ids[panel(to)]).spring;
+    // Flicked harder, it lands sooner.
+    const thrown = clamp((Math.abs(v0) - 0.7) / 2.3) * FLICK;
+    const SPRING = beat(ids[panel(to)]).spring * (1 + 0.3 * thrown);
     if (REDUCED.matches || Math.abs(x0) < 0.0008) return arrive();
     // Critically damped, and never thrown past the panel it is going to.
     const v = clamp(v0, -SPRING * Math.abs(x0), SPRING * Math.abs(x0));
@@ -540,6 +548,9 @@ export function touchStage(stage: HTMLElement) {
         return arrive();
       }
       p = to + x;
+      // Taken on over a few frames: the finger's own opening goes on from where it is.
+      rush += (thrown - rush) * 0.35;
+      fly += (thrown * Math.sign(v0) - fly) * 0.35;
       draw();
       frame = requestAnimationFrame(step);
     };
@@ -548,6 +559,7 @@ export function touchStage(stage: HTMLElement) {
   let placed = false;
   const arrive = () => {
     frame = 0;
+    rush = fly = 0;
     // Back to a small number; the panel, and so the picture, is the same.
     p = goal = panel(goal);
     place();
@@ -809,6 +821,7 @@ export function touchStage(stage: HTMLElement) {
   draw();
   if (first && moving()) open(stage);
   stageExtras(stage);
+  stageAnswer(stage);
   stageCover();
   // Not in the way of the first picture.
   setTimeout(() => !frame && !finger && arrive(), 1200);

@@ -44,6 +44,9 @@ export interface Frame {
   peek?: { x: number; y: number; tall: number };
   /** How b arrives: a BLOCKS index (stage-story.ts). 0, the mark as a window, if left out. */
   kind?: number;
+  /** How hard the change was thrown, 0..1, and which way (1 on, -1 back). */
+  rush?: number;
+  way?: number;
   /** Scroll speed in screens per second, smoothed. */
   velocity: number;
   /** 0..1 across the canvas, y down, and how hard it is moving (0..1). */
@@ -63,6 +66,7 @@ uniform float uMixA,uMixB,uT,uInk,uVel,uForce,uMarkW,uKind,uTall;
 uniform vec2 uPtr;
 uniform vec4 uLight;
 uniform vec3 uPeek,uLobe;
+uniform vec2 uRush;
 const vec3 INK = vec3(14.,9.,11.)/255.;
 
 vec3 pic(sampler2D s, vec2 uv, vec2 k){ return texture(s, clamp((uv-.5)*k+.5, .001, .999)).rgb; }
@@ -155,7 +159,10 @@ void main(){
     // The middle lobe is where you go through; its centre is a little right
     // of the mark's own.
     float pivot = mix(0., .039*uMarkW, smoothstep(.45, .9, uT));
-    vec2 m = (st-.5)*uRes/h + vec2(pivot, 0.);
+    float open = 1.-uT;
+    // Thrown, it flies up (or down) with the push before it comes to the middle.
+    float fly = uRush.y*uRush.x*1.3*uT*open*open;
+    vec2 m = (st-.5+vec2(0.,fly))*uRes/h + vec2(pivot, 0.);
     float d = born(m);
     float e = .012;
     vec2 g = vec2(born(m+vec2(e,0.))-born(m-vec2(e,0.)), born(m+vec2(0.,e))-born(m-vec2(0.,e)));
@@ -168,8 +175,7 @@ void main(){
     vec3 A = uInk > .5 ? INK : grade(shot(uA0,uA1,uA0s,uA1s,uMixA,ua));
     A = mix(A, INK, .45*smoothstep(.1,.9,uT));
 
-    float open = 1.-uT;
-    vec2 ub = (uv-.5)*(1.-.22*open*open)+.5;
+    vec2 ub = (uv-.5)*(1.-(.22+.28*uRush.x)*open*open)+.5;
     ub += g/uRes*46.*open*exp(-max(px,0.)/34.);
     vec3 B = grade(shot(uB0,uB1,uB0s,uB1s,uMixB,ub));
     B = mix(B, uLight.rgb, uLight.a);
@@ -439,9 +445,10 @@ export function createStageGL(canvas: HTMLCanvasElement) {
       gl.uniform1f(u('uInk'), f.a ? 0 : 1);
       gl.uniform1f(u('uT'), f.t);
       gl.uniform1f(u('uKind'), f.kind ?? 0);
-      gl.uniform1f(u('uTall'), tallAt(w, h, f.t, LOBES));
-      const [l0, l1, l2] = lobes(f.t, LOBES);
+      gl.uniform1f(u('uTall'), tallAt(w, h, f.t, LOBES, f.rush));
+      const [l0, l1, l2] = lobes(f.t, LOBES, f.rush);
       gl.uniform3f(u('uLobe'), l0, l1, l2);
+      gl.uniform2f(u('uRush'), f.rush ?? 0, f.way ?? 1);
       gl.uniform1f(u('uVel'), f.velocity);
       const [r, g, b] = f.light?.color ?? [0, 0, 0];
       gl.uniform4f(u('uLight'), r / 255, g / 255, b / 255, f.light?.k ?? 0);

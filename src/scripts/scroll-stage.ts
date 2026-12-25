@@ -18,6 +18,7 @@
   tab opens from Ink through the mark.
 */
 import { stageExtras } from './stage-extras';
+import { stageAnswer } from './stage-answer';
 import { stageCover } from './stage-cover';
 import { stageHint, stageHintSeen } from './stage-hint';
 import { stageHold } from './stage-hold';
@@ -76,6 +77,12 @@ else if (stage) {
   // Ease in-out so the wipe starts and lands softly rather than tracking the
   // wheel linearly.
   const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+  // A change under the hand sets off with it, from the first pixel, and only
+  // lands softly: the scroll it follows is a spring with a pace of its own.
+  const follow = (p: number) => {
+    const q = clamp(p / 0.96, 0, 1);
+    return q * (1 + q - q * q);
+  };
 
   const sticky = stage.querySelector<HTMLElement>('.stage-sticky')!;
   // The stage sticks under the site nav, so "on the stage" starts at the
@@ -216,17 +223,30 @@ else if (stage) {
     const shown = videos[src(Math.max(0, current))];
     if (!shown || shown.classList.contains('is-playing')) load(current + 1);
   };
+  // A film that has been left stops a moment later, not in the middle of the
+  // change: a pause() stands in the way of everything else for as long as it
+  // takes. (In WebKit on the test machines one now and then takes sixteen
+  // seconds. That is the machine's, and only the scene it delays is ours.)
+  let playing = new Set<number>();
+  let stopping = 0;
+  const allowed = (i: number) =>
+    playing.has(i) && filmsAllowed() && document.visibilityState === 'visible';
+  const stopFilms = () => {
+    stopping = 0;
+    if (held) return;
+    if (flying) stopping = window.setTimeout(stopFilms, 400);
+    else videos.forEach((v, i) => v && !v.paused && !allowed(i) && v.pause());
+  };
   const setPlaying = (wanted: Set<number>) => {
+    playing = wanted;
     // Held for the change of page (stage-leave.ts).
     if (held) return;
     videos.forEach((v, i) => {
       if (!v) return;
-      if (wanted.has(i) && filmsAllowed() && document.visibilityState === 'visible') {
+      if (allowed(i)) {
         load(i);
         if (v.paused) v.play().catch(() => {});
-      } else if (!v.paused) {
-        v.pause();
-      }
+      } else if (!v.paused) stopping ||= window.setTimeout(stopFilms, wanted.has(i) ? 0 : 400);
     });
   };
 
@@ -279,11 +299,13 @@ else if (stage) {
   // ---- frame
   let current = -1;
   let ticking = false;
+  let drawnY = -1; // where the page stood when the scenes were last put in place
   // Put in place of a page (soft-nav.ts): the name on it has been read already.
   let there = !!scope?.soft;
 
   const render = () => {
     ticking = false;
+    drawnY = scrollY;
     const p = progress();
     const reduced = REDUCED.matches;
     setVar(stage, '--step', `${step() * TRAVEL}px`);
@@ -295,8 +317,8 @@ else if (stage) {
         t = t >= 0.5 ? 1 : 0;
         o = 0;
       } else {
-        t = ease(t);
-        o = ease(o);
+        t = follow(t);
+        o = follow(o);
       }
       setVar(layer, '--t', t);
       setVar(layer, '--o', o);
@@ -356,11 +378,11 @@ else if (stage) {
       stage.dispatchEvent(new CustomEvent('stage:scene', { detail: ids[shownActive] }));
     }
 
-    const playing = leap
+    const wantedFilms = leap
       ? new Set([leap.from, leap.to])
       : new Set([src(Math.floor(p)), src(Math.ceil(p))]);
-    if (peeking) playing.add(src(Math.min(n - 1, Math.round(p) + 1)));
-    setPlaying(playing);
+    if (peeking) wantedFilms.add(src(Math.min(n - 1, Math.round(p) + 1)));
+    setPlaying(wantedFilms);
 
     if (loop && !leap) wrap();
   };
@@ -398,7 +420,28 @@ else if (stage) {
   // (above), so a wheel event here is a wheel's or a trackpad's. One that
   // names no pointer at all (CI's WebKit, 2026-12-24) was left to the
   // browser's own scrolling, and one push went three scenes.
-  const push = wheelPush();
+  // Not a push yet: the next world shows a little, and closes again unless the
+  // hand goes on (--tune-hand-give).
+  const GIVE = 0.09 * num('--tune-hand-give', 1);
+  let giving = false;
+  let letGo = 0;
+  const push = wheelPush((share) => {
+    if (!GIVE || leap || leaving || (flying && !giving)) return;
+    const at = Math.round(progress());
+    stopGlide();
+    giving = true;
+    moveTo(stageTop - navH() + (at + share * GIVE) * step());
+    clearTimeout(letGo);
+    letGo = window.setTimeout(() => {
+      if (giving && !leaving) go(at, 600);
+      giving = !!flying;
+    }, 170);
+  });
+  // How hard the push was: what the wheel sends in its first moments. One
+  // notch of a mouse wheel (about 100) is an ordinary push.
+  const FLICK = num('--tune-flick', 1);
+  let pushed = -Infinity;
+  let sent = 0;
   const enters = ids.map(enterOf);
   const WHEEL_QUEUE = num('--tune-wheel-queue', 0);
   if (loop)
@@ -412,7 +455,15 @@ else if (stage) {
         // A push made while a scene is still arriving is not kept for later
         // (2026-12-24, Aki: a long roll went on a few scenes past where the
         // hand had stopped). --tune-wheel-queue: 1 keeps one, as before.
-        if (by && !leaving && (WHEEL_QUEUE || ready())) stepBy(by);
+        if (by && !leaving && (WHEEL_QUEUE || ready() || turns(by))) {
+          pushed = e.timeStamp;
+          sent = 0;
+          stepBy(by);
+        }
+        if (e.timeStamp - pushed < 180) {
+          sent += Math.abs(e.deltaMode ? e.deltaY * 16 : e.deltaY);
+          thrown = clamp((sent - 160) / 700, 0, 1) * FLICK;
+        }
       },
       { passive: false },
     );
@@ -424,7 +475,14 @@ else if (stage) {
     }
   };
 
-  addEventListener('scroll', request, { passive: true });
+  addEventListener('scroll', () => scrollY !== drawnY && request(), { passive: true });
+  // The page goes there and the scenes with it, in the same breath. Left to the
+  // scroll event the scenes came one frame after the page, which is seconds
+  // where a frame takes seconds (WebKit without graphics hardware, 2026-12-25).
+  const moveTo = (top: number) => {
+    scrollTo({ top, behavior: 'instant' });
+    render();
+  };
   addEventListener('scroll', () => settle(), { passive: true });
   new ResizeObserver(() => {
     measure();
@@ -439,12 +497,14 @@ else if (stage) {
   // scroll can stall or be cancelled), so a jump animates scrollY itself.
   // Any wheel, touch or key from the visitor cancels it.
   let gliding = 0;
+  let watch = 0;
   let flying = false;
   let nextBy = 0;
   const DWELL = 320;
   let dwell = 0;
   const stopGlide = () => {
     cancelAnimationFrame(gliding);
+    clearTimeout(watch);
     clearTimeout(dwell);
     flying = false;
   };
@@ -454,55 +514,109 @@ else if (stage) {
   // Without a beat on the landed picture the eye never gets it and the scene
   // reads as skipped, so the queued push waits DWELL before it is taken.
   const landed = () => {
-    flying = false;
+    flying = giving = false;
+    way = thrown = rush = 0;
     const by = nextBy;
     nextBy = 0;
     clearTimeout(dwell);
-    if (by && !leaving)
+    clearTimeout(watch);
+    if (leaving) return;
+    if (by)
       dwell = window.setTimeout(() => {
         if (!flying && !leaving) stepBy(by);
       }, DWELL);
+    // There, and so is the address, without waiting for the scroll to be told.
+    else address(Math.round(progress()));
   };
   // Off at once and softly down: the hand is answered in the same frame.
-  const easeOut = (k: number) => 1 - (1 - k) ** 3;
-  const glide = (to: number, by = ease, pace = 950) => {
+  // A spring, so that it can be thrown, turned round halfway and thrown again
+  // without a seam: it always goes on from the speed it has.
+  let speed = 0; // px a second
+  let repeated = false; // the last key was one held down
+  const glide = (to: number, pace = 950) => {
+    const carried = flying ? speed : 0;
     stopGlide();
-    const from = scrollY;
-    const dist = to - from;
-    if (Math.abs(dist) < 1) return;
+    let x = scrollY - to;
+    if (Math.abs(x) < 1) return;
     if (REDUCED.matches) {
-      scrollTo({ top: to, behavior: 'instant' });
+      moveTo(to);
+      // Landed already, so the address too; a key held down is left to settle().
+      if (!repeated) address(Math.round(progress()));
       return;
     }
-    const dur = by === ease ? Math.min(1400, 500 + Math.abs(dist) * 0.25) : pace;
-    const t0 = performance.now();
+    // 97 parts of a hundred there after seven tenths of the pace.
+    const pull = 6800 / pace;
+    speed = carried || -0.5 * pull * x;
     flying = true;
+    let before = performance.now();
     const frame = (now: number) => {
-      const k = clamp((now - t0) / dur, 0, 1);
-      scrollTo({ top: from + dist * by(k), behavior: 'instant' });
-      if (k < 1) gliding = requestAnimationFrame(frame);
-      else landed();
+      // However long the frame took: the spring is worked out, not stepped, so
+      // a slow machine is late in frames and never in time.
+      const dt = Math.max(0, now - before) / 1000;
+      before = now;
+      rush += (thrown - rush) * (1 - Math.exp(-dt * 16));
+      // Pushed harder, it lands sooner.
+      const w = pull * (1 + 0.4 * rush);
+      // Critically damped, and never thrown past the scene it is going to.
+      if (speed * x < 0 && Math.abs(speed) > w * Math.abs(x)) speed = -w * x;
+      const a = speed + w * x;
+      const e = Math.exp(-w * dt);
+      x = (x + a * dt) * e;
+      speed = (speed - w * a * dt) * e;
+      const there = Math.abs(x) < 1 && Math.abs(speed) < 30;
+      moveTo(there ? to : to + x);
+      // The end of the loop has been gone through: that was the landing (wrap).
+      if (!flying) return;
+      if (there) landed();
+      else gliding = requestAnimationFrame(frame);
     };
     gliding = requestAnimationFrame(frame);
+    // Where no frame comes for a quarter of a second the scene still goes on
+    // its way by the clock. WebKit without graphics hardware took seconds to
+    // the first one, and the key that was heard at once looked lost
+    // (2026-12-25).
+    const byClock = () => {
+      const now = performance.now();
+      if (now - before > 240) {
+        cancelAnimationFrame(gliding);
+        frame(now);
+      }
+      if (flying) watch = window.setTimeout(byClock, 250);
+    };
+    watch = window.setTimeout(byClock, 250);
   };
 
   // ---- jumping: the index, and the arrow / page keys while on the stage.
-  const go = (i: number, by = ease) => {
+  const go = (i: number, pace?: number) => {
     bound = clamp(i, 0, n - 1);
-    const top = stageTop - navH() + bound * step();
-    glide(top, by, beat(ids[clamp(i, 0, n - 1) % real]).pace);
+    glide(stageTop - navH() + bound * step(), pace ?? beat(ids[bound % real]).pace);
   };
   // The scene is all but in its place, its picture and its words whole: a new
   // push is a new push (2026-12-25). The glide's soft end is a third of its
   // time, and a push made in it did nothing.
   const READY = num('--tune-wheel-ready', 0.97);
-  const ready = () => !flying || (!leap && Math.abs(progress() - bound) < 1 - READY);
+  const ready = () => !flying || giving || (!leap && Math.abs(progress() - bound) < 1 - READY);
   let bound = 0; // the scene the glide is on its way to
+  let way = 0; // and the push that sent it: 1 on, -1 back, 0 none
+  let flies = 1; // the way the mark flies, the same if the change is turned round
+  let thrown = 0; // how hard that push was, 0 to 1,
+  let rush = 0; // and as much of it as the picture has taken on
+  // The other way while a change is still going: it turns round where it is.
+  const TURN = num('--tune-hand-turn', 1);
+  const turns = (by: number) => !!TURN && flying && !leap && !giving && by === -way;
   const stepBy = (by: number) => {
     if (!ready()) {
-      nextBy = by;
+      if (!turns(by)) nextBy = by;
+      else {
+        nextBy = 0;
+        way = by;
+        go(bound + by);
+      }
       return;
     }
+    giving = false;
+    way = flies = by;
+    thrown = rush = 0;
     let at = Math.round(progress());
     if (loop && at === n - 1 && by > 0) {
       // Not quite at the end of the loop yet: on from the top, the same picture.
@@ -516,7 +630,7 @@ else if (stage) {
       lastY += at * step();
       scrollTo({ top: stageTop - navH() + at * step() - 1, behavior: 'instant' });
     }
-    go(at + by, easeOut);
+    go(at + by);
   };
   jumps.forEach((b, i) => b.addEventListener('click', () => leapTo(i)));
   addEventListener('keydown', (e) => {
@@ -525,6 +639,7 @@ else if (stage) {
     const by = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key];
     if (!by || (e.target as Element).closest?.('input, textarea, select, [role="dialog"]')) return;
     e.preventDefault();
+    repeated = e.repeat;
     stepBy(by);
   });
 
@@ -539,7 +654,7 @@ else if (stage) {
       if (touching || leaving || flying) return settle();
       const p = progress();
       const at = Math.round(p);
-      if (Math.abs(p - at) > 0.002) return go(at);
+      if (Math.abs(p - at) > 0.002) return go(at, 650);
       address(at);
     }, 320);
   };
@@ -596,7 +711,7 @@ else if (stage) {
     breath.drop();
     root.classList.add('is-leaving');
     nextBy = 0;
-    go(i);
+    go(i, 500);
     const logo = caps[i].querySelector<HTMLElement>('[data-stage-logo]');
     if (logo) logo.style.viewTransitionName = 'hero-logo';
     const t0 = performance.now();
@@ -605,7 +720,7 @@ else if (stage) {
       // somewhere else since the click (a key, a script) is put back, or the
       // page would wait the whole time for a scene that never arrives.
       if (Math.abs(progress() - i) > 0.002 && performance.now() - t0 < 1600) {
-        if (!flying) go(i);
+        if (!flying) go(i, 500);
         requestAnimationFrame(leave);
         return;
       }
@@ -759,9 +874,7 @@ else if (stage) {
           root.classList.remove('stage-intro');
         }
       } else {
-        // A little rest at each end, so a panel holds before it gives way.
-        const k = clamp((p - i - 0.05) / 0.9, 0, 1);
-        const t = k * k * (3 - 2 * k);
+        const t = leap ? ease(leap.k) : follow(p - i);
         // At rest a frame is drawn when the film has a new one, not sixty
         // times a second; the photographs' slow push gets thirty.
         const speed = Math.abs(velocity) < 0.004 ? 0 : velocity;
@@ -805,6 +918,8 @@ else if (stage) {
           light,
           peek,
           kind: enters[j % real],
+          rush: leap ? 0 : rush,
+          way: flies,
           velocity: speed,
           pointer,
         });
@@ -840,6 +955,7 @@ else if (stage) {
 
   render();
   stageExtras(stage);
+  stageAnswer(stage);
   stageCover();
   // Nothing has been scrolled yet, so nothing has settled: the first scene's
   // page is fetched ahead here, or the first click would wait for it.
