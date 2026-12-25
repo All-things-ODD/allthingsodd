@@ -50,13 +50,19 @@ export type ConsentDecision = Pick<ConsentState, 'preferences' | 'statistics' | 
 const DENY_ALL: ConsentDecision = { preferences: false, statistics: false, marketing: false };
 const ALLOW_ALL: ConsentDecision = { preferences: true, statistics: true, marketing: true };
 
+/** The answer where the browser keeps none for us: it holds for as long as this
+ *  document does, so the question does not come back with every page
+ *  (soft-nav.ts changes them without a new document). */
+let kept: string | null = null;
+
 function readRaw(): string | null {
+  if (kept) return kept;
   try {
     return localStorage.getItem(STORAGE_KEY);
   } catch {
     // Private browsing, storage disabled, or an embedded context that throws
     // on access. Treated the same as "no answer yet": the banner shows, the
-    // choice applies to this page view, and nothing is written.
+    // choice applies to this document (`kept`), and nothing is written.
     return null;
   }
 }
@@ -127,9 +133,10 @@ function persist(
   };
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    kept = null;
   } catch {
-    /* Storage blocked — the decision still applies for this page view via
-       the event below, it just won't survive a reload. */
+    // Storage blocked or full: it holds until a reload.
+    kept = JSON.stringify(state);
   }
   if (mode === 'decided') {
     window.dispatchEvent(new CustomEvent<ConsentState>(CONSENT_CHANGE_EVENT, { detail: state }));
@@ -151,6 +158,7 @@ export const rejectAll = (): ConsentState => setConsent(DENY_ALL);
  *  navigates away without choosing is left with no consent rather than their
  *  previous one — the safe direction to fail in. */
 export function openConsentSettings(): void {
+  kept = null;
   try {
     localStorage.removeItem(STORAGE_KEY);
   } catch {
