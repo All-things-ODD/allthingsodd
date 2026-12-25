@@ -6,7 +6,7 @@ import RollStatement from '../components/sections/RollStatement.astro';
 import RollSteps from '../components/sections/RollSteps.astro';
 import CaseGrid from '../components/sections/CaseGrid.astro';
 import PhotoBreak from '../components/sections/PhotoBreak.astro';
-import EnquiryPill from '../components/sections/EnquiryPill.astro';
+import InterestBar from '../components/sections/InterestBar.astro';
 import Photo from '../components/media/Photo.astro';
 import Pill from '../components/primitives/Pill.astro';
 import photoCraft from '../assets/hero/archive-09.jpg';
@@ -146,7 +146,12 @@ const eyebrow = page.eyebrow.replace(`${NAME}, `, '');
     </div>
   </section>
 
-  <EnquiryPill label={ask.linkLabel} href={ask.href} until="#ask" />
+  <InterestBar
+    name={NAME}
+    meta={page.meta ?? eyebrow}
+    cta={{ label: ask.linkLabel, href: ask.href }}
+    until="#ask"
+  />
 </Layout>
 
 <style>
@@ -175,6 +180,13 @@ const eyebrow = page.eyebrow.replace(`${NAME}, `, '');
     list-style: none;
     margin: 0;
     padding: 0;
+  }
+
+  /* The longest name of them all is one word: whole on the narrowest phone. */
+  @media (max-width: 384px) {
+    :global(.say--oddagency .say-type) {
+      font-size: min(var(--font-size-hero), 13vw);
+    }
   }
 
   .odda-can {

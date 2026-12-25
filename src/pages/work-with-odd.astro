@@ -11,7 +11,7 @@ import LogoStrip from '../components/sections/LogoStrip.astro';
 import talentPhoto from '../assets/hero/archive-20.jpg';
 import WhyOdd from '../components/sections/WhyOdd.astro';
 import CaseRow from '../components/sections/CaseRow.astro';
-import EnquiryPill from '../components/sections/EnquiryPill.astro';
+import InterestBar from '../components/sections/InterestBar.astro';
 import Pill from '../components/primitives/Pill.astro';
 import WorkEnquiryForm from '../components/sections/WorkEnquiryForm.astro';
 
@@ -196,7 +196,12 @@ const FULL = 3;
     </div>
   </section>
 
-  <EnquiryPill label={page.primaryCta.label} href={page.primaryCta.href} until="#enquiry-form" />
+  <InterestBar
+    name="Work with ODD"
+    meta={page.eyebrow}
+    cta={page.primaryCta}
+    until="#enquiry-form"
+  />
 </Layout>
 
 <style>
@@ -211,18 +216,6 @@ const FULL = 3;
     }
     :global(body.film-top.film-top.film-top main) .wwo-figures :global(.proof-item) {
       padding-inline: 0;
-    }
-  }
-  /* The enquiry button stands in the pictures' right-hand corner: their count
-     goes above it, and on a phone to the other side. */
-  :global(html.roll-js .roll-stack .roll-count.roll-count) {
-    margin-bottom: 3.5rem;
-  }
-  @media (max-width: 760px) {
-    :global(html.roll-js .roll-stack .roll-count.roll-count) {
-      right: auto;
-      left: var(--gutter);
-      margin-bottom: 0;
     }
   }
   .wwo-more {

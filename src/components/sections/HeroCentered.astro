@@ -198,6 +198,36 @@ const photos = images ?? (image ? [image] : []);
   .hero-centered-head .eyebrow {
     color: var(--color-paper-80);
   }
+  /* The picture's own shade is measured from the screen, and a long intro, a
+     small phone or one on its side lifts the first lines above it, onto the
+     bright part (2.1:1 on ODDagency). This one is measured from the words: it
+     holds their first lines at 4.5:1 or better and is gone where the other
+     begins. It is part of the words, so it comes and goes with them. */
+  .hero-centered:not(.is-plain) .hero-centered-head::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    left: calc(50% - 50vw);
+    width: 100vw;
+    height: min(100%, 24rem);
+    background: linear-gradient(
+      180deg,
+      rgb(14 9 11 / 0%) 0,
+      rgb(14 9 11 / 66%) 4rem,
+      rgb(14 9 11 / 58%) 11rem,
+      rgb(14 9 11 / 0%) 100%
+    );
+    pointer-events: none;
+  }
+  @media (min-width: 761px) {
+    .hero-centered:not(.is-plain) .hero-centered-head::before {
+      mask-image: linear-gradient(90deg, #000 45%, transparent 80%);
+    }
+  }
+  :global(html.from-stage) .hero-centered-head::before {
+    animation: from-stage-in var(--tune-arrive) ease var(--tune-arrive-wait) both;
+  }
   /* :global() on the warping variant's class — WarpingText renders its <h1>
      inside its own component file, so this file's scoped-CSS attribute
      doesn't carry over to it. */

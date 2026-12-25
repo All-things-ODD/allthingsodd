@@ -1,12 +1,14 @@
 ---
 /*
-  InterestBar: ODDference's one ask, in reach on every screen (2026-12-25).
-  The page asks in its hero and in #interest, with four full screens between
-  them and nothing to press. The bar says what, where and when beside the same
-  link: on a phone in the shape of the ODDfest page's own bar (CreativeWeekForm's
-  `cw-sticky`), on a wide screen in the nav's own row. Away while the hero's button, the form or the footer is on
-  screen, under the cookie question, and once a visitor has signed up.
-  Without JS it stays away: the hero and the form carry the ask.
+  InterestBar: a page's one ask, in reach on every screen (2026-12-25), on
+  ODDference, Work with ODD and ODDagency. Those pages ask in the hero and near
+  the end, with many screens between and nothing to press. The bar says what it
+  is beside the same link: on a phone in the shape of the ODDfest page's own bar
+  (CreativeWeekForm's `cw-sticky`), with its own ground, so that words end at
+  its edge and never lie under it; on a wide screen in the nav's own row.
+  Away while the hero is on screen (on a phone also the words that roll over it),
+  or `until` (the form or the closing ask), the list of other pages or the
+  footer; under the cookie question; and once a visitor has signed up. Without JS it stays away: the page carries the ask.
 */
 import Pill from '../primitives/Pill.astro';
 
@@ -14,16 +16,18 @@ interface Props {
   name: string;
   meta: string;
   cta: { label: string; href: string };
+  /** The element that makes the bar unnecessary: the form, or the last ask. */
+  until: string;
 }
-const { name, meta, cta } = Astro.props;
+const { name, meta, cta, until } = Astro.props;
 ---
 
-<div class="interest-bar" data-interest-bar>
+<div class="interest-bar" data-interest-bar={until}>
   <p>
     <strong>{name}</strong>
     <span>{meta}</span>
   </p>
-  <Pill href={cta.href} variant="solid">{cta.label}</Pill>
+  <Pill href={cta.href} variant="solid">{cta.label.replace(/\s*→$/, '')}</Pill>
 </div>
 
 <script>
@@ -34,20 +38,37 @@ const { name, meta, cta } = Astro.props;
   const bar = document.querySelector<HTMLElement>('[data-interest-bar]');
   // The statement rolls over the hero's button; where it is says which is seen.
   const over = document.querySelector('[data-roll-over]');
-  const places = ['#interest', 'body > footer'].map((s) => document.querySelector(s));
+  const places = [bar?.dataset.interestBar, '.stage-index-list', 'body > footer'].map(
+    (s) => s && document.querySelector(s),
+  );
   if (bar && over) {
     let signed = false;
-    let past = false;
     const inView = new Set<Element>();
-    const sync = () => bar.classList.toggle('is-shown', past && !inView.size && !signed);
-    // All that is above the screen counts as on it, or a jump over the
+    // On a phone the bar lies where a film's pause button is, and the film goes
+    // on behind the words that roll over it (WCAG 2.2.2): there it waits until
+    // both have gone up past it. In the nav's row it covers nothing and comes
+    // with the first words.
+    const wide = matchMedia('(min-width: 720px)');
+    let begun = false;
+    let gone = false;
+    const sync = () =>
+      bar.classList.toggle('is-shown', (wide.matches ? begun : gone) && !inView.size && !signed);
+    wide.addEventListener('change', sync);
+    // Each looks past the screen's edge without end, or a jump over the
     // statement goes unseen.
     new IntersectionObserver(
       ([e]) => {
-        past = e.isIntersecting;
+        begun = e.isIntersecting;
         sync();
       },
       { rootMargin: `100000px 0px ${Math.round(screenH() * -0.45)}px 0px` },
+    ).observe(over);
+    new IntersectionObserver(
+      ([e]) => {
+        gone = !e.isIntersecting;
+        sync();
+      },
+      { rootMargin: `${Math.round(screenH() * -0.8)}px 0px 100000px 0px` },
     ).observe(over);
     const io = new IntersectionObserver(
       (entries) => {
@@ -145,6 +166,7 @@ const { name, meta, cta } = Astro.props;
       z-index: 60;
     }
     .interest-bar p {
+      color: var(--swatch-paper);
       text-align: right;
     }
     .interest-bar :global(.pill) {
@@ -154,6 +176,25 @@ const { name, meta, cta } = Astro.props;
   @media (min-width: 720px) and (max-width: 899px) {
     p {
       display: none;
+    }
+  }
+  /* On a phone what stands at the foot of a screen stands above the bar: the
+     words over a picture, their count, and a question reached by Tab. */
+  @media (max-width: 719px) {
+    .interest-bar {
+      gap: var(--space-3);
+    }
+    .interest-bar :global(.pill) {
+      padding-inline: 1rem;
+    }
+    :global(body:has(.interest-bar) main .roll-stack .roll-cap.roll-cap) {
+      padding-block-end: 8.5rem;
+    }
+    :global(html body:has(.interest-bar) main .roll-stack .roll-count) {
+      bottom: calc(5.75rem + 100lvh - 100svh);
+    }
+    :global(body:has(.interest-bar) main .faq-item summary) {
+      scroll-margin-block-end: 6rem;
     }
   }
   /* The button says it alone where both do not fit. */

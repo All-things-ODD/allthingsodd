@@ -30,6 +30,21 @@ if (form instanceof HTMLFormElement) {
     if (match) interestSelect.value = requestedInterest;
   }
 
+  // "Explore partnerships" leads to this page's own form with the choice made.
+  // From here that needs no new page: choose it and go down.
+  document
+    .querySelectorAll<HTMLAnchorElement>('main a[href^="/work-with-odd/?interest="]')
+    .forEach((a) =>
+      a.addEventListener('click', (e) => {
+        if (!interestSelect || e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        interestSelect.value = new URL(a.href).searchParams.get('interest') ?? '';
+        interestSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        history.pushState(null, '', '#enquiry-form');
+        document.getElementById('enquiry-form')?.scrollIntoView();
+      }),
+    );
+
   // ODDspace's two CTAs ("Become a member" / "Organise an event") both share
   // the single `oddspace` interest value (the Worker's products.yml enum
   // isn't touched by this website-only change) but mean genuinely different

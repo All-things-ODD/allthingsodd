@@ -299,7 +299,11 @@ const experience = [
       )
     }
   </SubpageFrame>
-  {page.primaryCta && <InterestBar name="ODDference" meta={placeAndTime} cta={page.primaryCta} />}
+  {
+    page.primaryCta && (
+      <InterestBar name="ODDference" meta={placeAndTime} cta={page.primaryCta} until="#interest" />
+    )
+  }
 </Layout>
 
 <style>
@@ -519,23 +523,12 @@ const experience = [
     }
   }
 
-  /* On a phone the bar at the foot of the screen (InterestBar) stands where
-     the words over a picture end: they stand above it. A tabbed-to question
-     too. */
+  /* On a phone the first words end above the film's pause button. */
   @media (max-width: 719px) {
-    :global(body[data-world='oddference'] main .roll-stack .roll-cap) {
-      padding-block-end: 8.5rem;
-    }
-    :global(body[data-world='oddference'] main .roll-stack .roll-count) {
-      bottom: calc(5.75rem + 100lvh - 100svh);
-    }
     :global(
       html.roll-js body[data-world='oddference'] main .roll-statement.is-over .roll-statement-in
     ) {
       padding-block-end: 5.25rem;
-    }
-    :global(body[data-world='oddference'] main .faq-item summary) {
-      scroll-margin-block-end: 6rem;
     }
   }
   /* An answer's paragraphs are paragraphs. */
