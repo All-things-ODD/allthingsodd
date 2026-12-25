@@ -27,7 +27,7 @@ import { stageCover } from './stage-cover';
 import { stageHint, stageHintSeen } from './stage-hint';
 import { stageHold } from './stage-hold';
 import { beat, enterOf, lightAt } from './stage-story';
-import { sayName } from './stage-names';
+import { onlyScene, sayName } from './stage-names';
 import { MARK_H, MARK_W, markAt, markClip, stageClip } from './stage-mark';
 import {
   LEAVE_TOUCH_MS,
@@ -110,6 +110,7 @@ export function touchStage(stage: HTMLElement) {
   };
   const layers = own('[data-layer]');
   const caps = own('[data-cap]');
+  const only = onlyScene(caps);
   const jumps = own('[data-jump]');
   const medias = layers.map((l) => l.querySelector<HTMLElement>('[data-media]')!);
   const films = layers.map((l) => l.querySelector<HTMLVideoElement>('video'));
@@ -382,7 +383,7 @@ export function touchStage(stage: HTMLElement) {
     }
     current = active;
     stage.dispatchEvent(new CustomEvent('stage:scene', { detail: ids[active] }));
-    caps.forEach((c, i) => c.toggleAttribute('inert', i !== active));
+    only(active);
     jumps.forEach((j, i) => {
       j.setAttribute('aria-current', String(i === active));
       j.style.setProperty('--on', i === active ? '1' : '0');

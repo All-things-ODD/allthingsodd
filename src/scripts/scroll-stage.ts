@@ -22,7 +22,7 @@ import { stageAnswer } from './stage-answer';
 import { stageCover } from './stage-cover';
 import { stageHint, stageHintSeen } from './stage-hint';
 import { stageHold } from './stage-hold';
-import { sayName } from './stage-names';
+import { onlyScene, sayName } from './stage-names';
 import {
   handOffPicture,
   holdFilm,
@@ -52,6 +52,7 @@ export function wheelStage(stage: HTMLElement) {
 
   const layers = [...stage.querySelectorAll<HTMLElement>('[data-layer]')];
   const caps = [...stage.querySelectorAll<HTMLElement>('[data-cap]')];
+  const only = onlyScene(caps);
   const jumps = [...stage.querySelectorAll<HTMLButtonElement>('[data-jump]')];
   const count = stage.querySelector<HTMLElement>('[data-count]');
   const videos = layers.map((l) => l.querySelector<HTMLVideoElement>('video'));
@@ -387,10 +388,7 @@ export function wheelStage(stage: HTMLElement) {
       current = active;
       const shownActive = loop && active === n - 1 ? 0 : active;
       jumps.forEach((b, i) => b.setAttribute('aria-current', String(i === shownActive)));
-      caps.forEach((c, i) => {
-        if (i === active) c.removeAttribute('inert');
-        else c.setAttribute('inert', '');
-      });
+      only(active);
       sayName(caps, (i) => (loop && i === n - 1 ? 0 : i) === shownActive, there);
       there = false;
       if (count)

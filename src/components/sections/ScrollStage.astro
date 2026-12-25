@@ -228,6 +228,8 @@ const flat = await Promise.all(
       }
     </nav>
     <p class="stage-count" aria-hidden="true" data-count></p>
+    {/* The new scene's name for a screen reader, once it has settled (stage-extras.ts). */}
+    <p class="sr-only" role="status" data-scene-says></p>
     {
       /* A phone: the next scene, small in the ODD mark (stage-touch.ts draws
          it, this is its place and what a finger presses). The names above say

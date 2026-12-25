@@ -312,6 +312,42 @@ test('the mark on a scene’s page leads back to that scene', async ({ page }) =
   }
 });
 
+test('the focus goes on with the scene, and its name is said once it has settled', async ({
+  page,
+}) => {
+  const ids = SCENES.map(([id]) => id);
+  const link = (id: string) => page.locator(`#stage-${id} a[data-stage-link]`);
+  const says = page.locator('[data-scene-says]');
+  await page.goto(`/#${ids[1]}`);
+  await sceneIs(page, ids[1]);
+  // Nothing is said of the scene the page opens on.
+  await page.waitForTimeout(1_500);
+  await expect(says).toBeEmpty();
+  const heard = await says.evaluateHandle((el) => {
+    const all: string[] = [];
+    new MutationObserver(() => all.push(el.textContent ?? '')).observe(el, { childList: true });
+    return all;
+  });
+
+  await link(ids[1]).focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(link(ids[2])).toBeFocused();
+  await sceneIs(page, ids[2]);
+  const name = (i: number) => page.locator('[data-jump]').nth(i).textContent();
+  await expect(says).toHaveText((await name(2))!.trim());
+
+  // Two at once: only the one it ends on. And a focus that was not in the
+  // scene is left where it is.
+  await page.locator('#menuToggle').focus();
+  await page.keyboard.press('ArrowDown');
+  await sceneIs(page, ids[3]);
+  await page.keyboard.press('ArrowDown');
+  await sceneIs(page, ids[4]);
+  await expect(says).toHaveText((await name(4))!.trim());
+  await expect(page.locator('#menuToggle')).toBeFocused();
+  expect(await heard.jsonValue()).toEqual([(await name(2))!.trim(), (await name(4))!.trim()]);
+});
+
 for (const [id, href] of WORLDS) {
   test(`the menu’s ${id} window leads to its own page`, async ({ page }) => {
     // From the closing scene, which is no world: every window comes in.
