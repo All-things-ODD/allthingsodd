@@ -34,6 +34,8 @@ import {
 } from './stage-leave';
 import { ms, num } from './tuning';
 import { openFilm } from './film-file';
+import { framesOf, playFilm } from './film-frames';
+import { keepMoving } from './film-watch';
 import { go as goTo, warm } from './soft-nav';
 import { scrollableInside } from './wheel-loop';
 import { beat, enterOf, lightAt } from './stage-story';
@@ -170,6 +172,9 @@ else if (stage) {
   const shotOf = (panel: number, now: number): Shot | null => {
     const i = src(panel);
     const film = videos[i];
+    // Drawn by hand where the browser will not play it (film-frames.ts).
+    const canvas = framesOf(film)?.canvas;
+    if (canvas) return { from: canvas, to: canvas, mix: 0, fromZoom: near(), toZoom: near() };
     if (film && film.currentTime > 0 && drawable(film))
       return { from: film, to: film, mix: 0, fromZoom: near(), toZoom: near() };
     const photos = reelImages[i];
@@ -245,10 +250,23 @@ else if (stage) {
       if (!v) return;
       if (allowed(i)) {
         load(i);
-        if (v.paused) v.play().catch(() => {});
+        if (v.paused && v.src) playFilm(v, () => allowed(i)).catch(() => {});
       } else if (!v.paused) stopping ||= window.setTimeout(stopFilms, wanted.has(i) ? 0 : 400);
     });
   };
+
+  // Whatever stopped a film (the browser saving power, a call, a lost
+  // connection), it goes on again by itself, as on a phone (stage-touch.ts).
+  // Nobody but the visitor's own pause button may leave it standing
+  // (2026-12-25, Aki: "Videot ovat pysähtyneet etusivulla").
+  const onward = () => {
+    if (held || flying || leaving || document.hidden) return;
+    setPlaying(playing);
+    if (!breath.k) videos.forEach((v, i) => v?.src && allowed(i) && keepMoving(v));
+  };
+  setInterval(onward, 1000);
+  // A browser that wants a press first takes any press for it.
+  ['pointerup', 'keydown'].forEach((t) => addEventListener(t, () => setPlaying(playing)));
 
   // ---- a jump. From one world straight to another, whichever it is: the one
   // that was chosen opens through the mark, and nothing between the two is
@@ -728,7 +746,9 @@ else if (stage) {
       const shot = gl && shotOf(i, reelNow);
       const film = videos[src(i)];
       if (shot) {
-        const photo = shot.mix > 0.5 ? shot.to : shot.from;
+        const top = shot.mix > 0.5 ? shot.to : shot.from;
+        // A canvas is a film that is drawn: it is handed over by its film.
+        const photo = top instanceof HTMLCanvasElement ? film! : top;
         handOffPicture(
           photo,
           layers[src(i)].hasAttribute('data-joined')

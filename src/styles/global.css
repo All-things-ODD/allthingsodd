@@ -784,6 +784,13 @@ body:not(:has(.bb)) .cursor {
   filter: grayscale(1) brightness(2);
 }
 
+/* Safari lays a play button of its own over a film it will not start by itself.
+   Ours start as soon as they may, and are drawn until then (film-frames.ts). */
+video:not([controls])::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  appearance: none;
+}
+
 /* A film drawn by film-frames.ts, where the phone will not play it. */
 .film-frames {
   position: absolute;

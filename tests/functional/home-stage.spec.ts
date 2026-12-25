@@ -445,3 +445,39 @@ test('the films can be paused, and a key on the hero lands on the scene', async 
     .toBe(true);
   await expect(page).toHaveURL(/\/(#oddfest)?$/);
 });
+
+// 2026-12-25, Aki: "Videot ovat pysähtyneet etusivulla", and only the play
+// button started them. A laptop's stage never looked after its films again once
+// something else had stopped them; a phone's did.
+test('a film stopped by anything but the pause button goes on by itself', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === 'webkit', "Linux's WebKit is given no wide films (film-file.ts)");
+  await openHome(page);
+  const film = page.locator('#stage-oddfest video, .stage-layer video').first();
+  const stands = () => film.evaluate((v: HTMLVideoElement) => v.paused);
+  await expect.poll(stands, { timeout: 20_000 }).toBe(false);
+  await film.evaluate((v: HTMLVideoElement) => v.pause());
+  await expect.poll(stands, { timeout: 5_000 }).toBe(false);
+  // The visitor's own button still means what it says.
+  await page.locator('[data-stage-still]').click();
+  await expect.poll(stands).toBe(true);
+  await page.waitForTimeout(2500);
+  expect(await stands()).toBe(true);
+});
+
+test('a film the browser will not start by itself is drawn instead', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'needs a browser here that decodes H.264 with WebCodecs');
+  await page.addInitScript(() => {
+    HTMLMediaElement.prototype.play = () =>
+      Promise.reject(new DOMException('saving power', 'NotAllowedError'));
+  });
+  await openHome(page);
+  await expect(page.locator('.film-frames[data-frames="showing"]').first()).toBeAttached({
+    timeout: 20_000,
+  });
+});

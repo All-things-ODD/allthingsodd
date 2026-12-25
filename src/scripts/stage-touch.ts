@@ -462,7 +462,7 @@ export function touchStage(stage: HTMLElement) {
     drive();
     if (!moving() || document.hidden || document.body.classList.contains('menu-open')) return;
     if (!root.classList.contains('is-leaving'))
-      films.forEach((v, i) => v?.src && seen(i) && keepMoving(v));
+      films.forEach((v, i) => v?.src && seen(i) && !eye.k && keepMoving(v));
   }, 1000);
   document.addEventListener('visibilitychange', drive);
   REDUCED.addEventListener('change', drive);

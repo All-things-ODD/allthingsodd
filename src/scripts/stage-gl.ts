@@ -17,12 +17,13 @@ import { num } from './tuning';
 const PIXELS = num('--tune-stage-pixels', 2.1) * 1e6; // the canvas never has more than this many (millions)
 const LOBES = num('--tune-mark-lobes', 1);
 const LIGHTER = num('--tune-stage-lighter', 0.8); // each step down in sharpness when frames come late; 1: never
+import { drawnOn } from './film-frames';
 import { LOBE, MARK_H, MARK_PATH, MARK_W, lobes, tallAt } from './stage-mark';
 
 /** Empty border round the mark in the distance field, in mark heights. */
 const PAD = 0.5;
 
-export type Picture = HTMLVideoElement | HTMLImageElement;
+export type Picture = HTMLVideoElement | HTMLImageElement | HTMLCanvasElement;
 /** What one panel shows this frame: a picture, or two mid-dissolve. */
 export interface Shot {
   from: Picture;
@@ -269,14 +270,20 @@ function markField() {
 }
 
 const sizeOf = (p: Picture) =>
-  p instanceof HTMLVideoElement ? [p.videoWidth, p.videoHeight] : [p.naturalWidth, p.naturalHeight];
+  p instanceof HTMLVideoElement
+    ? [p.videoWidth, p.videoHeight]
+    : p instanceof HTMLCanvasElement
+      ? [p.width, p.height]
+      : [p.naturalWidth, p.naturalHeight];
 
 /** True once the picture has something to draw. */
 export const drawable = (p: Picture | null | undefined): p is Picture =>
   !!p &&
   (p instanceof HTMLVideoElement
     ? p.readyState >= 2 && p.videoWidth > 0
-    : p.complete && p.naturalWidth > 0);
+    : p instanceof HTMLCanvasElement
+      ? drawnOn.has(p)
+      : p.complete && p.naturalWidth > 0);
 
 /**
  * Which frame of a film is on now. `currentTime` moves on every call in
@@ -285,6 +292,7 @@ export const drawable = (p: Picture | null | undefined): p is Picture =>
  */
 const counts = new WeakMap<HTMLVideoElement, { n: number; t: number }>();
 export function frameOf(p: Picture): number {
+  if (p instanceof HTMLCanvasElement) return drawnOn.get(p) ?? 0;
   if (!(p instanceof HTMLVideoElement)) return 0;
   if (!p.requestVideoFrameCallback) return p.currentTime;
   let c = counts.get(p);

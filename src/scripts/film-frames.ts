@@ -148,6 +148,8 @@ const movie = (url: string) => {
   return m;
 };
 
+/** How many pictures each canvas has been given, for whoever draws from it. */
+export const drawnOn = new WeakMap<HTMLCanvasElement, number>();
 export interface Frames {
   canvas: HTMLCanvasElement;
   /** Where the film is, seconds. */
@@ -294,6 +296,7 @@ export function drawFilm(
           canvas.height = f.displayHeight;
         }
         ctx?.drawImage(f, 0, 0, canvas.width, canvas.height);
+        drawnOn.set(canvas, (drawnOn.get(canvas) ?? 0) + 1);
         if (showing) return;
         showing = true;
         canvas.dataset.frames = 'showing';
