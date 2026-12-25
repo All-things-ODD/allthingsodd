@@ -21,6 +21,7 @@
 */
 
 import './school-of-odd-door';
+import { say } from './say';
 import { askTilt, canAskTilt, dropLean, lean, startLean, touch } from './school-of-odd-lean';
 
 const root = document.documentElement;
@@ -33,14 +34,28 @@ const root = document.documentElement;
   over one canvas.
 */
 
-/** Waits until the page has nothing more pressing to do, a fifth of a second at most. */
+/** Waits until the browser is idle, a tenth of a second at most. */
 const turn = () =>
   new Promise<void>((done) =>
     setTimeout(() => {
-      if ('requestIdleCallback' in window) requestIdleCallback(() => done(), { timeout: 200 });
+      if ('requestIdleCallback' in window) requestIdleCallback(() => done(), { timeout: 100 });
       else done();
     }),
   );
+
+/**
+  The same, and not while the page is being scrolled, for a fifth of a second at
+  most: what is built far below stays out of the way, and still gets done under
+  somebody who never stops.
+*/
+let scrolled = -Infinity;
+addEventListener('scroll', () => (scrolled = performance.now()), { passive: true });
+const lull = async () => {
+  const asked = performance.now();
+  while (performance.now() - scrolled < 100 && performance.now() - asked < 200)
+    await new Promise((done) => setTimeout(done, 50));
+  await turn();
+};
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
@@ -275,7 +290,7 @@ function start() {
     if (page !== pageWas) {
       pageWas = page;
       progress?.style.setProperty('--sod-page', page);
-      if (readout) readout.textContent = String(Math.round(Number(page) * 100)).padStart(3, '0');
+      if (readout) say(readout, String(Math.round(Number(page) * 100)).padStart(3, '0'));
     }
     speed += (((y - lastY) / vh) * 9 - speed) * 0.14;
     lastY = y;
@@ -353,14 +368,21 @@ function start() {
     const t0 = performance.now();
     const step = (t: number) => {
       const k = clamp01((t - t0) / 600);
-      count.textContent = String(Math.round(k * k * (3 - 2 * k) * 100)).padStart(3, '0');
+      say(count, String(Math.round(k * k * (3 - 2 * k) * 100)).padStart(3, '0'));
       if (k < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
   });
 
+  // What nobody waits for comes after the page's first frame, each on a turn of
+  // its own: a clock of another time zone alone takes a phone a frame or three.
+  const later = (step: string, run: () => void) =>
+    void turn().then(() => {
+      if (sod?.isConnected) guard(step, run);
+    });
+
   // Helsinki time in the bar.
-  guard('clock', () => {
+  later('clock', () => {
     const clock = document.querySelector<HTMLElement>('[data-sod-clock]');
     if (!clock) return;
     const fmt = new Intl.DateTimeFormat('en-GB', {
@@ -370,7 +392,7 @@ function start() {
       second: '2-digit',
     });
     const show = () => {
-      if (!document.hidden) clock.textContent = fmt.format(new Date());
+      if (!document.hidden) say(clock, fmt.format(new Date()));
     };
     show();
     window.setInterval(show, 1000);
@@ -419,7 +441,7 @@ function start() {
     else window.addEventListener('load', begin, { once: true });
   });
 
-  guard('scene', () => {
+  later('scene', () => {
     const scene = document.querySelector<HTMLElement>('[data-sod-scene]');
     const sceneScrub = scrubs.find((s) => s.el === scene);
     if (!scene || !sceneScrub || flat) return;
@@ -436,7 +458,8 @@ function start() {
           await m.mountScene(scene, () => Math.max(0, sceneScrub.cur), {
             lean,
             touch,
-            turn,
+            // Somebody who is there already waits for it: no more holding back.
+            turn: () => (sceneScrub.cur > 0 ? turn() : lull()),
             light,
           });
         })

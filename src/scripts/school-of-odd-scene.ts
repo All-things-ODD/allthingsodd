@@ -28,7 +28,6 @@
 */
 import {
   AdditiveBlending,
-  Box2,
   BoxGeometry,
   BufferAttribute,
   BufferGeometry,
@@ -51,13 +50,13 @@ import {
   Sprite,
   SpriteMaterial,
   Texture,
-  Vector2,
   Vector3,
   Vector4,
   VideoTexture,
   WebGLRenderer,
   type WebGLProgramParametersWithUniforms,
 } from 'three';
+import { say } from './say';
 import type { lean as Lean } from './school-of-odd-lean';
 import { modest, watchPace } from './school-of-odd-pace';
 import { setLine } from './school-of-odd-type';
@@ -253,22 +252,48 @@ function dress({ parts, move, scale }: Model) {
  * were being scrolled (2026-12-25). `wait`: the page's turn; true, and the
  * card is gone.
  */
-const STRIP = 1024;
+const STRIP = 1 << 20; // points
 async function send(renderer: WebGLRenderer, map: Texture, wait: () => Promise<boolean>) {
   const image = map.image as ImageBitmap;
   // Its place on the card first, empty.
   map.source.dataReady = false;
   renderer.initTexture(map);
   map.source.dataReady = true;
-  const from = new Texture(image);
-  for (let y = 0; y < image.height; y += STRIP) {
+  const gl = renderer.getContext() as WebGL2RenderingContext;
+  const { __webglTexture: place } = renderer.properties.get(map) as {
+    __webglTexture: WebGLTexture;
+  };
+  const tall = Math.max(1, Math.floor(STRIP / image.width));
+  // By hand: three's copyTextureToTexture asks the card for its settings first,
+  // and waits for the strip before to be done with until it answers.
+  for (let y = 0; y < image.height; y += tall) {
     if (await wait()) return;
-    const end = Math.min(image.height, y + STRIP);
-    // Its smaller copies are made once, from all of it.
-    map.generateMipmaps = end === image.height;
-    const strip = new Box2(new Vector2(0, y), new Vector2(image.width, end));
-    renderer.copyTextureToTexture(from, map, strip, strip.min);
+    renderer.state.bindTexture(gl.TEXTURE_2D, place);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, map.unpackAlignment);
+    gl.pixelStorei(gl.UNPACK_ROW_LENGTH, image.width);
+    gl.pixelStorei(gl.UNPACK_SKIP_ROWS, y);
+    gl.texSubImage2D(
+      gl.TEXTURE_2D,
+      0,
+      0,
+      y,
+      image.width,
+      Math.min(tall, image.height - y),
+      gl.RGBA,
+      gl.UNSIGNED_BYTE,
+      image,
+    );
+    gl.pixelStorei(gl.UNPACK_ROW_LENGTH, 0);
+    gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);
+    renderer.state.unbindTexture();
   }
+  // Its smaller copies are made once, from all of it.
+  if (await wait()) return;
+  renderer.state.bindTexture(gl.TEXTURE_2D, place);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  renderer.state.unbindTexture();
 }
 
 // The doorway: the film in the opening (a plain lit one without it), a red
@@ -311,7 +336,7 @@ async function buildDoor(
 
   // The name: one line over the door, or a stack of words on a tall screen.
   const size = stacked ? 0.46 : 0.44;
-  const line = await setLine(name, size, 0.14, turn);
+  const line = await setLine(name, { size, depth: 0.14 }, turn);
   const rows = stacked ? line.widths.length : 1;
   const pitch = size * 1.3;
   const boardW = (stacked ? Math.max(...line.widths) : line.width) + size * 1.4;
@@ -645,7 +670,7 @@ export async function mountScene(
     const alt = String(Math.max(0, Math.round(camera.position.y - at.y)));
     if (altitude && alt !== shownAlt) {
       shownAlt = alt;
-      altitude.textContent = alt;
+      say(altitude, alt);
     }
     if (label) {
       projected.copy(LABEL_AT).project(camera);
@@ -680,10 +705,22 @@ export async function mountScene(
     }
   };
 
-  // The shaders are compiled off the main thread where the browser can, and
+  // The shaders are compiled off the main thread where the browser can, one
+  // kind at a time (writing one out takes a phone some milliseconds), and
   // the scan's pictures go to the graphics card one at a time, all before the
   // first frame is drawn: drawn cold, that one frame did the lot at once.
-  await renderer.compileAsync(scene, camera);
+  const written = new Set<string>();
+  for (const one of [...scans.slice(0, 1), ...door.group.children]) {
+    const { material } = one as Mesh | Sprite;
+    const look = [material].flat()[0] as MeshBasicMaterial | SpriteMaterial;
+    // The scans differ in their picture alone, the door's parts in their colour.
+    const kind = `${look.type} ${!!look.map} ${one === scans[0]}`;
+    if (written.has(kind)) continue;
+    written.add(kind);
+    await renderer.compileAsync(one, camera, scene);
+    await turn();
+    if (lost) return;
+  }
   // Then each scan's triangles, by drawing one of them.
   for (const scan of scans) {
     if (lost) return;
@@ -720,7 +757,10 @@ export async function mountScene(
   }).observe(host);
 
   if (lost) return;
+  // The door's parts go to the card with a first picture nobody sees yet.
   draw(0);
+  await turn();
+  if (lost) return;
   host.setAttribute('data-scene-state', 'ready');
   // The loading row is gone now: the lines are measured again where they rest,
   // and painted once more, since a resize clears the canvas.
