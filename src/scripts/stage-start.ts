@@ -8,6 +8,8 @@ import { TOUCH } from './screen';
 
 const stage = document.querySelector<HTMLElement>('[data-stage]');
 if (stage) {
-  if (TOUCH) void import('./stage-touch').then((m) => m.touchStage(stage));
-  else void import('./scroll-stage').then((m) => m.wheelStage(stage));
+  // Not when the homepage has been left meanwhile (soft-nav.ts): it then took
+  // the arrow keys of the page after it.
+  if (TOUCH) void import('./stage-touch').then((m) => stage.isConnected && m.touchStage(stage));
+  else void import('./scroll-stage').then((m) => stage.isConnected && m.wheelStage(stage));
 }
