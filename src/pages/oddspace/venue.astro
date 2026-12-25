@@ -5,11 +5,12 @@
 // planning review put it.
 //
 // The one rule this page is built around: it publishes what the site can
-// stand behind (member rates, the rooms, what has happened here) and names
-// what it cannot (capacities, AV inventory, accessibility, load-in) as
-// things we answer in an enquiry. The internal rental guide has capacities
-// marked "TBD — confirm before publishing externally" and three conflicting
-// price lists as of 2026-09-11; none of that is on this page. A useful sales
+// stand behind (rates, the rooms, what has happened here) and names what it
+// cannot (combined capacities, room dimensions, extra AV, accessibility) as
+// things we answer in an enquiry. Since 2026-12-25 it also carries the facts
+// the event info pack had already published: each room's capacity, what a
+// booking includes, cancellation, late hours and parking. Never copy a number
+// here from the internal rental guide, only from the pack. A useful sales
 // page with honest gaps beats a polished one with invented specifications.
 import { getEntry } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
@@ -17,6 +18,7 @@ import { oddspacePlace } from '../../components/media/structured-data';
 import SubpageFrame from '../../components/sections/SubpageFrame.astro';
 import SpaceHero from '../../components/sections/SpaceHero.astro';
 import SectionIntro from '../../components/sections/SectionIntro.astro';
+import IncludedLists from '../../components/sections/IncludedLists.astro';
 import ResourceList from '../../components/sections/ResourceList.astro';
 import SpaceShowcase from '../../components/sections/SpaceShowcase.astro';
 import VenueRateCalculator from '../../components/sections/VenueRateCalculator.astro';
@@ -28,6 +30,7 @@ import AvailabilityCalendar from '../../components/sections/AvailabilityCalendar
 import { ODDSPACE_INSTAGRAM_FEED_ID } from '../../scripts/oddspace-instagram-config';
 import Pill from '../../components/primitives/Pill.astro';
 import BookingEnquiryForm from '../../components/sections/BookingEnquiryForm.astro';
+import MembershipForm from '../../components/sections/MembershipForm.astro';
 
 const entry = await getEntry('pages', 'oddspace-venue');
 if (!entry || entry.data._template !== 'oddspace-venue')
@@ -122,6 +125,15 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
       </div>
     </section>
 
+    <!-- 3b. What the price buys (2026-12-25), from the event info pack's
+         "What every booking includes": a price nobody can place is the first
+         thing a company writes back about. -->
+    <section class="odsv-sub">
+      <div class="wrap">
+        <IncludedLists included={page.included} notIncluded={page.notIncluded} />
+      </div>
+    </section>
+
     <PhotoBreak
       image={page.heroPhotos[0].image}
       alt="The ODDspace gallery floor set up for an event"
@@ -144,6 +156,17 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
         <FeatureGrid cards={page.howItWorks} />
       </div>
     </section>
+
+    <!-- 5a. Come and see it (2026-12-25): a look round without planning a
+         whole event first. The membership form's own viewing request, asked
+         from an event's side; see MembershipForm.astro's `purpose`. -->
+    <MembershipForm
+      purpose="event"
+      eyebrow={page.visit.eyebrow}
+      headline={page.visit.headline}
+      body={page.visit.body}
+      ctaLabel={page.visit.cta.label}
+    />
 
     <!-- 5b. Availability (2026-10-22): the booked rooms, live from the
          booking calendar, so a planner can see whether a date is free

@@ -352,3 +352,40 @@ test('a sent enquiry fires one Lead with its own label, with marketing consent',
   );
   expect(leads).toEqual([['track', 'Lead', { content_name: 'oddspace-membership-enquiry' }]]);
 });
+
+// The venue page's "Book a visit" (2026-12-25) is this form asked from an
+// event's side: two steps, and an ordinary viewing request whose source and
+// notes say it is about an event.
+test('the venue page books a visit in two steps, marked as about an event', async ({ page }) => {
+  let sent: Record<string, any> = {};
+  await page.route(SUBMIT, (r) => {
+    sent = r.request().postDataJSON();
+    return fulfil(r, 200, { ok: true, status: 'delivered', submission_id: sent.submission_id });
+  });
+  await page.clock.setFixedTime(NOW);
+  await page.goto('/oddspace/venue/');
+  await page.getByRole('button', { name: 'Reject all' }).click();
+  await expect(page.locator('#membershipForm')).toHaveAttribute('data-ready', 'true');
+
+  await page.locator('a[href="#join-visit"]').first().click();
+  await expect(dialog(page)).toBeVisible();
+  await expect(page.locator('#bk-dialog')).toBeHidden();
+  await expect(count(page)).toHaveText('Step 1 of 2');
+  await expect(page.locator('.msf-back')).toBeHidden();
+  await page.click(NEXT);
+  await expect(page.locator('#msf-err-times')).toBeVisible();
+  await slots(page).nth(1).click();
+  await page.click(NEXT);
+  await expect(count(page)).toHaveText('Step 2 of 2');
+  await page.click(NEXT);
+  await expect(page.locator('#msf-err-works_on')).toContainText('planning');
+
+  await fillAbout(page);
+  await page.fill('#msf-notes', 'We are 80 people.');
+  await page.click(NEXT);
+  await expect(page.locator('#msf-done')).toBeVisible();
+  expect(sent.visit).toBe('viewing');
+  expect(sent.source).toBe('/oddspace/venue/');
+  expect(sent.times).toEqual(['2026-10-22T10:30:00+03:00']);
+  expect(sent.notes).toMatch(/event rooms.*We are 80 people\.$/);
+});
