@@ -37,8 +37,23 @@ export const SCENES = [
   ['odd', '/about/'],
 ] as const;
 
-/** Resolves once the element has stood still for a moment. */
+/**
+ * Resolves once the element has stood still for a moment, and nothing it is in
+ * is still on its way: a slow machine draws no frame for a while in the middle
+ * of a move, and that looked like standing (Firefox on CI, 2026-12-25: the
+ * hero's words settling after the cookie question).
+ */
 export async function stands(el: Locator) {
+  await el.evaluate(async (node) => {
+    // A frame first: a change of class starts its transition in the next one.
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const moves = document.getAnimations().filter((a) => {
+      const target = (a.effect as KeyframeEffect | null)?.target;
+      const end = a.effect?.getComputedTiming().endTime;
+      return target?.contains(node) && typeof end === 'number' && end < 10_000;
+    });
+    await Promise.all(moves.map((a) => a.finished.catch(() => undefined)));
+  });
   let before = '';
   await expect(async () => {
     const now = JSON.stringify(await el.boundingBox());

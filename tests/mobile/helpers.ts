@@ -151,6 +151,8 @@ const INVISIBLE_BY_DESIGN = [
   // the photograph never change opacity and are still checked.
   '.roll-window .lift[aria-hidden]',
   '.roll-window .open[aria-hidden]',
+  // WhyOdd: the dark the photograph comes out of. A flat ground, nothing in it.
+  '.why-dark',
 ];
 
 /**

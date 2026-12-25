@@ -80,6 +80,8 @@ const { name, meta, cta } = Astro.props;
     transform: translateY(110%);
     opacity: 0;
     visibility: hidden;
+    /* No press on it while it is too faint to see, coming or going. */
+    pointer-events: none;
     transition:
       transform var(--duration-base) var(--ease-out-expo),
       opacity var(--duration-base) ease,
@@ -89,10 +91,11 @@ const { name, meta, cta } = Astro.props;
     transform: none;
     opacity: 1;
     visibility: visible;
+    pointer-events: auto;
     transition:
       transform var(--duration-base) var(--ease-out-expo),
       opacity var(--duration-base) ease,
-      visibility 0s;
+      visibility 0s 0.12s;
   }
   /* The cookie question comes first, and the hero opening again at the end of
      the page has its own button. */

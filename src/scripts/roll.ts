@@ -202,11 +202,15 @@ function frame() {
   if (!close(y, vh) && hold && over) {
     const top = over.top - y;
     // The hero's words are gone before the statement reaches them.
-    heroWords(clamp((top / vh - 0.55) / 0.4));
+    // Gone by, they are whole again: out of sight, and not left see-through.
+    heroWords(away(over) && top < 0 ? 1 : clamp((top / vh - 0.55) / 0.4));
     setVar(hold, '--dim', clamp((1 - top / vh) * 1.1) * 0.58);
   }
   for (const b of pinned) {
-    if (away(b)) continue;
+    if (away(b)) {
+      if (b.top < y) setVar(b.el, '--out', 0);
+      continue;
+    }
     // Starts as the words come in, done with a little of the pin to spare.
     const pin = Math.max(1, b.height - vh) - vh * 0.15;
     setVar(b.el, '--p', clamp((vh * 0.45 - b.top + y) / (vh * 0.45 + pin)));
