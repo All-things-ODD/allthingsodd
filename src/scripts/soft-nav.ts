@@ -346,9 +346,14 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
   // element was worked out three times over, and this page's with them, which
   // held a phone still for a fifth of a second (2026-12-25). Nothing is drawn
   // in between. This one's are kept for the way back, out of use.
-  document
-    .querySelectorAll<Sheet>(SHEETS)
-    .forEach((l) => (l.media = page.sheets.includes(l) ? 'all' : 'not all'));
+  // On the sheet and not on the <link>: a <link> whose media changes is read
+  // anew by Safari, and until then the page stood without its styles. The
+  // homepage was then placed on the wrong scene, for as long as its script took.
+  document.querySelectorAll<Sheet>(SHEETS).forEach((l) => {
+    const media = page.sheets.includes(l) ? 'all' : 'not all';
+    if (l.sheet) l.sheet.media.mediaText = media;
+    else l.media = media;
+  });
   const old = document.body;
   old.style.display = 'none';
   const body = document.adoptNode(doc.body);

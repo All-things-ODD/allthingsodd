@@ -1,13 +1,4 @@
 /**
- * The upright films exist twice: H.264 for everyone, and HEVC at half the size
- * for a browser that says it plays it (every iPhone does).
- */
-const HEVC =
-  document.createElement('video').canPlayType('video/mp4; codecs="hvc1.1.6.L93.B0"') === 'probably';
-export const filmFile = (url: string) =>
-  HEVC && /-2026-mobile\.mp4$/.test(url) ? url.replace(/\.mp4$/, '-hevc.mp4') : url;
-
-/**
  * WebKit's Linux port (GNOME Web, and the WebKit that CI tests in) holds the
  * whole page still for some fifteen seconds when a film is sought before it
  * has started. Measured on the homepage (CI, 2026-12-24): no frame and no
@@ -18,8 +9,19 @@ export const filmFile = (url: string) =>
  * is not opened, and its scene stands on its photograph. Every WebKit names
  * Apple as its vendor; only this one runs on Linux.
  */
-const STANDS_ON_SEEK =
-  navigator.vendor.startsWith('Apple') && navigator.platform.startsWith('Linux');
+const LINUX_WEBKIT = navigator.vendor.startsWith('Apple') && navigator.platform.startsWith('Linux');
+
+/**
+ * The upright films exist twice: H.264 for everyone, and HEVC at half the size
+ * for a browser that says it plays it (every iPhone does). The same Linux port
+ * says so too, and then an HEVC film stands still for good at its first loop,
+ * whatever made the file; its H.264 twin goes round (measured 2026-12-25).
+ */
+const HEVC =
+  !LINUX_WEBKIT &&
+  document.createElement('video').canPlayType('video/mp4; codecs="hvc1.1.6.L93.B0"') === 'probably';
+export const filmFile = (url: string) =>
+  HEVC && /-2026-mobile\.mp4$/.test(url) ? url.replace(/\.mp4$/, '-hevc.mp4') : url;
 
 /**
  * A line that cannot carry a film (2026-12-25). The upright ones run at 1 to 2
@@ -48,7 +50,7 @@ export function onceLineCarries(then: () => void) {
  */
 export function openFilm(v: HTMLVideoElement, url: string, wide?: string, from?: string | number) {
   const at = url === wide ? Number(from) || 0 : 0;
-  if (at && STANDS_ON_SEEK) return;
+  if (at && LINUX_WEBKIT) return;
   if (lineIsThin()) return onceLineCarries(() => v.src || openFilm(v, url, wide, from));
   v.src = filmFile(url) + (at ? `#t=${at}` : '');
   if (!at) return;
@@ -66,6 +68,6 @@ export function openFilm(v: HTMLVideoElement, url: string, wide?: string, from?:
  * holds the page still it is told none.
  */
 export const filmStart = (v: HTMLVideoElement) =>
-  STANDS_ON_SEEK || (window.matchMedia('(max-aspect-ratio: 4/5)').matches && v.dataset.srcMobile)
+  LINUX_WEBKIT || (window.matchMedia('(max-aspect-ratio: 4/5)').matches && v.dataset.srcMobile)
     ? 0
     : Number(v.dataset.from) || 0;

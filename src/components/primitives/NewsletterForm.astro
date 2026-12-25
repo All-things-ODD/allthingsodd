@@ -159,7 +159,12 @@ const {
     width: 1.1rem;
     height: 1.1rem;
     accent-color: var(--color-paper);
+    /* An empty box on Ink: without it Safari's was black on black. */
+    color-scheme: dark;
     cursor: pointer;
+  }
+  :global(.theme-light) .nl-optin input {
+    color-scheme: light;
   }
   .nl-optin input:focus-visible {
     outline-color: var(--color-paper);

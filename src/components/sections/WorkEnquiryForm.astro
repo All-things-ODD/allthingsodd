@@ -175,8 +175,22 @@ const PRODUCTS = [
     resize: vertical;
     transition: border-color var(--duration-fast) ease;
   }
+  /* The browser's own arrow and frame go: Safari kept its grey box round the
+     field, over the underline. As in MembershipForm.astro. */
   .field select {
     min-height: 44px;
+    appearance: none;
+    border-radius: 0;
+    padding-right: 1.5rem;
+    background-image:
+      linear-gradient(45deg, transparent 50%, currentColor 50%),
+      linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position:
+      calc(100% - 0.55rem) 55%,
+      calc(100% - 0.25rem) 55%;
+    background-size: 0.3rem 0.3rem;
+    background-repeat: no-repeat;
+    cursor: pointer;
     color-scheme: dark;
   }
   .field input:focus,

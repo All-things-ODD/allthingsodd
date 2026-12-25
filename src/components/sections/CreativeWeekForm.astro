@@ -1161,11 +1161,11 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     flex: 1;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
     gap: var(--space-2);
     padding: var(--space-10) var(--space-6);
-    text-align: center;
+    text-align: left;
     overflow-y: auto;
   }
   .cw-done:focus {
@@ -1178,7 +1178,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     color: var(--color-paper);
   }
   .cw-done p {
-    margin: 0 auto var(--space-2);
+    margin: 0 0 var(--space-2);
     max-width: 46ch;
     font: var(--text-body);
     color: var(--color-paper-80);

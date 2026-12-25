@@ -738,6 +738,8 @@ const drops = Array.from({ length: 10 }, () => {
     --sod-mark: clamp(2.75rem, 6.4vw, 7.5rem);
     --sod-claim: clamp(3rem, 10.5vw, 12rem);
     --sod-big: clamp(2.75rem, 8.6vw, 9.5rem);
+    /* From the side of the screen to the words. */
+    --edge: var(--space-6);
     background: var(--color-ink);
     color: var(--color-paper);
   }
@@ -869,7 +871,7 @@ const drops = Array.from({ length: 10 }, () => {
     display: flex;
     align-items: center;
     gap: var(--space-6);
-    padding-inline: var(--space-6);
+    padding-inline: var(--edge);
     border-right: 1px solid var(--line);
     color: var(--color-paper);
     text-decoration: none;
@@ -960,7 +962,7 @@ const drops = Array.from({ length: 10 }, () => {
     display: grid;
     grid-template-rows: auto 1fr auto;
     gap: var(--space-6);
-    padding: var(--space-6);
+    padding: var(--space-6) var(--edge);
     background:
       radial-gradient(ellipse 58% 46% at 50% 50%, rgb(14 9 11 / 50%), rgb(14 9 11 / 0%) 72%),
       linear-gradient(to top, rgb(14 9 11 / 88%), rgb(14 9 11 / 0%) 62%);
@@ -1081,8 +1083,8 @@ const drops = Array.from({ length: 10 }, () => {
     /* One row, always: whatever does not fit wraps under the row and is cut
        off there, last cell first. */
     height: var(--sod-deadbar-h);
-    margin: 0 calc(var(--space-6) * -1) calc(var(--space-6) * -1);
-    padding-right: var(--space-2);
+    margin: 0 calc(var(--edge) * -1) calc(var(--space-6) * -1);
+    padding-right: max(var(--space-2), calc(var(--edge) - var(--space-4)));
     overflow: hidden;
     border-top: 1px solid var(--line);
     background: var(--color-ink);
@@ -1102,7 +1104,7 @@ const drops = Array.from({ length: 10 }, () => {
   .sod-dead-main {
     flex: 1 1 auto;
     margin: 0;
-    padding-left: var(--space-6);
+    padding-left: var(--edge);
     color: var(--color-paper);
   }
   .sod-dead-main::before {
@@ -1210,7 +1212,7 @@ const drops = Array.from({ length: 10 }, () => {
     align-items: center;
     gap: var(--space-4) var(--space-6);
     margin: 0;
-    padding: var(--space-4) var(--space-6);
+    padding: var(--space-4) var(--edge);
     background: rgb(14 9 11 / 88%);
     color: var(--color-paper);
   }
@@ -1230,7 +1232,7 @@ const drops = Array.from({ length: 10 }, () => {
     align-content: space-between;
     gap: var(--space-12);
     min-height: var(--pin-h);
-    padding: var(--space-12) var(--space-6) var(--space-10);
+    padding: var(--space-12) var(--edge) var(--space-10);
     background: var(--color-paper);
     color: var(--color-ink);
   }
@@ -1501,7 +1503,7 @@ const drops = Array.from({ length: 10 }, () => {
   /* Who pays: each name on a slab of Paper with a red edge, turning as it
      passes, with its own outline trailing behind it. Flat without motion. */
   .sod-fund {
-    padding: var(--space-12) var(--space-6) var(--space-16);
+    padding: var(--space-12) var(--edge) var(--space-16);
   }
   .sod-fund h2 {
     margin: 0;
@@ -1617,7 +1619,7 @@ const drops = Array.from({ length: 10 }, () => {
     display: grid;
     justify-items: start;
     gap: var(--space-4);
-    padding-inline: var(--space-6);
+    padding-inline: var(--edge);
   }
   .sod-host-head h2 {
     margin: 0;
@@ -1645,7 +1647,7 @@ const drops = Array.from({ length: 10 }, () => {
     display: flex;
     gap: var(--space-3);
     margin-top: var(--space-12);
-    padding: var(--space-8) var(--space-6) var(--space-10);
+    padding: var(--space-8) var(--edge) var(--space-10);
     overflow-x: auto;
     background:
       repeating-linear-gradient(90deg, var(--color-paper-20) 0 0.9rem, transparent 0.9rem 2.2rem)
@@ -1681,7 +1683,7 @@ const drops = Array.from({ length: 10 }, () => {
 
   /* Who: a face where there is a portrait, initials where there is not yet. */
   .sod-people {
-    padding: var(--space-12) var(--space-6) var(--space-24);
+    padding: var(--space-12) var(--edge) var(--space-24);
     border-top: 1px solid var(--line);
   }
   /* Lists here are layout, not bullets: no room held for a marker. */
@@ -1869,7 +1871,7 @@ const drops = Array.from({ length: 10 }, () => {
 
   /* ---------- Benefits: four panels, each sliding over the last ---------- */
   .sod-steps-h {
-    padding: var(--space-6);
+    padding: var(--space-6) var(--edge);
     border-top: 1px solid var(--line);
   }
   .sod-panel {
@@ -1877,7 +1879,7 @@ const drops = Array.from({ length: 10 }, () => {
     display: grid;
     grid-template-rows: auto 1fr;
     min-height: 82svh;
-    padding: var(--space-16) var(--space-6) var(--space-12);
+    padding: var(--space-16) var(--edge) var(--space-12);
     overflow: hidden;
     background: var(--color-ink);
     color: var(--color-paper);
@@ -1921,7 +1923,7 @@ const drops = Array.from({ length: 10 }, () => {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: clamp(1.5rem, 5vw, 6rem);
-    padding: clamp(2.5rem, 5vw, 5rem) var(--space-6);
+    padding: clamp(2.5rem, 5vw, 5rem) var(--edge);
     border-top: 1px solid var(--line);
     background: var(--color-ink);
     color: var(--color-paper);
@@ -1966,7 +1968,7 @@ const drops = Array.from({ length: 10 }, () => {
   .sod-score-in {
     max-width: 110rem;
     margin: auto;
-    padding: clamp(1.75rem, 4vh, 3.5rem) var(--space-6);
+    padding: clamp(1.75rem, 4vh, 3.5rem) var(--edge);
   }
   .sod-score-head {
     display: grid;
@@ -2215,7 +2217,7 @@ const drops = Array.from({ length: 10 }, () => {
   }
   :global(html.sod-js) .sod-steps[data-benefits-ready] .sod-benefits-nav {
     position: absolute;
-    inset: auto var(--space-6) var(--space-4);
+    inset: auto var(--edge) var(--space-4);
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 3px;
@@ -2255,7 +2257,7 @@ const drops = Array.from({ length: 10 }, () => {
     grid-template-areas: 'intro examples' 'action examples';
     gap: var(--space-8) 6vw;
     align-content: center;
-    padding: var(--space-24) var(--space-6);
+    padding: var(--space-24) var(--edge);
     background: var(--color-ink);
     color: var(--color-paper);
   }
@@ -2591,7 +2593,7 @@ const drops = Array.from({ length: 10 }, () => {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     gap: var(--space-12);
-    padding: var(--space-24) var(--space-6);
+    padding: var(--space-24) var(--edge);
     background: var(--color-paper);
     color: var(--color-ink);
   }
@@ -2741,7 +2743,7 @@ const drops = Array.from({ length: 10 }, () => {
     align-content: center;
     gap: var(--space-12);
     min-height: 92svh;
-    padding: var(--space-24) var(--space-6);
+    padding: var(--space-24) var(--edge);
     background: var(--red);
     color: var(--color-ink);
   }
@@ -2839,7 +2841,7 @@ const drops = Array.from({ length: 10 }, () => {
     justify-content: space-between;
     align-items: center;
     gap: var(--space-4);
-    padding: var(--space-6) var(--space-6) 0;
+    padding: var(--space-6) var(--edge) 0;
   }
   .sod-tag,
   .sod-signup {
@@ -2879,7 +2881,7 @@ const drops = Array.from({ length: 10 }, () => {
     display: grid;
     gap: var(--space-6);
     max-width: 44rem;
-    padding-inline: var(--space-6);
+    padding-inline: var(--edge);
   }
   .sod-beat {
     font: 400 var(--font-size-heading) / 1.25 var(--font-display);
@@ -2892,7 +2894,7 @@ const drops = Array.from({ length: 10 }, () => {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2) var(--space-6);
-    padding-inline: var(--space-6);
+    padding-inline: var(--edge);
     color: var(--color-paper-80);
   }
   .sod-readout a {
@@ -3021,7 +3023,7 @@ const drops = Array.from({ length: 10 }, () => {
     z-index: 2;
     grid-template-columns: minmax(0, 42rem) 1fr;
     align-items: end;
-    padding: var(--space-24) var(--space-6) var(--space-6);
+    padding: var(--space-24) var(--edge) var(--space-6);
     /* Ink under the lines: the roofs behind them are daylight. */
     background: linear-gradient(0deg, rgb(14 9 11 / 80%) 35%, rgb(14 9 11 / 0%));
   }
@@ -3082,7 +3084,7 @@ const drops = Array.from({ length: 10 }, () => {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2) var(--space-8);
-    padding-inline: var(--space-6);
+    padding-inline: var(--edge);
     color: var(--color-paper-60);
   }
   .sod-legal span {
@@ -3126,6 +3128,22 @@ const drops = Array.from({ length: 10 }, () => {
      ease it a second time. */
   :global(html.sod-js) {
     scroll-behavior: auto;
+  }
+
+  /* The narrowest phones: the whole name fits between the way back and Apply. */
+  @media (max-width: 359px) {
+    .sod-mark {
+      font-size: calc(var(--font-size-heading) * 0.8);
+    }
+  }
+  /* A phone on its side: clear of the notch, as one-edge.css does elsewhere. */
+  @media (orientation: landscape) and (max-height: 30rem) {
+    .sod {
+      --edge: max(var(--space-6), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    }
+    .sod-apply {
+      padding-inline: max(var(--space-10), var(--edge));
+    }
   }
 
   /* Back, the name's seat, Apply: the two meta cells only fit a wide bar,
@@ -3285,7 +3303,7 @@ const drops = Array.from({ length: 10 }, () => {
       height: auto;
     }
     .sod-scrollhint {
-      padding-left: var(--space-6);
+      padding-left: var(--edge);
     }
     /* A lone last portrait keeps the size of the pair above it, and its name
        and role take the other half of the row. */
