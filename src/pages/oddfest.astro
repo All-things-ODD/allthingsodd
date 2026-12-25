@@ -5,6 +5,7 @@ import SubpageFrame from '../components/sections/SubpageFrame.astro';
 import AftermovieFeature from '../components/sections/AftermovieFeature.astro';
 import FullbleedVideoHero from '../components/sections/FullbleedVideoHero.astro';
 import RollStatement from '../components/sections/RollStatement.astro';
+import RollWindow from '../components/sections/RollWindow.astro';
 import RollPair from '../components/sections/RollPair.astro';
 import RollFigures from '../components/sections/RollFigures.astro';
 import RollSteps from '../components/sections/RollSteps.astro';
@@ -57,9 +58,20 @@ if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
       over
     />
 
+    {/* The host's line is the window, and its sentence answers ODD's below. */}
+    <RollWindow
+      headline={page.ownership.host.title}
+      image={page.examples[7].image!}
+      alt={page.examples[7].title}
+      phoneAt="22%"
+    />
     <RollPair
       halves={[
-        { ...page.ownership.host, image: page.examples[0].image!, alt: page.examples[0].title },
+        {
+          title: page.ownership.host.body,
+          image: page.examples[0].image!,
+          alt: page.examples[0].title,
+        },
         { ...page.ownership.odd, image: page.examples[4].image!, alt: page.examples[4].title },
       ]}
     />

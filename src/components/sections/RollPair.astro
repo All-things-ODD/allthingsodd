@@ -13,7 +13,7 @@ import mark from '../../assets/logos/odd-mark.svg';
 
 interface Half {
   title: string;
-  body: string;
+  body?: string;
   image: ImageMetadata;
   alt: string;
 }
@@ -39,7 +39,7 @@ const { halves } = Astro.props;
             />
           </div>
           <h2>{h.title}</h2>
-          <p>{h.body}</p>
+          {h.body && <p>{h.body}</p>}
         </article>
       ))
     }

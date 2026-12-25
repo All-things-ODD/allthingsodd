@@ -142,6 +142,12 @@ const INVISIBLE_BY_DESIGN = [
   // a decoration with nothing in it.
   '.stage .stage-video',
   '.stage .stage-light',
+  // RollWindow: two flat grounds with nothing in them. One lightens the
+  // photograph while it is seen through the words, the other opens the sheet
+  // over it, so each is clear at one end of the scroll. The line itself and
+  // the photograph never change opacity and are still checked.
+  '.roll-window .lift[aria-hidden]',
+  '.roll-window .open[aria-hidden]',
 ];
 
 /**
