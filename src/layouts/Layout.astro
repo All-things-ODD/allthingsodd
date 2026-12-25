@@ -347,6 +347,8 @@ const revealOptIn = `(function(){var d=document.documentElement;try{if(!window.m
             others.some(under) ||
             closed();
           document.body.classList.toggle('past-film', !onFilm);
+          // A shade under Menu there (global.css); the hero has its own.
+          document.body.classList.toggle('on-picture', others.some(under));
         };
         addEventListener('scroll', sync, { passive: true });
         sync();

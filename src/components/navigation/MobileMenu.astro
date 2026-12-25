@@ -245,9 +245,16 @@ const rest = nav
     };
     toggle.addEventListener('click', () => setOpen(!open));
     closeBtn.addEventListener('click', () => setOpen(false));
-    overlay
-      .querySelectorAll('.menu-rest a, .menu-legal a, .menu-legal button')
-      .forEach((a) => a.addEventListener('click', () => setOpen(false)));
+    overlay.querySelectorAll('.menu-rest a, .menu-legal a, .menu-legal button').forEach((a) =>
+      a.addEventListener('click', () => {
+        // A way to another page leaves from the menu itself. Put away first,
+        // the page under it stood there whole for a moment (2026-12-25).
+        if (a instanceof HTMLAnchorElement && a.pathname !== location.pathname) return;
+        setOpen(false);
+      }),
+    );
+    // Back by the browser's own memory of the page: as it was before the menu.
+    addEventListener('pageshow', (e) => e.persisted && setOpen(false));
     // The cookie question comes up once the menu has put itself away and
     // handed the focus back to its button (two frames, as above): it takes
     // the focus itself.

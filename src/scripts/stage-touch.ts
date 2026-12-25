@@ -213,6 +213,8 @@ export function touchStage(stage: HTMLElement) {
   // It opens a moment after the scene has landed: the words are read first,
   // and then something moves where the next one is.
   let growing = 0;
+  // Put in place of a page: after the words are back, not across the change.
+  let late = scope?.soft ? ms('--tune-arrive-wait', 350) + ms('--tune-arrive', 450) : 0;
   let growWait = 0;
   const grow = () => {
     cancelAnimationFrame(growing);
@@ -234,7 +236,8 @@ export function touchStage(stage: HTMLElement) {
         if (k < 1) growing = requestAnimationFrame(step);
       };
       growing = requestAnimationFrame(step);
-    }, WINDOW_WAIT);
+    }, WINDOW_WAIT + late);
+    late = 0;
   };
   addEventListener('stage:uncovered', () => grow());
 

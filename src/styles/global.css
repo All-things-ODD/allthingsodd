@@ -425,6 +425,23 @@ body.film-top > nav .nav-wrap {
     padding-inline: var(--gutter);
   }
 }
+/* Further down a page the bar lies on pictures that come and go under it, some
+   of them bright to their very edge: Menu was at 1.8:1 there (2026-12-25).
+   Only over those (Layout.astro): the hero has a shade of its own. */
+body.film-top > nav::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 7rem;
+  background: linear-gradient(180deg, rgb(14 9 11 / 68%) 3.25rem, rgb(14 9 11 / 0%));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-base) ease;
+}
+body.film-top.on-picture > nav::before {
+  opacity: 1;
+}
 /* A film is a dark ground also on ODDspace's light page: what lies on one
    takes the dark theme's ramp back. */
 body.film-top:not(.past-film) > nav {
@@ -488,12 +505,29 @@ body.film-top .roll-hold [data-video-toggle] {
   /* The mark comes along (2026-12-24): it sets off big, in the middle of the
      picture, and lands in its corner as the way back, which then says where
      it leads. One movement says that this is a page of its own. */
+  /* Six times its size the mark's box is wider than a phone. The browser then
+     made room for it: the page zoomed out and the cookie question sank below
+     the screen for a quarter of a second. */
+  html.from-stage body.film-top > nav {
+    overflow-x: clip;
+  }
   html.from-stage body.film-top > nav .mark {
+    /* Its own place from the left, taken off so that it sets off in the very
+       middle: on a phone it was cut by the edge of the screen on its way. */
+    --mark-edge: calc(var(--gutter-wide) - 4px);
     transform-origin: 0 50%;
     animation: mark-comes-along var(--tune-mark-travel) var(--ease-out-expo) 0.1s both;
   }
+  @media (max-width: 760px) {
+    html.from-stage body.film-top > nav .mark {
+      --mark-edge: calc(var(--gutter) - 8px);
+    }
+  }
   html.from-stage body.film-top > nav .nav-back {
     animation: from-stage-in 0.6s ease calc(var(--tune-mark-travel) * 0.8) both;
+  }
+  html.from-stage body.film-top .roll-hold [data-video-toggle] {
+    animation: from-stage-in 0.6s ease var(--tune-arrive-wait) backwards;
   }
   html.from-stage :is(.oddfest-hero-scrim, .space-hero-scrim) {
     animation: from-stage-in 0.8s ease backwards;
@@ -505,6 +539,23 @@ body.film-top .roll-hold [data-video-toggle] {
     animation: from-stage-in 0.9s ease 0.9s backwards;
   }
 }
+/* School of ODD's film stands in a lighter shade than the scene that opened it:
+   the scene's goes slowly, or the picture turned bright in one frame. */
+@media (prefers-reduced-motion: no-preference) {
+  html.from-stage .sod-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--film-band), var(--film-scrim);
+    pointer-events: none;
+    animation: from-stage-out 0.9s ease both;
+  }
+}
+@keyframes from-stage-out {
+  to {
+    opacity: 0;
+  }
+}
 html.from-stage .sod-loader {
   display: none !important;
 }
@@ -514,7 +565,7 @@ html.from-stage .sod-hero > :is(img, video) {
 @keyframes mark-comes-along {
   from {
     opacity: 0;
-    transform: translate(calc(50vw - 100% - var(--tune-mark-from) * 50%), 38vh)
+    transform: translate(calc(50vw - var(--mark-edge) - var(--tune-mark-from) * 50%), 38vh)
       scale(var(--tune-mark-from));
   }
   25% {
@@ -718,9 +769,9 @@ body:not(:has(.bb)) .cursor {
 :root {
   --film-scrim: linear-gradient(
     180deg,
-    rgb(14 9 11 / calc(72% * var(--tune-shade-page))) 0,
-    rgb(14 9 11 / calc(64% * var(--tune-shade-page))) 6%,
-    rgb(14 9 11 / calc(6% * var(--tune-shade-page))) 18%,
+    rgb(14 9 11 / calc(76% * var(--tune-shade-page))) 0,
+    rgb(14 9 11 / calc(69% * var(--tune-shade-page))) max(6.5%, 3.25rem),
+    rgb(14 9 11 / calc(6% * var(--tune-shade-page))) max(18%, 8rem),
     rgb(14 9 11 / calc(6% * var(--tune-shade-page))) 30%,
     rgb(14 9 11 / calc(66% * var(--tune-shade-page))) 54%,
     rgb(14 9 11 / calc(74% * var(--tune-shade-page))) 76%,
@@ -755,8 +806,8 @@ body:not(:has(.bb)) .cursor {
     linear-gradient(
       180deg,
       rgb(14 9 11 / calc(78% * var(--tune-shade-stage))) 0,
-      rgb(14 9 11 / calc(64% * var(--tune-shade-stage))) 6%,
-      rgb(14 9 11 / calc(10% * var(--tune-shade-stage))) 18%,
+      rgb(14 9 11 / calc(69% * var(--tune-shade-stage))) max(6.5%, 3.25rem),
+      rgb(14 9 11 / calc(10% * var(--tune-shade-stage))) max(18%, 8rem),
       rgb(14 9 11 / calc(10% * var(--tune-shade-stage))) 100%
     );
 }
@@ -767,8 +818,8 @@ body:not(:has(.bb)) .cursor {
     --stage-scrim: linear-gradient(
       180deg,
       rgb(14 9 11 / calc(78% * var(--tune-shade-stage))) 0,
-      rgb(14 9 11 / calc(64% * var(--tune-shade-stage))) 6%,
-      rgb(14 9 11 / calc(10% * var(--tune-shade-stage))) 18%,
+      rgb(14 9 11 / calc(69% * var(--tune-shade-stage))) max(6.5%, 3.25rem),
+      rgb(14 9 11 / calc(10% * var(--tune-shade-stage))) max(18%, 8rem),
       rgb(14 9 11 / calc(10% * var(--tune-shade-stage))) 24%,
       rgb(14 9 11 / calc(50% * var(--tune-shade-stage))) 38%,
       rgb(14 9 11 / calc(68% * var(--tune-shade-stage))) 54%,

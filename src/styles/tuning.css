@@ -117,6 +117,8 @@
   --tune-arrive-wait: 350ms;
   /* The name rises from where it stood on the scene to its place on the page. */
   --tune-name-rise: 700ms;
+  /* On the way back what stands round the name steps aside in this time. */
+  --tune-aside: 180ms;
   /* A change with no picture to carry over: one page fades into the other. */
   --tune-page-fade: 400ms;
   /* Each world's own light at the foot of its scene (world.css): how long one

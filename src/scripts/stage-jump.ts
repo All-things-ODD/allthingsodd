@@ -73,6 +73,8 @@ document.querySelectorAll<HTMLAnchorElement>('[data-stage-go]').forEach((a) => {
       return;
     }
     leaving = true;
+    // The answer to the press: on a slow line the picture takes a moment.
+    a.dataset.going = '';
     void warm(a.href)?.catch(() => {});
     const { box, img, film } = prepare(a);
     box.style.clipPath = markClip(innerWidth, innerHeight, 0);
@@ -113,6 +115,7 @@ document.querySelector('body.film-top > nav .mark')?.addEventListener('click', (
 
 addEventListener('pageshow', () => {
   leaving = false;
+  root.querySelectorAll('[data-going]').forEach((a) => a.removeAttribute('data-going'));
   root.querySelectorAll('.stage-jump').forEach((b) => b.remove());
   pictures.clear();
 });

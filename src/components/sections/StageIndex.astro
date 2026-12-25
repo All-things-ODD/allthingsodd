@@ -68,6 +68,8 @@ const links = await Promise.all(
     transform-origin: 0 50%;
     transition: transform var(--duration-base) ease;
   }
+  /* Pressed: struck at once, while its picture is on its way (stage-jump.ts). */
+  .stage-index-list a[data-going] .name > span::after,
   .stage-index-list a[aria-current] .name > span::after {
     transform: none;
   }

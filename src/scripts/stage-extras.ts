@@ -14,6 +14,7 @@
  *   - the closing numbers count up when their scene arrives
  *   - a phone ticks, where it can, when a swiped scene lands
  */
+import { scope } from './page-scope';
 import { ms, num } from './tuning';
 
 const done = new WeakSet<HTMLElement>();
@@ -120,6 +121,8 @@ export function stageExtras(stage: HTMLElement) {
 
   // ---- the closing numbers
   const count = (cap: HTMLElement) => {
+    // Not on the way back from a page either: they had been read, and stood
+    // there whole for a moment before they started over (2026-12-25).
     if (REDUCED.matches || cap.dataset.counted) return;
     cap.dataset.counted = '1';
     cap.querySelectorAll<HTMLElement>('.stage-figures strong').forEach((el) => {
@@ -129,7 +132,7 @@ export function stageExtras(stage: HTMLElement) {
       if (!m || !Number.isFinite(to)) return;
       const t0 = performance.now();
       const step = (now: number) => {
-        const k = Math.min(1, (now - t0) / 1400);
+        const k = Math.min(1, Math.max(0, (now - t0) / 1400));
         const e = 1 - (1 - k) ** 3;
         el.textContent =
           k >= 1 ? said : `${m[1]}${Math.round(to * e).toLocaleString('en-GB')}${m[3]}`;
@@ -257,5 +260,6 @@ export function stageExtras(stage: HTMLElement) {
   });
   // Opened straight on the closing scene.
   const first = stage.querySelector<HTMLElement>(`#stage-${ids[at]}`);
+  if (first && scope?.soft) first.dataset.counted = '1';
   if (first?.querySelector('.stage-figures')) count(first);
 }

@@ -20,6 +20,7 @@ import { ms } from './tuning';
 // The words come in on a page after its name has risen to its place (tuning.css).
 const ARRIVE = ms('--tune-arrive', 450);
 const ARRIVE_WAIT = ms('--tune-arrive-wait', 350);
+const ASIDE = ms('--tune-aside', 180);
 // The parts of a page that are there from the start: its hero and what follows it.
 const FIRST = 2;
 const SCHOOL = '/school-of-odd/';
@@ -49,10 +50,11 @@ let runs = 0;
 /**
  * A module address runs once per document, so a page's scripts get a new one
  * each time the page is put in: the page's number and which time this is.
- * Known before the page is opened, so the files can be fetched under it ahead.
+ * After a `#`, which makes it another module but the same file: after a `?`
+ * the browser fetched again what it had (20 kB from the homepage to a page).
  */
 const turns = new Map<string, number>();
-const turn = (key: string) => `${PAGES.indexOf(key)}.${(turns.get(key) ?? 0) + 1}`;
+const turn = (key: string) => `#${PAGES.indexOf(key)}.${(turns.get(key) ?? 0) + 1}`;
 let busy = false;
 /** The change under way, if there is one, is done. */
 let settled = Promise.resolve();
@@ -100,11 +102,11 @@ const known = (like: Element) =>
 const ahead = (key: string, { doc }: Page) =>
   doc.querySelectorAll<HTMLScriptElement>('script[src]').forEach((s) => {
     const src = s.getAttribute('src')!;
-    const href = s.closest('body') ? `${src}?p=${turn(key)}` : src;
+    const module = s.getAttribute('type') === 'module';
+    const href = module && s.closest('body') ? src + turn(key) : src;
     if ([...document.head.querySelectorAll('link')].some((l) => l.getAttribute('href') === href))
       return;
     const link = document.createElement('link');
-    const module = s.getAttribute('type') === 'module';
     link.rel = module ? 'modulepreload' : 'preload';
     if (!module) link.as = 'script';
     link.href = href;
@@ -170,7 +172,7 @@ export function warm(href: string): Promise<Page> | null {
 const revive = (old: HTMLScriptElement, fresh = '') => {
   const s = document.createElement('script');
   for (const { name, value } of old.attributes) s.setAttribute(name, value);
-  if (old.src && fresh) s.src = `${old.getAttribute('src')}?p=${fresh}`;
+  if (old.src && fresh) s.src = old.getAttribute('src') + fresh;
   s.async = false;
   s.textContent = old.textContent;
   return s;
@@ -189,7 +191,10 @@ const later = (body: HTMLElement) => {
   let list = parts(main);
   // One frame round the whole page: what is in it, then.
   while (list.length === 1) list = parts(list[0]);
-  const waits = list.slice(FIRST);
+  // School of ODD's film comes after its bar and its canvas: left to wait, it
+  // was gone for a frame and the screen was black (2026-12-25).
+  const hero = list.findIndex((el) => el.matches(':has(h1, video)'));
+  const waits = list.slice(Math.max(FIRST, hero + 1));
   const foot = body.querySelector('footer');
   if (foot && !main?.contains(foot)) waits.push(foot);
   waits.forEach((el) => el.setAttribute('data-later', ''));
@@ -223,9 +228,64 @@ const nameOn = (body: HTMLElement) =>
         );
       }) ?? null);
 
+/** A film's box on screen, when it is the picture there and not a small one. */
+const boxOf = (film: Element) => {
+  const r = film.getBoundingClientRect();
+  return r.width > innerWidth * 0.9 && r.height > innerHeight * 0.5 && r.bottom > 0 ? r : null;
+};
+
+/**
+ * What stands round the name on a page's first screen, or on the homepage's.
+ * `home`: the homepage is at the other end, which has no way back in its bar;
+ * from page to page that stays where it is.
+ */
+const ROUND =
+  ':is(.oddfest-hero-overlay, .space-hero-overlay, .hero-centered-head) > *, .roll-hold [data-video-toggle], .sod-bar, .sod-art, .sod-hero-in, [data-cap]:not([inert]) > *, .stage-index, .stage-count, .stage-sound, .stage-next, .stage-layer.is-next';
+const WAY_BACK = '.film-top > nav :is(.mark, .nav-back)';
+const round = (body: HTMLElement, home: boolean) =>
+  [...body.querySelectorAll<HTMLElement>(home ? `${ROUND}, ${WAY_BACK}` : ROUND)].filter(
+    (el) => !el.matches('[data-stage-logo]') && !el.querySelector('[data-stage-logo]'),
+  );
+
+/**
+ * The name goes along, and often the film: what stands round them steps aside
+ * first, as it does on the homepage on the way here. On the way back it was
+ * gone in one frame, or lay across the next page's words while the two faded
+ * (2026-12-25). It also answers the press at once.
+ */
+const aside = async (to: URL) => {
+  if (!nameOn(document.body) || answered()) return;
+  fade(round(document.body, slash(to.pathname) === '/'), 0);
+  await new Promise((done) => setTimeout(done, ASIDE));
+};
+/** The menu, the homepage's scene and the index have an answer of their own. */
+const answered = () =>
+  document.body.classList.contains('menu-open') ||
+  document.documentElement.classList.contains('is-leaving') ||
+  !!document.body.querySelector(':scope > .stage-jump');
+const fade = (els: Element[], opacity: number) =>
+  els.map((el) => el.animate({ opacity }, { duration: ASIDE, easing: 'ease', fill: 'forwards' }));
+
+/**
+ * The page asked for is not here yet: the link and the words round the name go
+ * dim, so that the press has an answer. On a slow line nothing at all happened
+ * for a second (1.6 Mbit/s, 2026-12-25). Undone when the browser brings this
+ * very page back from its memory.
+ */
+let dimmed: Animation[] = [];
+const waiting = (to: URL, link?: Element | null) => {
+  if (answered() || calm()) return;
+  const name = nameOn(document.body);
+  dimmed = fade(
+    [...(link ? [link] : []), ...(name ? round(document.body, slash(to.pathname) === '/') : [])],
+    0.45,
+  );
+};
+
 async function swap(url: URL, page: Page, back: number | null, shown?: () => Promise<unknown>) {
   const root = document.documentElement;
   const left = location.origin + slash(here);
+  const home = slash(here) === '/';
   // Where the name stands now: on the next page it sets off from there
   // (stage-leave.ts), whichever way the change goes. Not from under the menu
   // or a picture that has opened over it: nobody saw it there.
@@ -237,6 +297,8 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
   page.copy = undefined;
   // Every film that has started, the one on top first.
   const films = [...document.querySelectorAll('video')].filter((v) => v.currentTime > 0).reverse();
+  const boxes = new Map(films.map((f) => [f, boxOf(f)]));
+  let carried = false;
   runs++;
   scope!.soft = true;
   scope!.leave();
@@ -248,7 +310,11 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
   const headScripts = [...doc.head.querySelectorAll('script')].filter(
     (s) => runnable(s) && !s.src.includes('page-scope'),
   );
-  const files = headScripts.filter((s) => s.src);
+  // School of ODD's stands in its body and is one of these too: run after the
+  // page was in, it showed the page as it is without its script for a moment.
+  const plain = [...doc.body.querySelectorAll<HTMLScriptElement>('script[src]:not([type])')];
+  plain.forEach((s) => s.remove());
+  const files = [...headScripts.filter((s) => s.src), ...plain];
   for (const old of files)
     await new Promise((resolve, reject) => {
       const s = revive(old);
@@ -317,6 +383,7 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
   for (const film of films) {
     const slot = slots.find((v) => v.isConnected && v.dataset.src === film.dataset.src);
     if (!slot) continue;
+    carried = true;
     const src = film.src;
     film.getAttributeNames().forEach((a) => a !== 'src' && film.removeAttribute(a));
     for (const { name, value } of slot.attributes)
@@ -353,6 +420,7 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
       still.style.objectFit = like.objectFit;
       still.style.objectPosition = like.objectPosition;
       still.style.filter = like.filter;
+      still.style.transform = like.transform;
       // Over a film that stands on this very frame; under one that runs.
       if (waits) film.after(still);
       else film.before(still);
@@ -369,7 +437,13 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
         film.addEventListener('timeupdate', moved);
       }
     }
-    if (film.paused) film.play().catch(() => {});
+    // It goes on once this page has been drawn. Started here it ran on over the
+    // old one while a slow phone put the page together, and its next cut
+    // flashed there before the held picture came back (2026-12-25).
+    if (film.paused)
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => film.isConnected && film.play().catch(() => {})),
+      );
   }
   // A browser keeps only so many 3D pictures alive: this page's are done.
   old.querySelectorAll<HTMLCanvasElement>('canvas[data-gl]').forEach((c) => {
@@ -400,9 +474,34 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
   // the page's own script has arrived: on a slow line that was a second later,
   // and it jumped there and back first.
   if (!calm()) {
+    // The picture's place is not quite the same on both (School of ODD has a
+    // bar over it): it moves there from where it was, it does not jump.
+    for (const [film, was] of boxes) {
+      const now = was && film.isConnected ? boxOf(film) : null;
+      if (!was || !now) continue;
+      const wide = film.videoWidth || 16;
+      const high = film.videoHeight || 9;
+      const by = (r: DOMRect) => Math.max(r.width / wide, r.height / high);
+      const k = by(was) / by(now);
+      const x = was.left + was.width / 2 - now.left - now.width / 2;
+      const y = was.top + was.height / 2 - now.top - now.height / 2;
+      if (Math.abs(k - 1) < 0.005 && Math.hypot(x, y) < 2) continue;
+      const rest = getComputedStyle(film).transform;
+      const own = rest === 'none' ? '' : rest;
+      for (const el of film.parentElement?.querySelectorAll<HTMLElement>(
+        ':scope > video, :scope > canvas',
+      ) ?? [])
+        el.animate(
+          [
+            { transform: `translate(${x}px, ${y}px) scale(${k}) ${own}` },
+            { transform: own || 'none' },
+          ],
+          { duration: ms('--tune-name-rise', 700), easing: 'cubic-bezier(0.6, 0, 0.1, 1)' },
+        );
+    }
     const name = nameOn(body);
     // New here, over a picture that came along: it comes in before the words.
-    if (!nameArrives(name) && root.classList.contains('from-stage'))
+    if (!nameArrives(name) && (carried || root.classList.contains('from-stage')))
       name?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ARRIVE, easing: 'ease' });
     // So does Menu, where the picture had opened over it (stage-jump.ts).
     if (covered)
@@ -410,16 +509,15 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
         .querySelector('#menuToggle')
         ?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ARRIVE, easing: 'ease' });
     // The homepage's words follow it in, as a page's do (one-edge.css).
-    const cap = name?.closest('[data-cap]');
-    if (cap)
-      for (const el of cap.children)
-        if (el !== name)
-          el.animate([{ opacity: 0 }, { opacity: 1 }], {
-            duration: ARRIVE,
-            delay: ARRIVE_WAIT,
-            easing: 'ease',
-            fill: 'backwards',
-          });
+    // On a page opened from the homepage the stylesheet does it.
+    if (name && !root.classList.contains('from-stage'))
+      for (const el of round(body, home))
+        el.animate([{ opacity: 0 }, { opacity: 1 }], {
+          duration: ARRIVE,
+          delay: ARRIVE_WAIT,
+          easing: 'ease',
+          fill: 'backwards',
+        });
   }
   // The homepage is nothing without its script: if it has not started, load anew.
   if (slash(here) === '/')
@@ -460,6 +558,8 @@ const parts = (url: URL, { doc }: Page) => {
   } catch {
     /* no storage: nothing was handed over */
   }
+  // The menu lies over it: what goes away is the menu.
+  if (document.body.classList.contains('menu-open')) return true;
   // The films on screen here: on the homepage, the panel whose name is up.
   const stage = document.querySelector('[data-stage]');
   const cap = stage && nameOn(document.body)?.closest('[data-cap]');
@@ -479,11 +579,15 @@ const parts = (url: URL, { doc }: Page) => {
  * fade into each other instead of cutting (global.css `soft-change`).
  */
 async function change(url: URL, page: Page, back: number | null) {
-  if (calm() || !document.startViewTransition || !parts(url, page)) return swap(url, page, back);
+  if (calm()) return swap(url, page, back);
+  await aside(url);
+  if (!document.startViewTransition || !parts(url, page)) return swap(url, page, back);
   const root = document.documentElement;
   // The name is one thing that moves across, not one fading out as another
-  // fades in a little further down.
-  const name = () => nameOn(document.body)?.setAttribute('data-soft-name', '');
+  // fades in a little further down. Under the open menu it is out of sight, and
+  // naming it would lift it over the menu.
+  const under = document.body.classList.contains('menu-open');
+  const name = () => !under && nameOn(document.body)?.setAttribute('data-soft-name', '');
   root.classList.add('soft-change');
   name();
   const fade = document.startViewTransition(async () => {
@@ -502,7 +606,7 @@ async function change(url: URL, page: Page, back: number | null) {
 }
 
 /** Goes there: without a new document if it can be done, with one if not. */
-export async function go(href: string) {
+export async function go(href: string, link?: Element) {
   const url = new URL(href, location.href);
   const ready = busy ? null : warm(url.href);
   if (!ready) {
@@ -512,12 +616,14 @@ export async function go(href: string) {
   busy = true;
   let over = () => {};
   settled = new Promise<void>((free) => (over = free));
+  const dim = setTimeout(() => waiting(url, link), 120);
   try {
     // A slow connection: the browser's own way shows that it is working.
     const page = await Promise.race([
       ready,
       new Promise<never>((_, no) => setTimeout(() => no(new Error('slow')), 4000)),
     ]);
+    clearTimeout(dim);
     history.scrollRestoration = 'manual';
     scrolls.set(place, scrollY);
     history.replaceState({ ...history.state, odd: place }, '');
@@ -556,13 +662,16 @@ if (scope) {
       over();
     }
   });
+  scope.keep(window, 'pageshow', (e: PageTransitionEvent) => {
+    if (e.persisted) dimmed.splice(0).forEach((a) => a.cancel());
+  });
   // Any other link to one of these pages: the menu, the footer, a line of text.
   scope.keep(document, 'click', (e: MouseEvent) => {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href]');
     if (!a || a.target || a.hasAttribute('download') || !can(new URL(a.href))) return;
     e.preventDefault();
-    void go(a.href);
+    void go(a.href, a);
   });
   scope.keep(
     document,

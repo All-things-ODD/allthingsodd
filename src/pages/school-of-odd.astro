@@ -989,6 +989,20 @@ const drops = Array.from({ length: 10 }, () => {
   .sod[data-mark-state='ready'] .sod-title {
     opacity: 0;
   }
+  /* From the homepage, whose own name has stepped aside: the plain name stands
+     here until the solid one is drawn (a second or more), then gives way. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.sod-js.from-stage) .sod-title {
+      transition: opacity 0.4s ease;
+    }
+    :global(html.sod-js.from-stage) .sod:not([data-mark-state]) .sod-title {
+      opacity: 1;
+      animation: from-stage-in var(--tune-arrive) ease var(--tune-arrive-wait) backwards;
+    }
+    :global(html.sod-js.from-stage) .sod-title .sod-ch.sod-ch {
+      animation: none;
+    }
+  }
   :global(html.sod-js) .sod[data-mark-state='fallback'] .sod-art {
     display: none;
   }

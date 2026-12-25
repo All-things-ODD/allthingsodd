@@ -947,6 +947,8 @@ const flat = await Promise.all(
   /* ---- Leaving for a page: everything but the picture and the name steps
      aside. The name stays, so the page can pick it up (hero-logo). */
   :global(html.is-leaving) .stage-cap > :not([data-stage-logo]),
+  /* School of ODD sets its name anew, in the middle of the film. */
+  :global(html.is-leaving #stage-school-of-odd [data-stage-logo]),
   :global(html.is-leaving) .stage-index,
   :global(html.is-leaving) .stage-count {
     opacity: 0;
