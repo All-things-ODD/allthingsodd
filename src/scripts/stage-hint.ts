@@ -16,7 +16,14 @@ export function stageHint(stage: HTMLElement) {
   }
   line = stage.querySelector<HTMLElement>('[data-stage-hint]');
   const el = line;
-  setTimeout(() => el?.classList.add('is-on'), ms('--tune-hint-wait', 4500));
+  const wait = ms('--tune-hint-wait', 4500);
+  // One thing at a time: with the cookie question up the words stand higher, and
+  // on a phone this line had no room over them.
+  const show = () => {
+    if (!document.querySelector('[data-consent-banner].is-visible')) el?.classList.add('is-on');
+    else if (line) setTimeout(show, 1000);
+  };
+  setTimeout(show, wait);
 }
 
 export function stageHintSeen(held: boolean) {
