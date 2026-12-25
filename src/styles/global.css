@@ -895,3 +895,17 @@ html[data-folded]
   content-visibility: auto;
   contain-intrinsic-size: auto 100vh;
 }
+
+/* The homepage's way to every page when no script runs (Layout.astro). */
+.no-script-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-6);
+  padding-block: var(--space-8);
+}
+.no-script-pages a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-paper);
+}

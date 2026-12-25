@@ -23,6 +23,7 @@ import gabaritoVariable from '../assets/fonts/gabarito-variable.woff2?url';
 import Nav from '../components/navigation/Nav.astro';
 import StageIndex from '../components/sections/StageIndex.astro';
 import Footer from '../components/navigation/Footer.astro';
+import { getEntry } from 'astro:content';
 import Pill from '../components/primitives/Pill.astro';
 import MobileMenu from '../components/navigation/MobileMenu.astro';
 import Cursor from '../components/media/Cursor.astro';
@@ -118,6 +119,12 @@ const softPage = [
   '/work-with-odd/',
   '/about/',
 ].includes(Astro.url.pathname.replace(/\/?$/, '/'));
+// Without scripts the Menu button can open nothing, so it is not shown: the
+// footer has every page. The homepage has no footer and gets the same links.
+const pages =
+  bare && menu
+    ? (await getEntry('site', 'global'))!.data.nav.flatMap((item) => item.children ?? [item])
+    : [];
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
 // Path-preserving redirect from the retired production host
@@ -286,6 +293,24 @@ const revealOptIn = `${legacyRedirect}(function(){var d=document.documentElement
     <main id="main-content">
       <slot />
     </main>
+    <noscript>
+      <style is:inline>
+        #menuToggle {
+          display: none !important;
+        }
+      </style>
+      {
+        !!pages.length && (
+          <nav class="wrap no-script-pages" aria-label="All pages">
+            {pages.map((item) => (
+              <a href={item.href}>{item.label}</a>
+            ))}
+            <a href="/privacy/">Privacy &amp; cookies</a>
+            <a href="/invoicing/">Invoicing</a>
+          </nav>
+        )
+      }
+    </noscript>
     {stagePage && <StageIndex current={stagePage} />}
     {!bare && <Footer />}
     {stagePage && <div class="roll-end" data-roll-end aria-hidden="true" />}
