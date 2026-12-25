@@ -36,6 +36,7 @@ import SubpageFrame from '../components/sections/SubpageFrame.astro';
 import SpaceHero from '../components/sections/SpaceHero.astro';
 import PhotoBreak from '../components/sections/PhotoBreak.astro';
 import PhotoWall from '../components/sections/PhotoWall.astro';
+import PicturesLink from '../components/sections/PicturesLink.astro';
 import ParticipateBand from '../components/sections/ParticipateBand.astro';
 import Pill from '../components/primitives/Pill.astro';
 import oddfestWordmark from '../assets/logos/oddfest-wordmark.svg';
@@ -191,6 +192,7 @@ const [quoteBefore, quoteAfter] = page.quote.emphasis
         </div>
         {page.gallery.note && <p class="ty-lede reveal">{page.gallery.note}</p>}
         <PhotoWall photos={page.gallery.photos} strip />
+        <PicturesLink />
         <div class="ty-actions">
           <Pill
             href={page.gallery.link.href}
