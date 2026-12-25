@@ -270,6 +270,8 @@ const { items, label } = Astro.props;
     font: var(--text-small);
     font-weight: 600;
     letter-spacing: var(--tracking-eyebrow);
+    /* Gone with the words, before it slides under Menu. */
+    opacity: calc(1 - var(--out, 0));
   }
   /* On a phone the picture is moved by the GPU. A filter would have every
      pixel of it painted again for each frame. */
