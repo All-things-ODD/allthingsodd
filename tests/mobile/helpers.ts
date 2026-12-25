@@ -69,6 +69,9 @@ export async function scrollToEnd(page: Page) {
       await new Promise((r) => setTimeout(r, 400));
       const max = document.documentElement.scrollHeight - window.innerHeight;
       if (window.scrollY >= max - 2) break;
+      // A page that goes round (roll.ts) is back at its top once its end has
+      // been reached: all of it has been walked, and not to be walked again.
+      if (y >= max && window.scrollY < window.innerHeight) break;
     }
     await new Promise((r) => setTimeout(r, 500));
   });
