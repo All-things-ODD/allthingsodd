@@ -20,6 +20,8 @@ import { ms } from './tuning';
 // The words come in on a page after its name has risen to its place (tuning.css).
 const ARRIVE = ms('--tune-arrive', 450);
 const ARRIVE_WAIT = ms('--tune-arrive-wait', 350);
+// The parts of a page that are there from the start: its hero and what follows it.
+const FIRST = 2;
 const SCHOOL = '/school-of-odd/';
 const PAGES = ['/', '/oddfest/', '/oddference/', SCHOOL, '/oddspace/', '/work-with-odd/'];
 const slash = (p: string) => (p.endsWith('/') ? p : `${p}/`);
@@ -28,6 +30,8 @@ type Sheet = HTMLLinkElement | HTMLStyleElement;
 interface Page {
   doc: Document;
   sheets: Sheet[];
+  /** A copy to put in, made before it is asked for. */
+  copy?: Document;
 }
 const fetched = new Map<string, Promise<Page>>();
 const scrolls = new Map<number, number>();
@@ -96,7 +100,12 @@ export function warm(href: string): Promise<Page> | null {
   let page = fetched.get(key);
   if (page) {
     // Opened once already: its scripts have a new address since.
-    page.then((p) => ahead(key, p)).catch(() => {});
+    page
+      .then((p) => {
+        ahead(key, p);
+        p.copy ??= p.doc.cloneNode(true) as Document;
+      })
+      .catch(() => {});
     return page;
   }
   page = (async () => {
@@ -131,7 +140,7 @@ export function warm(href: string): Promise<Page> | null {
     });
     ahead(key, { doc, sheets });
     await Promise.all(loaded);
-    return { doc, sheets };
+    return { doc, sheets, copy: doc.cloneNode(true) as Document };
   })();
   fetched.set(key, page);
   page.catch(() => fetched.delete(key));
@@ -148,6 +157,33 @@ const revive = (old: HTMLScriptElement, fresh = '') => {
   return s;
 };
 const runnable = (s: HTMLScriptElement) => !s.type || s.type === 'module';
+
+/**
+ * What lies below the first screen comes in piece by piece once the page has
+ * been drawn: worked out together with it, it held the change back for longer
+ * than all the rest. Returns what waits.
+ */
+const later = (body: HTMLElement) => {
+  const parts = (el?: Element | null) =>
+    [...(el?.children ?? [])].filter((e) => !/^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(e.tagName));
+  const main = body.querySelector('#main-content');
+  let list = parts(main);
+  // One frame round the whole page: what is in it, then.
+  while (list.length === 1) list = parts(list[0]);
+  const waits = list.slice(FIRST);
+  const foot = body.querySelector('footer');
+  if (foot && !main?.contains(foot)) waits.push(foot);
+  waits.forEach((el) => el.setAttribute('data-later', ''));
+  return waits;
+};
+const whole = async (waits: Element[]) => {
+  for (const el of waits) {
+    el.removeAttribute('data-later');
+    // Worked out here, so that two of them never add up to one long stop.
+    void (el as HTMLElement).offsetHeight;
+    await new Promise((next) => setTimeout(next));
+  }
+};
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** Data Saver: nothing is fetched before it is asked for. */
@@ -178,7 +214,8 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
     document.body.classList.contains('menu-open') ||
     !!document.body.querySelector(':scope > .stage-jump');
   if (!calm()) nameLeft(covered ? null : nameOn(document.body));
-  const doc = page.doc.cloneNode(true) as Document;
+  const doc = page.copy ?? (page.doc.cloneNode(true) as Document);
+  page.copy = undefined;
   // Every film that has started, the one on top first.
   const films = [...document.querySelectorAll('video')].filter((v) => v.currentTime > 0).reverse();
   runs++;
@@ -221,9 +258,16 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
     const next = doc.head.querySelector(q);
     if (next) document.head.querySelector(q)?.replaceWith(document.adoptNode(next));
   }
-  page.sheets.forEach((l) => (l.media = 'all'));
-
+  // The new page's styles in and this one's out in one go, and this page out
+  // of the reckoning, before anything below asks how something looks: every
+  // element was worked out three times over, and this page's with them, which
+  // held a phone still for a fifth of a second (2026-12-25). Nothing is drawn
+  // in between. This one's are kept for the way back, out of use.
+  document
+    .querySelectorAll<Sheet>(SHEETS)
+    .forEach((l) => (l.media = page.sheets.includes(l) ? 'all' : 'not all'));
   const old = document.body;
+  old.style.display = 'none';
   const body = document.adoptNode(doc.body);
   const scripts = [...body.querySelectorAll('script')].filter(runnable);
   // The cookie question stays up through the change. The new page's own is
@@ -236,6 +280,7 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
     again?.classList.add('is-visible');
     again?.toggleAttribute('data-asked', asked.hasAttribute('data-asked'));
   }
+  const below = back === null && !url.hash ? later(body) : [];
   root.append(body);
   // The drawn pointer stays under the hand; cursor.ts has it again at the
   // next move. Without this the browser's own arrow stood in for it.
@@ -298,11 +343,6 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
     c.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
   });
   old.remove();
-  document.querySelectorAll<Sheet>(SHEETS).forEach((l) => {
-    if (page.sheets.includes(l)) return;
-    // Kept for the way back, out of use.
-    l.media = 'not all';
-  });
 
   here = url.pathname;
   if (wasSchool()) schoolSeen = true;
@@ -317,8 +357,11 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
   // The files wait until the page has been drawn, or until the two pages have
   // faded into each other: setting the homepage up takes the browser a third
   // of a second, and taken at once it held the change itself back that long.
-  const rest = () =>
+  // By then the whole page is there: they measure it.
+  const rest = async () => {
+    await whole(below);
     scripts.forEach((s) => s.src && s.isConnected && s.replaceWith(revive(s, fresh)));
+  };
   if (shown) shown().then(rest, rest);
   else requestAnimationFrame(() => requestAnimationFrame(rest));
   // The name goes from where it stood to its place on this page now, not when

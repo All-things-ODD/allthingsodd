@@ -7,7 +7,7 @@
   Without JS or with Reduce Motion the panels simply follow each other, each
   with its own words.
 */
-import { Image } from 'astro:assets';
+import Photo from '../media/Photo.astro';
 import type { ImageMetadata } from 'astro';
 
 export interface RollPanel {
@@ -41,7 +41,7 @@ const { items, label } = Astro.props;
         <article class="roll-item">
           <div class="roll-panel" data-roll-panel>
             {item.image && (
-              <Image
+              <Photo
                 src={item.image}
                 alt=""
                 widths={[800, 1200, 1600]}

@@ -1,0 +1,19 @@
+---
+// A photograph as AVIF, with WebP for a browser that cannot read it (iPhones
+// before iOS 16). Takes what <Image> takes, and the <img> inside it is the
+// same one: the <picture> round it has no box of its own (global.css
+// `.photo-file`), so a section's layout and selectors on `img` still hold.
+// Only a selector on a direct child or a sibling has to know of it.
+import type { ComponentProps } from 'astro/types';
+import { Image, Picture } from 'astro:assets';
+
+type Props = ComponentProps<typeof Image>;
+const props = Astro.props as Record<string, unknown>;
+---
+
+<Picture
+  {...props as ComponentProps<typeof Picture>}
+  formats={['avif']}
+  fallbackFormat="webp"
+  pictureAttributes={{ class: 'photo-file' }}
+/>

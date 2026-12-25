@@ -31,6 +31,23 @@ export function handOffPicture(
   const h0 = drawn ? drawn.canvas.height : film ? p.videoHeight : p.naturalHeight;
   if (!w0 || (film && !drawn && p.readyState < 2)) return;
   try {
+    // A photograph is a file the browser already has: its address goes along,
+    // not a new copy of it. Making one took a phone a quarter of a second, on
+    // the way to ODDspace, and was a shade softer.
+    if (!film) {
+      sessionStorage.setItem(
+        KEY,
+        JSON.stringify({
+          src: from ? of?.dataset.src : '',
+          still,
+          t: from,
+          at: Date.now(),
+          frame: p.currentSrc || p.src,
+          zoom,
+        }),
+      );
+      return;
+    }
     const canvas = document.createElement('canvas');
     canvas.width = Math.min(1600, w0);
     canvas.height = Math.round((h0 / w0) * canvas.width);
@@ -43,9 +60,9 @@ export function handOffPicture(
     sessionStorage.setItem(
       KEY,
       JSON.stringify({
-        src: film ? p.dataset.src : from ? of?.dataset.src : '',
+        src: p.dataset.src,
         still,
-        t: drawn ? drawn.time : film ? p.currentTime : from,
+        t: drawn ? drawn.time : p.currentTime,
         at: Date.now(),
         frame: canvas.toDataURL('image/jpeg', 0.82),
       }),

@@ -19,6 +19,7 @@
 */
 import { Image, getImage } from 'astro:assets';
 import StageName from './StageName.astro';
+import { avifSet, tallPoster } from '../../lib/posters';
 import type { StagePanel } from '../../lib/stage-panels';
 
 interface Props {
@@ -51,19 +52,29 @@ const placeScript = `(function(){try{var c=location.hash&&document.getElementByI
 // one of the site's own pages is not one (2026-12-23, Aki: the way home from a
 // page must lead to the stage, not to the start).
 const introScript = `(function(){try{var r=document.documentElement;if(location.hash)return;if(${cover ? 1 : 0}&&document.readyState==='loading'){var n=(performance.getEntriesByType('navigation')[0]||{}).type;if(n==='reload'||(n!=='back_forward'&&document.referrer.indexOf(location.origin+'/')!==0)){r.classList.add('stage-covered');var h=/[?&]hero=(film|logos)\\b/.exec(location.search);if(!h)r.classList.add('cover-hero');else if(h[1]==='film')r.classList.add('cover-film');return}}if(sessionStorage.getItem('odd-stage-seen')||matchMedia('(prefers-reduced-motion: reduce)').matches||!window.WebGL2RenderingContext)return;r.classList.add('stage-intro')}catch(e){}})();`;
-// Photographs that take turns on a panel without a film (stage-gl.ts).
+// Photographs that take turns on a panel without a film (stage-gl.ts). A
+// browser that cannot read AVIF stays on the first one, which is the poster.
 const sized = async (images: StagePanel['reel'], width: number) =>
   images
     ? JSON.stringify(
         (
           await Promise.all(
-            images.map((src) => getImage({ src, width: Math.min(width, src.width) })),
+            images.map((src) =>
+              getImage({ src, width: Math.min(width, src.width), format: 'avif' }),
+            ),
           )
         ).map((r) => r.src),
       )
     : undefined;
 const reels = await Promise.all(shown.map((p) => sized(p.reel, 1600)));
 const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
+// The stills as AVIF, the same files as on each one's own page (lib/posters.ts).
+const tall = await Promise.all(shown.map((p) => tallPoster(p.posterMobile)));
+const flat = await Promise.all(
+  shown.map((p) =>
+    typeof p.poster === 'string' ? undefined : avifSet(p.poster, [800, 1200, 1920]),
+  ),
+);
 ---
 
 <script is:inline set:html={introScript} />
@@ -100,8 +111,12 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
               ) : (
                 <picture>
                   {p.posterMobile && (
-                    <source media="(max-aspect-ratio: 4/5)" srcset={p.posterMobile.src} />
+                    <>
+                      <source media="(max-aspect-ratio: 4/5)" type="image/avif" srcset={tall[i]} />
+                      <source media="(max-aspect-ratio: 4/5)" srcset={p.posterMobile.src} />
+                    </>
                   )}
+                  <source type="image/avif" srcset={flat[i]} sizes="100vw" />
                   <Image
                     class="stage-poster"
                     src={p.poster}

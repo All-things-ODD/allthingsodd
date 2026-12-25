@@ -365,12 +365,15 @@ function start() {
     if (!context) return plain();
     canvas!.dataset.gl = ''; // let go of in soft-nav.ts
     const open = scrubs.find((s) => s.el.classList.contains('sod-open'));
-    import('./school-of-odd-mark')
+    // The page's own words and film first: the 3D library is as big as the rest
+    // of the page together, and its turn comes once the page has been drawn.
+    new Promise<void>((drawn) => requestAnimationFrame(() => setTimeout(drawn)))
+      .then(() => import('./school-of-odd-mark'))
       .then((m) => {
         // Left for another page meanwhile (soft-nav.ts).
         if (!sod.isConnected) return;
         seated = m.DOCK_TO;
-        m.mountMark(sod, context, () => Math.max(open?.cur ?? 0, hold));
+        return m.mountMark(sod, context, () => Math.max(open?.cur ?? 0, hold));
       })
       .catch((e) => {
         record('mark', e);

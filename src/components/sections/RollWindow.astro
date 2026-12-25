@@ -13,7 +13,7 @@
   roll.ts gives the progress (`data-roll="pinned"`, --p). Without JS or with
   Reduce Motion it is one screen, held at the start: the line, seen through.
 */
-import { Image } from 'astro:assets';
+import Photo from '../media/Photo.astro';
 
 interface Props {
   headline: string;
@@ -33,10 +33,9 @@ const { headline, image, alt, phoneAt, size } = Astro.props;
   style={{ '--phone-at': phoneAt, '--letters': size }}
 >
   <div class="roll-window-in">
-    <Image
+    <Photo
       src={image}
       alt={alt}
-      format="avif"
       quality={50}
       widths={[800, 1200, 1600]}
       sizes="100vw"
@@ -69,7 +68,7 @@ const { headline, image, alt, phoneAt, size } = Astro.props;
     height: 100svh;
     overflow: hidden;
   }
-  .roll-window-in > :global(img),
+  .roll-window-in > :global(picture > img),
   .lift,
   .sheet,
   .open {
@@ -78,12 +77,12 @@ const { headline, image, alt, phoneAt, size } = Astro.props;
     width: 100%;
     height: 100%;
   }
-  .roll-window-in > :global(img) {
+  .roll-window-in > :global(picture > img) {
     object-fit: cover;
   }
   /* A phone sees a third of the picture: the page says which. */
   @media (max-width: 760px) {
-    .roll-window-in > :global(img) {
+    .roll-window-in > :global(picture > img) {
       object-position: var(--phone-at, 50%) 50%;
     }
   }

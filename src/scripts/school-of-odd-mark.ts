@@ -253,7 +253,11 @@ interface Piece extends Pose {
   look: number;
 }
 
-export function mountMark(
+// Built in steps with room between them: taken in one go it held the page still
+// while its opening was running, for longer the slower the phone.
+const breath = () => new Promise<void>((done) => setTimeout(done));
+
+export async function mountMark(
   host: HTMLElement,
   context: WebGL2RenderingContext,
   progress: () => number,
@@ -273,6 +277,7 @@ export function mountMark(
   const pmrem = new PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   pmrem.dispose();
+  await breath();
   const lamp = new PointLight(RED, 30);
   scene.add(lamp);
   const camera = new PerspectiveCamera(30, 1, 0.1, 200);
@@ -317,7 +322,9 @@ export function mountMark(
   geometry.scale(markScale, markScale, markScale);
   geometry.rotateX(Math.PI);
   geometry.translate(-markWidth / 2, 1.05 / 2, depth / 2);
+  await breath();
   const line = setLine(name, 1, depth, bevel, { word: 'ODD', geometry, width: markWidth });
+  await breath();
   const pieces: Piece[] = line.letters.map((letter, i) => {
     const tone = letter.geometry === geometry ? 1 : 0;
     const mesh = new Mesh(letter.geometry, faces[tone]);
@@ -345,6 +352,7 @@ export function mountMark(
     };
   });
   const n = pieces.length;
+  await breath();
 
   const floor = buildFloor();
   scene.add(floor.lines);
@@ -368,6 +376,12 @@ export function mountMark(
     { body: new Mesh(new TorusGeometry(0.95, 0.018, 8, 120), chrome), rate: 0.09, phase: 4.2 },
   ];
   for (const thing of things) art.add(thing.body);
+  await breath();
+  // The shaders are made off the main thread where the browser can, not in the
+  // first frame that is drawn.
+  await renderer.compileAsync(scene, camera);
+  // Left for another page meanwhile (soft-nav.ts).
+  if (!host.isConnected) return;
 
   // One line when there is room for it, a stack of words on a narrow screen.
   // The camera sees the whole window, so a point on the page has a place in

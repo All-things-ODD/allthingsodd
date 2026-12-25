@@ -3,7 +3,7 @@
 // / auditorium / studio) — a photo-led editorial grid, not another
 // text-only FeatureGrid, since the brief asks the visitor to see the rooms
 // before reading much copy about them.
-import { Image } from 'astro:assets';
+import Photo from '../media/Photo.astro';
 import type { ImageMetadata } from 'astro';
 import Pill from '../primitives/Pill.astro';
 
@@ -33,7 +33,7 @@ const { spaces } = Astro.props;
       <div class="space-card">
         {s.image && (
           <div class="space-card-photo">
-            <Image
+            <Photo
               src={s.image}
               alt=""
               widths={[600, 900, 1200]}

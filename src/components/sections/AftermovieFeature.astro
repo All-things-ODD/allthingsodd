@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import Photo from '../media/Photo.astro';
 import type { ImageMetadata } from 'astro';
 import FilmDialog from './FilmDialog.astro';
 import markSvg from '../../assets/logos/odd-mark.svg';
@@ -44,7 +44,7 @@ const { title, label, poster, film, mark = false } = Astro.props;
       data-film-title={title}
     >
       <span class="af-still">
-        <Image
+        <Photo
           src={poster}
           alt=""
           widths={[640, 1200, 1920]}

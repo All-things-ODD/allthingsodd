@@ -8,7 +8,7 @@
   the page's layout was weak, all headline and small print).
   Stacked on a phone. Without JS it is plain and whole.
 */
-import { Image } from 'astro:assets';
+import Photo from '../media/Photo.astro';
 import mark from '../../assets/logos/odd-mark.svg';
 
 interface Half {
@@ -29,7 +29,7 @@ const { halves } = Astro.props;
       halves.map((h) => (
         <article class="roll-pair-half reveal">
           <div class="roll-pair-window" style={`--mark: url(${mark.src})`}>
-            <Image
+            <Photo
               src={h.image}
               alt={h.alt}
               widths={[480, 800, 1200]}

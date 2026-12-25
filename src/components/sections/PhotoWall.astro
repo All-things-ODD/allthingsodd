@@ -22,10 +22,10 @@
 // so the wall tiles exactly at any count. Photos keep their relative order
 // within each orientation. Same "a deliberate rhythm, not a masonry reflow"
 // reasoning as InstagramGallery.astro's 2x2 lead tile.
-import { Image } from 'astro:assets';
+import Photo from '../media/Photo.astro';
 import type { ImageMetadata } from 'astro';
 
-interface Photo {
+interface Shot {
   image: ImageMetadata;
   alt: string;
   // Event · month · credit, laid over the tile's bottom edge. Optional: a
@@ -33,13 +33,13 @@ interface Photo {
   caption?: string;
 }
 interface Props {
-  photos: Photo[];
+  photos: Shot[];
 }
 const { photos } = Astro.props;
 
 type Shape = 'big' | 'tall' | 'small' | 'fill';
 interface Tile {
-  photo: Photo;
+  photo: Shot;
   shape: Shape;
   // How many photos share a `fill` band (1-4).
   of?: number;
@@ -125,11 +125,11 @@ const sizes = (t: Tile) => {
         >
           {t.photo.caption ? (
             <figure class="pw-fig">
-              <Image src={t.photo.image} alt={t.photo.alt} widths={widths(t)} sizes={sizes(t)} />
+              <Photo src={t.photo.image} alt={t.photo.alt} widths={widths(t)} sizes={sizes(t)} />
               <figcaption>{t.photo.caption}</figcaption>
             </figure>
           ) : (
-            <Image src={t.photo.image} alt={t.photo.alt} widths={widths(t)} sizes={sizes(t)} />
+            <Photo src={t.photo.image} alt={t.photo.alt} widths={widths(t)} sizes={sizes(t)} />
           )}
         </li>
       ))

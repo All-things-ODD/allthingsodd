@@ -42,6 +42,7 @@
   window stands where the word ODD would.
 */
 import { getImage } from 'astro:assets';
+import Photo from '../media/Photo.astro';
 import type { StagePanel } from '../../lib/stage-panels';
 import { MARK_H, MARK_PATH, MARK_W as MARK_WIDE } from '../../scripts/stage-mark';
 
@@ -79,10 +80,7 @@ const rows = await Promise.all(
       kind: kinds[p.id],
       // When or where, as the scene itself says it.
       when: p.eyebrow,
-      picture:
-        typeof p.poster === 'string'
-          ? p.poster
-          : (await getImage({ src: p.poster, width: Math.min(720, p.poster.width) })).src,
+      picture: p.poster,
       letters:
         box && letters.length
           ? { w: Number(box[1]) - MARK_W, h: Number(box[2]), paths: letters.map((m) => m[1]) }
@@ -190,7 +188,16 @@ const rows = await Promise.all(
                 </span>
               )}
               <span class="cover-window" data-cover-window aria-hidden="true">
-                <img src={r.picture} alt="" decoding="async" />
+                {typeof r.picture === 'string' ? (
+                  <img src={r.picture} alt="" decoding="async" />
+                ) : (
+                  <Photo
+                    src={r.picture}
+                    alt=""
+                    width={Math.min(720, r.picture.width)}
+                    loading="eager"
+                  />
+                )}
                 <svg
                   class="cover-rim"
                   viewBox={`0 0 ${MARK_WIDE} ${MARK_H}`}

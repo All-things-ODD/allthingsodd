@@ -420,8 +420,14 @@ body.film-top .roll-hold [data-video-toggle] {
 .stage-arrival {
   position: absolute;
   z-index: 0;
-  object-fit: cover;
+  overflow: hidden;
   filter: contrast(1.05) saturate(1.15) brightness(0.95);
+}
+.stage-arrival > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 @media (prefers-reduced-motion: no-preference) {
   /* Menu was already there on the homepage, in this very place: only the mark
@@ -723,4 +729,19 @@ body:not(:has(.bb)) .cursor {
 ::selection {
   background: var(--color-paper);
   color: var(--color-ink);
+}
+
+/* Photo.astro: only there to choose the file. The <img> stands in the layout
+   as if the <picture> were not. */
+.photo-file {
+  display: contents;
+}
+/* Else it takes a place of its own in a grid. */
+.photo-file > source {
+  display: none;
+}
+
+/* Below the first screen of a page that is just being put in (soft-nav.ts). */
+[data-later] {
+  display: none !important;
 }
