@@ -382,7 +382,6 @@ export interface BookingPayload {
 export type FieldErrors = Partial<Record<keyof BookingPayload, string>>;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const has = (list: Option[], v: unknown) =>
   typeof v === 'string' && list.some((o) => o.value === v);
 

@@ -576,7 +576,8 @@ export function touchStage(stage: HTMLElement) {
     // Under the cover nobody has chosen a scene yet, so the address stays
     // bare: a reload there is the cover again.
     if (root.classList.contains('stage-covered') && !placed) return;
-    if (location.hash !== `#${ids[goal]}`) history.replaceState(history.state, '', `#${ids[goal]}`);
+    if (location.hash !== `#${ids[goal]}`)
+      scope?.address('replace', history.state, `#${ids[goal]}`);
   };
 
   // ---- the finger

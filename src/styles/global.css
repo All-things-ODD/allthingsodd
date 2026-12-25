@@ -288,6 +288,32 @@ body.cursor-ready :is(:disabled, [aria-disabled='true']) {
   cursor: not-allowed !important;
 }
 
+/* One colour for an example in a field, on both grounds. Left to the browser
+   Safari's was a light grey (1.75:1 on Paper) and Firefox's a faded one. */
+::placeholder {
+  color: var(--color-paper-40);
+  opacity: 1;
+}
+/* An iPhone centres a date in its field; everything else in a form starts at
+   the left edge. */
+::-webkit-date-and-time-value {
+  text-align: left;
+}
+/* On a phone the page behind an open dialog stays where it is. */
+@media (pointer: coarse) {
+  html:has(dialog:modal) {
+    overflow: hidden;
+  }
+}
+
+/* The narrowest phones: the longest words (UNDERSTANDING, ORGANISATIONS) fit
+   inside the gutters. */
+@media (max-width: 359px) {
+  :root {
+    --font-size-display: 1.9375rem;
+  }
+}
+
 /* keyboard focus */
 a:focus-visible,
 button:focus-visible,
@@ -861,4 +887,17 @@ html[data-folded]
   :is(.oddf-center > *, main > .roll-film ~ *, main ~ footer):not(script, [data-open]) {
   content-visibility: auto;
   contain-intrinsic-size: auto 100vh;
+}
+
+/* On paper: all of the page's words, in ink, and nothing that floats over them. */
+@media print {
+  #consentBanner,
+  .grain,
+  .cursor {
+    display: none !important;
+  }
+  html.reveal-js .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }

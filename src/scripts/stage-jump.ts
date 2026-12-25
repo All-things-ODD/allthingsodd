@@ -113,7 +113,11 @@ document.querySelector('body.film-top > nav .mark')?.addEventListener('click', (
     handOffPicture(film);
 });
 
-addEventListener('pageshow', () => {
+// Back by the browser's own memory of the page. Not its first showing: that
+// comes with the last picture, and took away the one just opening under a press
+// made before then (2026-12-25).
+addEventListener('pageshow', (e) => {
+  if (!e.persisted) return;
   leaving = false;
   root.querySelectorAll('[data-going]').forEach((a) => a.removeAttribute('data-going'));
   root.querySelectorAll('.stage-jump').forEach((b) => b.remove());

@@ -298,4 +298,18 @@ const { items, label } = Astro.props;
       bottom: calc(var(--space-6) + 100lvh - 100svh);
     }
   }
+  /* A phone on its side: the words go wider and lower, or their first lines
+     stood behind the bar. */
+  @media (orientation: landscape) and (max-height: 30rem) {
+    .roll-cap {
+      max-width: 52rem;
+      padding-block-end: var(--space-5);
+    }
+    .roll-cap p {
+      max-width: 72ch;
+    }
+    :global(html.roll-js) .roll-count {
+      bottom: calc(var(--space-5) + 100lvh - 100svh);
+    }
+  }
 </style>

@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 
 import sitemap from '@astrojs/sitemap';
 import modulePreload from './scripts/module-preload.mjs';
+import releasePages from './scripts/release-pages.mjs';
 import securityHeaders from './scripts/security-headers.mjs';
 
 // https://astro.build/config
@@ -21,6 +22,8 @@ export default defineConfig({
   integrations: [
     // Every page names the files its scripts import.
     modulePreload(),
+    // A page's scripts hold nothing of it once it has been left.
+    releasePages(),
     // dist/_headers for Cloudflare: HSTS, CSP with inline-script hashes, etc.
     securityHeaders(),
     sitemap({

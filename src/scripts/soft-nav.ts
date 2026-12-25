@@ -11,8 +11,9 @@
  * Everything is still a page of its own with an address of its own. If
  * anything here is missing or fails, the browser simply goes there.
  */
+import { trackPageView } from './analytics';
 import { hasConsent, ROOM } from './consent';
-import { framesOf } from './film-frames';
+import { dropFrames, framesOf } from './film-frames';
 import { scope } from './page-scope';
 import { nameArrives, nameLeft } from './stage-leave';
 import { ms } from './tuning';
@@ -44,6 +45,8 @@ interface Page {
 }
 const fetched = new Map<string, Promise<Page>>();
 const scrolls = new Map<number, number>();
+/** Where each page of the visit was opened from, as document.referrer has it. */
+const from = new Map<number, string>();
 let here = location.pathname;
 let place = 0;
 let runs = 0;
@@ -56,6 +59,9 @@ let runs = 0;
 const turns = new Map<string, number>();
 const turn = (key: string) => `#${PAGES.indexOf(key)}.${(turns.get(key) ?? 0) + 1}`;
 let busy = false;
+/** Where the change under way leads, and whether another page was pressed since. */
+let bound = '';
+let overtaken = false;
 /** The change under way, if there is one, is done. */
 let settled = Promise.resolve();
 
@@ -72,6 +78,12 @@ const typed = () =>
         : f.value !== f.defaultValue),
   );
 
+/** Consent has been taken back, or is being asked for again, with the tag it was
+ *  for already running. It cannot be stopped, so the next page is a new
+ *  document, which starts without it. */
+const withdrawn = () =>
+  (!!window.gtag && !hasConsent('statistics')) || (!!window.fbq && !hasConsent('marketing'));
+
 const can = (url: URL) =>
   !!scope &&
   url.origin === location.origin &&
@@ -79,11 +91,13 @@ const can = (url: URL) =>
   PAGES.includes(slash(url.pathname)) &&
   PAGES.includes(slash(here)) &&
   slash(url.pathname) !== slash(here) &&
-  // Each page's modules hold on to it for as long as the document lives, so a
-  // long visit gets a clean one now and then.
+  // Each change runs a page's modules anew and the browser keeps their code (0.1
+  // MB; not the page, see scripts/release-pages.mjs), so a long visit gets a
+  // clean document now and then.
   runs < 12 &&
   // A loaded Turnstile has listeners of its own that must not be taken down.
   !('turnstile' in window) &&
+  !withdrawn() &&
   !typed();
 
 const SHEETS = 'head link[rel="stylesheet"], head style';
@@ -300,6 +314,7 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
   const boxes = new Map(films.map((f) => [f, boxOf(f)]));
   let carried = false;
   runs++;
+  dimmed = [];
   scope!.soft = true;
   scope!.leave();
 
@@ -337,7 +352,13 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
     });
 
   document.title = doc.title;
-  for (const q of ['meta[name="description"]', 'link[rel="canonical"]']) {
+  // What the page says of itself to whoever it is shared with, too.
+  for (const q of [
+    'meta[name="description"]',
+    'link[rel="canonical"]',
+    ...['title', 'description', 'url', 'image'].map((k) => `meta[property="og:${k}"]`),
+    'meta[name="twitter:image"]',
+  ]) {
     const next = doc.head.querySelector(q);
     if (next) document.head.querySelector(q)?.replaceWith(document.adoptNode(next));
   }
@@ -346,9 +367,14 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
   // element was worked out three times over, and this page's with them, which
   // held a phone still for a fifth of a second (2026-12-25). Nothing is drawn
   // in between. This one's are kept for the way back, out of use.
-  document
-    .querySelectorAll<Sheet>(SHEETS)
-    .forEach((l) => (l.media = page.sheets.includes(l) ? 'all' : 'not all'));
+  // On the sheet and not on the <link>: a <link> whose media changes is read
+  // anew by Safari, and until then the page stood without its styles. The
+  // homepage was then placed on the wrong scene, for as long as its script took.
+  document.querySelectorAll<Sheet>(SHEETS).forEach((l) => {
+    const media = page.sheets.includes(l) ? 'all' : 'not all';
+    if (l.sheet) l.sheet.media.mediaText = media;
+    else l.media = media;
+  });
   const old = document.body;
   old.style.display = 'none';
   const body = document.adoptNode(doc.body);
@@ -450,6 +476,7 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
     c.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
   });
   old.remove();
+  dropFrames();
 
   here = url.pathname;
   scrollTo({ top: back ?? 0, behavior: 'instant' });
@@ -535,6 +562,8 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
     main.style.outline = 'none';
     main.focus({ preventScroll: true });
   }
+  // One page view each, as a full load sends. Both are silent without consent.
+  trackPageView();
   if (hasConsent('marketing')) window.fbq?.('track', 'PageView');
   // Back is the likeliest way on from here: the page just left is fetched
   // while this one is read, so going back does not wait for the line.
@@ -608,12 +637,18 @@ async function change(url: URL, page: Page, back: number | null) {
 /** Goes there: without a new document if it can be done, with one if not. */
 export async function go(href: string, link?: Element) {
   const url = new URL(href, location.href);
+  // The same link once more while its page is coming: it threw the change away
+  // for a whole new document (a double click, 2026-12-25).
+  if (busy && url.href === bound) return;
   const ready = busy ? null : warm(url.href);
   if (!ready) {
+    overtaken = true;
     location.href = url.href;
     return;
   }
   busy = true;
+  bound = url.href;
+  overtaken = false;
   let over = () => {};
   settled = new Promise<void>((free) => (over = free));
   const dim = setTimeout(() => waiting(url, link), 120);
@@ -624,13 +659,19 @@ export async function go(href: string, link?: Element) {
       new Promise<never>((_, no) => setTimeout(() => no(new Error('slow')), 4000)),
     ]);
     clearTimeout(dim);
+    // The visitor is on the way to the page pressed last, not to this one.
+    if (overtaken) return;
     history.scrollRestoration = 'manual';
     scrolls.set(place, scrollY);
-    history.replaceState({ ...history.state, odd: place }, '');
+    scope!.address('replace', { ...history.state, odd: place }, location.href);
+    const left = location.href.split('#')[0];
     place = Math.max(place, ...scrolls.keys()) + 1;
-    history.pushState({ odd: place }, '', url.href);
+    from.set(place, left);
+    scope!.referrer = left;
+    scope!.address('push', { odd: place }, url.href);
     await change(url, page, null);
   } catch {
+    if (overtaken) return;
     location.href = url.href;
     if (location.pathname === url.pathname) location.reload();
   } finally {
@@ -640,28 +681,44 @@ export async function go(href: string, link?: Element) {
 }
 
 if (scope) {
-  scope.keep(window, 'popstate', async (e: PopStateEvent) => {
-    const url = new URL(location.href);
-    // Back again while the last page is still coming in: when it is there, and
-    // not with a whole new page (a screen gone black for a second).
-    await settled;
-    if (location.href !== url.href || slash(url.pathname) === slash(here)) return;
-    const page = busy ? null : warm(url.href);
-    if (!page) return location.reload();
-    busy = true;
-    let over = () => {};
-    settled = new Promise<void>((free) => (over = free));
-    try {
-      scrolls.set(place, scrollY);
-      place = (e.state as { odd?: number } | null)?.odd ?? 0;
-      await change(url, await page, scrolls.get(place) ?? 0);
-    } catch {
-      location.reload();
-    } finally {
-      busy = false;
-      over();
-    }
-  });
+  // GA4 listens for these as well, and would count the page a second time.
+  const quiet = (e: Event) => {
+    if (busy || slash(location.pathname) !== slash(here)) e.stopImmediatePropagation();
+  };
+  scope.keep(window, 'hashchange', quiet, true);
+  scope.keep(
+    window,
+    'popstate',
+    async (e: PopStateEvent) => {
+      quiet(e);
+      const url = new URL(location.href);
+      // Back again while the last page is still coming in: when it is there, and
+      // not with a whole new page (a screen gone black for a second).
+      await settled;
+      if (location.href !== url.href || slash(url.pathname) === slash(here)) return;
+      const page = busy ? null : warm(url.href);
+      if (!page) return location.reload();
+      busy = true;
+      bound = url.href;
+      overtaken = false;
+      let over = () => {};
+      settled = new Promise<void>((free) => (over = free));
+      try {
+        scrolls.set(place, scrollY);
+        place = (e.state as { odd?: number } | null)?.odd ?? 0;
+        scope!.referrer = from.get(place) ?? document.referrer;
+        const next = await page;
+        if (!overtaken) await change(url, next, scrolls.get(place) ?? 0);
+      } catch {
+        if (overtaken) return;
+        location.reload();
+      } finally {
+        busy = false;
+        over();
+      }
+    },
+    true,
+  );
   scope.keep(window, 'pageshow', (e: PageTransitionEvent) => {
     if (e.persisted) dimmed.splice(0).forEach((a) => a.cancel());
   });

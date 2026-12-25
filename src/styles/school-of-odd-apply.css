@@ -70,6 +70,13 @@
   }
 }
 
+/* A phone on its side: clear of the notch, as one-edge.css does elsewhere. */
+@media (orientation: landscape) and (max-height: 30rem) {
+  .soa {
+    --soa-pad: max(var(--space-5), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  }
+}
+
 @media (min-width: 64rem) {
   .soa {
     display: grid;

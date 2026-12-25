@@ -195,6 +195,10 @@ export function stageExtras(stage: HTMLElement) {
       sound.loop = true;
       sound.preload = 'auto';
       sound.volume = 0;
+      // In the page and not only in here: a browser stops what is taken out of
+      // the page, which is what a change of page does (soft-nav.ts). Before, it
+      // played on there with no button to stop it (2026-12-25).
+      stage.append(sound);
       // Said only once it is really heard, and taken back if it never is.
       sound.addEventListener('playing', () => soundOn && say('on'));
       sound.addEventListener('waiting', () => soundOn && say('loading'));
@@ -223,11 +227,9 @@ export function stageExtras(stage: HTMLElement) {
   document.addEventListener('visibilitychange', () =>
     document.hidden ? sound?.pause() : soundOn && tuneIn(ids[at]),
   );
-  // The page was changed without a reload: the stage is gone, and its sound with it.
-  const gone = window.setInterval(() => {
-    if (stage.isConnected && !document.documentElement.classList.contains('is-leaving')) return;
-    hush();
-    if (!stage.isConnected) window.clearInterval(gone);
+  // It goes down as the scene steps aside for its page.
+  window.setInterval(() => {
+    if (document.documentElement.classList.contains('is-leaving')) hush();
   }, 300);
   tuneIn(ids[at]);
 

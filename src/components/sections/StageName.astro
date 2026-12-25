@@ -96,7 +96,8 @@ const storeys = [0, 1, 2, 3];
   .say-lockup {
     position: relative;
     display: block;
-    width: calc(var(--h) * var(--r));
+    /* ODDference is wider than a 320 px screen has room for. */
+    width: min(var(--h) * var(--r), 100vw - 2 * var(--gutter));
     max-width: 100%;
     aspect-ratio: var(--r);
   }
