@@ -36,21 +36,59 @@ interface Box {
   height: number;
 }
 const box = (el: HTMLElement): Box => ({ el, top: 0, height: 0 });
+/** Words that light up in order: each has its own stretch of the way, `from` to `to`. */
+interface Lit extends Box {
+  words: { el: HTMLElement; from: number; to: number }[];
+}
 const all = (s: string, from: ParentNode = document) => [...from.querySelectorAll<HTMLElement>(s)];
 
 /** What global.css folds under `data-folded`: the two say the same. */
 const FOLDED =
   ':is(.oddf-center > *, main > .roll-film ~ *, main ~ footer):not(script, [data-open])';
-const lit = all('[data-roll="lit"]').map(box);
-const pinned = all('[data-roll="pinned"]').map(box);
+/**
+ * How far a section has come, `--p`, is told to the words themselves and not to
+ * the section: from there every word on it was worked out again in every frame,
+ * two hundred of them on ODDference (2026-12-25). A word is told only while its
+ * own turn lasts, which is two or three of them at a time. `soft` is the width
+ * of the travelling edge, as in RollStatement.astro and RollNames.astro.
+ */
+const reading = (el: HTMLElement): Lit => {
+  const words = all('.w', el);
+  const soft = el.matches('.roll-statement') ? 6 : 2;
+  const n = Number(el.style.getPropertyValue('--n')) + soft;
+  return {
+    ...box(el),
+    words: words.map((w) => {
+      const i = Number(w.style.getPropertyValue('--i'));
+      return { el: w, from: (i + soft * 0.6) / n, to: (i + soft) / n };
+    }),
+  };
+};
+const progress = (b: Lit, p: number) => {
+  if (!b.words.length) setVar(b.el, '--p', p);
+  for (const w of b.words) setVar(w.el, '--p', clamp(p, w.from, w.to));
+};
+const lit = all('[data-roll="lit"]').map(reading);
+const pinned = all('[data-roll="pinned"]').map((el) => ({
+  ...reading(el),
+  /** What goes away once it has been read (RollStatement.astro). */
+  leaves: all('.roll-statement-in, .eyebrow, h2', el),
+}));
 const steps = all('[data-roll="step"]').map(box);
 const films = all('.af-still').map(box);
 const hold = document.querySelector<HTMLElement>('.roll-hold');
+/** The hero's words, as global.css fades them by `--hero`. */
+const heroEls = all(
+  '.oddfest-hero-overlay, .space-hero-overlay, .hero-centered > .wrap',
+  hold ?? root,
+);
 const overEl = document.querySelector<HTMLElement>('[data-roll-over]');
 const over = overEl && box(overEl);
 
 interface Stack extends Box {
   panels: HTMLElement[];
+  /** Each panel's picture, which is what moves. */
+  pics: (HTMLElement | null)[];
   caps: HTMLElement[];
   count: HTMLElement | null;
   w: number;
@@ -60,6 +98,7 @@ interface Stack extends Box {
 const stacks: Stack[] = all('[data-roll-stack]').map((el) => ({
   ...box(el),
   panels: all('[data-roll-panel]', el),
+  pics: all('[data-roll-panel]', el).map((p) => p.querySelector('img')),
   caps: all('[data-roll-cap]', el),
   count: el.querySelector<HTMLElement>('[data-roll-count]'),
   w: 0,
@@ -96,7 +135,7 @@ function places() {
 /** How much of the hero's words is there. Too faint to read, they take no press either. */
 function heroWords(v: number) {
   if (!hold) return;
-  setVar(hold, '--hero', v);
+  heroEls.forEach((el) => setVar(el, '--hero', v));
   hold.classList.toggle('is-under', v < 0.15);
 }
 
@@ -208,19 +247,20 @@ function frame() {
   }
   for (const b of pinned) {
     if (away(b)) {
-      if (b.top < y) setVar(b.el, '--out', 0);
+      if (b.top < y) b.leaves.forEach((el) => setVar(el, '--out', 0));
       continue;
     }
     // Starts as the words come in, done with a little of the pin to spare.
     const pin = Math.max(1, b.height - vh) - vh * 0.15;
-    setVar(b.el, '--p', clamp((vh * 0.45 - b.top + y) / (vh * 0.45 + pin)));
+    progress(b, clamp((vh * 0.45 - b.top + y) / (vh * 0.45 + pin)));
     // Read, then gone, before the words can slide under the nav.
-    setVar(b.el, '--out', clamp((vh - b.top - b.height + y) / (vh * 0.3)));
+    const out = clamp((vh - b.top - b.height + y) / (vh * 0.3));
+    b.leaves.forEach((el) => setVar(el, '--out', out));
   }
   for (const b of lit) {
     if (away(b)) continue;
     // From the first line at 85% of the screen to the last at 55%.
-    setVar(b.el, '--p', clamp((vh * 0.85 - b.top + y) / (b.height + vh * 0.3)));
+    progress(b, clamp((vh * 0.85 - b.top + y) / (b.height + vh * 0.3)));
   }
   for (const b of steps) {
     if (away(b)) continue;
@@ -237,7 +277,8 @@ function frame() {
     // browser style and lay the page out a second time in every frame.
     const p = stackAt(s, vh, y);
     const now = Math.round(p);
-    setVar(s.el, '--out', clamp((vh - s.top - s.height + y) / (vh * 0.35)));
+    const out = clamp((vh - s.top - s.height + y) / (vh * 0.35));
+    if (s.count) setVar(s.count, '--out', out);
     s.panels.forEach((panel, i) => {
       // Each picture rests before it gives way.
       const k = i === 0 ? 1 : clamp((p - (i - 1) - 0.34) / 0.36);
@@ -246,15 +287,19 @@ function frame() {
       const seen = t > 0 && next < 1;
       panel.style.visibility = seen ? 'visible' : 'hidden';
       if (!seen) return;
-      setVar(panel, '--t', t);
-      setVar(panel, '--next', next);
+      const pic = s.pics[i];
+      if (pic) {
+        setVar(pic, '--pic-t', t);
+        setVar(pic, '--pic-next', next);
+      }
       panel.style.clipPath = t < 1 ? markClip(s.w, s.h, t) : '';
     });
     s.caps.forEach((cap, i) => {
       const d = clamp(p - i, -1, 1);
-      setVar(cap, '--a', clamp(1 - (Math.abs(d) - 0.36) / 0.12));
+      setVar(cap, '--out', out);
+      setVar(cap, '--cap-a', clamp(1 - (Math.abs(d) - 0.36) / 0.12));
       // Still while it is read, and only then on its way.
-      setVar(cap, '--d', Math.sign(d) * Math.max(0, Math.abs(d) - 0.32));
+      setVar(cap, '--cap-d', Math.sign(d) * Math.max(0, Math.abs(d) - 0.32));
     });
     if (now !== s.now) {
       s.now = now;
@@ -266,12 +311,17 @@ function frame() {
 }
 
 let ticking = false;
+/** The page has another height than when it was measured. */
+let moved = false;
 const request = () => {
   if (ticking) return;
   ticking = true;
   requestAnimationFrame(() => {
     ticking = false;
-    if (!reduced.matches) frame();
+    if (reduced.matches) return;
+    if (moved) measure();
+    moved = false;
+    frame();
   });
 };
 
@@ -362,8 +412,10 @@ if (hold || lit.length || pinned.length || steps.length || stacks.length) {
   }
   // Anything that moves the page (a picture arriving, an answer opening) and a
   // turned phone; not the address bar, which changes neither.
+  // Measured in the next frame and not here: measuring sets how tall some of it
+  // is, and the browser then reports that this very watch goes round in circles.
   new ResizeObserver(() => {
-    if (!reduced.matches) measure();
+    moved = true;
     request();
   }).observe(document.body);
   addEventListener('load', () => (start(), request()));

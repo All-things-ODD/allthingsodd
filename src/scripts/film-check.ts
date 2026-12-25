@@ -4,6 +4,7 @@
  * sends nothing.
  */
 import { framesOf } from './film-frames';
+import { onPage } from './page-scope';
 
 const box = document.createElement('pre');
 box.style.cssText =
@@ -22,7 +23,7 @@ test.play().then(
   (e: DOMException) => (answer = `${e.name}`),
 );
 const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
-setInterval(() => {
+const look = () => {
   const films = [...document.querySelectorAll('video')].map((v) => {
     const f = framesOf(v);
     const name = (v.currentSrc || '-').split('/').pop()?.slice(0, 26);
@@ -37,4 +38,11 @@ setInterval(() => {
     `stage: ${document.documentElement.className}`,
     ...films,
   ].join('\n');
-}, 500);
+};
+// A page put in place of this one asks for it anew, or does without: its box
+// stayed there with the last page's films on it.
+onPage('film-check', () => {
+  const on = new URLSearchParams(location.search).has('films');
+  box.hidden = !on;
+  if (on) setInterval(look, 500);
+});
