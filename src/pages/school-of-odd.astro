@@ -1351,6 +1351,13 @@ const drops = Array.from({ length: 10 }, () => {
   :global(html.sod-js) .sod-sub {
     margin: 0;
   }
+  /* Its words are at opacity 0 until the page is scrolled. Until the script is
+     here they are not there at all: with half of the page's text arrived, the
+     paragraph grew upwards as the rest came, which counts as a jump. If the
+     script never comes, `sod-js` goes and they show (boot.js). */
+  :global(html.sod-js:not([data-sod-ready])) .sod-brief :is(.sod-claim, .sod-sub) {
+    visibility: hidden;
+  }
   :global(html.sod-js) .sod-claim-fit {
     --rows: var(--lines);
     container-type: size;
