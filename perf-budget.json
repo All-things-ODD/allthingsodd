@@ -55,7 +55,7 @@
       "/work-with-odd/": {
         "files": 57,
         "kb": 643,
-        "scriptKb": 44,
+        "scriptKb": 46,
         "fcp": 860,
         "lcp": 1200,
         "cls": 0.02,
@@ -120,7 +120,7 @@
       "/work-with-odd/": {
         "files": 57,
         "kb": 643,
-        "scriptKb": 44,
+        "scriptKb": 46,
         "fcp": 270,
         "lcp": 360,
         "cls": 0.02,

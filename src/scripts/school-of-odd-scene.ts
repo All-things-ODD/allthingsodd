@@ -421,8 +421,11 @@ export async function mountScene(
   const file = (part: string) => `/school-of-odd/3d/${part}${small ? '.m' : ''}.glb`;
   // The name of this file is in its security rule, see there.
   worker = new Worker(new URL('./school-of-odd-unpack.ts', import.meta.url));
-  const { models, door: found } = await unpack(worker, [file('building'), file('context')]).finally(
-    () => worker?.terminate(),
+  const { models, door: found } = await unpack(worker, [file('building'), file('context')]).catch(
+    (e) => {
+      worker?.terminate();
+      throw e;
+    },
   );
   if (lost) return;
   const at = new Vector3(...found);
@@ -674,6 +677,9 @@ export async function mountScene(
     scan.geometry.setDrawRange(0, all);
     await turn();
   }
+  // Not before the pictures are on the graphics card: in Safari a picture made
+  // in a worker goes black when the worker ends (WebKit, seen 2026-12-25).
+  worker.terminate();
 
   new IntersectionObserver((entries) => {
     visible = entries.some((e) => e.isIntersecting);
