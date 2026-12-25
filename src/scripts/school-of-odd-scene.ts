@@ -252,18 +252,26 @@ function dress({ parts, move, scale }: Model) {
  * were being scrolled (2026-12-25). `wait`: the page's turn; true, and the
  * card is gone.
  */
-const STRIP = 1 << 20; // points
-async function send(renderer: WebGLRenderer, map: Texture, wait: () => Promise<boolean>) {
+async function send(
+  renderer: WebGLRenderer,
+  map: Texture,
+  // Points in a strip.
+  most: number,
+  wait: () => Promise<boolean>,
+) {
   const image = map.image as ImageBitmap;
-  // Its place on the card first, empty.
+  // Its place on the card first, empty, with room for its smaller copies: named
+  // here, or three has them made at once, out of nothing.
   map.source.dataReady = false;
+  map.mipmaps = Array(Math.floor(Math.log2(Math.max(image.width, image.height))) + 1).fill(image);
   renderer.initTexture(map);
+  map.mipmaps = [];
   map.source.dataReady = true;
   const gl = renderer.getContext() as WebGL2RenderingContext;
   const { __webglTexture: place } = renderer.properties.get(map) as {
     __webglTexture: WebGLTexture;
   };
-  const tall = Math.max(1, Math.floor(STRIP / image.width));
+  const tall = Math.max(1, Math.floor(most / image.width));
   // By hand: three's copyTextureToTexture asks the card for its settings first,
   // and waits for the strip before to be done with until it answers.
   for (let y = 0; y < image.height; y += tall) {
@@ -726,7 +734,7 @@ export async function mountScene(
     if (lost) return;
     const { map } = scan.material;
     if (map) {
-      await send(renderer, map, async () => {
+      await send(renderer, map, small ? 1 << 20 : 1 << 21, async () => {
         await turn();
         return lost;
       });
