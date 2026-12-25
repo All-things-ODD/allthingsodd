@@ -361,7 +361,9 @@ test('About and ODDfest 2026 lead to it, and no other page asks for its files', 
     const link = page.locator('main a[href="/pictures/"]');
     await expect(link).toHaveCount(1);
     await expect(link).toContainText(copy.entrance);
-    expect(asked.filter((u) => /pictures[.-]/.test(u))).toEqual([]);
+    await link.hover();
+    await page.waitForTimeout(400);
+    expect(asked.filter((u) => /pictures[./-]/.test(u))).toEqual([]);
     page.removeAllListeners('request');
   }
 });

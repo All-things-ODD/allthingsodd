@@ -1682,7 +1682,9 @@ if (form instanceof HTMLFormElement && dialog instanceof HTMLDialogElement) {
       updateSticky();
     });
   };
-  window.addEventListener('scroll', queueSticky, { passive: true });
+  // At once: a scroll is told of once a frame, before anything has been written.
+  // Put off to the frame, it had the page laid out again after roll.ts.
+  window.addEventListener('scroll', updateSticky, { passive: true });
   window.addEventListener('resize', queueSticky);
   const bannerEl = document.querySelector('[data-consent-banner]');
   if (bannerEl) {
