@@ -15,35 +15,35 @@
 */
 import {
   ACESFilmicToneMapping,
+  BufferAttribute,
   BufferGeometry,
   Color,
+  CubeUVReflectionMapping,
+  DataTexture,
   EdgesGeometry,
-  ExtrudeGeometry,
-  Float32BufferAttribute,
   Group,
+  HalfFloatType,
   IcosahedronGeometry,
   LineBasicMaterial,
   LineSegments,
+  LinearFilter,
   MathUtils,
   Mesh,
   MeshPhysicalMaterial,
-  NoToneMapping,
-  PMREMGenerator,
   PerspectiveCamera,
   PointLight,
+  RGBAFormat,
   Scene,
   ShaderMaterial,
-  Shape,
+  Sphere,
   TorusGeometry,
   TorusKnotGeometry,
-  WebGLRenderTarget,
   WebGLRenderer,
 } from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import roomLight from '../assets/school-of-odd/room-light.txt?url&no-inline';
 import type { lean as Lean } from './school-of-odd-lean';
 import { watchPace } from './school-of-odd-pace';
-import { setLine } from './school-of-odd-type';
-import { MARK_H, MARK_PATH, MARK_W } from './stage-mark';
+import { CAP, setLine } from './school-of-odd-type';
 import { freeLight } from './three-free';
 
 const PAPER = 0xe2dfde;
@@ -53,9 +53,7 @@ const HALF_TAN = Math.tan(MathUtils.degToRad(15));
 // The share of the hero's width the name takes: on one line, and stacked.
 const FILL_LINE = 0.46;
 const FILL_STACK = 0.62;
-// The words' cap height (the mark is drawn to it) and the space between the
-// two rows of the stacked logo, in scene units.
-const CAP = 1.05;
+// The space between the two rows of the stacked logo, in scene units.
 const ROW_GAP = 0.62;
 // The page's loader has lifted by now (ms since the page began).
 const ASSEMBLE_AT = 800;
@@ -73,24 +71,29 @@ export const DOCK_TO = 0.24;
 function buildFloor() {
   const STEP = 3;
   const REACH = 63;
-  const at = (lat: number, lon: number, out: number[]) => {
-    const a = MathUtils.degToRad(lat);
-    const b = MathUtils.degToRad(lon);
-    out.push(Math.sin(a), Math.cos(a) * Math.cos(b), Math.cos(a) * Math.sin(b));
+  const turns = 360 / STEP;
+  const rows = (2 * REACH) / STEP + 1;
+  const around = Array.from({ length: turns + 1 }, (_, i) => MathUtils.degToRad(i * STEP));
+  const points = new Float32Array((rows * 2 - 1) * turns * 6);
+  let k = 0;
+  const at = (row: number, turn: number) => {
+    const a = MathUtils.degToRad(row * STEP - REACH);
+    const wide = Math.cos(a);
+    points[k++] = Math.sin(a);
+    points[k++] = wide * Math.cos(around[turn] ?? 0);
+    points[k++] = wide * Math.sin(around[turn] ?? 0);
   };
-  const points: number[] = [];
-  for (let lat = -REACH; lat <= REACH; lat += STEP)
-    for (let lon = 0; lon < 360; lon += STEP) {
-      at(lat, lon, points);
-      at(lat, lon + STEP, points);
-    }
-  for (let lon = 0; lon < 360; lon += STEP)
-    for (let lat = -REACH; lat < REACH; lat += STEP) {
-      at(lat, lon, points);
-      at(lat + STEP, lon, points);
+  for (let row = 0; row < rows; row++)
+    for (let turn = 0; turn < turns; turn++) {
+      at(row, turn);
+      at(row, turn + 1);
+      if (row === rows - 1) continue;
+      at(row, turn);
+      at(row + 1, turn);
     }
   const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new Float32BufferAttribute(points, 3));
+  geometry.setAttribute('position', new BufferAttribute(points, 3));
+  geometry.boundingSphere = new Sphere(undefined, 1);
   const material = new ShaderMaterial({
     transparent: true,
     depthWrite: false,
@@ -258,16 +261,40 @@ interface Piece extends Pose {
   look: number;
 }
 
-// The official outline: one closed line of curves (stage-mark.ts).
-function markShape() {
-  const at = (MARK_PATH.match(/-?[\d.]+/g) ?? []).map(Number);
-  const shape = new Shape();
-  shape.moveTo(at[0] ?? 0, at[1] ?? 0);
-  for (let i = 2; i + 5 < at.length; i += 6) {
-    const [ax = 0, ay = 0, bx = 0, by = 0, x = 0, y = 0] = at.slice(i, i + 6);
-    shape.bezierCurveTo(ax, ay, bx, by, x, y);
+/**
+  What the metal mirrors: a room, drawn and blurred beforehand
+  (scripts/bake-school-solid.mjs --light, which says how it is kept).
+*/
+const ROOM_W = 384;
+const ROOM_H = 512;
+async function room(turn: () => Promise<unknown>) {
+  const res = await fetch(roomLight);
+  if (!res.ok) throw new Error(`light ${res.status}`);
+  const text = await res.text();
+  const seen = new Uint16Array(ROOM_W * ROOM_H);
+  const out = new Uint16Array(seen.length * 4);
+  for (let y = 0; y < ROOM_H; y++) {
+    if (y % 128 === 0) await turn();
+    let a = 0;
+    let c = 0;
+    for (let i = y * ROOM_W; i < (y + 1) * ROOM_W; i++) {
+      const b = y ? (seen[i - ROOM_W] ?? 0) : 0;
+      const low = a < b ? a : b;
+      const high = a < b ? b : a;
+      const guess = a + b - c;
+      const d = text.charCodeAt(i) - 35;
+      a = (guess < low ? low : guess > high ? high : guess) + (d & 1 ? -(d + 1) / 2 : d / 2);
+      c = b;
+      seen[i] = a;
+      out[i * 4] = out[i * 4 + 1] = out[i * 4 + 2] = a << 3;
+      out[i * 4 + 3] = 0x3c00; // 1
+    }
   }
-  return shape;
+  const map = new DataTexture(out, ROOM_W, ROOM_H, RGBAFormat, HalfFloatType);
+  map.mapping = CubeUVReflectionMapping;
+  map.minFilter = map.magFilter = LinearFilter;
+  map.needsUpdate = true;
+  return map;
 }
 
 /** How far an element's own CSS entrance has come: ms since it was put in, or none. */
@@ -329,35 +356,25 @@ export async function mountMark(
     lost = true;
     host.setAttribute('data-mark-state', 'fallback');
   });
-  /** The page's turn, then ours again. True when there is nothing left to build for. */
+  /**
+   * The page's turn once ours has been long enough (half a frame), then ours again.
+   * True when there is nothing left to build for.
+   */
+  let ours = 0;
   const over = async () => {
-    await turn();
+    if (performance.now() - ours > 8) {
+      await turn();
+      ours = performance.now();
+    }
     return lost;
   };
   if (await over()) return;
 
-  // The light: a room, seen from its middle. Its shaders are made ahead, off
-  // the main thread where the browser can, and then it is drawn. 128 pixels a
-  // side hold all that is left of it after the blur.
-  const room = new RoomEnvironment();
-  const pmrem = new PMREMGenerator(renderer);
-  const aside = new WebGLRenderTarget(1, 1);
-  renderer.toneMapping = NoToneMapping;
-  renderer.setRenderTarget(aside);
-  const lit = renderer.compileAsync(room, new PerspectiveCamera());
-  renderer.setRenderTarget(null);
-  await lit;
-  if (await over()) return;
-  scene.environment = pmrem.fromScene(room, 0.04, 0.1, 100, { size: 128 }).texture;
   renderer.toneMapping = ACESFilmicToneMapping;
-  aside.dispose();
-  pmrem.dispose();
-  // Also here: the page can be left before the mark itself is ever drawn.
-  room.traverse((o) => {
-    const { material } = o as Partial<Mesh>;
-    for (const m of [material ?? []].flat()) freeLight(renderer, m);
-  });
-  room.dispose();
+  const light = await room(over);
+  if (lost) return light.dispose();
+  scene.environment = light;
+  renderer.initTexture(light);
   if (await over()) return;
   const lamp = new PointLight(RED, 30);
   scene.add(lamp);
@@ -384,44 +401,21 @@ export async function mountMark(
   // The official joined ODD silhouette is one solid, not three letters.
   const group = new Group();
   scene.add(group);
-  // Match Forta's cap height and preserve the proportions of the brand asset.
-  // Extrude the actual SVG silhouette; rotate the SVG's downward y axis
-  // into the scene instead of mirroring the mesh's face winding.
-  const markScale = 1.05 / MARK_H;
-  const markWidth = MARK_W * markScale;
-  const depth = 0.16;
-  const bevel = 0.022;
   // A phone's letters are some thirty pixels tall: half the corners do there.
-  const fine = touch
-    ? { curveSegments: 6, bevelSegments: 2 }
-    : { curveSegments: 10, bevelSegments: 3 };
-  const geometry = new ExtrudeGeometry(markShape(), {
-    depth: depth / markScale,
-    ...fine,
-    bevelEnabled: true,
-    bevelThickness: bevel / markScale,
-    bevelSize: bevel / markScale,
-  });
-  geometry.scale(markScale, markScale, markScale);
-  geometry.rotateX(Math.PI);
-  geometry.translate(-markWidth / 2, 1.05 / 2, depth / 2);
-  if (await over()) return;
-  const line = await setLine(name, 1, depth, turn, bevel, fine, {
-    word: 'ODD',
-    geometry,
-    width: markWidth,
-  });
+  const line = await setLine(
+    name,
+    { size: 1, depth: 0.16, bevel: 0.022, grade: touch ? 'touch' : 'fine', mark: 'ODD' },
+    over,
+  );
   if (lost) return;
   // Their edges show in one look out of six, long after the name has landed:
   // one set is made now, for its shader, and the rest when there is time.
   const outlines: LineSegments[] = [];
-  const cut = new Map<BufferGeometry, EdgesGeometry>();
   const pieces: Piece[] = line.letters.map((letter, i) => {
-    const tone = letter.geometry === geometry ? 1 : 0;
+    const tone = letter.mark ? 1 : 0;
     const mesh = new Mesh(letter.geometry, faces[tone]);
-    const outline = new LineSegments(new BufferGeometry(), edges[tone]);
+    const outline = new LineSegments(i ? new BufferGeometry() : letter.edges(), edges[tone]);
     outline.visible = false;
-    outline.userData.of = letter.geometry;
     outlines.push(outline);
     mesh.add(outline);
     mesh.visible = false;
@@ -447,22 +441,26 @@ export async function mountMark(
     };
   });
   const n = pieces.length;
-  const cutEdges = (outline: LineSegments) => {
-    const of = outline.userData.of as BufferGeometry;
-    let made = cut.get(of);
-    if (!made) cut.set(of, (made = new EdgesGeometry(of, 35)));
-    outline.geometry = made;
-  };
-  if (outlines[0]) cutEdges(outlines[0]);
   if (await over()) return;
 
   const floor = buildFloor();
   scene.add(floor.lines);
+  if (await over()) return;
 
   // Art over the old film: three solids that drift round the name while it
   // is at home, each coming and going on its own slow clock. They stay
   // behind when the name leaves for the bar.
-  const chrome = new MeshPhysicalMaterial({ color: PAPER, metalness: 1, roughness: 0.08 });
+  // Their chrome is the letters' own shader, with next to nothing of its coat
+  // and its colours: one of its own cost as much as the whole name's.
+  const chrome = new MeshPhysicalMaterial({
+    color: PAPER,
+    metalness: 1,
+    roughness: 0.08,
+    transparent: true,
+    clearcoat: 1e-5,
+    iridescence: 1e-5,
+    iridescenceIOR: 1.6,
+  });
   const art = new Group();
   scene.add(art);
   const things = [
@@ -477,15 +475,11 @@ export async function mountMark(
     },
     { body: new Mesh(new TorusGeometry(0.95, 0.018, 8, 120), chrome), rate: 0.09, phase: 4.2 },
   ];
-  for (const thing of things) art.add(thing.body);
-  if (await over()) return;
-  // The shaders are made off the main thread where the browser can, not in the
-  // first frame that is drawn, and one kind at a time where it cannot.
-  for (const kind of [pieces[0]?.mesh, things[0]?.body, things[1]?.body, floor.lines]) {
-    if (kind) await renderer.compileAsync(kind, camera, scene);
-    if (await over()) return;
+  for (const thing of things) {
+    thing.body.geometry.computeBoundingSphere();
+    art.add(thing.body);
   }
-
+  if (await over()) return;
   // One line when there is room for it, a stack of words on a narrow screen.
   // The camera sees the whole window, so a point on the page has a place in
   // the scene: `dist` away, one pixel is `2 * dist * HALF_TAN / fullH` wide.
@@ -550,8 +544,51 @@ export async function mountMark(
     fit = '';
     box = null;
   };
+  /** The canvas and the camera's window: the whole screen, or just the seat in the bar. */
+  const place = () => {
+    fit = 'set';
+    if (box) {
+      // Moved by transform, not left/top: the browser counts a moved box as a
+      // layout shift (0.4 twice a visit), and a see-through canvas shifts nothing.
+      const left = Math.round(box.left);
+      const top = Math.round(box.top);
+      canvas.style.cssText = `inset:0 auto auto 0;width:${box.width}px;height:${box.height}px;transform:translate(${left}px,${top}px)`;
+      renderer.setSize(box.width, box.height, false);
+      camera.setViewOffset(fullW, fullH, left, top, box.width, box.height);
+    } else {
+      // Its CSS box is the size of its drawing buffer and its projection,
+      // not the window's: they stay one thing when the toolbar moves.
+      canvas.style.cssText = `width:${fullW}px;height:${fullH}px`;
+      renderer.setSize(fullW, fullH, false);
+      camera.clearViewOffset();
+    }
+  };
   window.addEventListener('resize', layout);
   layout();
+  // Each thing goes to the graphics card by itself: its shader made off the
+  // main thread where the browser can, then drawn once out of sight, on a canvas
+  // that is still small. Then the canvas takes its size. Left to the first
+  // frame, all of it came at once, just as the name should begin to move.
+  const away = new PerspectiveCamera();
+  away.position.z = -500;
+  const met = new Set<BufferGeometry>();
+  for (const thing of [floor.lines, ...things.map((t) => t.body), ...pieces.map((p) => p.mesh)]) {
+    if (met.has(thing.geometry)) continue;
+    met.add(thing.geometry);
+    for (const o of [floor.lines, ...things.map((t) => t.body)]) o.visible = false;
+    thing.visible = true;
+    const outline = thing.children[0];
+    if (outline) outline.visible = outline === outlines[0];
+    await renderer.compileAsync(thing, camera, scene);
+    if (await over()) return;
+    thing.traverse((o) => (o.frustumCulled = false));
+    renderer.render(scene, away);
+    thing.traverse((o) => (o.frustumCulled = o !== floor.lines));
+    thing.visible = false;
+    if (await over()) return;
+  }
+  place();
+  if (await over()) return;
 
   // Where the device cannot keep up: fewer pixels, then the name alone, then
   // every second frame.
@@ -659,24 +696,7 @@ export async function mountMark(
         fit = '';
       box = next;
     }
-    if (!fit) {
-      fit = 'set';
-      if (box) {
-        // Moved by transform, not left/top: the browser counts a moved box as a
-        // layout shift (0.4 twice a visit), and a see-through canvas shifts nothing.
-        const left = Math.round(box.left);
-        const top = Math.round(box.top);
-        canvas.style.cssText = `inset:0 auto auto 0;width:${box.width}px;height:${box.height}px;transform:translate(${left}px,${top}px)`;
-        renderer.setSize(box.width, box.height, false);
-        camera.setViewOffset(fullW, fullH, left, top, box.width, box.height);
-      } else {
-        // Its CSS box is the size of its drawing buffer and its projection,
-        // not the window's: they stay one thing when the toolbar moves.
-        canvas.style.cssText = `width:${fullW}px;height:${fullH}px`;
-        renderer.setSize(fullW, fullH, false);
-        camera.clearViewOffset();
-      }
-    }
+    if (!fit) place();
 
     // Seated in the bar the looks only breathe: the name has to stay readable.
     const loose = 1 - 0.92 * d;
@@ -806,8 +826,9 @@ export async function mountMark(
     shown = true;
   };
   requestAnimationFrame(draw);
-  for (const outline of outlines.slice(1)) {
+  for (const [i, outline] of outlines.entries()) {
+    if (!i) continue;
     if (await over()) return;
-    cutEdges(outline);
+    outline.geometry = line.letters[i]?.edges() ?? outline.geometry;
   }
 }

@@ -2,23 +2,36 @@
   School of ODD: Forta as solid letters, for the hero wordmark and the sign
   over the door.
 
-  school-of-odd-glyphs.json holds only the letters the name needs, in
-  three.js's typeface format. It is made from src/assets/fonts/forta-regular.ttf
-  with three's TTFLoader (`new TTFLoader().parse(buffer)`, keep the glyphs of
-  the name, with both an "s" and an "S"). A different name needs the file made
-  again; a letter the file lacks is left out of the line.
+  school-of-odd-solid.json holds only the letters the name needs: how each is
+  drawn, and what would take a phone long to work out about it. It is made by
+  scripts/bake-school-solid.mjs from scripts/school-of-odd-glyphs.json, which
+  is src/assets/fonts/forta-regular.ttf through three's TTFLoader
+  (`new TTFLoader().parse(buffer)`, keep the glyphs of the name, with both an
+  "s" and an "S"). A different name needs both made again; a letter the file
+  lacks is left out of the line.
 */
-import { ExtrudeGeometry } from 'three';
-import { Font } from 'three/examples/jsm/loaders/FontLoader.js';
-import data from './school-of-odd-glyphs.json';
+import type { BufferGeometry } from 'three';
+import data from './school-of-odd-solid.json';
+import { outline, standUp, type Baked, type Cut } from './school-of-odd-solid';
+import { MARK_H, MARK_PATH, MARK_W } from './stage-mark';
 
-const font = new Font(data as unknown as ConstructorParameters<typeof Font>[0]);
-const advance = data.glyphs as Record<string, { ha: number } | undefined>;
+const drawn = data.letters as Record<string, { wide: number; drawing: string } | undefined>;
+// How finely a curve and an edge are cut (GRADES in the script that bakes them).
+const GRADES = {
+  fine: { curves: 10, steps: 3 },
+  touch: { curves: 6, steps: 2 },
+};
+/** The words' cap height, for a size of 1: every letter of Forta stands that tall. */
+export const CAP = 1.05;
 
 export interface Letter {
-  geometry: ExtrudeGeometry;
+  geometry: BufferGeometry;
+  /** Its edges as lines, made when asked for and then kept. */
+  edges: () => BufferGeometry;
   /** Which word it belongs to. */
   word: number;
+  /** The official mark, standing for a word. */
+  mark: boolean;
   /** Its centre on the line, and on its own word, each centred on 0. */
   x: number;
   wx: number;
@@ -30,56 +43,65 @@ export interface Letter {
 */
 export async function setLine(
   text: string,
-  size: number,
-  depth: number,
+  {
+    size,
+    depth,
+    bevel = 0,
+    grade = 'fine',
+    mark,
+  }: {
+    size: number;
+    depth: number;
+    bevel?: number;
+    grade?: keyof typeof GRADES;
+    /** The word the official joined mark stands for: one solid, not letters. */
+    mark?: string;
+  },
   rest: () => Promise<unknown>,
-  bevel = 0,
-  // How finely a curve and an edge are cut.
-  fine = { curveSegments: 10, bevelSegments: 3 },
-  replacement?: { word: string; geometry: ExtrudeGeometry; width: number },
 ) {
-  const made = new Map<string, ExtrudeGeometry>();
-  const scale = size / data.resolution;
-  const wide = (ch: string) => (advance[ch]?.ha ?? 0) * scale;
-  // three.js throws on a letter the font file lacks, so those are dropped.
-  const words = text.split(' ').map((w) => [...w].filter((ch) => advance[ch]).join(''));
-  const widths = words.map((w) =>
-    replacement && w === replacement.word
-      ? replacement.width
-      : [...w].reduce((sum, ch) => sum + wide(ch), 0),
-  );
+  const made = new Map<string, Pick<Letter, 'geometry' | 'edges'>>();
+  const make = async (ch: string) => {
+    let solid = made.get(ch);
+    if (solid) return solid;
+    const baked = (data.grades[grade] as Record<string, Baked>)[ch]!;
+    const scale = (ch === 'mark' ? CAP / MARK_H : data.unit) * size;
+    const cut: Cut = {
+      ...GRADES[grade],
+      ...(bevel ? {} : { steps: 0 }),
+      drawing: ch === 'mark' ? MARK_PATH : drawn[ch]!.drawing,
+      size: scale,
+      depth,
+      bevel,
+      dx: (ch === 'mark' ? -MARK_W * scale : -wide(ch)) / 2,
+      dy: (ch === 'mark' ? CAP / 2 : -0.527) * size,
+      turned: ch === 'mark',
+    };
+    let lines: BufferGeometry | undefined;
+    solid = { geometry: standUp(baked, cut), edges: () => (lines ??= outline(baked, cut)) };
+    made.set(ch, solid);
+    await rest();
+    return solid;
+  };
+  const wide = (ch: string) =>
+    ch === 'mark' ? (MARK_W * CAP * size) / MARK_H : (drawn[ch]?.wide ?? 0) * size;
+  const words = text
+    .split(' ')
+    .map((w) => (w === mark ? ['mark'] : [...w].filter((ch) => drawn[ch])));
+  const widths = words.map((w) => w.reduce((sum, ch) => sum + wide(ch), 0));
   const width = widths.reduce((a, b) => a + b, 0) + wide(' ') * (words.length - 1);
   const letters: Letter[] = [];
   let cursor = -width / 2;
   for (const [word, w] of words.entries()) {
-    if (replacement && w === replacement.word) {
-      letters.push({
-        geometry: replacement.geometry,
-        word,
-        x: cursor + replacement.width / 2,
-        wx: 0,
-      });
-      cursor += replacement.width + wide(' ');
-      continue;
-    }
     let own = -(widths[word] ?? 0) / 2;
     for (const ch of w) {
       const cw = wide(ch);
-      let geometry = made.get(ch);
-      if (!geometry) {
-        geometry = new ExtrudeGeometry(font.generateShapes(ch, size), {
-          depth,
-          ...fine,
-          bevelEnabled: bevel > 0,
-          bevelThickness: bevel,
-          bevelSize: bevel,
-        });
-        // Forta is one height throughout: every letter stands 1.05 of the size.
-        geometry.translate(-cw / 2, -size * 0.527, -depth / 2);
-        made.set(ch, geometry);
-        await rest();
-      }
-      letters.push({ geometry, word, x: cursor + cw / 2, wx: own + cw / 2 });
+      letters.push({
+        ...(await make(ch)),
+        word,
+        mark: ch === 'mark',
+        x: cursor + cw / 2,
+        wx: own + cw / 2,
+      });
       cursor += cw;
       own += cw;
     }
