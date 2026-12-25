@@ -192,7 +192,9 @@ const drops = Array.from({ length: 10 }, () => {
         <div class="sod-hero-in">
           <p class="sod-mono sod-hero-top">
             <span class="sod-loc">{bar.right}</span><span class="sod-mobile-type"
-              >{bar.left}<span class="sod-mobile-intake">{ticker[1]}, {ticker[2]}</span></span
+              >{bar.left}<span class="sod-mobile-intake"
+                >{ticker[1]}, {ticker[2]}<span class="sod-mobile-fee">{ticker[3]}</span></span
+              ></span
             >
             <span>{space.scene.coords}</span>
           </p>
@@ -1016,6 +1018,7 @@ const drops = Array.from({ length: 10 }, () => {
     color: transparent;
   }
   .sod-mobile-intake,
+  .sod-mobile-fee,
   .sod-mobile-type {
     display: none;
   }
@@ -3227,6 +3230,16 @@ const drops = Array.from({ length: 10 }, () => {
       }
       .sod-hero-top {
         margin-top: 0;
+      }
+    }
+    /* What it costs is asked first (2026-12-25). A third line, wherever the
+       band has the height for three. */
+    @media (orientation: portrait) and (min-height: 650px) {
+      .sod-mobile-fee {
+        display: block;
+      }
+      .sod-hero-in {
+        padding-top: max(var(--space-3), calc(var(--pin-h) * 0.0565 - 1.72rem));
       }
     }
     :global(html.sod-js) .sod-hero-in::after {
