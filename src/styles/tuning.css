@@ -56,6 +56,8 @@
   --tune-enter-oddspace: 0;
   --tune-enter-work-with-odd: 0;
   --tune-enter-odd: 0;
+  /* The mark is made lobe by lobe as it opens: 1 as designed, 0 all at once. */
+  --tune-mark-lobes: 1;
   /* The stage's canvas: never more pixels than this many millions, and each
      step down in sharpness when frames come late (1: never steps down). */
   --tune-stage-pixels: 2.1;

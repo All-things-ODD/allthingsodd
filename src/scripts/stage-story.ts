@@ -18,7 +18,7 @@ export type Light = readonly [r: number, g: number, b: number];
  * in this list, and so on), so a
  * change of direction is one word and never new code. The stage's shader
  * draws them (stage-gl.ts); a new one is a branch there and a name here.
- * On a phone the stage is still layers, and every scene arrives by the mark.
+ * On a phone the stage is layers, and stage-touch.ts has the same four.
  */
 export const BLOCKS = ['mark', 'wipe', 'dissolve', 'zoom'] as const;
 export type Block = (typeof BLOCKS)[number];

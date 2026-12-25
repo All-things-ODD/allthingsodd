@@ -17,7 +17,7 @@ import { tune, tuned, tunedLink } from './tuning';
 const GROUPS: [RegExp, string][] = [
   [/^hero-/, 'The hero'],
   [
-    /^(enter|stage-gl|stage-pixels|stage-lighter|photo|drift|trailer|hint|hold|wheel)/,
+    /^(enter|mark-lobes|stage-gl|stage-pixels|stage-lighter|photo|drift|trailer|hint|hold|wheel)/,
     'The scenes',
   ],
   [/^leave/, 'Leaving a scene'],
@@ -47,6 +47,7 @@ const LABELS: Record<string, string> = {
   'enter-oddspace': 'ODDspace arrives by: 0 story, 1 mark, 2 wipe, 3 dissolve, 4 zoom',
   'enter-work-with-odd': 'Work with ODD arrives by: 0 story, 1 mark, 2 wipe, 3 dissolve, 4 zoom',
   'enter-odd': 'ODD arrives by: 0 story, 1 mark, 2 wipe, 3 dissolve, 4 zoom',
+  'mark-lobes': 'The mark opens lobe by lobe (0: all at once)',
   'stage-pixels': 'Most pixels the stage draws (millions)',
   'stage-lighter': 'Each step coarser when frames come late (1: never)',
   sound: 'How loud a scene’s sound is (0 to 1)',

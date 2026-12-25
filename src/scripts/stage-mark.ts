@@ -7,15 +7,85 @@ export const MARK_H = 137.892;
 const PARTS = MARK_PATH.split(/(-?[\d.]+)/);
 
 /**
+ * The mark's height in px when it is open by t. By itself it grows from a
+ * point. Made lobe by lobe (`share`, below), it stands at three quarters of
+ * the screen's width while the lobes come, and only then opens.
+ */
+export function tallAt(w: number, h: number, t: number, share = 0) {
+  const full = Math.hypot(w, h) * 1.18;
+  const grown = Math.max(1, full * t ** (w < h ? 3.5 : 2.7));
+  if (!share) return grown;
+  const stand = ((w * 0.74) / MARK_W) * MARK_H * (0.86 + 0.3 * t);
+  const k = Math.min(1, Math.max(0, (t - 0.34) / 0.66)) ** 1.5;
+  const made = stand * (full / stand) ** k;
+  return grown ** (1 - share) * made ** share;
+}
+
+/**
  * The mark centred on a w x h screen, open by t (0 a point, 1 past the
  * corners), as a `clip-path`. A path() and not a reference to an SVG clip:
  * Safari cuts a path on the GPU but paints a referenced clip as a mask, a
  * full screen of pixels for every frame of the scroll.
  */
-export function markClip(w: number, h: number, t: number) {
-  const tall = Math.max(1, Math.hypot(w, h) * 1.18 * t ** (w < h ? 3.5 : 2.7));
+export function markClip(w: number, h: number, t: number, share = 0) {
+  const tall = tallAt(w, h, t, share);
   const off = 17 * Math.min(1, Math.max(0, (t - 0.45) / 0.45));
   return markAt(w / 2 - (off * tall) / MARK_H, h / 2, tall);
+}
+
+/**
+ * The mark is made, not cut out (2026-12-25): its three lobes come one after
+ * the other, left to right, as the scroll goes. Each is a circle growing from
+ * the lobe's own middle, and the mark is seen only where a circle has reached.
+ * The shader (stage-gl.ts) has the same numbers. `share`
+ * (--tune-mark-lobes): 1 as designed, 0 all three at once.
+ */
+export const LOBE = { at: [-0.98, 0.12, 1.08], from: 0.03, each: 0.11, over: 0.2, r: 1.05 };
+/** How far each lobe's circle has reached at t, in mark heights. */
+export const lobes = (t: number, share: number) =>
+  LOBE.at.map((_, i) => {
+    const k = Math.min(1, Math.max(0, (t - share * (LOBE.from + LOBE.each * i)) / LOBE.over));
+    return LOBE.r * k * k * (3 - 2 * k);
+  });
+/** The lobes as the hero draws them (cover-opening.ts): middle, left and right edge. */
+const SHAPES = [
+  { c: 86, l: 0, r: 172 },
+  { c: 234.44, l: 166.4, r: 303.4 },
+  { c: 365.46, l: 297.3, r: 434.41 },
+];
+/**
+ * The window from one scene to the next on a phone, open by t: each lobe
+ * grows where it stands, and once all three are whole it is the mark itself.
+ * One clip on one layer all the way.
+ */
+export function stageClip(w: number, h: number, t: number, share: number) {
+  const reach = lobes(t, share);
+  if (!share || reach[2] >= LOBE.r) return markClip(w, h, t, share);
+  const k = tallAt(w, h, t, share) / MARK_H;
+  const n = (v: number) => v.toFixed(1);
+  const d = SHAPES.map(({ c, l, r }, i) => {
+    const z = (k * reach[i]) / LOBE.r;
+    if (z <= 0) return '';
+    const x = (v: number) => n(w / 2 + (c - MARK_W / 2) * k + (v - c) * z);
+    const y = (v: number) => n(h / 2 + v * z);
+    const R = MARK_H / 2;
+    if (!i) {
+      const a = c + (r - c) * 0.6422;
+      return (
+        `M${x(l)} ${y(0)}C${x(l)} ${y(-0.6424 * R)} ${x(r - a)} ${y(-R)} ${x(c)} ${y(-R)}` +
+        `C${x(a)} ${y(-R)} ${x(r)} ${y(-0.6424 * R)} ${x(r)} ${y(0)}` +
+        `C${x(r)} ${y(0.6424 * R)} ${x(a)} ${y(R)} ${x(c)} ${y(R)}` +
+        `C${x(r - a)} ${y(R)} ${x(l)} ${y(0.6424 * R)} ${x(l)} ${y(0)}Z`
+      );
+    }
+    const e = 25;
+    return (
+      `M${x(r - R)} ${y(-R)}A${n(R * z)} ${n(R * z)} 0 0 1 ${x(r - R)} ${y(R)}` +
+      `L${x(l + e)} ${y(R)}A${n(e * z)} ${n(e * z)} 0 0 1 ${x(l)} ${y(R - e)}` +
+      `L${x(l)} ${y(e - R)}A${n(e * z)} ${n(e * z)} 0 0 1 ${x(l + e)} ${y(-R)}Z`
+    );
+  }).join('');
+  return `path("${d || 'M0 0Z'}")`;
 }
 
 /** The mark, `tall` px high, with its middle at cx, cy. */

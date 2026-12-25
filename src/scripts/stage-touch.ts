@@ -27,7 +27,7 @@ import { stageHint, stageHintSeen } from './stage-hint';
 import { stageHold } from './stage-hold';
 import { beat, enterOf, lightAt } from './stage-story';
 import { sayName } from './stage-names';
-import { markAt, markClip } from './stage-mark';
+import { markAt, markClip, stageClip } from './stage-mark';
 import {
   LEAVE_TOUCH_MS,
   handOffPicture,
@@ -38,8 +38,9 @@ import {
   whenLeft,
 } from './stage-leave';
 import { scope } from './page-scope';
-import { ms } from './tuning';
+import { ms, num } from './tuning';
 
+const LOBES = num('--tune-mark-lobes', 1); // the mark opens lobe by lobe
 const REST = ms('--tune-hold-rest', 260); // a finger that stays this long without moving holds the film
 const HOLD = ms('--tune-photo-turn-touch', 2800); // a photograph's turn
 
@@ -200,7 +201,7 @@ export function touchStage(stage: HTMLElement) {
             `scale(${(next ? 1 + far * (1 - t) : 1 + far * 0.3 * t).toFixed(4)})`;
         } else {
           // The next world opens inside the mark, the one before leans towards it.
-          layer.style.clipPath = next ? markClip(width, height, t ** 0.8) : '';
+          layer.style.clipPath = next ? stageClip(width, height, t ** 0.8, LOBES) : '';
           medias[i].style.transform = `scale(${(next ? 1.22 - 0.22 * t : 1 + 0.1 * t).toFixed(4)})`;
         }
         return;
@@ -212,7 +213,8 @@ export function touchStage(stage: HTMLElement) {
     });
     caps.forEach((cap, i) => {
       const d = i === a ? t : i === b && t > 0 ? t - 1 : 2;
-      const seen = clamp(1 - (Math.abs(d) - 0.12) / 0.3);
+      // The words going out leave before the mark is made where they stand.
+      const seen = clamp(1 - (d === t ? (t - 0.03) / 0.17 : (Math.abs(d) - 0.12) / 0.3));
       cap.style.visibility = seen > 0 ? 'visible' : 'hidden';
       if (!seen) return;
       cap.style.opacity = seen.toFixed(3);

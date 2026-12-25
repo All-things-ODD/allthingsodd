@@ -15,8 +15,9 @@ import { TOUCH } from './screen';
 import { num } from './tuning';
 
 const PIXELS = num('--tune-stage-pixels', 2.1) * 1e6; // the canvas never has more than this many (millions)
+const LOBES = num('--tune-mark-lobes', 1);
 const LIGHTER = num('--tune-stage-lighter', 0.8); // each step down in sharpness when frames come late; 1: never
-import { MARK_PATH as MARK, MARK_W, MARK_H } from './stage-mark';
+import { LOBE, MARK_H, MARK_PATH, MARK_W, lobes, tallAt } from './stage-mark';
 
 /** Empty border round the mark in the distance field, in mark heights. */
 const PAD = 0.5;
@@ -58,10 +59,10 @@ precision highp float;
 in vec2 st; out vec4 frag;
 uniform sampler2D uA0,uA1,uB0,uB1,uSdf;
 uniform vec2 uA0s,uA1s,uB0s,uB1s,uRes;
-uniform float uMixA,uMixB,uT,uInk,uVel,uForce,uMarkW,uKind;
+uniform float uMixA,uMixB,uT,uInk,uVel,uForce,uMarkW,uKind,uTall;
 uniform vec2 uPtr;
 uniform vec4 uLight;
-uniform vec3 uPeek;
+uniform vec3 uPeek,uLobe;
 const vec3 INK = vec3(14.,9.,11.)/255.;
 
 vec3 pic(sampler2D s, vec2 uv, vec2 k){ return texture(s, clamp((uv-.5)*k+.5, .001, .999)).rgb; }
@@ -78,6 +79,15 @@ float sdf(vec2 m){
   vec2 uv = m/size + .5;
   vec2 c = clamp(uv, .002, .998);
   return texture(uSdf, c).r - length((uv-c)*size);
+}
+// The mark as far as its three lobes have come (stage-mark.ts, LOBE).
+float born(vec2 m){
+  float d = sdf(m);
+  if (uLobe.z >= ${LOBE.r.toFixed(2)}) return d;
+  float r = max(max(uLobe.x - length(m-vec2(${LOBE.at[0].toFixed(2)},0.)),
+                    uLobe.y - length(m-vec2(${LOBE.at[1].toFixed(2)},0.))),
+                    uLobe.z - length(m-vec2(${LOBE.at[2].toFixed(2)},0.)));
+  return min(d, r);
 }
 // The picture grade every hero on the site has:
 // contrast(1.05) saturate(1.15) brightness(.95).
@@ -140,18 +150,15 @@ void main(){
     col = mix(A, B, k);
   }
   else {
-    // Height of the mark in px. The curve keeps it readable as the mark
-    // through the middle of the scroll and passes the corners at the end.
-    float full = length(uRes)*1.18;
-    // A phone is narrow: grow later, so all three lobes fit first.
-    float h = full*pow(uT, mix(3.5, 2.7, smoothstep(.5, 1.3, asp)));
+    // Height of the mark in px (stage-mark.ts, tallAt).
+    float h = uTall;
     // The middle lobe is where you go through; its centre is a little right
     // of the mark's own.
     float pivot = mix(0., .039*uMarkW, smoothstep(.45, .9, uT));
     vec2 m = (st-.5)*uRes/h + vec2(pivot, 0.);
-    float d = sdf(m);
+    float d = born(m);
     float e = .012;
-    vec2 g = vec2(sdf(m+vec2(e,0.))-sdf(m-vec2(e,0.)), sdf(m+vec2(0.,e))-sdf(m-vec2(0.,e)));
+    vec2 g = vec2(born(m+vec2(e,0.))-born(m-vec2(e,0.)), born(m+vec2(0.,e))-born(m-vec2(0.,e)));
     g /= max(length(g), 1e-4);
     float px = d*h;
     float inside = smoothstep(-.75, .75, px);
@@ -229,7 +236,7 @@ function markField() {
   if (!ctx) return null;
   const k = unit / MARK_H;
   ctx.setTransform(k, 0, 0, k, (w - MARK_W * k) / 2, (h - unit) / 2);
-  ctx.fill(new Path2D(MARK));
+  ctx.fill(new Path2D(MARK_PATH));
   const px = ctx.getImageData(0, 0, w, h).data;
   const on = new Uint8Array(w * h);
   const off = new Uint8Array(w * h);
@@ -432,6 +439,9 @@ export function createStageGL(canvas: HTMLCanvasElement) {
       gl.uniform1f(u('uInk'), f.a ? 0 : 1);
       gl.uniform1f(u('uT'), f.t);
       gl.uniform1f(u('uKind'), f.kind ?? 0);
+      gl.uniform1f(u('uTall'), tallAt(w, h, f.t, LOBES));
+      const [l0, l1, l2] = lobes(f.t, LOBES);
+      gl.uniform3f(u('uLobe'), l0, l1, l2);
       gl.uniform1f(u('uVel'), f.velocity);
       const [r, g, b] = f.light?.color ?? [0, 0, 0];
       gl.uniform4f(u('uLight'), r / 255, g / 255, b / 255, f.light?.k ?? 0);
