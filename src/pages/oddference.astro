@@ -53,8 +53,8 @@ import SubpageFrame from '../components/sections/SubpageFrame.astro';
 import AftermovieFeature from '../components/sections/AftermovieFeature.astro';
 import FullbleedVideoHero from '../components/sections/FullbleedVideoHero.astro';
 import RollStatement from '../components/sections/RollStatement.astro';
-import RollNames from '../components/sections/RollNames.astro';
 import RollStack from '../components/sections/RollStack.astro';
+import InterestBar from '../components/sections/InterestBar.astro';
 import FAQList from '../components/sections/FAQList.astro';
 import NewsletterForm from '../components/primitives/NewsletterForm.astro';
 import InterestCounter from '../components/primitives/InterestCounter.astro';
@@ -72,6 +72,12 @@ if (!page.heroMedia.video || !page.heroMedia.poster)
   throw new Error('oddference.json is missing required fullbleed-video hero fields');
 
 const pastSpeakers = page.speakers ?? [];
+
+// Where and when, in one breath. The town is the page's own rail text; both the
+// hero and the bar need it, because on a phone the rails are not there.
+const place = page.railRight.find((item) => item.kind === 'word')?.text;
+const when = page.meta ?? '';
+const placeAndTime = place ? `${place}, ${when.charAt(0).toLowerCase()}${when.slice(1)}` : when;
 
 // The newsletter link the footer uses, so the no-JS fallback goes to the same place.
 const site = await getEntry('site', 'global');
@@ -125,7 +131,7 @@ const experience = [
       poster={page.heroMedia.poster}
       sub={page.title}
       support={page.heroSupport}
-      meta={page.meta}
+      meta={placeAndTime}
       stageName={{ id: 'oddference', name: 'ODDference', svg: oddferenceSvg }}
       logo={oddferenceWordmark}
       logoAlt="ODDference"
@@ -227,46 +233,36 @@ const experience = [
     <!-- 5. The one ask: sign up your interest for 2028 (2026-12-15, Ronny).
          Reuses the newsletter form component, but posts to /api/interest;
          the newsletter is only joined if the visitor ticks the box. -->
-    <section class="oddc-sub" id="interest">
+    <section class="oddc-sub oddc-interest-sub" id="interest">
       <div class="wrap">
-        <div class="oddc-interest flow">
-          <div class="section-head">
-            <span class="eyebrow">{page.interest.eyebrow}</span>
-            <h2>{page.interest.headline}</h2>
+        <div class="oddc-interest">
+          <div class="oddc-interest-words">
+            <div class="section-head">
+              <span class="eyebrow">{page.interest.eyebrow}</span>
+              <h2>{page.interest.headline}</h2>
+            </div>
+            <p>{page.interest.body}</p>
           </div>
-          <p>{page.interest.body}</p>
-          <InterestCounter {...page.interest.counter} source="oddference_2028_interest" />
-          <NewsletterForm
-            id="oddferenceInterestForm"
-            source="oddference_2028_interest"
-            newsletterHref={newsletterHref}
-            endpoint="/api/interest"
-            buttonLabel="Sign up"
-            optInLabel="Also send me the ODD newsletter"
-          />
+          <div class="oddc-interest-ask">
+            <InterestCounter {...page.interest.counter} source="oddference_2028_interest" />
+            <NewsletterForm
+              id="oddferenceInterestForm"
+              source="oddference_2028_interest"
+              newsletterHref={newsletterHref}
+              endpoint="/api/interest"
+              buttonLabel="Sign up"
+              optInLabel="Also send me the ODD newsletter"
+            />
+          </div>
         </div>
       </div>
     </section>
 
     {
-      /* 6. The 2026 aftermovie, under the sign-up. */
-      page.aftermovie && <AftermovieFeature {...page.aftermovie} mark />
+      /* 6. The 2026 aftermovie, under the sign-up: a whole picture, not one
+         seen through the mark, which on a phone left a strip of it. */
+      page.aftermovie && <AftermovieFeature {...page.aftermovie} />
     }
-    {
-      /* ...and its end credits: everyone from the banner above, by name. */
-      pastSpeakers.length > 0 && (
-        <section class="oddc-sub" aria-label="Past speakers, ODDference 2026">
-          <RollNames
-            credits
-            people={pastSpeakers.map((p) => ({
-              name: p.name,
-              role: p.organisation ? `${p.role}, ${p.organisation}` : p.role,
-            }))}
-          />
-        </section>
-      )
-    }
-
     {
       // No ODDference-specific partner/collaborator list could be verified
       // (the live 2026 page has none, and global.json's partners/press are
@@ -303,6 +299,7 @@ const experience = [
       )
     }
   </SubpageFrame>
+  {page.primaryCta && <InterestBar name="ODDference" meta={placeAndTime} cta={page.primaryCta} />}
 </Layout>
 
 <style>
@@ -363,7 +360,7 @@ const experience = [
   }
   .oddc-past-card {
     flex: none;
-    width: 11rem;
+    width: 14rem;
   }
   .oddc-past-card :global(img) {
     display: block;
@@ -390,7 +387,7 @@ const experience = [
   }
   @media (max-width: 640px) {
     .oddc-past-card {
-      width: 9rem;
+      width: 11rem;
     }
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -483,26 +480,75 @@ const experience = [
     }
   }
 
-  /* Sign up your interest (2026-12-15): ODDference moved to 2028; the
-     ticket ladder and partner band are gone, one email field is the only ask. */
-  /* Centred as one column (2026-12-17, Ronny): heading, counter, form and
-     tick box share one axis instead of a centred heading over a left form. */
-  .oddc-interest {
-    max-width: var(--measure-prose);
-    margin-inline: auto;
-    text-align: center;
+  /* Sign up your interest: the one ask, so the one section with ODDference's
+     light on it (world.css: a wash, never a fill; gone before its edges). The words on
+     one side and the count and the form on the other; one column on a phone. */
+  .oddc-interest-sub {
+    padding-block: calc(var(--space-section) * 1.25);
+    background: radial-gradient(
+        closest-side,
+        color-mix(in srgb, var(--world, transparent) 46%, transparent),
+        transparent
+      )
+      no-repeat;
   }
-  .oddc-interest :global(.nl-form),
-  .oddc-interest :global(.ic) {
-    margin-inline: auto;
+  .oddc-interest {
+    display: grid;
+    gap: var(--space-8);
+  }
+  .oddc-interest-words > p {
+    margin: var(--space-4) 0 0;
+    max-width: 38ch;
+    font: var(--text-body);
+    color: var(--color-paper-80);
+  }
+  .oddc-interest :global(.nl-form) {
+    margin-top: var(--space-6);
+    border-color: var(--color-paper-60);
   }
   .oddc-interest :global(.nl-optin) {
-    justify-content: center;
+    min-height: 2.75rem;
+    margin-top: var(--space-1);
+    color: var(--color-paper-80);
   }
-  .oddc-interest > p {
-    margin: var(--space-3) 0 var(--space-6);
-    font: var(--text-body);
-    color: var(--color-paper-60);
+  @media (min-width: 900px) {
+    .oddc-interest {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-16);
+      align-items: end;
+    }
+  }
+
+  /* On a phone the bar at the foot of the screen (InterestBar) stands where
+     the words over a picture end: they stand above it. A tabbed-to question
+     too. */
+  @media (max-width: 719px) {
+    :global(body[data-world='oddference'] main .roll-stack .roll-cap) {
+      padding-block-end: 8.5rem;
+    }
+    :global(body[data-world='oddference'] main .roll-stack .roll-count) {
+      bottom: calc(5.75rem + 100lvh - 100svh);
+    }
+    :global(
+      html.roll-js body[data-world='oddference'] main .roll-statement.is-over .roll-statement-in
+    ) {
+      padding-block-end: 5.25rem;
+    }
+    :global(body[data-world='oddference'] main .faq-item summary) {
+      scroll-margin-block-end: 6rem;
+    }
+  }
+  /* An answer's paragraphs are paragraphs. */
+  :global(body[data-world='oddference'] main .faq-item p) {
+    white-space: pre-line;
+  }
+
+  /* The film's still from edge to edge on a phone. */
+  @media (max-width: 760px) {
+    :global(body[data-world='oddference'] main .aftermovie-feature .af-still) {
+      margin-inline: calc(-1 * var(--gutter));
+      aspect-ratio: 4 / 3;
+    }
   }
 
   /* Partners */

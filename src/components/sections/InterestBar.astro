@@ -1,0 +1,165 @@
+---
+/*
+  InterestBar: ODDference's one ask, in reach on every screen (2026-12-25).
+  The page asks in its hero and in #interest, with four full screens between
+  them and nothing to press. The bar says what, where and when beside the same
+  link: on a phone in the shape of the ODDfest page's own bar (CreativeWeekForm's
+  `cw-sticky`), on a wide screen in the nav's own row. Away while the hero's button, the form or the footer is on
+  screen, under the cookie question, and once a visitor has signed up.
+  Without JS it stays away: the hero and the form carry the ask.
+*/
+import Pill from '../primitives/Pill.astro';
+
+interface Props {
+  name: string;
+  meta: string;
+  cta: { label: string; href: string };
+}
+const { name, meta, cta } = Astro.props;
+---
+
+<div class="interest-bar" data-interest-bar>
+  <p>
+    <strong>{name}</strong>
+    <span>{meta}</span>
+  </p>
+  <Pill href={cta.href} variant="solid">{cta.label}</Pill>
+</div>
+
+<script>
+  // An import also keeps this a file of its own: an inline script costs a hash
+  // in the CSP line, which is full (scripts/security-headers.mjs).
+  import { screenH } from '../../scripts/screen';
+
+  const bar = document.querySelector<HTMLElement>('[data-interest-bar]');
+  // The statement rolls over the hero's button; where it is says which is seen.
+  const over = document.querySelector('[data-roll-over]');
+  const places = ['#interest', 'body > footer'].map((s) => document.querySelector(s));
+  if (bar && over) {
+    let signed = false;
+    let past = false;
+    const inView = new Set<Element>();
+    const sync = () => bar.classList.toggle('is-shown', past && !inView.size && !signed);
+    // All that is above the screen counts as on it, or a jump over the
+    // statement goes unseen.
+    new IntersectionObserver(
+      ([e]) => {
+        past = e.isIntersecting;
+        sync();
+      },
+      { rootMargin: `100000px 0px ${Math.round(screenH() * -0.45)}px 0px` },
+    ).observe(over);
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => inView[e.isIntersecting ? 'add' : 'delete'](e.target));
+        sync();
+      },
+      { rootMargin: '-20% 0px -12% 0px' },
+    );
+    places.forEach((el) => el && io.observe(el));
+    document.addEventListener('odd:interest-signed', () => {
+      signed = true;
+      sync();
+    });
+  }
+</script>
+
+<style>
+  .interest-bar {
+    position: fixed;
+    z-index: 150;
+    inset: auto 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-3) var(--gutter) max(var(--space-3), env(safe-area-inset-bottom));
+    background: var(--swatch-ink);
+    color: var(--swatch-paper);
+    box-shadow: var(--shadow-panel);
+    transform: translateY(110%);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      transform var(--duration-base) var(--ease-out-expo),
+      opacity var(--duration-base) ease,
+      visibility 0s linear var(--duration-base);
+  }
+  .interest-bar.is-shown {
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+    transition:
+      transform var(--duration-base) var(--ease-out-expo),
+      opacity var(--duration-base) ease,
+      visibility 0s;
+  }
+  /* The cookie question comes first, and the hero opening again at the end of
+     the page has its own button. */
+  :global(body:is(:has(.consent-banner.is-visible), :has(.roll-hold.is-closing))) .interest-bar {
+    visibility: hidden;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .interest-bar,
+    .interest-bar.is-shown {
+      transition: none;
+    }
+  }
+  p {
+    margin: 0;
+    min-width: 0;
+    font: var(--text-small);
+    line-height: 1.3;
+    color: rgb(226 223 222 / 80%);
+  }
+  strong,
+  span {
+    display: block;
+  }
+  strong {
+    font-weight: 600;
+    color: var(--swatch-paper);
+  }
+  .interest-bar :global(.pill) {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    white-space: nowrap;
+  }
+  /* With room for it, in the bar at the top beside Menu, where it covers
+     nothing: that bar already has its own ground, on a film and off it. */
+  @media (min-width: 720px) {
+    .interest-bar {
+      inset: 0 calc(var(--gutter-wide) + 5.5rem) auto auto;
+      height: var(--nav-h);
+      padding: 0;
+      gap: var(--space-5);
+      background: none;
+      box-shadow: none;
+      transform: translateY(-40%);
+      /* Over the bar (50), under the menu (200). */
+      z-index: 60;
+    }
+    .interest-bar p {
+      text-align: right;
+    }
+    .interest-bar :global(.pill) {
+      min-height: 2.5rem;
+    }
+  }
+  @media (min-width: 720px) and (max-width: 899px) {
+    p {
+      display: none;
+    }
+  }
+  /* The button says it alone where both do not fit. */
+  @media (max-width: 359px) {
+    p {
+      display: none;
+    }
+    .interest-bar {
+      justify-content: center;
+    }
+  }
+</style>
