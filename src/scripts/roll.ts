@@ -190,8 +190,8 @@ function settle() {
 }
 
 /** Where a stack is: 0 on its first picture, n − 1 on its last. */
-const stackAt = (s: Stack, vh: number) =>
-  clamp((scrollY - s.top) / Math.max(1, s.height - vh)) * (s.panels.length - 1);
+const stackAt = (s: Stack, vh: number, y = scrollY) =>
+  clamp((y - s.top) / Math.max(1, s.height - vh)) * (s.panels.length - 1);
 
 function frame() {
   const vh = screenH();
@@ -233,7 +233,9 @@ function frame() {
   }
   for (const s of stacks) {
     if (away(s)) continue;
-    const p = stackAt(s, vh);
+    // `y` and not scrollY: read here, after what is written above, it had the
+    // browser style and lay the page out a second time in every frame.
+    const p = stackAt(s, vh, y);
     const now = Math.round(p);
     setVar(s.el, '--out', clamp((vh - s.top - s.height + y) / (vh * 0.35)));
     s.panels.forEach((panel, i) => {
