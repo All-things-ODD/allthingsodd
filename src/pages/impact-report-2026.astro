@@ -27,6 +27,7 @@ import PhotoWall from '../components/sections/PhotoWall.astro';
 import Pill from '../components/primitives/Pill.astro';
 import { photographers } from '../components/sections/photo-credits';
 import oddfestWordmark from '../assets/logos/oddfest-wordmark.svg';
+import '../styles/plain-edge.css';
 
 const entry = await getEntry('pages', 'oddfest-2026-impact');
 if (!entry || entry.data._template !== 'impact2026')
@@ -90,6 +91,7 @@ const paragraphs = (body: string) =>
   description={page.seo.description}
   ogImage={page.seo.ogImage}
   noindex
+  edge
 >
   <SubpageFrame slug="oddfest" railLeft={page.railLeft} railRight={page.railRight}>
     <SpaceHero
@@ -523,15 +525,15 @@ const paragraphs = (body: string) =>
 </Layout>
 
 <style>
-  /* The letter: the thank-you page's device — one Heading sentence in two
-     inks, centred — then the founder's paragraphs on a reading measure. */
+  /* The letter: the thank-you page's device — one Display sentence in two
+     inks — then the founder's paragraphs on a reading measure. */
   .ir-letter-text {
-    max-width: 34ch;
-    margin-inline: auto;
+    max-width: 26ch;
+    margin-inline: 0;
     margin-block: 0;
-    text-align: center;
-    font: var(--text-heading);
-    letter-spacing: var(--tracking-heading);
+    text-align: left;
+    font: var(--text-display);
+    letter-spacing: var(--tracking-display);
     color: var(--color-paper);
   }
   .ir-dim {
@@ -539,7 +541,7 @@ const paragraphs = (body: string) =>
   }
   .ir-prose {
     max-width: var(--measure-prose);
-    margin-inline: auto;
+    margin-inline: 0;
   }
   .ir-prose p {
     margin: 0;
@@ -566,17 +568,17 @@ const paragraphs = (body: string) =>
   /* A lede tucked under its section head replaces the flow step. */
   .ir-lede {
     max-width: var(--measure-prose);
-    margin-inline: auto;
+    margin-inline: 0;
     margin-block: var(--space-4) 0;
-    text-align: center;
+    text-align: left;
     font: var(--text-body);
     color: var(--color-paper-60);
   }
   .ir-note {
     max-width: var(--measure-prose);
-    margin-inline: auto;
+    margin-inline: 0;
     margin-block-end: 0;
-    text-align: center;
+    text-align: left;
     font: var(--text-small);
     color: var(--color-paper-40);
   }
@@ -585,7 +587,7 @@ const paragraphs = (body: string) =>
      gap 1px on a hairline ground, so the ground is the rule. */
   .ir-total {
     margin-block-end: 0;
-    text-align: center;
+    text-align: left;
     font: var(--text-display);
     letter-spacing: var(--tracking-display);
     color: var(--color-paper);
@@ -603,19 +605,13 @@ const paragraphs = (body: string) =>
   .ir-grants,
   .ir-scores {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1px;
     margin-block-end: 0;
     padding: 0;
     list-style: none;
     background: var(--color-paper-12);
     border: 1px solid var(--color-paper-12);
-  }
-  @media (min-width: 640px) {
-    .ir-grants,
-    .ir-scores {
-      grid-template-columns: repeat(2, 1fr);
-    }
   }
   @media (min-width: 820px) {
     .ir-grants,
@@ -628,7 +624,7 @@ const paragraphs = (body: string) =>
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
-    padding: var(--space-6) var(--space-5);
+    padding: clamp(1rem, 4vw, 1.5rem) clamp(0.85rem, 3vw, 1.25rem);
     background: var(--color-bg);
   }
   .ir-grant-amount,
@@ -653,7 +649,7 @@ const paragraphs = (body: string) =>
   /* Press: Work with ODD's ruled list. Rows without a link are not links. */
   .ir-press {
     max-width: 46rem;
-    margin-inline: auto;
+    margin-inline: 0;
     margin-block-end: 0;
     padding: 0;
     list-style: none;
@@ -735,7 +731,7 @@ const paragraphs = (body: string) =>
   .ir-voice {
     margin-inline: 0;
     margin-block-end: 0;
-    text-align: center;
+    text-align: left;
   }
   .ir-voice blockquote {
     margin: 0;
@@ -748,14 +744,14 @@ const paragraphs = (body: string) =>
   }
   .ir-actions {
     display: flex;
-    justify-content: center;
+    justify-content: flex-start;
   }
 
   /* 2025 against 2026: a ruled table in tabular figures, 2026 in full ink.
      Cells wrap; the box scrolls sideways only if one cannot. */
   .ir-table-wrap {
     max-width: 52rem;
-    margin-inline: auto;
+    margin-inline: 0;
     overflow-x: auto;
   }
   .ir-table {
@@ -877,7 +873,7 @@ const paragraphs = (body: string) =>
   /* Partners: each credits group as a ruled row, label left, names right. */
   .ir-partners {
     max-width: 52rem;
-    margin-inline: auto;
+    margin-inline: 0;
     margin-block-end: 0;
   }
   .ir-partners div {
@@ -912,7 +908,7 @@ const paragraphs = (body: string) =>
      phone. The glyph is decoration (empty alt text); the word is the status. */
   .ir-promises {
     max-width: 60rem;
-    margin-inline: auto;
+    margin-inline: 0;
     margin-block-end: 0;
     padding: 0;
     list-style: none;

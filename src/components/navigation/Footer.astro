@@ -73,7 +73,13 @@ const footerLinks = nav.flatMap((item) => item.children ?? [item]);
         <span class="foot-supported-label">Supported by</span>
         <div class="foot-supported-logos">
           {supportedBy.map((item) => (
-            <img src={item.logo.src} alt={item.name} loading="lazy" />
+            <img
+              src={item.logo.src}
+              width={item.logo.width}
+              height={item.logo.height}
+              alt={item.name}
+              loading="lazy"
+            />
           ))}
         </div>
       </div>

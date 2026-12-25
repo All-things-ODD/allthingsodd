@@ -23,7 +23,15 @@ const ARRIVE_WAIT = ms('--tune-arrive-wait', 350);
 // The parts of a page that are there from the start: its hero and what follows it.
 const FIRST = 2;
 const SCHOOL = '/school-of-odd/';
-const PAGES = ['/', '/oddfest/', '/oddference/', SCHOOL, '/oddspace/', '/work-with-odd/'];
+const PAGES = [
+  '/',
+  '/oddfest/',
+  '/oddference/',
+  SCHOOL,
+  '/oddspace/',
+  '/work-with-odd/',
+  '/about/',
+];
 const slash = (p: string) => (p.endsWith('/') ? p : `${p}/`);
 
 type Sheet = HTMLLinkElement | HTMLStyleElement;

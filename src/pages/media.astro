@@ -15,6 +15,7 @@ import ResourceList from '../components/sections/ResourceList.astro';
 import ArchiveYear from '../components/sections/ArchiveYear.astro';
 import SocialIcon from '../components/primitives/SocialIcon.astro';
 import { deriveHandle } from '../components/primitives/social-handle';
+import '../styles/plain-edge.css';
 
 const entry = await getEntry('pages', 'media');
 if (!entry || entry.data._template !== 'media')
@@ -37,7 +38,7 @@ const siteUrl = Astro.site?.toString().replace(/\/$/, '') ?? '';
 const keyFacts = [...page.boilerplate.keyFacts, { label: 'Website', value: siteUrl }];
 ---
 
-<Layout title={page.seo.title} description={page.seo.description} ogImage={page.seo.ogImage}>
+<Layout title={page.seo.title} description={page.seo.description} ogImage={page.seo.ogImage} edge>
   <PageIntro eyebrow={page.eyebrow} title={page.title} intro={page.intro} />
 
   {
@@ -68,42 +69,47 @@ const keyFacts = [...page.boilerplate.keyFacts, { label: 'Website', value: siteU
         <span class="eyebrow">{page.boilerplate.eyebrow}</span>
         <h2>{page.boilerplate.headline}</h2>
       </div>
-      <div class="boilerplate-block reveal">
-        <p data-boilerplate-text>{page.boilerplate.body}</p>
-        <button
-          type="button"
-          class="boilerplate-copy-btn"
-          data-copy-boilerplate
-          aria-label="Copy the ODD boilerplate text to clipboard"
-        >
-          Copy
-        </button>
-      </div>
-      {
-        page.boilerplate.bodyFi && (
+      <div class="media-about flow">
+        <div>
           <div class="boilerplate-block reveal">
-            <p>{page.boilerplate.bodyFi}</p>
+            <p data-boilerplate-text>{page.boilerplate.body}</p>
+            <button
+              type="button"
+              class="boilerplate-copy-btn"
+              data-copy-boilerplate
+              aria-label="Copy the ODD boilerplate text to clipboard"
+            >
+              Copy
+            </button>
           </div>
-        )
-      }
-      <dl class="key-facts reveal">
-        {
-          keyFacts.map((f) => (
-            <div class="key-fact-row">
-              <dt>{f.label}</dt>
-              <dd>{f.value}</dd>
-            </div>
-          ))
-        }
-      </dl>
-      {
-        page.background && page.background.length > 0 && (
-          <div class="media-background">
-            <p class="media-background-label">Background</p>
-            <ResourceList items={page.background} />
-          </div>
-        )
-      }
+          {
+            page.boilerplate.bodyFi && (
+              <div class="boilerplate-block reveal">
+                <p>{page.boilerplate.bodyFi}</p>
+              </div>
+            )
+          }
+        </div><div class="flow">
+          <dl class="key-facts reveal">
+            {
+              keyFacts.map((f) => (
+                <div class="key-fact-row">
+                  <dt>{f.label}</dt>
+                  <dd>{f.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+          {
+            page.background && page.background.length > 0 && (
+              <div class="media-background">
+                <p class="media-background-label">Background</p>
+                <ResourceList items={page.background} />
+              </div>
+            )
+          }
+        </div>
+      </div>
     </div>
   </section>
 
@@ -250,7 +256,6 @@ const keyFacts = [...page.boilerplate.keyFacts, { label: 'Website', value: siteU
   .media-jumplinks ul {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
     gap: var(--space-2) 1.6rem;
     list-style: none;
     margin: 0;
@@ -270,7 +275,6 @@ const keyFacts = [...page.boilerplate.keyFacts, { label: 'Website', value: siteU
 
   .boilerplate-block {
     max-width: 46rem;
-    margin-inline: auto;
     padding: 1.6rem 1.8rem;
     border: 1px solid var(--color-paper-12);
     background: var(--color-paper-4, rgba(255, 255, 255, 0.03));
@@ -323,9 +327,20 @@ const keyFacts = [...page.boilerplate.keyFacts, { label: 'Website', value: siteU
     }
   }
 
+  /* The paragraph and the facts face each other where there is room. */
+  @media (min-width: 1000px) {
+    .media-about {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-12);
+      align-items: start;
+    }
+    .media-about > div {
+      margin: 0;
+    }
+  }
   .key-facts {
     max-width: 46rem;
-    margin-inline: auto;
     margin-block-end: 0;
   }
   /* row-gap only shows once dt stacks over dd on phones. */
@@ -361,7 +376,6 @@ const keyFacts = [...page.boilerplate.keyFacts, { label: 'Website', value: siteU
 
   .media-background {
     max-width: 46rem;
-    margin-inline: auto;
   }
   .media-background-label {
     margin: 0 0 var(--space-2);
@@ -411,7 +425,7 @@ const keyFacts = [...page.boilerplate.keyFacts, { label: 'Website', value: siteU
 
   .logo-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(11rem, 40vw), 1fr));
     gap: var(--space-grid);
   }
   .logo-card {
@@ -459,21 +473,17 @@ const keyFacts = [...page.boilerplate.keyFacts, { label: 'Website', value: siteU
     color: var(--color-paper-40);
   }
 
-  .media-contact,
-  .media-social {
-    text-align: center;
-  }
   .media-contact h2 {
-    font: var(--text-heading);
-    letter-spacing: var(--tracking-heading);
+    font: var(--text-display);
+    letter-spacing: var(--tracking-display);
     color: var(--color-paper);
     margin: var(--space-3) 0 0;
   }
-  /* Press contact and Follow are single centred blocks, not flows: their
+  /* Press contact and Follow are single blocks, not flows: their
      internal steps come straight from the spacing hierarchy. */
   .media-contact-body {
     max-width: var(--measure-prose);
-    margin: var(--space-3) auto 0;
+    margin: var(--space-3) 0 0;
     font: var(--text-body);
     color: var(--color-paper-60);
   }
@@ -504,7 +514,7 @@ const keyFacts = [...page.boilerplate.keyFacts, { label: 'Website', value: siteU
   }
   .media-accreditation-notice {
     max-width: var(--measure-prose);
-    margin: var(--space-6) auto 0;
+    margin: var(--space-6) 0 0;
     padding: 1rem 1.2rem;
     border: 1px solid var(--color-paper-12);
     font: var(--text-body);
@@ -523,13 +533,12 @@ const keyFacts = [...page.boilerplate.keyFacts, { label: 'Website', value: siteU
 
   .media-social-note {
     max-width: 30rem;
-    margin: var(--space-3) auto 0;
+    margin: var(--space-3) 0 0;
     font: var(--text-body);
     color: var(--color-paper-60);
   }
   .media-social-list {
     display: flex;
-    justify-content: center;
     flex-wrap: wrap;
     gap: var(--space-3) 1.6rem;
     margin: var(--space-6) 0 0;

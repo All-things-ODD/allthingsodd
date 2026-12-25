@@ -96,7 +96,7 @@ export async function pressStill(link: Locator) {
  * A page with the site's top navigation and its footer. The homepage has
  * neither: it is the stage, with the menu as its only navigation.
  */
-export const PLAIN_PAGE = '/about';
+export const PLAIN_PAGE = '/invoicing';
 
 /**
  * Why a test of the old homepage is parked. The homepage used to be a column

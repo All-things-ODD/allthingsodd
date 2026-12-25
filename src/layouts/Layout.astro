@@ -73,12 +73,15 @@ interface Props {
    * the page starts again where it ends
    * (concept/scroll-home 2026-12-22). */
   stagePage?: string;
-  /** A panel's page that is not a film page (About, behind the last panel):
+  /** A panel's page that is not a film page:
    * only the mark leads back to its panel. */
   homeScene?: string;
   /** Rolls and opens under its nav as a stage page does, without being one:
    * no index of the five and no loop (ODDagency, behind Work with ODD). */
   film?: boolean;
+  /** The film pages' left edge and type on a page without a film
+   * (styles/plain-edge.css). */
+  edge?: boolean;
 }
 const {
   title,
@@ -95,6 +98,7 @@ const {
   stagePage,
   homeScene = stagePage,
   film = !!stagePage,
+  edge = false,
 } = Astro.props;
 
 // The site-wide social card, used by any page that does not name its own.
@@ -111,6 +115,7 @@ const softPage = [
   '/school-of-odd/',
   '/oddspace/',
   '/work-with-odd/',
+  '/about/',
 ].includes(Astro.url.pathname.replace(/\/?$/, '/'));
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
@@ -274,7 +279,7 @@ const revealOptIn = `(function(){var d=document.documentElement;try{if(!window.m
     <script is:inline set:html={revealOptIn} />
   </head>
   <body
-    class:list={[theme === 'light' && 'theme-light', film && 'film-top']}
+    class:list={[theme === 'light' && 'theme-light', film && 'film-top', edge && 'one-edge']}
     data-world={stagePage}
   >
     <a class="skip-link" href="#main-content">Skip to content</a>

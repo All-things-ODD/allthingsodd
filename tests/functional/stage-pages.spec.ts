@@ -3,14 +3,12 @@ import { SCENES } from '../home';
 import { suppressInterruptions } from '../mobile/helpers';
 
 /*
-  The stage pages (concept/scroll-home, 2026-12): ODDfest, ODDference, ODDspace
-  and Work with ODD each open on their own film. The film holds while the
+  The stage pages (concept/scroll-home, 2026-12): ODDfest, ODDference, ODDspace,
+  Work with ODD and About each open on their own film or picture. The film holds while the
   page's first words roll over it, and the page is a loop: its end opens the
   hero again (roll.ts). School of ODD is one film of its own, with neither.
 */
-const PAGES = SCENES.map(([, href]) => href).filter(
-  (href) => !['/school-of-odd/', '/about/'].includes(href),
-);
+const PAGES = SCENES.map(([, href]) => href).filter((href) => href !== '/school-of-odd/');
 
 async function open(page: Page, route: string, reducedMotion: 'reduce' | 'no-preference') {
   await suppressInterruptions(page);

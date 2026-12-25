@@ -1,0 +1,207 @@
+/* concept/scroll-home (2026-12-25): the pages without a film of their own
+   (Media, Contact, Invoicing, the 2026 pages, 404) keep the film pages' one
+   edge and type (one-edge.css). Layout's `edge` puts the class on; the pages
+   that use it import this file.
+
+   The class is repeated for the same reason as there: the sections' own styles
+   are scoped, and this has to outrank them without !important. */
+body.one-edge {
+  --edge: var(--gutter-wide);
+}
+/* Clear of the side rails (SubpageFrame). */
+@media (min-width: 821px) {
+  body.one-edge:has(.oddf-frame) {
+    --edge: max(var(--gutter-wide), 100px);
+  }
+}
+@media (max-width: 760px) {
+  body.one-edge {
+    --edge: var(--gutter);
+  }
+}
+
+/* ---- where everything starts */
+body.one-edge.one-edge.one-edge main .oddf-center {
+  padding-inline: 0;
+}
+body.one-edge.one-edge.one-edge :is(main, footer) .wrap,
+body.one-edge.one-edge.one-edge footer > .wrap {
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: var(--edge);
+}
+body.one-edge.one-edge.one-edge main .wrap .wrap {
+  padding-inline: 0;
+}
+body.one-edge.one-edge.one-edge
+  main
+  :is(
+    .section-head,
+    .page-intro-head,
+    .page-intro-head p,
+    .logo-strip-label,
+    .converge-intro,
+    .timeline,
+    .oddf-grid,
+    .ev,
+    .proof-item,
+    .proof-follow,
+    .section-intro-inner
+  ) {
+  margin-inline: 0;
+  text-align: left;
+}
+body.one-edge.one-edge.one-edge
+  main
+  :is(.section-head, .page-intro-head, .logo-strip-label, .proof-follow, .section-intro-inner) {
+  align-items: flex-start;
+  padding-inline: 0;
+}
+body.one-edge.one-edge.one-edge main :is(.logo-strip-row, .proof-follow-actions, .oddf-grid) {
+  justify-content: flex-start;
+}
+body.one-edge.one-edge.one-edge main .proof-item {
+  padding-inline: 0 var(--space-6);
+  border: 0;
+}
+body.one-edge.one-edge.one-edge main .ev--cards {
+  max-width: none;
+}
+body.one-edge.one-edge.one-edge main .oddf-grid > div {
+  text-align: left;
+}
+/* The figures: two and two on a phone, never broken before their plus. */
+body.one-edge.one-edge.one-edge main .proof-value {
+  white-space: nowrap;
+}
+body.one-edge.one-edge.one-edge.film-top main .proof-value {
+  font: var(--text-hero);
+  letter-spacing: var(--tracking-hero);
+}
+@media (max-width: 1024px) {
+  body.one-edge.one-edge.one-edge main .proof-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  body.one-edge.one-edge.one-edge main .proof-item {
+    padding-inline: 0 var(--space-3);
+  }
+  body.one-edge.one-edge.one-edge main .proof-section .proof-value {
+    font: var(--text-display);
+    font-size: clamp(1.75rem, 9vw, 3.25rem);
+    letter-spacing: var(--tracking-display);
+  }
+  body.one-edge.one-edge.one-edge main .oddf-grid > div {
+    flex: 1 1 100%;
+  }
+}
+/* A title stands on its own; the line under it was for a centred caption. */
+body.one-edge.one-edge.one-edge main .section-head {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+body.one-edge.one-edge.one-edge
+  main
+  :is(.section-head, .logo-strip-label, .section-intro-inner)
+  h2 {
+  max-width: 22ch;
+  font: var(--text-display);
+  letter-spacing: var(--tracking-display);
+  text-align: left;
+  text-wrap: balance;
+}
+/* Who printed it and who paid for it are lines of proof, not chapters. */
+body.one-edge.one-edge.one-edge main .logo-strip-section :is(.section-head, .logo-strip-label) h2 {
+  font: var(--text-heading);
+  letter-spacing: var(--tracking-heading);
+}
+
+/* ---- a page that opens on words */
+body.one-edge.one-edge.one-edge main .page-intro {
+  padding-block: clamp(3rem, 12svh, 7rem) calc(var(--space-section) / 2);
+}
+body.one-edge.one-edge.one-edge main .page-intro-head {
+  max-width: none;
+}
+body.one-edge.one-edge.one-edge main .page-intro-head h1 {
+  max-width: 18ch;
+  font: var(--text-hero);
+  letter-spacing: var(--tracking-hero);
+  text-wrap: balance;
+}
+body.one-edge.one-edge.one-edge main .page-intro-head p {
+  max-width: 46ch;
+  color: var(--color-paper-80);
+}
+@media (max-width: 640px) {
+  body.one-edge.one-edge.one-edge main .page-intro-head h1 {
+    font: var(--text-display);
+    font-size: clamp(2.125rem, 11vw, 3.25rem);
+    letter-spacing: var(--tracking-display);
+  }
+}
+
+/* ---- the 2026 pages open like the film pages: words at the foot, on the edge */
+body.one-edge.one-edge.one-edge:not(.film-top) .space-hero-overlay {
+  align-items: flex-start;
+  justify-content: flex-end;
+  text-align: left;
+  gap: var(--space-4);
+  padding: var(--space-8) var(--edge) clamp(2.5rem, 8svh, 5.5rem);
+}
+body.one-edge.one-edge.one-edge:not(.film-top) :is(.space-hero-ctas, .space-hero-overlay h1) {
+  justify-content: flex-start;
+  text-align: left;
+}
+body.one-edge.one-edge.one-edge:not(.film-top) .space-hero-scrim {
+  background: var(--film-scrim);
+}
+
+/* ---- the years, as large as the figures */
+body.one-edge.one-edge.one-edge main .timeline {
+  max-width: none;
+}
+body.one-edge.one-edge.one-edge main .timeline-row {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+}
+body.one-edge.one-edge.one-edge main .timeline-year {
+  font: var(--text-display);
+  letter-spacing: var(--tracking-display);
+}
+body.one-edge.one-edge.one-edge main .timeline-body h3 {
+  font: var(--text-heading);
+  letter-spacing: var(--tracking-heading);
+}
+@media (max-width: 600px) {
+  body.one-edge.one-edge.one-edge main .timeline-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---- two sides, both read from the left */
+@media (min-width: 821px) {
+  body.one-edge.one-edge.one-edge main .converge-col.is-first {
+    align-items: flex-start;
+    text-align: left;
+    border-right: 0;
+    padding-right: var(--space-8);
+  }
+  body.one-edge.one-edge.one-edge main .converge-col.is-last {
+    padding-left: 0;
+  }
+  body.one-edge.one-edge.one-edge
+    main
+    .converge-grid
+    .converge-col
+    .track-list.is-buttons.is-buttons {
+    justify-content: flex-start;
+  }
+}
+
+/* ---- the doors at the foot, read from the left like everything else */
+body.one-edge.one-edge.one-edge main .p-cta {
+  align-items: flex-start;
+  text-align: left;
+  padding-inline: var(--space-4);
+}

@@ -60,7 +60,13 @@ const photos = images ?? (image ? [image] : []);
           <Photo
             src={p}
             alt=""
-            width={photos.length > 1 ? 900 : 2200}
+            width={photos.length > 1 ? 900 : Math.min(p.width, 2200)}
+            {...(photos.length > 1
+              ? {}
+              : {
+                  widths: [900, 1440, Math.min(p.width, 2200)],
+                  sizes: '(max-width: 700px) 150vw, 100vw',
+                })}
             loading="eager"
             fetchpriority="high"
           />

@@ -1,12 +1,15 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import StageIndex from '../components/sections/StageIndex.astro';
 import Pill from '../components/primitives/Pill.astro';
+import '../styles/plain-edge.css';
 ---
 
 <Layout
   title="Page not found — ODD"
   description="This page doesn't exist. Find your way back to ODD's home page."
   noindex
+  edge
 >
   <section class="not-found">
     <div class="wrap">
@@ -16,32 +19,36 @@ import Pill from '../components/primitives/Pill.astro';
       <Pill href="/" variant="solid" magnetic>Back to home</Pill>
     </div>
   </section>
+  {/* The rest of ODD, as every page ends. */}
+  <StageIndex current="" />
 </Layout>
 
 <style>
   .not-found {
-    min-height: 60vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    /* PageIntro's rhythm: one section gap under the nav, half a gap
-       below. The min-height still centres the message in what's left. */
-    padding-block: var(--space-section) calc(var(--space-section) / 2);
+    padding-block: clamp(3rem, 12svh, 7rem) calc(var(--space-section) / 2);
   }
   .not-found h1 {
-    font: var(--text-display);
-    letter-spacing: var(--tracking-display);
+    max-width: 14ch;
+    font: var(--text-hero);
+    letter-spacing: var(--tracking-hero);
     color: var(--color-paper);
-    margin: var(--space-3) 0 0;
+    margin: var(--space-4) 0 0;
+    text-wrap: balance;
   }
   .not-found p {
     font: var(--text-body);
-    color: var(--color-paper-60);
-    max-width: 40ch;
-    margin: var(--space-5) auto 0;
+    color: var(--color-paper-80);
+    max-width: 46ch;
+    margin: var(--space-5) 0 0;
   }
   .not-found :global(.pill) {
     margin-top: var(--space-6);
+  }
+  @media (max-width: 640px) {
+    .not-found h1 {
+      font: var(--text-display);
+      font-size: clamp(2.125rem, 11vw, 3.25rem);
+      letter-spacing: var(--tracking-display);
+    }
   }
 </style>

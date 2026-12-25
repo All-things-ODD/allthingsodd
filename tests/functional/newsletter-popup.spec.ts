@@ -117,7 +117,7 @@ test('newsletter popup does not reappear in a new tab or a later visit', async (
 
   const later = await context.newPage();
   // page.clock is the context's clock, already installed for this tab too.
-  await later.goto('/about/');
+  await later.goto('/invoicing/');
   await pastTheDelay(later);
 });
 
@@ -142,7 +142,7 @@ test('newsletter popup never appears after a signup in the footer', async ({ pag
   // …and not on the next visit either.
   const later = await context.newPage();
   // page.clock is the context's clock, already installed for this tab too.
-  await later.goto('/about/');
+  await later.goto('/invoicing/');
   await pastTheDelay(later);
 });
 
@@ -156,7 +156,7 @@ test('newsletter popup never appears to someone arriving from the newsletter', a
     '/oddspace/?utm_source=allthingsodd.beehiiv.com&utm_medium=newsletter&utm_campaign=issue',
   );
   const later = await context.newPage();
-  await later.goto('/about/');
+  await later.goto('/invoicing/');
   await pastTheDelay(later);
 });
 
