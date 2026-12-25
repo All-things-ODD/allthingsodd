@@ -412,6 +412,8 @@ const KIND_LABEL: Record<string, string> = {
   }
   .legal-table-scroll {
     overflow-x: auto;
+    /* At its end a swipe stops, and does not take the browser a page back. */
+    overscroll-behavior-x: contain;
     border: 1px solid var(--color-paper-12);
   }
   .legal-table-scroll table {

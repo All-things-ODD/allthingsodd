@@ -152,6 +152,7 @@ const rest = nav
 <script>
   import { worldsMenu } from '../../scripts/worlds';
   import { openConsentSettings } from '../../scripts/consent';
+  import { backCloses, backIsFree } from '../../scripts/back-closes';
 
   const toggle = document.getElementById('menuToggle');
   const overlay = document.getElementById('menuOverlay');
@@ -226,8 +227,10 @@ const rest = nav
       setBackgroundInert(open);
       if (open) {
         closeBtn?.focus();
+        backCloses(() => setOpen(false));
         document.addEventListener('keydown', onKeydown);
       } else {
+        backIsFree();
         document.removeEventListener('keydown', onKeydown);
         // Always the toggle itself, not "whatever was focused before
         // opening" — the spec calls for focus returning to the Menu
