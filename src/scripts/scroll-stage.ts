@@ -861,10 +861,16 @@ export function wheelStage(stage: HTMLElement) {
       if (film instanceof HTMLVideoElement && !film.paused)
         film.requestVideoFrameCallback(() => mine === nap && wake());
     };
+    // In the quiet between two pictures one of the next scene's photographs is
+    // sent ahead, so that none is sent in the middle of a change.
+    let sending = 0;
+    const ahead = (i: number) => reelImages[src(Math.min(n - 1, i + 1))].some((q) => gl?.warm(q));
     /** Until this picture has something new: thirty times a second for a
      *  photograph on its slow way closer, at once for a film drawn by hand
      *  or in a browser that does not say when. */
-    const until = ({ from, fromZoom }: Shot, now: number) => {
+    const until = ({ from, fromZoom }: Shot, now: number, i: number) => {
+      window.clearTimeout(sending);
+      sending = window.setTimeout(() => asleep && ahead(i), 12);
       if (fromZoom > 1) rest(Math.max(4, 24 - (now - drawnAt)));
       else if (from instanceof HTMLImageElement) rest();
       else if (from instanceof HTMLVideoElement && 'requestVideoFrameCallback' in from)
@@ -972,9 +978,9 @@ export function wheelStage(stage: HTMLElement) {
         ];
         const key = shown.join();
         if (unseen || (still && (key === drawn || (here.fromZoom > 1 && now - drawnAt < 30)))) {
-          // Nothing to draw: send the next photographs ahead instead.
-          if (now - drawnAt > 8) reelImages[src(Math.min(n - 1, i + 1))].some((q) => gl!.warm(q));
-          return unseen ? rest(200) : until(here, now);
+          if (!unseen) return until(here, now, i);
+          ahead(i);
+          return rest(200);
         }
         drawn = still ? key : '';
         drawnAt = now;
@@ -1000,7 +1006,7 @@ export function wheelStage(stage: HTMLElement) {
         if (still && (settled || STAGE_GL > 1)) {
           drew = false;
           root.classList.add('stage-gl');
-          return until(here, now);
+          return until(here, now, i);
         }
       }
       root.classList.add('stage-gl');
