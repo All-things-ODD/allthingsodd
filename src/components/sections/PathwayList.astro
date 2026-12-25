@@ -2,11 +2,13 @@
 // Work with ODD's "Ways to work with us" — four entry points, scannable in
 // a few seconds. Deliberately not ProgramGrid (which the homepage's "What
 // we do" section also uses — redesigning it in place would regress that
-// section too): compact rows, not four near-full-viewport cards. The
+// section too). The
 // number reads as a rough light→deep progression (see content.config.ts's
 // `pathwayCard` comment) without implying any card is gated behind the one
 // before it — every row links out on its own.
-import { Image } from 'astro:assets';
+// Set as pictures since 2026-12-25 (concept/scroll-home): three abreast on a
+// wide screen; on a phone the name stands on its picture.
+import Photo from '../media/Photo.astro';
 import type { ImageMetadata } from 'astro';
 
 interface Card {
@@ -28,26 +30,30 @@ const { title, cards } = Astro.props;
 <section class="pathway-list">
   <div class="wrap flow">
     <div class="section-head"><h2>{title}</h2></div>
-    <div class="pathway-rows reveal">
+    <div class="pathway-rows">
       {
         cards.map((card) => (
-          <a class="pathway-row" href={card.href}>
-            <div class="pathway-row-number">
-              <span class="pathway-number">{card.number}</span>
-            </div>
-            <div class="pathway-row-media">
-              {card.image ? (
-                <Image class="pathway-row-img" src={card.image} alt="" width={480} />
-              ) : (
-                <div class="pathway-row-img pathway-row-img--empty" />
+          <a class="pathway-row reveal" href={card.href}>
+            <div class="pathway-pic">
+              {card.image && (
+                <Photo
+                  src={card.image}
+                  alt=""
+                  widths={[480, 800, 1154]}
+                  sizes="(min-width: 760px) 30vw, 92vw"
+                  loading="lazy"
+                  decoding="async"
+                />
               )}
+              <div class="pathway-name">
+                <span class="pathway-meta">
+                  {card.number} <span>{card.meta}</span>
+                </span>
+                <h3>{card.title}</h3>
+              </div>
             </div>
-            <div class="pathway-row-body">
-              <span class="pathway-meta">{card.meta}</span>
-              <h3>{card.title}</h3>
-              <p>{card.body}</p>
-              <span class="pathway-go">{card.goLabel}</span>
-            </div>
+            <p>{card.body}</p>
+            <span class="pathway-go">{card.goLabel}</span>
           </a>
         ))
       }
@@ -57,79 +63,63 @@ const { title, cards } = Astro.props;
 
 <style>
   .pathway-rows {
-    display: flex;
-    flex-direction: column;
-    border-top: 1px solid var(--color-paper-12);
+    display: grid;
+    gap: var(--space-10) var(--space-6);
   }
   .pathway-row {
-    display: grid;
-    grid-template-columns: 6rem 7rem 1fr;
-    gap: 2rem;
-    align-items: center;
-    padding: 1.8rem 0;
-    border-bottom: 1px solid var(--color-paper-12);
+    display: block;
     text-decoration: none;
     color: inherit;
-    transition: background-color var(--duration-fast) ease;
+    -webkit-tap-highlight-color: transparent;
   }
-  @media (hover: hover) {
-    .pathway-row:hover {
-      background: color-mix(in srgb, var(--color-backstage) 60%, transparent);
-    }
-  }
-  .pathway-row-number {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-  .pathway-number {
-    font: var(--text-heading);
-    letter-spacing: var(--tracking-heading);
-    color: var(--color-paper-40);
-  }
-  .pathway-row-media {
-    aspect-ratio: 1 / 1;
+  .pathway-pic {
+    position: relative;
+    aspect-ratio: 3 / 2;
     overflow: hidden;
+    background: var(--swatch-ink);
   }
-  .pathway-row :global(.pathway-row-img) {
+  .pathway-pic :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    display: block;
     filter: contrast(1.05) saturate(1.15);
-    transition: transform var(--duration-base) ease;
+    transition: transform var(--duration-slow) var(--ease-out-expo);
   }
-  @media (hover: hover) {
-    .pathway-row:hover :global(.pathway-row-img) {
-      transform: scale(1.05);
-    }
+  .pathway-pic::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, rgb(14 9 11 / 88%) 0, rgb(14 9 11 / 0%) 70%);
   }
-  .pathway-row-img--empty {
-    background: var(--color-paper-12);
+  .pathway-name {
+    position: absolute;
+    z-index: 1;
+    inset: auto var(--space-5) var(--space-5);
   }
   .pathway-meta {
     font: var(--text-small);
     font-weight: 600;
     letter-spacing: var(--tracking-eyebrow);
-    text-transform: uppercase;
-    color: var(--color-paper-40);
+    color: rgb(226 223 222 / 85%);
   }
-  .pathway-row-body h3 {
-    font: var(--text-heading);
-    letter-spacing: var(--tracking-heading);
-    color: var(--color-paper);
-    margin: var(--space-3) 0 0;
+  .pathway-meta span {
+    margin-inline-start: var(--space-3);
   }
-  .pathway-row-body p {
-    font: var(--text-body);
-    color: var(--color-paper-60);
-    margin: var(--space-3) 0 0;
+  h3 {
+    margin: var(--space-2) 0 0;
+    font: var(--text-display);
+    letter-spacing: var(--tracking-display);
+    color: var(--swatch-paper);
+  }
+  p {
+    margin: var(--space-4) 0 0;
     max-width: 46ch;
+    font: var(--text-body);
+    color: var(--color-paper-80);
   }
   .pathway-go {
     display: inline-block;
-    width: fit-content;
-    margin-top: var(--space-5);
+    margin-top: var(--space-4);
     font: var(--text-small);
     font-weight: 600;
     letter-spacing: var(--tracking-caps);
@@ -140,75 +130,32 @@ const { title, cards } = Astro.props;
     transition: border-color var(--duration-fast) ease;
   }
   @media (hover: hover) {
+    .pathway-row:hover .pathway-pic :global(img) {
+      transform: scale(1.05);
+    }
     .pathway-row:hover .pathway-go {
       border-color: var(--color-paper);
     }
   }
-  /* Touch press state. `(hover: hover)` above keeps the pointer-only
-     enhancements off touchscreens, where iOS leaves :hover stuck on the
-     last-tapped element; this is what replaces them — an immediate, physical
-     acknowledgement at the moment of the tap. The tap-highlight reset is
-     paired with it deliberately: the platform's grey flash is only removed
-     because there is a real state taking its place. */
-  @media (hover: none) {
-    .pathway-row {
-      -webkit-tap-highlight-color: transparent;
-      transition: background 0.12s ease;
+  .pathway-row:active .pathway-go {
+    border-color: var(--color-paper);
+  }
+  @media (min-width: 760px) {
+    .pathway-rows {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
-    .pathway-row:active {
-      background: color-mix(in srgb, var(--color-backstage) 75%, transparent);
+    .pathway-pic {
+      aspect-ratio: 4 / 5;
     }
-    .pathway-row:active .pathway-go {
-      border-color: var(--color-paper);
+    h3 {
+      font: var(--text-heading);
+      letter-spacing: var(--tracking-heading);
     }
   }
-
-  @media (max-width: 700px) {
-    .pathway-row {
-      /* 6rem, the desktop number column's width. Fixed rather than auto, so
-         every row's thumbnail keeps the same 7rem size. */
-      grid-template-columns: 6rem 1fr;
-      grid-template-areas:
-        'number media'
-        'body body';
-      row-gap: var(--space-4);
-    }
-    .pathway-row-number {
-      grid-area: number;
-    }
-    .pathway-row-media {
-      grid-area: media;
-      max-width: 7rem;
-      margin-left: auto;
-    }
-    .pathway-row-body {
-      grid-area: body;
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    :global(html.reveal-js) .pathway-rows .pathway-row {
-      opacity: 0;
-      transform: translateY(14px);
-      transition:
-        opacity 0.5s ease,
-        transform 0.5s ease;
-    }
-    :global(html.reveal-js) .pathway-rows.in .pathway-row {
-      opacity: 1;
-      transform: none;
-    }
-    .pathway-rows.in .pathway-row:nth-child(1) {
-      transition-delay: 0s;
-    }
-    .pathway-rows.in .pathway-row:nth-child(2) {
-      transition-delay: 0.08s;
-    }
-    .pathway-rows.in .pathway-row:nth-child(3) {
-      transition-delay: 0.16s;
-    }
-    .pathway-rows.in .pathway-row:nth-child(4) {
-      transition-delay: 0.24s;
+  @media (min-width: 1700px) {
+    h3 {
+      font: var(--text-display);
+      letter-spacing: var(--tracking-display);
     }
   }
 </style>

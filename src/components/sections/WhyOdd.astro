@@ -1,0 +1,168 @@
+---
+/*
+  WhyOdd — production's "Why ODD" (BuiltAround.astro on its homepage): the
+  talent is the one photograph, and the four things it needs are built around
+  it. There they stood in the cells of a grid; here they land one by one as you
+  scroll, while the picture comes out of the dark (roll.ts gives --p).
+  Without JS or with Reduce Motion it is one screen with everything in place.
+*/
+import Photo from '../media/Photo.astro';
+
+interface Props {
+  eyebrow: string;
+  headline: string;
+  pieces: string[];
+  image: ImageMetadata;
+}
+const { eyebrow, headline, pieces, image } = Astro.props;
+---
+
+<section class="why" data-roll="pinned" data-on-film style={`--n: ${pieces.length}`}>
+  <div class="why-in">
+    <div class="why-photo">
+      <Photo
+        src={image}
+        alt=""
+        widths={[600, 900, 1333]}
+        sizes="(min-width: 900px) 50vw, 100vw"
+        loading="lazy"
+        decoding="async"
+      />
+      <div class="why-dark"></div>
+    </div>
+    <div class="why-words" data-roll-inner>
+      <div>
+        <span class="eyebrow">{eyebrow}</span>
+        <h2>{headline}</h2>
+      </div>
+      <ul>
+        {pieces.map((piece, i) => <li style={`--i: ${i}`}>{piece}</li>)}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .why {
+    /* Edge to edge, over the side rails (30) and under the nav (50). */
+    position: relative;
+    z-index: 40;
+    padding: 0;
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+    background: var(--swatch-ink);
+  }
+  .why-in {
+    position: relative;
+    min-height: 100svh;
+    overflow: hidden;
+    display: flex;
+  }
+  .why-photo,
+  .why-dark {
+    position: absolute;
+    inset: 0;
+  }
+  .why-photo {
+    overflow: hidden;
+  }
+  .why-photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 30%;
+  }
+  .why-photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      0deg,
+      rgb(14 9 11 / 80%) 0,
+      rgb(14 9 11 / 40%) 45%,
+      rgb(14 9 11 / 78%) 100%
+    );
+  }
+  .why-dark {
+    background: var(--swatch-ink);
+    opacity: 0;
+  }
+  .why-words {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-10);
+    width: 100%;
+    padding: calc(var(--nav-h) + var(--space-6)) var(--gutter) var(--space-24);
+  }
+  .eyebrow {
+    display: block;
+    color: rgb(226 223 222 / 80%);
+  }
+  h2 {
+    margin: var(--space-3) 0 0;
+    max-width: 24ch;
+    font: var(--text-heading);
+    letter-spacing: var(--tracking-heading);
+    color: var(--swatch-paper);
+    text-wrap: balance;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-3);
+  }
+  li {
+    font: var(--text-display);
+    letter-spacing: var(--tracking-display);
+    color: var(--swatch-paper);
+    text-wrap: balance;
+  }
+  @media (min-width: 900px) {
+    .why-photo {
+      left: 50%;
+    }
+    .why-photo::after {
+      background: linear-gradient(90deg, var(--swatch-ink) 0, rgb(14 9 11 / 0%) 45%);
+    }
+    .why-words {
+      justify-content: center;
+      width: 62%;
+      padding: calc(var(--nav-h) + var(--space-4)) 0 var(--space-12) var(--gutter-wide);
+    }
+    h2 {
+      max-width: 30ch;
+    }
+    ul {
+      gap: var(--space-2);
+    }
+    li {
+      white-space: nowrap;
+    }
+  }
+
+  :global(html.roll-js) .why:not(.is-tall) {
+    height: 170lvh;
+  }
+  :global(html.roll-js) .why:not(.is-tall) .why-in {
+    position: sticky;
+    top: 0;
+    height: 100lvh;
+    padding-block-end: calc(100lvh - 100svh);
+  }
+  :global(html.roll-js) .why-dark {
+    opacity: calc(0.7 * (1 - var(--p, 0)));
+  }
+  :global(html.roll-js) .why-photo :global(img) {
+    transform: scale(calc(1.18 - 0.18 * var(--p, 0)));
+  }
+  :global(html.roll-js) li {
+    --here: clamp(0, var(--p, 0) * (var(--n) + 1.5) - 1 - var(--i), 1);
+    opacity: calc(0.6 + 0.4 * var(--here));
+    transform: translate3d(calc((1 - var(--here)) * 2.5rem), 0, 0);
+  }
+</style>

@@ -2,69 +2,101 @@
 import { getEntry } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import HeroCentered from '../components/sections/HeroCentered.astro';
-import FeatureGrid from '../components/sections/FeatureGrid.astro';
+import RollStatement from '../components/sections/RollStatement.astro';
+import RollSteps from '../components/sections/RollSteps.astro';
 import CaseGrid from '../components/sections/CaseGrid.astro';
 import PhotoBreak from '../components/sections/PhotoBreak.astro';
+import EnquiryPill from '../components/sections/EnquiryPill.astro';
+import Photo from '../components/media/Photo.astro';
 import Pill from '../components/primitives/Pill.astro';
 import photoCraft from '../assets/hero/archive-09.jpg';
+import photoHands from '../assets/programs/oddagency-pathway.jpg';
 
 const entry = await getEntry('pages', 'oddagency');
 if (!entry || entry.data._template !== 'oddagency')
   throw new Error('oddagency.json content entry missing or malformed');
 const page = entry.data;
+const ask = page.closingCta;
+
+// The eyebrow is "ODDagency, For organisations". The name stands large under
+// it, as on every page behind the homepage, so only the rest is left above.
+const NAME = 'ODDagency';
+const eyebrow = page.eyebrow.replace(`${NAME}, `, '');
 ---
 
-<Layout title={page.seo.title} description={page.seo.description} ogImage={page.seo.ogImage}>
-  <!-- 2026-08-31 final implementation pass: dropped SubpageFrame's side-rail
-       ticker + SplitHero in favour of Work with ODD's own HeroCentered —
-       ODDagency is a deeper way to work with ODD, not a fourth core
-       masterbrand product beside ODDfest/ODDference/ODDspace, so it
-       shouldn't carry their same product-page chrome (the decorative rails
-       + video/photo split hero). This brings it into the Work with ODD
-       editorial family instead — same hero, same section rhythm. -->
-  <HeroCentered
-    eyebrow={page.eyebrow}
-    title={page.title}
-    intro={page.intro}
-    image={page.heroMedia.image}
-    primaryCta={page.primaryCta}
-    warpTitle
-  />
+{
+  /* ODDagency is one of the ways to work with ODD, so it opens and moves as
+     Work with ODD does, and the mark leads back there (2026-12-25). */
+}
+<Layout
+  title={page.seo.title}
+  description={page.seo.description}
+  ogImage={page.seo.ogImage}
+  homeScene="work-with-odd"
+  film
+>
+  <div class="roll-film">
+    <div class="roll-hold">
+      <HeroCentered
+        eyebrow={eyebrow}
+        title={page.title}
+        intro={page.intro}
+        image={page.heroMedia.image}
+        primaryCta={page.primaryCta ?? { label: ask.linkLabel, href: ask.href }}
+        warpTitle={false}
+        stageName={{ id: 'oddagency', name: NAME }}
+      />
+    </div>
+    <RollStatement
+      eyebrow={page.whenThisWorks.eyebrow}
+      headline={page.whenThisWorks.headline}
+      over
+    />
+  </div>
 
-  <!-- "When ODDagency makes sense" — NEW SECTION (2026-09-02 copywriting
-       pass), right after the hero: says when to buy ODDagency, which the
-       old capabilities list didn't. Four concise panels via FeatureGrid
-       (reused, not forked — same shape as capabilities/howItWorks below). -->
+  {/* When to buy it. */}
+  <RollSteps items={page.whenThisWorks.items} />
+
+  {/* What it can do: one photograph that stays, the five beside it. */}
   <section class="odda-sub">
-    <div class="wrap flow">
-      <div class="section-head">
-        <span class="eyebrow">{page.whenThisWorks.eyebrow}</span>
-        <h2>{page.whenThisWorks.headline}</h2>
+    <div class="wrap odda-can">
+      <div class="odda-can-head">
+        <span class="eyebrow">Capabilities</span>
+        <h2>What ODDagency contributes</h2>
+        <div class="odda-pic">
+          <Photo
+            src={photoHands}
+            alt=""
+            widths={[480, 800, 1200]}
+            sizes="(min-width: 900px) 40vw, 92vw"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
       </div>
-      <FeatureGrid cards={page.whenThisWorks.items} />
+      <ol>
+        {
+          page.capabilities.map((c) => (
+            <li class="reveal">
+              <h3>{c.title}</h3>
+              <p>{c.body}</p>
+            </li>
+          ))
+        }
+      </ol>
     </div>
   </section>
 
-  <!-- Concise capabilities + kinds of questions — one chapter, not two
-         (2026-08-31 final implementation pass: dropped the separate
-         `features` grid, which repeated this same "what ODDagency can do"
-         idea, and the old `whyOdd` grid). -->
+  {/* The kinds of project, said large as they roll past. */}
   <section class="odda-sub">
-    <div class="wrap flow">
-      <div class="section-head">
-        <span class="eyebrow">Capabilities</span>
-        <h2>What ODDagency contributes</h2>
-      </div>
-      <FeatureGrid cards={page.capabilities} />
-      <div class="odda-type-list reveal">
-        {page.projectTypes.map((t) => <span class="odda-type-tag">{t}</span>)}
-      </div>
-    </div>
+    <ul class="wrap odda-kinds" data-roll="lit" style={`--n: ${page.projectTypes.length}`}>
+      {page.projectTypes.map((t, i) => <li style={`--i: ${i}`}>{t}</li>)}
+    </ul>
   </section>
 
   <PhotoBreak image={photoCraft} alt="Musicians performing together at an ODD event" />
 
-  <!-- Real cases when available — stays hidden while empty. -->
+  {/* Real cases when available: stays hidden while empty. */}
   {
     page.cases.length > 0 && (
       <section class="odda-sub">
@@ -79,67 +111,182 @@ const page = entry.data;
     )
   }
 
-  <!-- Compact how-we-work process. -->
   <section class="odda-sub">
-    <div class="wrap flow">
+    <div class="wrap">
       <div class="section-head">
         <span class="eyebrow">Process</span>
         <h2>How a project works</h2>
       </div>
-      <FeatureGrid cards={page.howItWorks} />
+      <ol class="odda-process">
+        {
+          page.howItWorks.map((s) => (
+            <li class="reveal">
+              <span class="number" aria-hidden="true">
+                {s.number}
+              </span>
+              <div>
+                <h3>{s.title}</h3>
+                <p>{s.body}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
     </div>
   </section>
 
-  <!-- Closing CTA — SIMPLIFIED (2026-09-02 copywriting pass) from a
-       two-card ParticipateBand ("Bring us a brief" / "Talk to us first") to
-       one clear exit. Plain headline + body + single Pill, not a card grid. -->
-  <section class="odda-sub odda-closing">
+  {/* One clear exit. */}
+  <section class="odda-sub odda-closing" id="ask">
     <div class="wrap">
-      <h2>{page.closingCta.title}</h2>
-      <p>{page.closingCta.body}</p>
-      <Pill href={page.closingCta.href} variant="solid" magnetic>
-        {page.closingCta.linkLabel}
+      <h2>{ask.title}</h2>
+      <p>{ask.body}</p>
+      <Pill href={ask.href} variant="solid" magnetic>
+        {ask.linkLabel}
       </Pill>
     </div>
   </section>
+
+  <EnquiryPill label={ask.linkLabel} href={ask.href} until="#ask" />
 </Layout>
 
 <style>
-  .odda-type-list {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.6rem;
+  h2 {
+    margin: 0;
+    font: var(--text-display);
+    letter-spacing: var(--tracking-display);
+    color: var(--color-paper);
+    text-wrap: balance;
   }
-  .odda-type-tag {
-    font: var(--text-small);
-    color: var(--color-paper-80);
-    background: var(--color-backstage);
-    border: 1px solid var(--color-paper-12);
-    border-radius: var(--radius-pill);
-    padding: 0.55rem 1.2rem;
-  }
-
-  /* Closing CTA — one clear exit, plain and centered rather than a card
-     grid (see the comment above this section). */
-  .odda-closing .wrap {
-    max-width: 34rem;
-    text-align: center;
-  }
-  /* Heading — the same step as every other closing ask on the site
-     (ODDfest's "How to join", the ODDspace pages' final CTA). */
-  .odda-closing h2 {
+  h3 {
+    margin: 0;
     font: var(--text-heading);
     letter-spacing: var(--tracking-heading);
     color: var(--color-paper);
+    text-wrap: balance;
+  }
+  p {
+    margin: var(--space-3) 0 0;
+    max-width: var(--measure-prose);
+    font: var(--text-body);
+    color: var(--color-paper-80);
+  }
+  ol,
+  ul {
+    list-style: none;
     margin: 0;
+    padding: 0;
+  }
+
+  .odda-can {
+    display: grid;
+    gap: var(--space-8) var(--space-16);
+  }
+  .odda-can .eyebrow {
+    display: block;
+    margin-bottom: var(--space-3);
+    color: var(--color-paper-60);
+  }
+  .odda-pic {
+    margin-top: var(--space-6);
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+  }
+  .odda-pic :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .odda-can ol {
+    display: grid;
+    gap: var(--space-8);
+  }
+  @media (min-width: 900px) {
+    .odda-can {
+      grid-template-columns: 5fr 6fr;
+      align-items: start;
+    }
+    .odda-can-head {
+      position: sticky;
+      top: calc(var(--nav-h) + var(--space-8));
+    }
+    .odda-can ol {
+      gap: var(--space-12);
+    }
+  }
+  @media (min-width: 900px) and (min-height: 760px) {
+    .odda-pic {
+      aspect-ratio: 1;
+      max-height: 42svh;
+      width: 100%;
+    }
+  }
+
+  .odda-kinds li {
+    font: var(--text-hero);
+    letter-spacing: var(--tracking-hero);
+    color: var(--color-paper);
+  }
+  @media (max-width: 640px) {
+    .odda-kinds li {
+      font: var(--text-display);
+      letter-spacing: var(--tracking-display);
+    }
+  }
+  .odda-kinds {
+    display: grid;
+    gap: var(--space-2);
+  }
+  :global(html.roll-js) .odda-kinds li {
+    opacity: clamp(0.6, var(--p, 0) * (var(--n) + 1) - var(--i), 1);
+  }
+
+  .odda-process {
+    display: grid;
+    gap: var(--space-6) var(--space-6);
+    margin-top: var(--space-6);
+  }
+  .odda-process li {
+    display: grid;
+    grid-template-columns: 3.5rem 1fr;
+  }
+  .odda-process .number {
+    font: var(--text-heading);
+    letter-spacing: var(--tracking-heading);
+    color: var(--color-paper-60);
+  }
+  .odda-process p {
+    margin-top: var(--space-2);
+  }
+  @media (min-width: 1000px) {
+    .odda-process {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      margin-top: var(--space-10);
+    }
+    .odda-process li {
+      display: block;
+    }
+    .odda-process .number {
+      display: block;
+      margin-bottom: var(--space-3);
+      font: var(--text-hero);
+      letter-spacing: var(--tracking-hero);
+      color: var(--color-paper);
+    }
+  }
+
+  .odda-closing {
+    padding-block: var(--space-section) calc(var(--space-section) * 1.5);
+  }
+  .odda-closing h2 {
+    max-width: 16ch;
+    font: var(--text-hero);
+    letter-spacing: var(--tracking-hero);
   }
   .odda-closing p {
-    margin: var(--space-4) 0 0;
-    font: var(--text-body);
-    color: var(--color-paper-60);
+    margin-top: var(--space-4);
   }
   .odda-closing :global(.pill) {
     margin-top: var(--space-6);
+    padding: 0.85rem 1.4rem;
   }
 </style>

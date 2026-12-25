@@ -76,6 +76,9 @@ interface Props {
   /** A panel's page that is not a film page (About, behind the last panel):
    * only the mark leads back to its panel. */
   homeScene?: string;
+  /** Rolls and opens under its nav as a stage page does, without being one:
+   * no index of the five and no loop (ODDagency, behind Work with ODD). */
+  film?: boolean;
 }
 const {
   title,
@@ -91,6 +94,7 @@ const {
   menu = false,
   stagePage,
   homeScene = stagePage,
+  film = !!stagePage,
 } = Astro.props;
 
 // The site-wide social card, used by any page that does not name its own.
@@ -150,7 +154,7 @@ const revealOptIn = `(function(){var d=document.documentElement;try{if(!window.m
 <!doctype html>
 <html
   lang="en"
-  data-roll={stagePage ? '' : undefined}
+  data-roll={film ? '' : undefined}
   data-nav={bare ? 'none' : homeScene ? 'back' : undefined}
 >
   <head>
@@ -270,7 +274,7 @@ const revealOptIn = `(function(){var d=document.documentElement;try{if(!window.m
     <script is:inline set:html={revealOptIn} />
   </head>
   <body
-    class:list={[theme === 'light' && 'theme-light', stagePage && 'film-top']}
+    class:list={[theme === 'light' && 'theme-light', film && 'film-top']}
     data-world={stagePage}
   >
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -311,7 +315,7 @@ const revealOptIn = `(function(){var d=document.documentElement;try{if(!window.m
       // ?tune: the knobs of src/styles/tuning.css in a panel, for trying values on the page.
       if (new URLSearchParams(location.search).has('tune')) void import('../scripts/tune-panel');
     </script>
-    {stagePage && <script src="../scripts/roll.ts" />}
+    {film && <script src="../scripts/roll.ts" />}
     <script>
       // The nav lies on the film at both ends of a stage page (its own hero,
       // which is also where it loops) and on every full-screen picture between them.

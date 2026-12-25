@@ -17,6 +17,8 @@ export interface RollPanel {
   body: string;
   bullets?: string[];
   image?: ImageMetadata;
+  /** Which part of the picture a phone sees, from the left. */
+  phoneAt?: string;
   href?: string;
   cta?: string;
   external?: boolean;
@@ -40,7 +42,7 @@ const { items, label } = Astro.props;
     {
       items.map((item) => (
         <article class="roll-item">
-          <div class="roll-panel" data-roll-panel>
+          <div class="roll-panel" data-roll-panel style={{ '--phone-at': item.phoneAt }}>
             {item.image && (
               <Photo
                 src={item.image}
@@ -281,6 +283,9 @@ const { items, label } = Astro.props;
     .roll-cap {
       inset-inline: var(--gutter);
       padding-block-end: var(--space-16);
+    }
+    .roll-panel :global(img) {
+      object-position: var(--phone-at, 50%) 50%;
     }
     h3 {
       font: var(--text-heading);

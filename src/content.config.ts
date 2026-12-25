@@ -371,6 +371,8 @@ const pages = defineCollection({
     // and render exactly as before. See CaseGrid.astro.
     const referenceCase = caseStudy.extend({
       image: image().optional(),
+      // Which part of a full-screen picture a phone sees, from the left.
+      phoneAt: z.string().optional(),
       linkLabel: z.string().optional(),
       external: z.boolean().optional(),
     });
