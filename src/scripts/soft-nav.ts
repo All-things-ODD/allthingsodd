@@ -33,6 +33,8 @@ const PAGES = [
   '/oddspace/',
   '/work-with-odd/',
   '/about/',
+  '/oddfest-2026/',
+  '/pictures/',
 ];
 const slash = (p: string) => (p.endsWith('/') ? p : `${p}/`);
 
@@ -161,6 +163,9 @@ export function warm(href: string): Promise<Page> | null {
     const html = await res.text();
     await breath();
     const doc = new DOMParser().parseFromString(html, 'text/html');
+    // Parsed without scripts, what a page has for a browser without them is
+    // real here: its styles hid Menu, its pictures would all be fetched.
+    doc.querySelectorAll('noscript').forEach((n) => n.remove());
     await breath();
     // Read this way, what a page says to a browser without JavaScript becomes
     // ordinary elements, and its styles applied: every page opened from the
@@ -517,7 +522,8 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
     await whole(below);
     scripts.forEach((s) => s.src && s.isConnected && s.replaceWith(revive(s, fresh)));
   };
-  if (shown) shown().then(rest, rest);
+  // The field of pictures takes no time to set up, and is black until then.
+  if (shown && key !== '/pictures/') shown().then(rest, rest);
   else requestAnimationFrame(() => requestAnimationFrame(rest));
   // The name goes from where it stood to its place on this page now, not when
   // the page's own script has arrived: on a slow line that was a second later,
@@ -789,7 +795,8 @@ if (scope) {
       on = e.target;
       clearTimeout(over);
       const a = lean ? null : (on as Element).closest?.<HTMLAnchorElement>('a[href]');
-      if (a)
+      // Nothing of the field of pictures before it is asked for.
+      if (a && slash(a.pathname) !== '/pictures/')
         over = window.setTimeout(() => {
           if (a.matches(':hover')) void warm(a.href)?.catch(() => {});
         }, 90);

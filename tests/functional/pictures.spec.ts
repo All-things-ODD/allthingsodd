@@ -22,11 +22,15 @@ async function load(page: Page, motion: 'reduce' | 'no-preference', hash = '') {
   await expect(page.locator('[data-pictures]')).toHaveAttribute('data-ready', '');
 }
 const tiles = '[data-field] img';
-/** Every picture's name and place, once the field lies still. */
+/** Every picture's name and place, once the field lies still. It drifts by
+ *  itself when a visit begins, until the first touch. */
 const lie = (page: Page) =>
   page.evaluate(
     () =>
       new Promise<string>((done) => {
+        document
+          .querySelector('[data-pictures]')!
+          .dispatchEvent(new WheelEvent('wheel', { deltaY: 1, bubbles: true, cancelable: true }));
         const read = () =>
           [...document.querySelectorAll<HTMLElement>('[data-field] img')]
             .map((i) => i.style.transform + i.getAttribute('src'))
@@ -140,6 +144,165 @@ test('gathered into the groups there are, and one of them opened alone', async (
   await expect(page.locator('[data-group]')).not.toHaveClass(/is-here/);
 });
 
+for (const size of [
+  { width: 390, height: 844 },
+  { width: 1280, height: 720 },
+  { width: 1920, height: 1080 },
+])
+  test(`a small group hangs as one set, each once and none on another (${size.width})`, async ({
+    page,
+  }) => {
+    const few = copy.groups.filter(
+      (g: { id: string }) =>
+        copy.pictures.filter((p: { group: string }) => p.group === g.id).length <= 12,
+    );
+    expect(few.length).toBeGreaterThan(1);
+    await page.setViewportSize(size);
+    await load(page, 'no-preference');
+    for (const g of few) {
+      await page.getByRole('button', { name: copy.gather, exact: true }).click();
+      await page.getByRole('button', { name: g.name, exact: true }).click();
+      await expect(page.locator('[data-group]')).toHaveText(g.name);
+      const hung = () =>
+        page.evaluate(() => {
+          const label = document.querySelector('[data-group]')!.getBoundingClientRect();
+          return [...document.querySelectorAll<HTMLImageElement>('[data-field] img')].map((i) => {
+            const r = i.getBoundingClientRect();
+            return {
+              id: i.src.split('/').pop()!.split('.')[0],
+              x: r.left,
+              y: r.top,
+              r: r.right,
+              b: r.bottom,
+              label: r.bottom > label.top && r.left < label.right,
+            };
+          });
+        });
+      await lie(page);
+      const all = await hung();
+      const mine = copy.pictures.filter((p: { group: string }) => p.group === g.id);
+      expect(all.map((t) => t.id).sort()).toEqual(
+        mine.map((p: { image: string }) => NAME(p.image)).sort(),
+      );
+      for (const t of all) {
+        expect(t.x, t.id).toBeGreaterThanOrEqual(0);
+        expect(t.r, t.id).toBeLessThanOrEqual(size.width);
+        expect(t.y, t.id).toBeGreaterThan(50);
+        expect(t.label, `${t.id} lies on the name at ${size.width}`).toBe(false);
+        for (const o of all)
+          if (o !== t)
+            expect(t.x < o.r && o.x < t.r && t.y < o.b && o.y < t.b, `${t.id} ${o.id}`).toBe(false);
+      }
+      // Pulled, it comes back to where it hung.
+      if (size.width > 700) {
+        await throwIt(page);
+        await lie(page);
+        expect(await hung()).toEqual(all);
+      }
+    }
+  });
+
+test('no picture is blown up past its file on a large screen', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await load(page, 'reduce');
+  for (const n of [0, 2, 40, 90, 150]) {
+    await page
+      .locator('[data-list] a')
+      .nth(n)
+      .evaluate((a: HTMLElement) => a.click());
+    const img = page.locator('.view-picture img').last();
+    await expect(page.locator('[data-view]')).toHaveClass(/is-open/);
+    const [drawn, own] = await img.evaluate(async (i: HTMLImageElement) => {
+      await i.decode();
+      return [i.getBoundingClientRect().width, i.naturalWidth];
+    });
+    expect(drawn).toBeLessThanOrEqual(own + 1);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('[data-view]')).not.toBeVisible();
+  }
+});
+
+test('it moves by itself at first, stops at a touch and is still under Reduce Motion', async ({
+  page,
+}) => {
+  const place = () => page.locator(tiles).first().getAttribute('style');
+  const moved = async () => {
+    const was = await place();
+    await page.waitForTimeout(500);
+    return (await place()) !== was;
+  };
+  await load(page, 'no-preference');
+  await page.waitForTimeout(2800);
+  expect(await moved()).toBe(true);
+  await page.mouse.move(640, 300);
+  await page.mouse.down();
+  await page.waitForTimeout(400);
+  expect(await moved()).toBe(false);
+  await page.mouse.up();
+  await load(page, 'reduce');
+  await page.waitForTimeout(800);
+  expect(await moved()).toBe(false);
+});
+
+test('in from About without a new document, and back to the same place on both', async ({
+  page,
+}) => {
+  let documents = 0;
+  page.on(
+    'request',
+    (r) => r.isNavigationRequest() && r.frame() === page.mainFrame() && documents++,
+  );
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => {
+    localStorage.setItem('oddNewsletterPopupSeen', '1');
+    localStorage.setItem('odd_analytics_consent_v1', 'denied');
+  });
+  /** The large ones on the screen: what the visitor would know again. */
+  const near = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll<HTMLImageElement>('[data-field] img')]
+        .filter((i) => i.style.zIndex === '2')
+        .map((i) => ({ r: i.getBoundingClientRect(), id: i.src.split('/').pop()!.split('.')[0] }))
+        .map(({ r, id }) => ({ id, x: r.x + r.width / 2, y: r.y + r.height / 2 }))
+        .filter((t) => t.x > 0 && t.y > 0 && t.x < innerWidth && t.y < innerHeight),
+    );
+  for (const from of ['/about/', '/oddfest-2026/']) {
+    documents = 0;
+    await page.goto(from);
+    const link = page.locator('main a[href="/pictures/"]');
+    await link.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+    const y = await page.evaluate(() => scrollY);
+    await link.click();
+    await expect(page.locator('[data-pictures]')).toHaveAttribute('data-ready', '');
+    await expect(page.locator('#menuToggle')).toBeVisible();
+    await expect(page.locator('.pictures .list')).toHaveCSS('width', '1px');
+    await throwIt(page);
+    await lie(page);
+    const lay = await near();
+    expect(lay.length).toBeGreaterThan(1);
+    await page.goBack();
+    await expect(link).toBeInViewport();
+    expect(Math.abs((await page.evaluate(() => scrollY)) - y)).toBeLessThan(3);
+    await page.goForward();
+    await expect(page.locator('[data-pictures]')).toHaveAttribute('data-ready', '');
+    await lie(page);
+    const again = await near();
+    for (const t of lay) {
+      const same = again.find((o) => o.id === t.id);
+      expect(same, t.id).toBeTruthy();
+      expect(Math.hypot(same!.x - t.x, same!.y - t.y), t.id).toBeLessThan(4);
+    }
+    // The second time round a picture opens and closes as the first.
+    const at = await middle(page);
+    await page.mouse.click(at.x, at.y);
+    await expect(page.locator('[data-view]')).toHaveClass(/is-open/);
+    await page.goBack();
+    await expect(page.locator('[data-view]')).not.toBeVisible();
+    expect(documents).toBe(1);
+  }
+});
+
 test('by keyboard: the list leads the field, Enter opens, Escape gives the place back', async ({
   page,
 }) => {
@@ -198,7 +361,9 @@ test('About and ODDfest 2026 lead to it, and no other page asks for its files', 
     const link = page.locator('main a[href="/pictures/"]');
     await expect(link).toHaveCount(1);
     await expect(link).toContainText(copy.entrance);
-    expect(asked.filter((u) => /pictures[.-]/.test(u))).toEqual([]);
+    await link.hover();
+    await page.waitForTimeout(400);
+    expect(asked.filter((u) => /pictures[./-]/.test(u))).toEqual([]);
     page.removeAllListeners('request');
   }
 });

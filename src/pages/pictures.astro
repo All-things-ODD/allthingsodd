@@ -55,6 +55,7 @@ const field = groups.flatMap((g, i) =>
   <div class="pictures" data-pictures data-suppress-newsletter-popup>
     <div class="field" data-field aria-hidden="true"></div>
     <div class="field-shade" aria-hidden="true"></div>
+    <div class="field-foot" aria-hidden="true"></div>
 
     <div class="field-words" data-words>
       <h1>{page.title}</h1>
@@ -110,9 +111,7 @@ const field = groups.flatMap((g, i) =>
 
   <dialog class="view" data-view tabindex="-1" aria-label={page.title}>
     <div class="view-ink" data-view-ink></div>
-    <div class="view-room" data-view-room>
-      <div class="view-hold" data-view-hold></div>
-    </div>
+    <div class="view-hold" data-view-hold></div>
     <div class="view-words" data-view-words>
       <p data-view-said aria-live="polite">
         <span class="view-where" data-view-where></span>
@@ -157,6 +156,7 @@ const field = groups.flatMap((g, i) =>
       }
       .field,
       .field-shade,
+      .field-foot,
       .field-gather,
       .field-words p {
         display: none !important;
@@ -198,6 +198,11 @@ const field = groups.flatMap((g, i) =>
       padding-inline: var(--gutter);
     }
   }
+  /* Grain is for flat colour. Over a screen of photographs it cannot be seen, and
+     it is five screens of pixels laid over every frame. */
+  body:has(.pictures) > .grain {
+    display: none;
+  }
   body:has(.pictures) > footer {
     display: none;
   }
@@ -238,19 +243,28 @@ const field = groups.flatMap((g, i) =>
     outline: 2px solid var(--color-paper);
     outline-offset: 5px;
   }
-  /* The light falls on the middle. */
-  .field-shade {
+  /* Shade only where words lie, and at the foot only while they do: over the
+     whole screen it was drawn anew under every frame. The dark towards the
+     edges is on the pictures themselves (pictures.ts, spotAt). */
+  .field-shade,
+  .field-foot {
     position: absolute;
-    inset: 0;
+    inset: 0 0 auto;
+    height: 7.5rem;
     pointer-events: none;
-    background:
-      linear-gradient(
-        to top,
-        rgb(14 9 11 / 80%) var(--lift),
-        rgb(14 9 11 / 0%) calc(var(--lift) + 26%)
-      ),
-      linear-gradient(to bottom, rgb(14 9 11 / 82%), rgb(14 9 11 / 0%) 18%),
-      radial-gradient(ellipse 75% 70% at 50% 48%, rgb(14 9 11 / 0%) 45%, rgb(14 9 11 / 72%) 100%);
+    background: linear-gradient(to bottom, rgb(14 9 11 / 82%), rgb(14 9 11 / 0%));
+  }
+  .field-foot {
+    inset: auto 0 0;
+    height: calc(var(--lift) + 15rem);
+    background: linear-gradient(to top, rgb(14 9 11 / 85%) var(--lift), rgb(14 9 11 / 0%));
+    transition:
+      opacity var(--duration-slow) ease,
+      visibility var(--duration-slow);
+  }
+  .is-greeted:not(.has-name) .field-foot {
+    opacity: 0;
+    visibility: hidden;
   }
 
   .field-words,
@@ -311,7 +325,7 @@ const field = groups.flatMap((g, i) =>
   }
   .field-names.is-here button {
     opacity: 1;
-    transition-delay: 0.6s;
+    transition-delay: 0.8s;
   }
   @media (prefers-reduced-motion: reduce) {
     .field-names.is-here button {
@@ -412,14 +426,10 @@ const field = groups.flatMap((g, i) =>
   .view::backdrop {
     background: none;
   }
-  .view-room,
   .view-ink,
   .view-hold {
     position: absolute;
     inset: 0;
-  }
-  .view-room {
-    overflow: hidden;
   }
   .view-ink {
     background: var(--color-bg);
@@ -460,6 +470,20 @@ const field = groups.flatMap((g, i) =>
     margin: 0;
     user-select: text;
     -webkit-user-select: text;
+  }
+  .view.is-turning .view-words p {
+    opacity: 0;
+    transition: none;
+  }
+  @media (min-width: 700px) {
+    .view-words p {
+      position: fixed;
+      max-width: min(28rem, 60vw);
+      transition: opacity var(--duration-base) ease;
+    }
+    .view-words {
+      justify-content: flex-end;
+    }
   }
   .view-where,
   .view-who {

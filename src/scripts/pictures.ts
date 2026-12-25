@@ -13,10 +13,13 @@
  * each one <img> moved by transform and opacity alone. The loop stops when
  * nothing moves.
  *
+ * A group of a few (SMALL) is no field: it hangs as one set, all of it on the
+ * screen, that gives when pulled and swings back (`hang`).
+ *
  * Gathered, the pictures on screen fly into one pile per group; a pile opened
  * becomes a field of that group alone. Both are the same movement (`fly`).
  */
-import { openView } from './pictures-view';
+import { address, openView, setView } from './pictures-view';
 
 export interface Pic {
   id: string;
@@ -64,11 +67,17 @@ interface Tile {
   /** In a pile, or on its way out of the document. */
   pile?: Spot;
   leaving?: boolean;
+  /** How much of the hand's way it goes in a set that hangs. */
+  k?: number;
+  /** What was last written on it. */
+  put?: string;
+  dim?: string;
 }
 
 const POOL = 40;
 const START = 'amber-silhouette';
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const here = location.pathname;
 const root = document.querySelector<HTMLElement>('[data-pictures]')!;
 const field = root.querySelector<HTMLElement>('[data-field]')!;
 const words = root.querySelector<HTMLElement>('[data-words]')!;
@@ -83,10 +92,12 @@ const list = root.querySelector<HTMLElement>('[data-list]')!;
  *  grows in the middle of the screen. */
 const PLANES = [
   { k: 0.36, w: 60, cw: 172, ch: 186, a: 0.34, swell: 0.7 },
-  { k: 0.64, w: 116, cw: 262, ch: 300, a: 0.66, swell: 0.45 },
+  { k: 0.64, w: 116, cw: 262, ch: 300, a: 0.74, swell: 0.45 },
   { k: 1, w: 268, cw: 410, ch: 470, a: 1, swell: 0.1 },
 ];
 const PUSH = 0.24;
+/** A group of this many or fewer would meet itself in an endless field. */
+const SMALL = 12;
 
 /* ---- the pictures */
 type Row = [string, number, number, number, number, string, [number, string][], [number, string][]];
@@ -160,9 +171,114 @@ const lay = (from: Pic[], off: number, cw: number, ch: number): Lie => {
     }
   return { list: from, a: best.a, b: best.b, off };
 };
+/**
+ * A few pictures as one set, hung like a wall: rows of unlike heights that fill
+ * the room between the menu row and the group's name, every picture whole and
+ * none of them twice. All ways of breaking the list into rows are tried.
+ */
+interface Hung {
+  pic: Pic;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  k: number;
+}
+let set: Hung[] | null = null;
+const lift = () => parseFloat(getComputedStyle(root).getPropertyValue('--consent')) || 0;
+const hang = (mine: Pic[]): Hung[] => {
+  const small = W < 700;
+  const side = small ? 14 : Math.max(56, W * 0.07);
+  // The menu row and the name grow with a large screen.
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
+  const top = small ? 84 : 88 * rem;
+  let wide = W - 2 * side;
+  const high = H - top - (small ? 112 : 132 * rem) - lift();
+  const gap = small ? 12 : 22;
+  // The strongest ones are spread through the row and not all at its head.
+  const lead = shuffled(
+    mine.filter((p) => p.near),
+    2,
+  );
+  const rest = shuffled(
+    mine.filter((p) => !p.near),
+    2,
+  );
+  const out: Hung[] = [];
+  const add = (pic: Pic, x: number, y: number, w: number, h: number) =>
+    out.push({ pic, x, y, w, h, k: 0.8 + 0.34 * hash(pic.n, 1, 53) });
+  // Where there is width, one of them is the large one and the rest hang beside
+  // it: rows alone made a contact sheet there. On a phone a row of one does it.
+  let left = -W / 2 + side;
+  const large = small ? undefined : lead.find((p) => p.ar > 1);
+  if (large) {
+    lead.splice(lead.indexOf(large), 1);
+    mine = mine.filter((p) => p !== large);
+    const w = Math.min(wide * 0.47, high * 0.86 * large.ar);
+    const h = w / large.ar;
+    const right = large.group % 2;
+    add(
+      large,
+      right ? W / 2 - side - w / 2 : left + w / 2,
+      top + (high - h) * (right ? 0.3 : 0.62) + h / 2 - H / 2,
+      w,
+      h,
+    );
+    wide -= w + gap * 1.6;
+    if (!right) left += w + gap * 1.6;
+  }
+  const order: Pic[] = [];
+  const every = Math.max(1, Math.round(mine.length / Math.max(1, lead.length)));
+  for (let i = 0; i < mine.length; i++)
+    order.push((i % every ? (rest.shift() ?? lead.shift()) : (lead.shift() ?? rest.shift()))!);
+  let best = { score: -Infinity, rows: [order], heights: [0], scale: 1 };
+  for (let cuts = 0; cuts < 1 << (order.length - 1); cuts++) {
+    const rows: Pic[][] = [[]];
+    order.forEach((p, i) => {
+      rows[rows.length - 1].push(p);
+      if ((cuts >> i) & 1 && i < order.length - 1) rows.push([]);
+    });
+    const heights = rows.map(
+      (row) => (wide - gap * (row.length - 1)) / row.reduce((n, p) => n + p.ar, 0),
+    );
+    const total = heights.reduce((a, b) => a + b, 0);
+    const scale = Math.min(1, (high - gap * (rows.length - 1)) / total);
+    const fill = (total * scale ** 2 * wide) / (wide * high);
+    const unlike = Math.max(...heights) / Math.min(...heights);
+    // Rows of one height are a contact sheet; one giant leaves the rest stamps.
+    const score = fill - 0.35 * Math.max(0, unlike - 2) - (unlike < 1.15 ? 0.06 : 0);
+    if (score > best.score) best = { score, rows, heights, scale };
+  }
+  const { rows, heights, scale } = best;
+  const used = heights.reduce((a, b) => a + b * scale, 0) + gap * (rows.length - 1);
+  let y = top + (high - used) / 2 - H / 2;
+  rows.forEach((row, j) => {
+    const h = heights[j] * scale;
+    const long = row.reduce((n, p) => n + p.ar * h, 0) + gap * (row.length - 1);
+    // What a row leaves free is at its left and its right by turns.
+    let x = left + (wide - long) * (j % 2 ? 0.72 : 0.28);
+    row.forEach((pic) => {
+      const slot = pic.ar * h;
+      // A little smaller than its place, and never in the middle of it.
+      const s = 1 - 0.18 * hash(pic.n, j, 41);
+      add(
+        pic,
+        x + slot / 2 + slot * (1 - s) * (hash(pic.n, j, 43) - 0.5),
+        y + h / 2 + h * (1 - s) * (hash(pic.n, j, 47) - 0.5),
+        slot * s,
+        h * s,
+      );
+      x += slot + gap;
+    });
+    y += h + gap;
+  });
+  return out;
+};
+
 const settleOn = (group: number) => {
   of = group;
   const mine = group < 0 ? pics : pics.filter((p) => p.group === group);
+  set = mine.length <= SMALL ? hang(mine) : null;
   const near = mine.filter((p) => p.near);
   const rest = shuffled(
     mine.filter((p) => !p.near),
@@ -222,7 +338,24 @@ let zoom = 1;
 let pace = 0;
 /** How closely it follows: a hand closely, a wheel and a key softer. */
 let give = 0.045;
-let glide: { x0: number; y0: number; x1: number; y1: number; t: number; d: number } | null = null;
+interface Glide {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+  t: number;
+  d: number;
+  /** Starts and ends at nothing: a drift and not a shove. */
+  drift?: boolean;
+}
+let glide: Glide | null = null;
+/** What the field does of its own accord when a visit begins (the end of this
+ *  file). Over at the first touch. */
+let opening: Glide[] = [];
+const halt = () => {
+  glide = null;
+  opening = [];
+};
 
 const tiles = new Map<string, Tile>();
 /** Cells left empty because their picture was on the screen already. */
@@ -233,6 +366,13 @@ let held: Tile | null = null;
 let away: Pic | null = null;
 
 const spotAt = (t: Tile, out: Spot): Spot => {
+  if (t.k) {
+    out.x = (t.x - cam.x * t.k) * zoom;
+    out.y = (t.y - cam.y * t.k) * zoom;
+    out.s = zoom;
+    out.a = 1;
+    return out;
+  }
   const p = PLANES[t.plane];
   const x = t.x - cam.x * p.k;
   const y = t.y - cam.y * p.k;
@@ -242,7 +382,11 @@ const spotAt = (t: Tile, out: Spot): Spot => {
   out.x = x * push * zoom;
   out.y = y * push * zoom;
   out.s = (1 + (still ? 0 : p.swell * g)) * zoom;
-  out.a = p.a + (1 - p.a) * g;
+  // The light falls on the middle. On the pictures themselves: as a shade over
+  // the whole screen it was the dearest thing here for Safari (2026-12-26).
+  const far = Math.hypot(out.x / (W * 0.75), out.y / (H * 0.7));
+  const dark = Math.min(1, Math.max(0, (far - 0.42) / 0.55));
+  out.a = (p.a + (1 - p.a) * g) * (1 - (t.plane === 2 ? 0.22 : 0.55) * dark);
   return out;
 };
 
@@ -254,7 +398,7 @@ const light = (t: Tile, calm = false) => {
   const files = t.pic.files;
   let i = files.findIndex(([w]) => w >= need);
   if (i < 0) i = files.length - 1;
-  i = Math.min(i, files.length - (files.length > 3 ? 2 : 1));
+  i = Math.min(i, files.length - (files.length > 3 && !t.k ? 2 : 1));
   // First a small one; the sharp one when the field has come to rest.
   if (t.file < 0) i = Math.min(i, t.plane ? 1 : 0);
   else if (!calm) return;
@@ -275,7 +419,7 @@ const light = (t: Tile, calm = false) => {
       // Behind an open picture nothing runs: it is simply there on the way back.
       if (away) {
         t.lit = 1;
-        t.el.style.opacity = t.now.a.toFixed(3);
+        t.el.style.opacity = t.dim = t.now.a.toFixed(2);
       }
       wake();
     })
@@ -303,7 +447,7 @@ const rest = () => {
 };
 
 const spare: HTMLImageElement[] = [];
-const put = (key: string, plane: number, c: ReturnType<typeof cellAt>): Tile => {
+const put = (key: string, plane: number, c: ReturnType<typeof cellAt> & { k?: number }): Tile => {
   const el = spare.pop() ?? new Image();
   el.alt = '';
   el.draggable = false;
@@ -321,6 +465,7 @@ const put = (key: string, plane: number, c: ReturnType<typeof cellAt>): Tile => 
     y: c.y,
     w: c.w,
     h: c.h,
+    k: c.k,
     file: -1,
     asked: -1,
     lit: 0,
@@ -365,6 +510,11 @@ const sees = (p: number, c: { x: number; y: number; w: number; h: number }, over
 /** The cell a visit is on its way to: its picture is kept for it. */
 let goal: { key: string; pic: Pic } | null = null;
 const stock = () => {
+  if (set) {
+    const on = new Set([...tiles.values()].map((t) => t.pic));
+    for (const c of set) if (!on.has(c.pic)) put(`set:${c.pic.id}`, 2, c);
+    return;
+  }
   for (const t of tiles.values()) if (!t.from && !sees(t.plane, t, 70)) take(t);
   const on = new Set([...tiles.values()].map((t) => t.pic));
   const there = new Set<string>();
@@ -406,14 +556,29 @@ function frame(now: number) {
 
   if (glide) {
     glide.t = Math.min(1, glide.t + dt / glide.d);
-    const e = 1 - (1 - glide.t) ** 4;
+    const e = glide.drift ? glide.t ** 2 * (3 - 2 * glide.t) : 1 - (1 - glide.t) ** 4;
     aim.x = cam.x = glide.x0 + (glide.x1 - glide.x0) * e;
     aim.y = cam.y = glide.y0 + (glide.y1 - glide.y0) * e;
-    pace = (Math.hypot(glide.x1 - glide.x0, glide.y1 - glide.y0) / glide.d) * (1 - glide.t) ** 2;
-    if (glide.t === 1) glide = null;
+    pace = glide.drift
+      ? 0
+      : (Math.hypot(glide.x1 - glide.x0, glide.y1 - glide.y0) / glide.d) * (1 - glide.t) ** 2;
+    if (glide.t === 1) {
+      glide = opening.shift() ?? null;
+      // It hardly moves now: the pictures get their sharp files meanwhile.
+      if (glide?.drift) (rest(), keep());
+    }
     moving = true;
   } else {
-    if (speed.x || speed.y) {
+    if (set && !finger) {
+      // It hangs: pulled or shoved, it swings back to its place.
+      const swing = (at: number, v: number) => v + (-95 * at - 13 * v) * dt;
+      speed.x = swing(aim.x, speed.x);
+      speed.y = swing(aim.y, speed.y);
+      aim.x += speed.x * dt;
+      aim.y += speed.y * dt;
+      if (Math.hypot(aim.x, aim.y) < 0.4 && Math.hypot(speed.x, speed.y) < 8)
+        aim.x = aim.y = speed.x = speed.y = 0;
+    } else if (speed.x || speed.y) {
       aim.x += speed.x * dt;
       aim.y += speed.y * dt;
       // Heavy: it loses a little more than half its speed in half a second.
@@ -446,6 +611,7 @@ function frame(now: number) {
   ) {
     stock();
     stocked = { x: cam.x, y: cam.y, z: zoom };
+    if (glide?.drift) rest();
   }
 
   for (const t of tiles.values()) {
@@ -464,7 +630,8 @@ function frame(now: number) {
       n.y = t.from.y + dy * e + dx * bend;
       n.s = t.from.s * (target.s / t.from.s) ** e;
       n.a = t.from.a + (target.a - t.from.a) * Math.min(1, u * 1.8);
-      if (u >= 0.5) t.el.style.zIndex = String(t.pile ? t.plane + 3 : t.plane);
+      const z = String(t.pile ? t.plane + 3 : t.plane);
+      if (u >= 0.5 && t.el.style.zIndex !== z) t.el.style.zIndex = z;
       if (u === 1) {
         t.from = undefined;
         if (t.leaving) {
@@ -479,8 +646,11 @@ function frame(now: number) {
       moving = true;
     }
     const press = t === held ? 0.965 : 1;
-    t.el.style.transform = `translate3d(${(n.x + W / 2 - t.w / 2).toFixed(2)}px,${(n.y + H / 2 - t.h / 2).toFixed(2)}px,0) scale(${(n.s * press).toFixed(4)})`;
-    t.el.style.opacity = (n.a * t.lit).toFixed(3);
+    // Only what has changed is written: a set at rest and a pile cost nothing.
+    const put = `translate3d(${(n.x + W / 2 - t.w / 2).toFixed(2)}px,${(n.y + H / 2 - t.h / 2).toFixed(2)}px,0) scale(${(n.s * press).toFixed(4)})`;
+    const dim = (n.a * t.lit).toFixed(2);
+    if (put !== t.put) t.el.style.transform = t.put = put;
+    if (dim !== t.dim) t.el.style.opacity = t.dim = dim;
   }
 
   raf = 0;
@@ -488,8 +658,16 @@ function frame(now: number) {
   else {
     pace = 0;
     rest();
+    keep();
   }
 }
+
+/** Where the field lies goes with the address: back from another page, the
+ *  visitor is where they were. */
+const keep = (x = cam.x, y = cam.y) => {
+  if (location.pathname !== here || away || shown !== 'field') return;
+  address('replace', { ...history.state, field: [x / U, y / U, of] }, location.href);
+};
 
 /* ---- gathering and letting go */
 /** Where a pile's pictures lie round its middle, in the pile's own width. */
@@ -509,8 +687,7 @@ const pilePlaces = () => {
   const across = W < 700 ? 2 : 3;
   const down = Math.ceil(nameButtons.length / across);
   const top = 84;
-  const foot =
-    (W < 700 ? 92 : 124) + (parseFloat(getComputedStyle(root).getPropertyValue('--consent')) || 0);
+  const foot = (W < 700 ? 92 : 124) + lift();
   const cw = Math.min(W / across, 470);
   const ch = (H - top - foot) / down;
   return nameButtons.map((_, g) => {
@@ -529,7 +706,7 @@ const gather = () => {
   if (shown === 'piles') return;
   shown = 'piles';
   speed.x = speed.y = 0;
-  glide = null;
+  halt();
   aim.x = cam.x;
   aim.y = cam.y;
   const places = pilePlaces();
@@ -541,15 +718,18 @@ const gather = () => {
     const at = places[g];
     const slot = PILE[lying[g]++];
     const top = slot ?? [0, 0, 0.3];
+    // The piles are no copies of each other: every other one is turned round.
+    const [sx, sy] = [g % 2 ? -1 : 1, g % 3 === 1 ? -1 : 1];
     // By area, so an upright one is no giant.
     const w = top[2] * at.size * Math.sqrt(t.pic.ar / 1.5);
     t.pile = {
-      x: at.x + top[0] * at.size,
-      y: at.y + top[1] * at.size,
+      x: at.x + sx * top[0] * at.size,
+      y: at.y + sy * top[1] * at.size,
       s: w / t.w,
       a: slot ? 1 : 0,
     };
     t.leaving = !slot;
+    t.k = undefined;
     t.plane = slot ? PILE.length - lying[g] : -1;
     flyFrom(t, delay);
   };
@@ -576,8 +756,13 @@ const gather = () => {
   });
   nameButtons.forEach((b, g) => {
     const at = places[g];
+    // Under the lowest of its pictures, not across it.
+    const low = [...tiles.values()]
+      .filter((t) => t.pile && !t.leaving && t.pic.group === g)
+      .reduce((y, t) => Math.max(y, t.pile!.y + (t.h * t.pile!.s) / 2), 0 - H);
+    const under = Math.min(low - 4, at.y + at.size * 0.43);
     b.style.marginLeft = '';
-    b.style.transform = `translate(calc(${(at.x + W / 2).toFixed(1)}px - 50%), ${(at.y + H / 2 + at.size * 0.335).toFixed(1)}px)`;
+    b.style.transform = `translate(calc(${(at.x + W / 2).toFixed(1)}px - 50%), ${(under + H / 2).toFixed(1)}px)`;
   });
   names.hidden = false;
   // No name runs off a narrow screen.
@@ -594,19 +779,23 @@ const gather = () => {
 const letGo = (group: number) => {
   if (shown === 'field' && of === group) return;
   settleOn(group);
+  halt();
+  speed.x = speed.y = 0;
   goal = null;
   shown = 'field';
   // The middle of the new field: a near picture just off the centre.
   const c = cellAt(2, 0, 0);
-  aim.x = cam.x = c.x + (W < 700 ? 0.1 : 0.16) * W;
-  aim.y = cam.y = c.y + 0.06 * H;
+  aim.x = cam.x = set ? 0 : c.x + (W < 700 ? 0.1 : 0.16) * W;
+  aim.y = cam.y = set ? 0 : c.y + 0.06 * H;
   zoom = 1;
   skipped.clear();
   const places = pilePlaces();
   const old = new Map([...tiles.values()].map((t) => [t.pic, t]));
-  const wanted: { p: number; key: string; c: ReturnType<typeof cellAt> }[] = [];
+  const wanted: { p: number; key: string; c: ReturnType<typeof cellAt> & { k?: number } }[] = (
+    set ?? []
+  ).map((h) => ({ p: 2, key: `set:${h.pic.id}`, c: h }));
   const on = new Set<Pic>();
-  for (let p = 2; p >= 0; p--)
+  for (let p = 2; p >= 0 && !set; p--)
     seen(p, 30, (key, i, j) => {
       const cell = cellAt(p, i, j);
       if (!sees(p, cell, 30) || wanted.length >= POOL) return;
@@ -624,7 +813,7 @@ const letGo = (group: number) => {
       t = was;
       // The same picture, now with a place in the field.
       const shownAt = (was.now.s * was.w) / cell.w;
-      Object.assign(t, { key, plane: p, x: cell.x, y: cell.y, w: cell.w, h: cell.h });
+      Object.assign(t, { key, plane: p, x: cell.x, y: cell.y, w: cell.w, h: cell.h, k: cell.k });
       t.now.s = shownAt;
       t.pile = undefined;
       t.leaving = false;
@@ -670,18 +859,29 @@ const label = () => {
   gatherButton.textContent = shown === 'piles' ? off! : on!;
   const name = shown === 'field' && of >= 0 ? nameButtons[of].textContent!.trim() : '';
   if (name) groupName.textContent = name;
+  root.classList.toggle('has-name', !!name);
   groupName.classList.toggle('is-here', !!name);
   if (shown === 'piles' || name) greeted();
   list.querySelectorAll<HTMLElement>('[data-list-group]').forEach((s, g) => {
     s.hidden = of >= 0 && g !== of;
   });
 };
-const greeted = () => words.classList.add('is-gone');
+const greeted = () => {
+  words.classList.add('is-gone');
+  root.classList.add('is-greeted');
+};
 
 /* ---- going to a picture */
 const visit = (pic: Pic, jump = false) => {
   if (of >= 0 && pic.group !== of) letGo(-1);
   if (shown === 'piles') letGo(of);
+  halt();
+  // All of a set that hangs is on the screen.
+  if (set) {
+    speed.x = speed.y = 0;
+    if (jump || still) aim.x = aim.y = cam.x = cam.y = 0;
+    return wake();
+  }
   let best: { x: number; y: number; d: number; key: string } | null = null;
   goal = null;
   const near = [...tiles.values()].find((t) => t.pic === pic && !t.pile);
@@ -710,7 +910,6 @@ const visit = (pic: Pic, jump = false) => {
   if (jump || still) {
     aim.x = cam.x = best.x;
     aim.y = cam.y = best.y;
-    glide = null;
   } else {
     const d = Math.hypot(best.x - cam.x, best.y - cam.y);
     glide = {
@@ -749,6 +948,7 @@ const blank = (pic: Pic | null) =>
 const open = (pic: Pic, push = true) => {
   if (away) return;
   greeted();
+  halt();
   speed.x = speed.y = 0;
   aim.x = cam.x;
   aim.y = cam.y;
@@ -761,6 +961,8 @@ const open = (pic: Pic, push = true) => {
     still,
     rectOf,
     blank,
+    /** Under a picture that covers it nobody sees it, and it costs nothing. */
+    cover: (on) => (field.style.visibility = on ? 'hidden' : ''),
     /** Another picture is being looked at: the field goes to it, unseen. */
     follow(next) {
       away = null;
@@ -775,7 +977,7 @@ const open = (pic: Pic, push = true) => {
       tiles.forEach((t) => {
         if (t.file < 0) return;
         t.lit = 1;
-        t.el.style.opacity = t.now.a.toFixed(3);
+        t.el.style.opacity = t.dim = t.now.a.toFixed(2);
       });
     },
     closed(at) {
@@ -796,22 +998,25 @@ let went = 0;
 let spread = 0;
 
 const pull = (dx: number, dy: number) => {
-  glide = goal = null;
-  aim.x -= dx;
-  aim.y -= dy;
+  halt();
+  goal = null;
+  // A set gives less the further it is pulled.
+  const slack = set ? 0.6 / (1 + Math.hypot(aim.x, aim.y) / (Math.min(W, H) * 0.3)) : 1;
+  aim.x -= dx * slack;
+  aim.y -= dy * slack;
 };
 field.addEventListener('pointerdown', (e) => {
   if (e.pointerType === 'mouse' && e.button) return;
   down.set(e.pointerId, { x: e.clientX, y: e.clientY });
   field.setPointerCapture(e.pointerId);
   // A hand laid on a moving field stops it, and does not open what is under it.
-  went = pace > 60 || glide ? 100 : 0;
+  went = pace > 60 ? 100 : 0;
   speed.x = speed.y = 0;
   if (!glide) {
     aim.x = cam.x;
     aim.y = cam.y;
   }
-  glide = null;
+  halt();
   trail = [{ x: e.clientX, y: e.clientY, t: e.timeStamp }];
   finger = shown === 'field';
   give = 0.04;
@@ -850,7 +1055,7 @@ field.addEventListener('pointermove', (e) => {
   while (trail.length > 2 && e.timeStamp - trail[0].t > 90) trail.shift();
   wake();
 });
-const lift = (e: PointerEvent) => {
+const letUp = (e: PointerEvent) => {
   if (!down.delete(e.pointerId)) return;
   if (down.size) return;
   finger = false;
@@ -871,9 +1076,11 @@ const lift = (e: PointerEvent) => {
   const most = Math.min(1, 5.2 / (v || 1));
   speed.x = (-(e.clientX - a.x) / t) * 1000 * most;
   speed.y = (-(e.clientY - a.y) / t) * 1000 * most;
+  // Where it will come to rest: whoever leaves before that comes back to it.
+  if (!set) keep(aim.x + speed.x * 0.62, aim.y + speed.y * 0.62);
 };
-field.addEventListener('pointerup', lift);
-field.addEventListener('pointercancel', lift);
+field.addEventListener('pointerup', letUp);
+field.addEventListener('pointercancel', letUp);
 
 root.addEventListener(
   'wheel',
@@ -912,7 +1119,7 @@ addEventListener('keydown', (e) => {
   if (way && shown === 'field') {
     e.preventDefault();
     give = 0.16;
-    glide = null;
+    halt();
     const step = Math.min(W, H) * (still ? 0.4 : e.repeat ? 0.16 : 0.42);
     aim.x += way[0] * step;
     aim.y += way[1] * step;
@@ -953,6 +1160,7 @@ addEventListener('popstate', () => {
 addEventListener('resize', () => {
   const was = U;
   measure();
+  if (set) settleOn(of);
   aim.x = cam.x *= U / was;
   aim.y = cam.y *= U / was;
   speed.x = speed.y = 0;
@@ -960,6 +1168,7 @@ addEventListener('resize', () => {
   [...tiles.values()].forEach(take);
   skipped.clear();
   goal = null;
+  halt();
   stocked.x = 1e9;
   if (piles) {
     shown = 'field';
@@ -971,17 +1180,43 @@ addEventListener('resize', () => {
 });
 document.addEventListener('visibilitychange', wake);
 
-/* ---- the start: the field comes gliding in and lies still */
+/* ---- the start
+   Nobody is told how: the field is thrown in from one side, takes a shove from
+   another and comes to rest on the picture a visit begins with, all within two
+   seconds. Then it drifts a while, very slowly. The first touch ends it. */
+setView();
 measure();
-settleOn(-1);
-const first = cellAt(2, 0, 0);
-aim.x = cam.x = first.x + (W < 700 ? 0.08 : 0.12) * W;
-aim.y = cam.y = first.y + (W < 700 ? 0.1 : 0.02) * H;
-if (!still) {
-  const run = Math.min(W, H) * 0.42;
-  glide = { x0: cam.x - run, y0: cam.y - run * 0.55, x1: cam.x, y1: cam.y, t: 0, d: 1.8 };
-  cam.x = aim.x = glide.x0;
-  cam.y = aim.y = glide.y0;
+const left = (history.state as { field?: [number, number, number] } | null)?.field;
+settleOn(left?.[2] ?? -1);
+if (left) {
+  aim.x = cam.x = left[0] * U;
+  aim.y = cam.y = left[1] * U;
+  if (of >= 0) label();
+} else {
+  const first = cellAt(2, 0, 0);
+  aim.x = cam.x = first.x + (W < 700 ? 0.08 : 0.12) * W;
+  aim.y = cam.y = first.y + (W < 700 ? 0.1 : 0.02) * H;
+  if (!still) {
+    const by = Math.min(W, H);
+    const way = [
+      [0.5 * by, -0.62 * by],
+      [-0.5 * by, -0.3 * by],
+      [0, 0],
+      [0.2 * by, 0.12 * by],
+    ].map(([x, y]) => [cam.x + x, cam.y + y]);
+    opening = [0.85, 1.25, 16].map((d, i) => ({
+      x0: way[i][0],
+      y0: way[i][1],
+      x1: way[i + 1][0],
+      y1: way[i + 1][1],
+      t: 0,
+      d,
+      drift: i === 2,
+    }));
+    glide = opening.shift()!;
+    cam.x = aim.x = glide.x0;
+    cam.y = aim.y = glide.y0;
+  }
 }
 root.dataset.ready = '';
 wake();
