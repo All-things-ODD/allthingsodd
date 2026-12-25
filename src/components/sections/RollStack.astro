@@ -247,14 +247,17 @@ const { items, label } = Astro.props;
   }
   :global(html.roll-js) .roll-panel :global(img) {
     /* Comes to rest as it opens, then keeps drifting closer as it gives way. */
-    transform: scale(calc(1.2 - 0.2 * var(--t, 1) + 0.12 * var(--next, 0)));
+    transform: scale(calc(1.2 - 0.2 * var(--pic-t, 1) + 0.12 * var(--pic-next, 0)));
+    /* Moved by the graphics chip. Without it the picture, and the filter on it,
+       was painted again for each frame: the page waited 40 to 80 ms for it. */
+    will-change: transform;
   }
   :global(html.roll-js) .roll-cap {
     z-index: 2;
     /* Clear of the address bar, which the picture runs under. */
     bottom: calc(100lvh - 100svh);
-    opacity: calc(var(--a, 0) * (1 - var(--out, 0)));
-    transform: translate3d(0, calc(var(--d, 0) * -22svh), 0);
+    opacity: calc(var(--cap-a, 0) * (1 - var(--out, 0)));
+    transform: translate3d(0, calc(var(--cap-d, 0) * -22svh), 0);
     pointer-events: none;
   }
   :global(html.roll-js) .roll-cap.is-now {
@@ -273,12 +276,10 @@ const { items, label } = Astro.props;
     /* Gone with the words, before it slides under Menu. */
     opacity: calc(1 - var(--out, 0));
   }
-  /* On a phone the picture is moved by the GPU. A filter would have every
-     pixel of it painted again for each frame. */
+  /* A phone does without the filter, which it would lay on again each frame. */
   @media (hover: none) and (pointer: coarse) {
     :global(html.roll-js) .roll-panel :global(img) {
       filter: none;
-      will-change: transform;
     }
   }
   @media (max-width: 760px) {

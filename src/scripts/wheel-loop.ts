@@ -24,6 +24,18 @@ export function wheelLoop(span: () => number, off: () => boolean) {
   let goal = pos;
   let raf = 0;
   let last = 0;
+  // Asked once a push and not for every event of it: the answer is a walk up the
+  // page through the styles of everything over the pointer.
+  let asked: { on: EventTarget | null; up: boolean } | null = null;
+  const inside = (e: WheelEvent) => {
+    const up = e.deltaY < 0;
+    if (asked && asked.on === e.target && asked.up === up && performance.now() - last < 200)
+      return false;
+    asked = null;
+    if (scrollableInside(e.target, e.deltaY)) return true;
+    asked = { on: e.target, up };
+    return false;
+  };
   const step = () => {
     pos += (goal - pos) * 0.14;
     const done = Math.abs(goal - pos) < 0.5;
@@ -44,7 +56,7 @@ export function wheelLoop(span: () => number, off: () => boolean) {
         if (document.body.classList.contains('menu-open')) return;
         if ((e.target as Element).closest?.('dialog, [role="dialog"]')) return;
         if (getComputedStyle(document.body).overflowY === 'hidden') return;
-        if (scrollableInside(e.target, e.deltaY)) return;
+        if (inside(e)) return;
         e.preventDefault();
         if (!raf) pos = goal = scrollY;
         const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1;
