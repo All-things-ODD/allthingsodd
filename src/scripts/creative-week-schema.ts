@@ -115,6 +115,38 @@ export const TIMING = opts([
   ['flexible', 'Flexible / not decided yet'],
 ]);
 
+/**
+ * Several events from one host (2026-12-25). A house with a week's programme
+ * answers the whole form once, for its first event, and adds the others in
+ * one short step on the summary. Every event is still its own submission
+ * under the contract above, so the Worker needs no change: the short step's
+ * days become `timing_flexibility` and `timing_notes`, and what it does not
+ * ask is copied from the first event (buildExtraPayload).
+ *
+ * The cap is an assumption, not a decision by the ODDfest team.
+ */
+export const MAX_EVENTS = 10;
+
+/** ODDfest 2027's days, 19 to 25 April. */
+export const DAYS = opts([
+  ['19', 'Mon 19'],
+  ['20', 'Tue 20'],
+  ['21', 'Wed 21'],
+  ['22', 'Thu 22'],
+  ['23', 'Fri 23'],
+  ['24', 'Sat 24'],
+  ['25', 'Sun 25'],
+]);
+
+/** VENUE_STATUS again, short enough for a row of pills. */
+export const VENUE_STATUS_SHORT = opts([
+  ['agreed', 'Agreed'],
+  ['in_discussion', 'In discussion'],
+  ['needs_venue', 'Still looking'],
+  ['outdoor_open', 'Outdoors, spot open'],
+  ['not_relevant', 'No physical place'],
+]);
+
 export const AUDIENCES = opts([
   ['general_public', 'General public'],
   ['creative_professionals', 'Creative professionals'],
@@ -219,6 +251,55 @@ export interface CreativeWeekPayload {
   ack_selection: boolean;
   ack_responsibility: boolean;
   consent_privacy: boolean;
+}
+
+/** One added event's answers, by question, as the short step holds them. */
+export type ExtraAnswers = Record<string, string[]>;
+
+/**
+ * An added event as a full submission. `first` is the first event's payload:
+ * the host's details and everything the short step does not ask come from it,
+ * and the notes say so, so nobody reads a copied answer as a fresh one.
+ */
+export function buildExtraPayload(
+  first: CreativeWeekPayload,
+  id: string,
+  answers: ExtraAnswers,
+): CreativeWeekPayload {
+  const one = (k: string) => answers[k]?.[0]?.trim() ?? '';
+  const opt = (k: string) => one(k) || undefined;
+  const days = DAYS.filter((d) => answers.days?.includes(d.value));
+  const timing =
+    days.length === 0
+      ? 'flexible'
+      : days.length === 1
+        ? 'one_day'
+        : days.length === DAYS.length
+          ? 'whole_week'
+          : 'several_days';
+  const when = [days.length > 0 && `${days.map((d) => d.label).join(', ')} April`, one('time')];
+  const copied = `Sent together with "${first.title}" (reference ${first.submission_id
+    .slice(0, 8)
+    .toUpperCase()}). Audience, readiness, needs, help and financing are copied from that event.`;
+  return {
+    ...first,
+    submission_id: id,
+    title: one('title'),
+    description: one('description'),
+    event_kind: one('event_kind'),
+    formats: answers.formats ?? [],
+    formats_other: opt('formats_other'),
+    fields: answers.fields ?? [],
+    fields_other: opt('fields_other'),
+    venue_status: one('venue_status'),
+    venue: opt('venue'),
+    space_needs: opt('space_needs'),
+    timing_flexibility: timing,
+    timing_notes: when.filter(Boolean).join('. ') || undefined,
+    access: one('access'),
+    capacity: one('capacity'),
+    notes: [copied, first.notes].filter(Boolean).join('\n\n').slice(0, LIMITS.long),
+  };
 }
 
 export type FieldErrors = Partial<Record<keyof CreativeWeekPayload, string>>;

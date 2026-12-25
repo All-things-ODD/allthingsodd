@@ -74,6 +74,11 @@
     "headline": "Bring something to ODDfest 2027.",
     "body": "ODDfest 2027 runs 19–25 April. We are collecting event ideas now. Tell us what you want to make happen, where you are with it, and what kind of connections or support would actually be useful.",
     "reassurance": "An idea at the notes-on-your-phone stage is enough. Sending it commits you to nothing, and we'd rather hear it early than after the programme has closed.",
+    "several": "Running a house, a venue or a collective with a full week? List all your events in one go.",
+    "guide": {
+      "label": "Read the host guide",
+      "href": "/oddfest/host-guide/"
+    },
     "cta": {
       "label": "Submit an event idea",
       "href": "/oddfest/#creative-week-form"
@@ -226,6 +231,10 @@
     {
       "question": "Do I need to have everything figured out before I submit?",
       "answer": "No. You can send us an idea before the venue, funding or programme is fully confirmed. The more concrete the idea is, the easier it is for us to understand where ODD might be useful."
+    },
+    {
+      "question": "Can I list several events at once?",
+      "answer": "Yes. Fill in the form for your first event, then add the others before you send. Each one needs only what is different, up to ten events in one go."
     },
     {
       "question": "Does it cost something to take part?",

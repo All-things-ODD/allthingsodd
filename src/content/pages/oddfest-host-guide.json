@@ -1,0 +1,116 @@
+{
+  "_template": "legal",
+  "seo": {
+    "title": "Host an event at ODDfest 2027 | Host guide",
+    "description": "How to bring your event, or a whole week of them, to ODDfest 2027 in Helsinki, 19–25 April: how to join, what ODD does and what the host does.",
+    "ogImage": "/og/oddfest.jpg"
+  },
+  "eyebrow": "ODDfest 2027, for hosts",
+  "title": "You make the event. We make the week.",
+  "lastUpdated": "25 December 2026",
+  "intro": "ODDfest is Helsinki’s creative week, 19–25 April 2027. Hosts across the city make their own events, and ODD brings them into one programme. Yours can be small, strange, half-planned, or something you were doing that week anyway.",
+  "primaryCta": {
+    "label": "List your event",
+    "href": "/oddfest/#creative-week-form"
+  },
+  "sections": [
+    {
+      "title": "How to join",
+      "body": ["There is one form, for one event or for ten."],
+      "items": [
+        "Tell us about your event. The form takes around 5–10 minutes, and you can leave the venue, money or date open.",
+        "Hosting more than one? Fill the form in for the first event, then press “Add another event” before you send. Each extra event is a shorter step, because your details are already there.",
+        "Check the summary, change what you like, and send it all at once.",
+        "We read it. If it looks like a fit, we email you to take it further."
+      ]
+    },
+    {
+      "title": "A house with a whole week",
+      "body": [
+        "A theatre, a library, a gallery, a studio building: you probably have things planned for 19–25 April already. You don’t need to invent anything new. List what is already happening, and it can become part of the week.",
+        "The place, the type of event, the creative fields and the way people get in carry over from one event to the next, so you change only what differs. One form takes up to ten events. If you have more, email us and we will sort it out together."
+      ]
+    },
+    {
+      "title": "What ODD does",
+      "body": ["We build the week around your event."],
+      "items": [
+        "Brings the events together in one shared programme, under one identity.",
+        "Tells people about the week in ODDfest’s own communications.",
+        "Introduces you to venues, partners or other hosts when there is a useful match. We can’t promise a match for everyone.",
+        "Tells you clearly what we can and can’t help with."
+      ]
+    },
+    {
+      "title": "What you do",
+      "body": ["The event is yours, and so are the decisions about it."],
+      "items": [
+        "Shape the event and run it your way.",
+        "Find or confirm the place.",
+        "Cover the costs and pay the people who work on it. ODD does not automatically provide production funding, artist fees or travel costs.",
+        "Take care of what your event needs to happen safely and legally, such as permits, music licences and insurance.",
+        "Decide whether it is free or ticketed. Unless we agree something else together, ticketing is yours to run."
+      ]
+    },
+    {
+      "title": "What it costs",
+      "body": [
+        "Artists, collectives and cultural organisations pay no programme fee.",
+        "For companies it can work differently, depending on what we build together. Talk to us before you plan."
+      ],
+      "links": [
+        {
+          "label": "Talk to us about partnering",
+          "href": "/work-with-odd/?interest=strategic_partnership#enquiry-form"
+        }
+      ]
+    },
+    {
+      "title": "What to have ready before your event is listed",
+      "body": [
+        "None of this is needed to send the form. It is what people need to know before they can turn up."
+      ],
+      "items": [
+        "A title, and a few sentences on what happens.",
+        "The place, the day, and when it starts and ends.",
+        "How to get in: free, registration or tickets.",
+        "A picture you have the right to use, and the photographer’s name.",
+        "Honest access information: steps, lift, toilets, sound and light. An imperfect room is fine. A surprise at the door is not.",
+        "One person we can reach while the event is on."
+      ]
+    },
+    {
+      "title": "Good to know",
+      "body": [],
+      "faq": [
+        {
+          "q": "Does sending the form publish my event?",
+          "a": [
+            "No. It goes to the ODDfest team only, and it does not guarantee a place in the programme."
+          ]
+        },
+        {
+          "q": "Does it commit me to anything?",
+          "a": ["No. If your plans change, just tell us."]
+        },
+        {
+          "q": "When does the form close?",
+          "a": [
+            "We have not set a closing date yet. Sooner is easier for everyone, especially if you need a place."
+          ]
+        },
+        {
+          "q": "Can I change something after sending?",
+          "a": ["Yes. Email us with the reference you got when you sent it."]
+        }
+      ]
+    }
+  ],
+  "contact": {
+    "title": "Ask us anything",
+    "body": ["Not sure if your idea fits, or how to list your house’s week? Write to us."],
+    "name": "The ODDfest team",
+    "email": "hello@oddfest.co",
+    "address": "Teollisuuskatu 9D, Vallila, Helsinki"
+  }
+}
