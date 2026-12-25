@@ -19,6 +19,9 @@ const credits = CREDITS as Record<string, string | null>;
 
 const nameOf = (src: string) => src.split('/').pop()!.split('?')[0].split('.')[0];
 
+/** The photographer of one picture, or null where the archive names nobody. */
+export const photographer = (src: string): string | null => credits[nameOf(src)] ?? null;
+
 /** Every photographer behind the images found anywhere in `sources` (content
  *  entries, image imports, arrays of either), deduplicated, alphabetical. */
 export function photographers(...sources: unknown[]): string[] {

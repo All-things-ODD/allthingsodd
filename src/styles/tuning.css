@@ -29,6 +29,11 @@
   --tune-hero-looks: 1;
   /* How far a mouse leans it: 0 is not at all. */
   --tune-hero-lean: 1;
+  /* The light on it is Helsinki's own, by where the sun stands over the city
+     right now (helsinki-sun.ts). 0: studio light at every hour. */
+  --tune-hero-sun: 1;
+  /* To see another hour of today, by Helsinki's clock: 0 to 23.9. 24: now. */
+  --tune-hero-hour: 24;
 
   /* ---- The scenes */
   /* The scenes' pictures drawn by WebGL (stage-gl.ts): the mark as the window

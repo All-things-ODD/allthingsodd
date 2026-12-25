@@ -148,7 +148,14 @@ jobs:
         continue-on-error: ${{ github.event_name != 'pull_request' }}
       # Cloudflare hosting: the CSP and film-size header writer, and the
       # Worker that answers video Range requests (docs/deployment.md).
-      - run: node --test scripts/security-headers.test.mjs worker/video-range.test.mjs worker/availability.test.mjs
+      - run: node --test scripts/security-headers.test.mjs scripts/helsinki-sun.test.mjs worker/video-range.test.mjs worker/availability.test.mjs
+      # Ready-made picture sizes, some 2,000 of them: unchanged pictures are not
+      # made again on every build.
+      - uses: actions/cache@v5
+        with:
+          path: node_modules/.astro
+          key: pictures-${{ runner.os }}-${{ hashFiles('src/assets/**', 'package-lock.json') }}
+          restore-keys: pictures-${{ runner.os }}-
       - run: npm run build
 
   functional:
@@ -188,6 +195,13 @@ jobs:
           cache: npm
       - run: npm install -g npm@11
       - run: npm ci
+      # Ready-made picture sizes, some 2,000 of them: unchanged pictures are not
+      # made again on every build.
+      - uses: actions/cache@v5
+        with:
+          path: node_modules/.astro
+          key: pictures-${{ runner.os }}-${{ hashFiles('src/assets/**', 'package-lock.json') }}
+          restore-keys: pictures-${{ runner.os }}-
       - run: npm run build
       - name: Start preview server
         run: npx astro preview --host &
@@ -240,6 +254,13 @@ jobs:
           cache: npm
       - run: npm install -g npm@11
       - run: npm ci
+      # Ready-made picture sizes, some 2,000 of them: unchanged pictures are not
+      # made again on every build.
+      - uses: actions/cache@v5
+        with:
+          path: node_modules/.astro
+          key: pictures-${{ runner.os }}-${{ hashFiles('src/assets/**', 'package-lock.json') }}
+          restore-keys: pictures-${{ runner.os }}-
       - run: npm run build
       - name: Start preview server
         run: npx astro preview --host &
@@ -294,6 +315,13 @@ jobs:
           cache: npm
       - run: npm install -g npm@11
       - run: npm ci
+      # Ready-made picture sizes, some 2,000 of them: unchanged pictures are not
+      # made again on every build.
+      - uses: actions/cache@v5
+        with:
+          path: node_modules/.astro
+          key: pictures-${{ runner.os }}-${{ hashFiles('src/assets/**', 'package-lock.json') }}
+          restore-keys: pictures-${{ runner.os }}-
       - run: npm run build
       # The preview is static (no Worker), so /oddspace/availability.json is
       # the placeholder that says the calendar is not answering. Copy in the
@@ -412,6 +440,13 @@ jobs:
           cache: npm
       - run: npm install -g npm@11
       - run: npm ci
+      # Ready-made picture sizes, some 2,000 of them: unchanged pictures are not
+      # made again on every build.
+      - uses: actions/cache@v5
+        with:
+          path: node_modules/.astro
+          key: pictures-${{ runner.os }}-${{ hashFiles('src/assets/**', 'package-lock.json') }}
+          restore-keys: pictures-${{ runner.os }}-
       - run: npm run build
       # A public, secret-free fingerprint of exactly which commit this dist/
       # was built from — see docs/deployment.md#deploy-verification for why
