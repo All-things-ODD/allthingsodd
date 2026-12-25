@@ -1,6 +1,5 @@
 ---
 import { getEntry } from 'astro:content';
-import { mosaicImage } from '../components/sections/mosaic-images';
 import Layout from '../layouts/Layout.astro';
 import ScrollStage from '../components/sections/ScrollStage.astro';
 import StageCover from '../components/sections/StageCover.astro';
@@ -14,23 +13,11 @@ if (!entry || entry.data._template !== 'home')
   throw new Error('index.json content entry missing or malformed');
 const page = entry.data;
 
-// A head start on the hero mosaic's first cell — the first photograph the
-// page paints. Built through the same helper Hero.astro uses, and passed to
-// Layout with its full candidate set, so the preload names exactly the file
-// `srcset` will pick rather than a second one alongside it.
-//
-// Corrected 2026-09-03: this used to be described as the page's LCP element.
-// It was, but only because the real one — the <h1> — was disqualified by an
-// entrance animation; measurement moved LCP back to the heading at ~0.5s.
-// See Hero.astro's .hero-headline comment for the full finding.
-const archiveModules = import.meta.glob<{ default: ImageMetadata }>('../assets/mosaic/*.jpg', {
-  eager: true,
-});
-const firstArchiveImage = Object.values(archiveModules)[0].default;
-
 // concept/scroll-home: the homepage is a stack of the site's own heroes.
 const panels = await stagePanels({ finale: true });
-const stagePreload = await mosaicImage((panels[0].poster as ImageMetadata) ?? firstArchiveImage);
+// No picture is asked for ahead: what is drawn first is words on black
+// (StageCover.astro), and the preload here named the webp while every browser
+// took the avif, so the first scene came down the line twice (2026-12-25).
 ---
 
 <Layout
@@ -39,9 +26,6 @@ const stagePreload = await mosaicImage((panels[0].poster as ImageMetadata) ?? fi
   title={page.seo.title}
   description={page.seo.description}
   ogImage={page.seo.ogImage}
-  preloadImage={stagePreload.src}
-  preloadImageSrcset={stagePreload.srcset}
-  preloadImageSizes="100vw"
 >
   <ScrollStage
     panels={panels}

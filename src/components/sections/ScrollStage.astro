@@ -124,7 +124,7 @@ const flat = await Promise.all(
                     widths={[800, 1200, 1920]}
                     sizes="100vw"
                     loading={i === 0 ? 'eager' : 'lazy'}
-                    fetchpriority={i === 0 ? 'high' : 'auto'}
+                    fetchpriority={i === 0 && !cover ? 'high' : 'auto'}
                   />
                 </picture>
               )}

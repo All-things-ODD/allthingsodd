@@ -275,10 +275,15 @@ select:focus-visible {
   font-weight: 600;
   text-decoration: none;
   border-radius: 0 0 var(--radius-panel) var(--radius-panel);
-  transition: top var(--duration-fast) ease;
+}
+/* It slides in when asked for, and is never seen otherwise: with the slide on
+   the link itself it showed for a moment while a page arrived on a bad line. */
+.skip-link:not(:focus-visible) {
+  clip-path: inset(50%);
 }
 .skip-link:focus-visible {
   top: 0;
+  transition: top var(--duration-fast) ease;
   outline: 2px solid var(--color-ink);
   outline-offset: -2px;
 }

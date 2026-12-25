@@ -143,10 +143,14 @@ test('School of ODD opens a second time without a new page load', async ({ page 
   await page.goto('/#school-of-odd');
   await page.evaluate(() => ((window as unknown as { here: number }).here = 1));
   for (let visit = 0; visit < 2; visit++) {
-    await expect(page.locator('#stage-school-of-odd:not([inert])')).toHaveCount(1, {
-      timeout: 20_000,
-    });
+    // The stage is running and stands here: until it is, no scene is inert.
+    await expect(page.locator('html')).toHaveClass(/stage-js/, { timeout: 20_000 });
+    await expect(page.locator('[data-cap]:not([inert])')).toHaveCount(1, { timeout: 20_000 });
+    await expect(page.locator('#stage-school-of-odd:not([inert])')).toHaveCount(1);
     await pressStill(page.locator('#stage-school-of-odd [data-stage-link]'));
+    await expect
+      .poll(() => new URL(page.url()).pathname, { timeout: 20_000 })
+      .toBe('/school-of-odd/');
     await expect(page.locator('html[data-sod-ready] .sod h1').first()).toBeVisible({
       timeout: 20_000,
     });
