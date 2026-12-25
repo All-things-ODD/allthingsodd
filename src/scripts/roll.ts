@@ -431,8 +431,11 @@ if (hold || lit.length || pinned.length || steps.length || stacks.length) {
   // Tabbing to a picture's link brings that picture up.
   for (const s of stacks)
     s.caps.forEach((cap, i) =>
-      cap.addEventListener('focusin', () => {
-        if (reduced.matches || Math.round(stackAt(s, screenH())) === i) return;
+      cap.addEventListener('focusin', (e) => {
+        // Reached with the Tab key from above, the first picture has still to
+        // come: the browser's own scroll to its link stopped at the second.
+        const above = scrollY < s.top && (e.target as Element).matches(':focus-visible');
+        if (reduced.matches || (!above && Math.round(stackAt(s, screenH())) === i)) return;
         const top = s.top + ((s.height - screenH()) * i) / (s.panels.length - 1);
         scrollTo({ top, behavior: 'instant' });
       }),
