@@ -1,6 +1,6 @@
 import { test, expect } from '../base';
 import type { Page } from '@playwright/test';
-import { PLAIN_PAGE, openHome } from '../home';
+import { PLAIN_PAGE, openHome, pressStill } from '../home';
 
 // The Meta Pixel must not exist until the visitor accepts the `marketing`
 // category — no fbq, no fbevents.js, no request to facebook.com. Asserted on
@@ -100,7 +100,10 @@ test('statistics consent alone loads no pixel', async ({ page, context }) => {
 
   // Opening the settings clears the choice; ticking statistics only and
   // saving must still not start the pixel.
-  await page.locator('#consentSettingsLink').click();
+  // Pressed once the long page has stopped scrolling to it (WebKit on CI,
+  // 2026-12-25: the press came while it moved, and nothing opened).
+  await pressStill(page.locator('#consentSettingsLink'));
+  await expect(page.locator('#consentBanner')).toHaveClass(/is-visible/);
   await page.locator('.consent-check[data-category="statistics"]').check();
   await page.locator('#consentSave').click();
   await settle(page);

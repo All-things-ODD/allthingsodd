@@ -1539,4 +1539,11 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     outline: 2px solid var(--swatch-paper);
     outline-offset: 2px;
   }
+  /* Five lines of small print beside the button on the smallest phones: the
+     button says it alone. */
+  @media (max-width: 359px) {
+    .cw-sticky-text {
+      display: none;
+    }
+  }
 </style>

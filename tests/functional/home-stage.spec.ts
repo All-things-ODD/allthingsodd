@@ -143,10 +143,10 @@ test('School of ODD opens a second time without a new page load', async ({ page 
   await page.goto('/#school-of-odd');
   await page.evaluate(() => ((window as unknown as { here: number }).here = 1));
   for (let visit = 0; visit < 2; visit++) {
-    await sceneIs(page, 'school-of-odd');
-    const link = page.locator('#stage-school-of-odd [data-stage-link]');
-    await stands(link);
-    await link.click();
+    await expect(page.locator('#stage-school-of-odd:not([inert])')).toHaveCount(1, {
+      timeout: 20_000,
+    });
+    await pressStill(page.locator('#stage-school-of-odd [data-stage-link]'));
     await expect(page.locator('html[data-sod-ready] .sod h1').first()).toBeVisible({
       timeout: 20_000,
     });

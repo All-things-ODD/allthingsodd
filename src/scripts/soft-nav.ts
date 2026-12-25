@@ -46,6 +46,8 @@ let runs = 0;
 const turns = new Map<string, number>();
 const turn = (key: string) => `${PAGES.indexOf(key)}.${(turns.get(key) ?? 0) + 1}`;
 let busy = false;
+/** The change under way, if there is one, is done. */
+let settled = Promise.resolve();
 
 const can = (url: URL) =>
   !!scope &&
@@ -482,6 +484,8 @@ export async function go(href: string) {
     return;
   }
   busy = true;
+  let over = () => {};
+  settled = new Promise<void>((free) => (over = free));
   try {
     // A slow connection: the browser's own way shows that it is working.
     const page = await Promise.race([
@@ -499,16 +503,22 @@ export async function go(href: string) {
     if (location.pathname === url.pathname) location.reload();
   } finally {
     busy = false;
+    over();
   }
 }
 
 if (scope) {
   scope.keep(window, 'popstate', async (e: PopStateEvent) => {
     const url = new URL(location.href);
-    if (slash(url.pathname) === slash(here)) return;
+    // Back again while the last page is still coming in: when it is there, and
+    // not with a whole new page (a screen gone black for a second).
+    await settled;
+    if (location.href !== url.href || slash(url.pathname) === slash(here)) return;
     const page = busy ? null : warm(url.href);
     if (!page) return location.reload();
     busy = true;
+    let over = () => {};
+    settled = new Promise<void>((free) => (over = free));
     try {
       scrolls.set(place, scrollY);
       place = (e.state as { odd?: number } | null)?.odd ?? 0;
@@ -517,6 +527,7 @@ if (scope) {
       location.reload();
     } finally {
       busy = false;
+      over();
     }
   });
   // Any other link to one of these pages: the menu, the footer, a line of text.

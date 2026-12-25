@@ -5,8 +5,10 @@
   the names as one " · " list; here they are a sentence of names, with commas.
 
   `credits` (2026-12-24): set like a film's end credits instead, the role on
-  one side and one name to a line on the other, so scrolling the page is the
-  credits rolling. The reader rolls them, nothing moves by itself.
+  one side and the names on the other, so scrolling the page is the credits
+  rolling. The reader rolls them, nothing moves by itself. The names run on
+  in a block since 2026-12-25: at one to a line they took three and a half
+  screens of a phone.
 */
 interface Props {
   groups?: { label: string; description: string }[];
@@ -28,7 +30,7 @@ const { groups = [], credits = false, people } = Astro.props;
             {names.map((name, i) => (
               <>
                 <span class="w" style={`--i: ${i}`}>
-                  {credits || i === names.length - 1 ? name : `${name},`}
+                  {i === names.length - 1 ? name : `${name},`}
                 </span>{' '}
               </>
             ))}
@@ -108,21 +110,47 @@ const { groups = [], credits = false, people } = Astro.props;
   }
   /* End credits: role and names face each other across the middle. */
   .is-credits {
-    max-width: 56rem;
+    max-width: 68rem;
   }
   .is-credits .group {
     text-align: center;
   }
   .is-credits .group .w {
-    display: block;
+    /* A name breaks only where it is wider than the screen. */
+    display: inline-block;
+    margin-inline: 0.12em;
   }
   .is-credits p {
-    line-height: 1.22;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  @media (max-width: 759px) {
+    /* Two people to a line: everybody in one screen and a half. */
+    dl {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-5) var(--space-3);
+      align-items: start;
+    }
+    dt {
+      font-size: clamp(1.05rem, 4.9vw, 1.5rem);
+      line-height: 1.15;
+      text-wrap: balance;
+    }
+    dd {
+      text-wrap: balance;
+    }
+    .roll-names.is-credits {
+      gap: var(--space-8);
+    }
+    .is-credits p {
+      font-size: clamp(1.05rem, 4.9vw, 1.5rem);
+      text-wrap: wrap;
+    }
   }
   @media (min-width: 760px) {
     .is-credits .group {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 3fr;
       gap: var(--space-8);
       align-items: start;
     }
