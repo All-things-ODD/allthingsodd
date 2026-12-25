@@ -1272,23 +1272,35 @@ const drops = Array.from({ length: 10 }, () => {
     }
   }
   /* A viewfinder round the name: four corners that lock on, then open out
-     as the film lifts away. */
+     as the film lifts away. The box stands still and the corners move inside
+     it (`--kx`, `--ky`: how far in they are, as a share of the box): a box
+     that changed its own edges was laid out again on every frame, and each of
+     them counted as a jump of the page (0.05 a visit). */
+  @property --lock {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 1;
+  }
   :global(html.sod-js) .sod-hero-in::after {
     --b: 1.25rem;
-    --o: calc(var(--p, 0) * 30%);
+    --in-x: 21;
+    --in-y: 31;
+    --o: calc(var(--p, 0) * 30);
+    --kx: calc((6 + (var(--in-x) - var(--o) - 6) * var(--lock)) / 100);
+    --ky: calc((var(--in-y) - var(--o) - 12) * var(--lock) / 76);
     content: '';
     position: absolute;
-    inset: calc(31% - var(--o)) calc(21% - var(--o));
+    inset: 12% 0;
     z-index: -1;
     background:
-      linear-gradient(var(--red), var(--red)) left top / var(--b) 1px,
-      linear-gradient(var(--red), var(--red)) left top / 1px var(--b),
-      linear-gradient(var(--red), var(--red)) right top / var(--b) 1px,
-      linear-gradient(var(--red), var(--red)) right top / 1px var(--b),
-      linear-gradient(var(--red), var(--red)) left bottom / var(--b) 1px,
-      linear-gradient(var(--red), var(--red)) left bottom / 1px var(--b),
-      linear-gradient(var(--red), var(--red)) right bottom / var(--b) 1px,
-      linear-gradient(var(--red), var(--red)) right bottom / 1px var(--b);
+      linear-gradient(var(--red), var(--red)) calc(var(--kx) * (100% + var(--b))) calc(var(--ky) * (100% + 1px)) / var(--b) 1px,
+      linear-gradient(var(--red), var(--red)) calc(var(--kx) * (100% + 1px)) calc(var(--ky) * (100% + var(--b))) / 1px var(--b),
+      linear-gradient(var(--red), var(--red)) calc(100% - var(--kx) * (100% + var(--b))) calc(var(--ky) * (100% + 1px)) / var(--b) 1px,
+      linear-gradient(var(--red), var(--red)) calc(100% - var(--kx) * (100% + 1px)) calc(var(--ky) * (100% + var(--b))) / 1px var(--b),
+      linear-gradient(var(--red), var(--red)) calc(var(--kx) * (100% + var(--b))) calc(100% - var(--ky) * (100% + 1px)) / var(--b) 1px,
+      linear-gradient(var(--red), var(--red)) calc(var(--kx) * (100% + 1px)) calc(100% - var(--ky) * (100% + var(--b))) / 1px var(--b),
+      linear-gradient(var(--red), var(--red)) calc(100% - var(--kx) * (100% + var(--b))) calc(100% - var(--ky) * (100% + 1px)) / var(--b) 1px,
+      linear-gradient(var(--red), var(--red)) calc(100% - var(--kx) * (100% + 1px)) calc(100% - var(--ky) * (100% + var(--b))) / 1px var(--b);
     background-repeat: no-repeat;
     opacity: calc(1 - var(--p, 0) * 5);
     pointer-events: none;
@@ -1296,7 +1308,7 @@ const drops = Array.from({ length: 10 }, () => {
   }
   @keyframes sod-lock {
     from {
-      inset: 12% 6%;
+      --lock: 0;
       opacity: 0;
     }
   }
@@ -3107,7 +3119,8 @@ const drops = Array.from({ length: 10 }, () => {
       }
     }
     :global(html.sod-js) .sod-hero-in::after {
-      inset: calc(27% - var(--o)) calc(8% - var(--o));
+      --in-x: 8;
+      --in-y: 27;
     }
     .sod-dead-cell:not(.sod-scrollhint) {
       display: none;
