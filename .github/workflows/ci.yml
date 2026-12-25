@@ -151,7 +151,7 @@ jobs:
       - run: node --test scripts/security-headers.test.mjs worker/video-range.test.mjs worker/availability.test.mjs
       # Ready-made picture sizes, some 2,000 of them: unchanged pictures are not
       # made again on every build.
-      - uses: actions/cache@{"message":"GitHub access to this repository is not enabled for this session
+      - uses: actions/cache@v5
         with:
           path: node_modules/.astro
           key: pictures-${{ runner.os }}-${{ hashFiles('src/assets/**', 'package-lock.json') }}
@@ -197,7 +197,7 @@ jobs:
       - run: npm ci
       # Ready-made picture sizes, some 2,000 of them: unchanged pictures are not
       # made again on every build.
-      - uses: actions/cache@{"message":"GitHub access to this repository is not enabled for this session
+      - uses: actions/cache@v5
         with:
           path: node_modules/.astro
           key: pictures-${{ runner.os }}-${{ hashFiles('src/assets/**', 'package-lock.json') }}
@@ -256,7 +256,7 @@ jobs:
       - run: npm ci
       # Ready-made picture sizes, some 2,000 of them: unchanged pictures are not
       # made again on every build.
-      - uses: actions/cache@{"message":"GitHub access to this repository is not enabled for this session
+      - uses: actions/cache@v5
         with:
           path: node_modules/.astro
           key: pictures-${{ runner.os }}-${{ hashFiles('src/assets/**', 'package-lock.json') }}
@@ -317,7 +317,7 @@ jobs:
       - run: npm ci
       # Ready-made picture sizes, some 2,000 of them: unchanged pictures are not
       # made again on every build.
-      - uses: actions/cache@{"message":"GitHub access to this repository is not enabled for this session
+      - uses: actions/cache@v5
         with:
           path: node_modules/.astro
           key: pictures-${{ runner.os }}-${{ hashFiles('src/assets/**', 'package-lock.json') }}
@@ -442,7 +442,7 @@ jobs:
       - run: npm ci
       # Ready-made picture sizes, some 2,000 of them: unchanged pictures are not
       # made again on every build.
-      - uses: actions/cache@{"message":"GitHub access to this repository is not enabled for this session
+      - uses: actions/cache@v5
         with:
           path: node_modules/.astro
           key: pictures-${{ runner.os }}-${{ hashFiles('src/assets/**', 'package-lock.json') }}
