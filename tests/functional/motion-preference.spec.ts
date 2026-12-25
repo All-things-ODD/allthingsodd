@@ -55,7 +55,12 @@ test('hero mosaic starts swapping when reduced motion is turned off after load',
   expect(await mosaicSwaps(page, 5000)).toBeGreaterThan(0);
 });
 
+// ODDagency opens like the other pages now, and no page has the effect
+// (2026-12-25). Kept with the component until somebody decides about both.
+const NO_WARP = 'concept/scroll-home: WarpingText is on no page';
+
 test('warping text falls back to the plain heading and back again', async ({ page }) => {
+  test.fixme(true, NO_WARP);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/oddagency/');
   const box = page.locator('[data-warping-text]').first();
@@ -75,6 +80,7 @@ test('warping text falls back to the plain heading and back again', async ({ pag
 });
 
 test('warping text is built when reduced motion is turned off after load', async ({ page }) => {
+  test.fixme(true, NO_WARP);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/oddagency/');
   const box = page.locator('[data-warping-text]').first();
