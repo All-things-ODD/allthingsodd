@@ -718,11 +718,13 @@ const gather = () => {
     const at = places[g];
     const slot = PILE[lying[g]++];
     const top = slot ?? [0, 0, 0.3];
+    // The piles are no copies of each other: every other one is turned round.
+    const [sx, sy] = [g % 2 ? -1 : 1, g % 3 === 1 ? -1 : 1];
     // By area, so an upright one is no giant.
     const w = top[2] * at.size * Math.sqrt(t.pic.ar / 1.5);
     t.pile = {
-      x: at.x + top[0] * at.size,
-      y: at.y + top[1] * at.size,
+      x: at.x + sx * top[0] * at.size,
+      y: at.y + sy * top[1] * at.size,
       s: w / t.w,
       a: slot ? 1 : 0,
     };
@@ -754,8 +756,13 @@ const gather = () => {
   });
   nameButtons.forEach((b, g) => {
     const at = places[g];
+    // Under the lowest of its pictures, not across it.
+    const low = [...tiles.values()]
+      .filter((t) => t.pile && !t.leaving && t.pic.group === g)
+      .reduce((y, t) => Math.max(y, t.pile!.y + (t.h * t.pile!.s) / 2), 0 - H);
+    const under = Math.min(low - 4, at.y + at.size * 0.43);
     b.style.marginLeft = '';
-    b.style.transform = `translate(calc(${(at.x + W / 2).toFixed(1)}px - 50%), ${(at.y + H / 2 + at.size * 0.335).toFixed(1)}px)`;
+    b.style.transform = `translate(calc(${(at.x + W / 2).toFixed(1)}px - 50%), ${(under + H / 2).toFixed(1)}px)`;
   });
   names.hidden = false;
   // No name runs off a narrow screen.
