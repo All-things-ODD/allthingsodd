@@ -153,19 +153,56 @@ export function stageAnswer(stage: HTMLElement) {
     hand.finger = e.pointerType !== 'mouse';
     wake();
   };
-  stage.addEventListener('pointerdown', (e) => at(e, true), { passive: true });
+  // A swipe is for the change of scene, and every frame of it is the change's
+  // own: the name waits until it is clear that the finger is not on its way,
+  // and stands as it is from the moment it sets off.
+  let from = 0; // where the finger came down
+  let swiped = false;
+  let soon = 0;
+  stage.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (e.pointerType === 'mouse') return at(e, true);
+      from = e.clientY;
+      swiped = false;
+      clearTimeout(soon);
+      soon = window.setTimeout(() => !swiped && at(e, true), 70);
+    },
+    { passive: true },
+  );
   stage.addEventListener(
     'pointermove',
-    (e) => (e.pointerType === 'mouse' || e.buttons) && at(e, true),
+    (e) => {
+      if (e.pointerType === 'mouse') return at(e, true);
+      if (swiped || !e.buttons) return;
+      if (Math.abs(e.clientY - from) > 6) {
+        swiped = true;
+        hand.on = false;
+        clearTimeout(soon);
+        cancelAnimationFrame(running);
+        running = 0;
+      } else if (hand.on) at(e, true);
+    },
     { passive: true },
   );
   (['pointerup', 'pointercancel'] as const).forEach((t) =>
-    addEventListener(t, (e) => e.pointerType !== 'mouse' && at(e, false), { passive: true }),
+    addEventListener(
+      t,
+      (e) => {
+        if (e.pointerType === 'mouse') return;
+        clearTimeout(soon);
+        // Home once the swipe has landed, if it is still this scene's turn.
+        if (!swiped) at(e, false);
+        else if (bits.some((b) => b.x || b.y)) soon = window.setTimeout(wake, 600);
+      },
+      { passive: true },
+    ),
   );
   stage.addEventListener('pointerleave', (e) => at(e, false), { passive: true });
   // Another scene, another name: the hand that brought it has not touched it yet.
   stage.addEventListener('stage:scene', () => {
     measured = -Infinity;
     hand.on = false;
+    if (swiped) rest();
   });
 }
