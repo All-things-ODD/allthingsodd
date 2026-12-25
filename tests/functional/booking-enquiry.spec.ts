@@ -1148,3 +1148,14 @@ test('a sent enquiry fires no Lead, and loads no pixel, without marketing consen
   await expect(page.locator('#bk-done')).toBeVisible();
   expect(await page.evaluate(() => typeof window.fbq)).toBe('undefined');
 });
+
+test('a room asked about on ODDspace is ticked when the enquiry opens', async ({ page }) => {
+  await page.goto(`${VENUE}?room=auditorium#booking-form`);
+  await expect(page.locator('#bk-dialog')).toBeVisible();
+  await expect(page.locator('#bk-space-auditorium')).toBeChecked();
+  await expect(page.locator('input[name="spaces"]:checked')).toHaveCount(1);
+  // A room there is not leaves the list alone.
+  await page.goto(`${VENUE}?room=cellar#booking-form`);
+  await expect(page.locator('#bk-dialog')).toBeVisible();
+  await expect(page.locator('input[name="spaces"]:checked')).toHaveCount(0);
+});

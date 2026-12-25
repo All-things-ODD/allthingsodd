@@ -1595,9 +1595,12 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       display: none;
     }
   }
-  /* Five lines of small print beside the button on the smallest phones: the
+  /* Four lines of small print or more beside the button on a phone of 360px: the
      button says it alone. */
-  @media (max-width: 359px) {
+  @media (max-width: 23.4em) {
+    .cw-sticky {
+      justify-content: center;
+    }
     .cw-sticky-text {
       display: none;
     }

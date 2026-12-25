@@ -57,6 +57,8 @@ const {
 } = entry.data;
 const fill = (t: string) => t.replace('{deadline}', deadline);
 const ticker = entry.data.ticker.map(fill);
+// The first sentence of the note about money, for the first screen.
+const fee = why.note.split('. ')[0];
 const [ctaBefore, ctaAfter = ''] = steps.cta.line.split('{deadline}');
 const ext = (l: { external?: boolean }) =>
   l.external ? { target: '_blank', rel: 'noopener noreferrer' } : {};
@@ -191,8 +193,11 @@ const drops = Array.from({ length: 10 }, () => {
         <script is:inline set:html={STAGE_HANDOFF_SCRIPT} />
         <div class="sod-hero-in">
           <p class="sod-mono sod-hero-top">
-            <span class="sod-loc">{bar.right}</span><span class="sod-mobile-type"
-              >{bar.left}<span class="sod-mobile-intake">{ticker[1]}, {ticker[2]}</span></span
+            <span class="sod-loc">{bar.right}<span class="sod-fee">{fee}</span></span><span
+              class="sod-mobile-type"
+              >{bar.left}<span class="sod-mobile-intake">{ticker[1]}, {ticker[2]}</span><span
+                class="sod-fee">{fee}</span
+              ></span
             >
             <span>{space.scene.coords}</span>
           </p>
@@ -1018,6 +1023,12 @@ const drops = Array.from({ length: 10 }, () => {
   .sod-mobile-intake,
   .sod-mobile-type {
     display: none;
+  }
+  /* What it costs is asked first (2026-12-25). Not in the deadline bar: that
+     row is full once the days left are counted. */
+  .sod-fee {
+    display: block;
+    margin-top: 0.4rem;
   }
   @media (max-width: 1100px) {
     .sod-mobile-type {
@@ -3227,6 +3238,19 @@ const drops = Array.from({ length: 10 }, () => {
       }
       .sod-hero-top {
         margin-top: 0;
+      }
+    }
+    /* The fee is a third line, wherever the band has the height for three. */
+    .sod-fee {
+      display: none;
+    }
+    @media (orientation: portrait) and (min-height: 650px) {
+      .sod-fee {
+        display: block;
+        margin-top: 0;
+      }
+      .sod-hero-in {
+        padding-top: max(var(--space-3), calc(var(--pin-h) * 0.0565 - 1.72rem));
       }
     }
     :global(html.sod-js) .sod-hero-in::after {

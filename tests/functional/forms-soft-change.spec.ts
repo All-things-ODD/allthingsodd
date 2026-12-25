@@ -63,3 +63,15 @@ test('after a soft change an event names the page it happened on', async ({ page
     .poll(async () => (await sent('scroll')).some((l) => l.includes('/work-with-odd/')))
     .toBe(true);
 });
+
+test('a page put in keeps its Menu', async ({ page }) => {
+  await start(page, '#consentReject');
+  await follow(page, '/oddfest/');
+  await expect(page).toHaveURL(/oddfest\/$/);
+  await expect(page.locator('#main-content[aria-label]')).toHaveCount(1);
+  expect(await same(page), 'opened as a document of its own').toBe(true);
+  // The rules for a browser without JavaScript were applied to everybody: no
+  // Menu on any page opened from the homepage (2026-12-25).
+  await expect(page.locator('#menuToggle')).toBeVisible();
+  await expect(page.locator('noscript')).toHaveCount(0);
+});

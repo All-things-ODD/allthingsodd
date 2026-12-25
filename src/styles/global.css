@@ -5,6 +5,7 @@
 @import './layout.css';
 @import './motion.css';
 @import './one-edge.css';
+@import './large-text.css';
 
 /* Metric-matched fallbacks (2026-09-11). These are not new typefaces — each
    is the visitor's local Arial, rescaled so it occupies the same space as
@@ -26,12 +27,13 @@
    font file is ever replaced or re-subset.
 
    `local()` only — nothing is downloaded. Arial and Helvetica share metrics
-   closely enough to be interchangeable here; a platform with neither
-   (most Android) simply falls through to the plain stack in tokens.css,
-   which is the pre-2026-09-11 behaviour and no worse than it was. */
+   closely enough to be interchangeable here. Android has neither, and its
+   Roboto stands in for them (2026-12-25): near Arial in width, and the
+   heights above are the real font's whatever is drawn, so the lines stay
+   where they are when it comes. */
 @font-face {
   font-family: 'Forta Fallback';
-  src: local('Arial'), local('Helvetica');
+  src: local('Arial'), local('Helvetica'), local('Roboto'), local('Roboto-Regular');
   size-adjust: 128.66%;
   ascent-override: 69.95%;
   descent-override: 19.43%;
@@ -39,7 +41,7 @@
 }
 @font-face {
   font-family: 'Gabarito Fallback';
-  src: local('Arial'), local('Helvetica');
+  src: local('Arial'), local('Helvetica'), local('Roboto'), local('Roboto-Regular');
   font-weight: 400;
   size-adjust: 98.13%;
   ascent-override: 95.79%;
@@ -48,7 +50,9 @@
 }
 @font-face {
   font-family: 'Gabarito Fallback';
-  src: local('Arial Bold'), local('Arial'), local('Helvetica');
+  src:
+    local('Arial Bold'), local('Arial'), local('Helvetica'), local('Roboto Bold'),
+    local('Roboto-Bold'), local('Roboto');
   font-weight: 600 700;
   size-adjust: 92.58%;
   ascent-override: 101.53%;
@@ -150,6 +154,11 @@
   }
 }
 html {
+  /* The colours are the page's own: Chrome's and Samsung's "dark websites"
+     turned ODDspace's Paper grey and its mark black on it. */
+  color-scheme: only light;
+  /* The mark of a finger on a link: Android's own is a bright blue box. */
+  -webkit-tap-highlight-color: rgb(128 122 124 / 28%);
   scroll-behavior: smooth;
   /* In-page anchors (#newsletter, #enquiry-form, #archive …) and scrollIntoView
      land below the sticky nav. Half a --space-section of section padding no
@@ -934,6 +943,21 @@ html[data-folded]
   contain-intrinsic-size: auto 100vh;
 }
 
+/* The line is down and a page was asked for (line-down.ts). */
+.line-note {
+  position: fixed;
+  z-index: 310;
+  inset: auto var(--space-4) max(var(--space-4), env(safe-area-inset-bottom, 0px));
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-panel);
+  background: var(--swatch-paper);
+  color: var(--swatch-ink);
+  font: var(--text-small);
+  text-align: center;
+  box-shadow: var(--shadow-panel);
+}
 /* A row that runs by itself, out of sight (rows.ts): it stands still there. */
 [data-unseen] {
   animation-play-state: paused !important;

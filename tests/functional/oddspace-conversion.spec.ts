@@ -27,7 +27,7 @@ const lane = (id: string) => venue.rateCard.lanes.find((l: any) => l.id === id);
 const rate = (laneId: string, id: string) => lane(laneId).rates.find((r: any) => r.id === id).label;
 // Cards are found by where they link, not by their position.
 const venueButton = space.spaces.find(
-  (s: any) => s.href === '/oddspace/venue/#booking-form',
+  (s: any) => s.href === '/oddspace/venue/?room=gallery#booking-form',
 ).goLabel;
 const studioButton = (slug: string) =>
   content(slug).spaces.find((s: any) => s.href === '/oddstudio/').goLabel;
@@ -271,11 +271,11 @@ test('ODDspace event links: browse the venue first, or go straight to a quote', 
     'href',
     '/oddspace/venue/',
   );
-  for (const label of [venueButton, space.eventEnquiry.cta.label]) {
-    await expect(page.getByRole('link', { name: label }).first()).toHaveAttribute(
-      'href',
-      '/oddspace/venue/#booking-form',
-    );
+  for (const [label, href] of [
+    [venueButton, '/oddspace/venue/?room=gallery#booking-form'],
+    [space.eventEnquiry.cta.label, '/oddspace/venue/#booking-form'],
+  ]) {
+    await expect(page.getByRole('link', { name: label }).first()).toHaveAttribute('href', href);
   }
 });
 

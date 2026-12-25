@@ -78,6 +78,8 @@ interface Stage {
   /** Playback proven at least once — the video may be the visible layer. */
   confirmed: boolean;
   failed: boolean;
+  /** How often it has failed to come. */
+  tries: number;
   /** Actually on screen, not merely inside the load margin. */
   visible: boolean;
   /** The visitor pressed pause (VideoToggle). */
@@ -108,6 +110,14 @@ function markFailed(stage: Stage) {
   } catch {
     /* a detached/reset media element can throw here; nothing depends on it */
   }
+  // A line that dropped as the film was sent for left the still for good
+  // (2026-12-25). Asked for again, more and more seldom, and then no more.
+  if (++stage.tries > 5) return;
+  setTimeout(() => {
+    if (!stages.includes(stage)) return;
+    stage.failed = stage.loading = stage.ready = false;
+    if (stage.visible) void load(stage);
+  }, stage.tries * 4000);
 }
 
 /** Resolves true only once the element has really rendered a frame. */
@@ -330,6 +340,7 @@ onPage('films', () => {
       ready: false,
       confirmed: false,
       failed: false,
+      tries: 0,
       visible: false,
       userPaused: false,
     };
