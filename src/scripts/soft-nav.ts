@@ -764,16 +764,23 @@ if (scope) {
     },
     { passive: true },
   );
-  // A mouse rests on a link before it presses it: by then the page is here.
+  // A mouse rests on a link before it presses it: by then the page is here. It
+  // has to be moved there: a link that scrolls in under a still mouse, or that a
+  // page opens under it, is not a wish to go.
   let over = 0;
+  let on: EventTarget | null = null;
   scope.keep(
     document,
-    'pointerover',
+    'pointermove',
     (e: PointerEvent) => {
+      if (e.target === on || e.pointerType !== 'mouse') return;
+      on = e.target;
       clearTimeout(over);
-      if (lean || e.pointerType !== 'mouse') return;
-      const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href]');
-      if (a) over = window.setTimeout(() => void warm(a.href)?.catch(() => {}), 90);
+      const a = lean ? null : (on as Element).closest?.<HTMLAnchorElement>('a[href]');
+      if (a)
+        over = window.setTimeout(() => {
+          if (a.matches(':hover')) void warm(a.href)?.catch(() => {});
+        }, 90);
     },
     { passive: true },
   );
