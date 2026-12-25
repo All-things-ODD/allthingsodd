@@ -40,6 +40,7 @@ import {
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { MARK_H as H, MARK_PATH, MARK_W as W } from './stage-mark';
+import { freeLight } from './three-free';
 import { num } from './tuning';
 
 const PAPER = 0xe2dfde;
@@ -323,6 +324,7 @@ export function heroMark(
       bevelSegments: 6,
     });
     renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
+    canvas.dataset.gl = ''; // let go of in soft-nav.ts
   } catch {
     return null;
   }
@@ -438,6 +440,7 @@ export function heroMark(
     host.removeEventListener('pointerdown', press);
     canvas.removeEventListener('webglcontextlost', giveUp);
     geometry.dispose();
+    freeLight(renderer, face);
     face.dispose();
     room.dispose();
     renderer.dispose();

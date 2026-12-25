@@ -19,6 +19,10 @@
       t === document ||
       t === document.documentElement ||
       t instanceof MediaQueryList ||
+      // A film can move into the next page (soft-nav.ts), and what the page it
+      // came from still heard from it stopped it there.
+      t instanceof HTMLVideoElement ||
+      t === navigator.connection ||
       t === window.visualViewport
     );
   };
@@ -49,16 +53,24 @@
       if (mine === generation) fn(now);
     });
   };
+  // Stopped when the page is left, not only kept from running: one that waits
+  // for fifteen seconds holds the page it was set on for as long.
+  var timers = new Set();
+  var stop = window.clearTimeout.bind(window); // the same for both kinds
+  window.clearTimeout = window.clearInterval = function (id) {
+    timers.delete(id);
+    stop(id);
+  };
   ['setTimeout', 'setInterval'].forEach(function (name) {
     var native = window[name].bind(window);
     window[name] = function (fn, wait) {
       if (typeof fn !== 'function') return native(fn, wait);
-      var mine = generation;
       var rest = [].slice.call(arguments, 2);
       var id = native(function () {
-        if (mine === generation) fn.apply(window, rest);
-        else if (name === 'setInterval') clearInterval(id);
+        if (name === 'setTimeout') timers.delete(id);
+        fn.apply(window, rest);
       }, wait);
+      timers.add(id);
       return id;
     };
   });
@@ -110,6 +122,8 @@
     },
     leave: function () {
       generation++;
+      timers.forEach(stop);
+      timers.clear();
       undo.splice(0).forEach(function (f) {
         f();
       });

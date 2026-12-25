@@ -14,7 +14,6 @@ if (navEl) {
     if (Math.abs(known - height) < 0.3) return;
     root.style.setProperty('--nav-h', `${height}px`);
   };
-  (window as unknown as { __syncNavHeight?: () => void }).__syncNavHeight = sync;
   window.addEventListener('resize', sync);
   sync();
 }

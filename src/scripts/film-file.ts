@@ -1,3 +1,5 @@
+import { scope } from './page-scope';
+
 /**
  * The upright films exist twice: H.264 for everyone, and HEVC at half the size
  * for a browser that says it plays it (every iPhone does).
@@ -53,11 +55,14 @@ export function openFilm(v: HTMLVideoElement, url: string, wide?: string, from?:
   v.src = filmFile(url) + (at ? `#t=${at}` : '');
   if (!at) return;
   let last = 0;
-  v.addEventListener('timeupdate', () => {
+  const back = () => {
     const t = v.currentTime;
     if (v.duration - t < 0.3 || (last > v.duration - 1 && t < 1)) v.currentTime = at;
     last = t;
-  });
+  };
+  // It goes along with the film into the next page (soft-nav.ts).
+  if (scope) scope.keep(v, 'timeupdate', back);
+  else v.addEventListener('timeupdate', back);
 }
 
 /**

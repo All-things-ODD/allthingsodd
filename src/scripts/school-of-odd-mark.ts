@@ -44,6 +44,7 @@ import type { lean as Lean } from './school-of-odd-lean';
 import { watchPace } from './school-of-odd-pace';
 import { setLine } from './school-of-odd-type';
 import { MARK_H, MARK_PATH, MARK_W } from './stage-mark';
+import { freeLight } from './three-free';
 
 const PAPER = 0xe2dfde;
 const RED = 0xe5341b;
@@ -312,7 +313,10 @@ export async function mountMark(
     scene.traverse((o) => {
       const { geometry, material } = o as Partial<Mesh>;
       geometry?.dispose();
-      for (const m of [material ?? []].flat()) m.dispose();
+      for (const m of [material ?? []].flat()) {
+        freeLight(renderer, m);
+        m.dispose();
+      }
     });
     scene.environment?.dispose();
     scene.clear();
@@ -348,6 +352,11 @@ export async function mountMark(
   renderer.toneMapping = ACESFilmicToneMapping;
   aside.dispose();
   pmrem.dispose();
+  // Also here: the page can be left before the mark itself is ever drawn.
+  room.traverse((o) => {
+    const { material } = o as Partial<Mesh>;
+    for (const m of [material ?? []].flat()) freeLight(renderer, m);
+  });
   room.dispose();
   if (await over()) return;
   const lamp = new PointLight(RED, 30);
