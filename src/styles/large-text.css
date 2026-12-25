@@ -26,14 +26,25 @@
   }
   /* What stands side by side stands one under another. */
   .proof-grid,
+  .ir-grants.ir-grants,
   .roll-figures-row {
     grid-template-columns: minmax(0, 1fr) !important;
     grid-auto-flow: row !important;
   }
   .interest-bar.interest-bar .pill {
     flex: 0 1 auto;
-    white-space: normal;
+    white-space: normal !important;
     text-align: center;
+  }
+  /* The bar's button says it all: the words beside it had a letter's width. */
+  .msf-sticky .msf-sticky-text {
+    display: none;
+  }
+  .msf-sticky.msf-sticky {
+    justify-content: center;
+  }
+  .soa .soa-cover-title.soa-cover-title {
+    font-size: 15vw !important;
   }
   /* A counter or a button is one word. */
   .sod :is(.sod-mono, a, button) {

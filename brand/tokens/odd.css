@@ -513,6 +513,11 @@ section {
    keyboard focus ring and the grain layer. */
 
 html {
+  /* The colours are the page's own: Chrome's and Samsung's "dark websites"
+     turned ODDspace's Paper grey and its mark black on it. */
+  color-scheme: only light;
+  /* The mark of a finger on a link: Android's own is a bright blue box. */
+  -webkit-tap-highlight-color: rgb(128 122 124 / 28%);
   scroll-behavior: smooth;
   /* In-page anchors (#newsletter, #enquiry-form, #archive …) and scrollIntoView
      land below the sticky nav. Half a --space-section of section padding no
