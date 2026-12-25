@@ -95,9 +95,7 @@ const later = [
   <div class="bb-row bb-row--2">
     <figure class="bb-figure">
       <div class="bb-stage">
-        <div
-          style="outline: 1px dashed var(--color-paper-20); padding: 2rem; display: grid; place-items: center;"
-        >
+        <div class="bb-clear">
           <Logo class="bb-clear-mark" ariaHidden />
         </div>
       </div>
@@ -411,36 +409,52 @@ const later = [
 </Chapter>
 
 <style>
-  .bb-clear-mark {
-    height: 4rem;
-    width: auto;
+  /* Logo draws its own <svg>, which a scoped rule does not reach. */
+  /* The field is half the mark's height; both shrink on the narrowest phones. */
+  .bb-clear {
+    --mark-h: 4rem;
+    display: grid;
+    place-items: center;
+    padding: calc(var(--mark-h) / 2);
+    outline: 1px dashed var(--color-paper-20);
+  }
+  @media (max-width: 389px) {
+    .bb-clear {
+      --mark-h: 14vw;
+    }
+  }
+  :global(.bb-clear-mark) {
+    height: var(--mark-h);
+    width: calc(var(--mark-h) * 434.41 / 137.892);
     display: block;
     color: var(--color-paper);
   }
-  .bb-min-mark {
+  :global(.bb-min-mark) {
     height: 12px;
-    width: auto;
+    width: calc(12px * 434.41 / 137.892);
+    flex: none;
     display: block;
     color: var(--color-paper);
   }
-  .bb-misuse-mark {
+  :global(.bb-misuse-mark) {
     width: 62%;
     height: auto;
     color: var(--color-amber-bright);
   }
-  .bb-misuse-inline {
+  :global(.bb-misuse-inline) {
     height: 1.5rem;
-    width: auto;
+    width: calc(1.5rem * 434.41 / 137.892);
+    flex: none;
     color: var(--color-paper);
   }
-  .bb-steam-mark {
+  :global(.bb-steam-mark) {
     width: min(100%, 22rem);
     height: auto;
     color: var(--color-paper);
     filter: url(#steam-hero);
   }
   @media (prefers-reduced-motion: reduce) {
-    .bb-steam-mark {
+    :global(.bb-steam-mark) {
       filter: none;
     }
   }
