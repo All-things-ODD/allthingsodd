@@ -7,7 +7,13 @@ import { scope } from './page-scope';
  * timer from the first second to the fifteenth, with the stage on WebGL and
  * on the page's own layers alike, and none of it without the films. Films
  * that are not sought as they load play there as they should (the pages'
- * own, the phone's upright cuts). So there a film with a place to start from
+ * own, the phone's upright cuts). The cause (stack of the held process,
+ * 2026-12-25): the seek waits for the download, the download waits for room in
+ * a buffer of 2 MB, and the page waits for both at its next pause(). `loop`
+ * makes that WebKit seek once by itself as a film starts, so there every
+ * looping film over 2 MB can do it (11 homepage runs of 12), and one just
+ * under still did once in 48. School of ODD's is the phone's cut there, at
+ * half of that (filmFile below). So there a film with a place to start from
  * is not opened, and its scene stands on its photograph. Every WebKit names
  * Apple as its vendor; only this one runs on Linux.
  */
@@ -23,7 +29,11 @@ const HEVC =
   !LINUX_WEBKIT &&
   document.createElement('video').canPlayType('video/mp4; codecs="hvc1.1.6.L93.B0"') === 'probably';
 export const filmFile = (url: string) =>
-  HEVC && /-2026-mobile\.mp4$/.test(url) ? url.replace(/\.mp4$/, '-hevc.mp4') : url;
+  LINUX_WEBKIT && /\/school-of-odd\/intro-v3\.mp4$/.test(url)
+    ? '/school-of-odd/intro-v2-mobile.mp4'
+    : HEVC && /-2026-mobile\.mp4$/.test(url)
+      ? url.replace(/\.mp4$/, '-hevc.mp4')
+      : url;
 
 /**
  * A line that cannot carry a film (2026-12-25). The upright ones run at 1 to 2
