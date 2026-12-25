@@ -1,0 +1,39 @@
+---
+// The quiet way from a page's photographs into the field of all of them
+// (/pictures/, 2026-12-25).
+import { getEntry } from 'astro:content';
+
+const entry = await getEntry('pages', 'pictures');
+const words = entry?.data._template === 'pictures' ? entry.data.entrance : undefined;
+---
+
+{
+  words && (
+    <p class="pictures-link">
+      <a href="/pictures/">
+        {words} <span aria-hidden="true">→</span>
+      </a>
+    </p>
+  )
+}
+
+<style>
+  .pictures-link {
+    margin-block: var(--space-4) 0;
+    font: var(--text-body);
+  }
+  .pictures-link a {
+    display: inline-block;
+    padding-block: 0.6rem;
+    color: var(--color-paper-80);
+    text-decoration: underline;
+    text-decoration-color: var(--color-paper-35);
+    text-underline-offset: 0.3em;
+  }
+  @media (hover: hover) {
+    .pictures-link a:hover {
+      color: var(--color-paper);
+      text-decoration-color: currentColor;
+    }
+  }
+</style>

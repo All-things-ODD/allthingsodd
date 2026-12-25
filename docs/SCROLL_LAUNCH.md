@@ -6,10 +6,7 @@ a wish, not a date. A push or merge to `main` deploys, so nobody merges this
 branch before the decisions below are made.
 
 This page covers what is different about this launch. The standing sequence is
-`docs/LAUNCH_RUNBOOK.md`, but parts of it are out of date: it still describes
-Surge as the production host (Cloudflare since 2026-10-15), the CloudCannon
-content freeze (removed) and the ticket shop (closed). For hosting, trust
-`docs/deployment.md`.
+`docs/LAUNCH_RUNBOOK.md`; for hosting, `docs/deployment.md`.
 
 The Growth OS Worker needs no deploy for this launch: no form sends anything new.
 
@@ -190,10 +187,9 @@ about 12 minutes.
 
 ## 8. Known and left as it is
 
-- Printing: every text comes out, but the scrolling pages leave empty sheets.
-  ODDfest took 20 sheets against 9 in production, where much of the text was missing.
-- Without JavaScript every page can be read, but the Menu button does nothing
-  (as in production) and the homepage has no footer. It leads to six pages, and
-  the rest are in their footers.
+- Printing gives a plain document (`src/styles/print.css`), not the page's look.
+  The forms and what opens in a window of its own are not printed.
+- Without JavaScript every page can be read. There is no Menu button then: the
+  links are in the footer, and at the foot of the homepage.
 - Links with a campaign tag open as full pages on the way back, as in
   production.

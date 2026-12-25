@@ -923,15 +923,16 @@ html[data-folded]
   box-shadow: var(--shadow-panel);
 }
 
-/* On paper: all of the page's words, in ink, and nothing that floats over them. */
-@media print {
-  #consentBanner,
-  .grain,
-  .cursor {
-    display: none !important;
-  }
-  html.reveal-js .reveal {
-    opacity: 1 !important;
-    transform: none !important;
-  }
+/* The homepage's way to every page when no script runs (Layout.astro). */
+.no-script-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-6);
+  padding-block: var(--space-8);
+}
+.no-script-pages a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-paper);
 }

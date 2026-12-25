@@ -121,9 +121,12 @@ const categories = togglableCategories(buildDeclaration(GA_MEASUREMENT_ID, META_
     // it restyled every element on the page as it opened (2026-12-25).
     const hero = document.querySelector<HTMLElement>(ROOM);
     const room = () => {
-      if (!detail.hidden || !hero) return;
-      const px = banner.offsetHeight + parseFloat(getComputedStyle(banner).bottom);
-      hero.style.setProperty('--consent', `${Math.ceil(px)}px`);
+      if (!detail.hidden) return;
+      const px = Math.ceil(banner.offsetHeight + parseFloat(getComputedStyle(banner).bottom));
+      // What the Tab key reaches scrolls to above the question, not under it.
+      // Not inherited, so on the root it restyles nothing else.
+      document.documentElement.style.scrollPaddingBottom = `${px + 16}px`;
+      hero?.style.setProperty('--consent', `${px}px`);
     };
     const show = () => {
       room();
@@ -136,6 +139,7 @@ const categories = togglableCategories(buildDeclaration(GA_MEASUREMENT_ID, META_
       banner.classList.remove('is-visible');
       banner.removeAttribute('data-asked');
       hero?.style.removeProperty('--consent');
+      document.documentElement.style.scrollPaddingBottom = '';
       // Collapse the detail panel too, so reopening from the footer starts
       // at the same simple two-button state a first-time visitor sees.
       detail.hidden = true;

@@ -44,6 +44,7 @@ export default defineConfig({
       // /oddtheatre/ the same way (2026-12-02): ODDfest 2027's closing night, a
       // live-but-hidden draft shared by link. School of ODD's landing page
       // is public at launch; the application and internal subpages remain hidden.
+      // /pictures/ is a proposal the client has not seen yet (2026-12-25).
       // /membership/ is a redirect stub (src/pages/membership.astro), not a page.
       // Exact pathname match: endsWith('/membership/') would also drop
       // /oddspace/membership/.
@@ -56,6 +57,7 @@ export default defineConfig({
           '/membership/',
           '/oddference/speakers/',
           '/oddtheatre/',
+          '/pictures/',
           '/school-of-odd/companies/',
           '/school-of-odd/welcome/',
           '/school-of-odd/apply/',
