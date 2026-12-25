@@ -3013,6 +3013,27 @@ html:has(.soa) {
     bottom: calc(5.5rem + env(safe-area-inset-bottom));
   }
 }
+/* The buttons that stand in the page came out under the banner instead, on a
+   page with nothing left to scroll (2026-12-25). While the banner is up those
+   steps end above it; on a wide screen it is in the corner, so there Next
+   stands beside Back rather than at the far edge. */
+@media (max-width: 63.99rem) {
+  html:has(.consent-banner.is-visible)
+    .soa
+    section.soa-step:is(
+      [data-soa-step='cover'],
+      [data-soa-step='start'],
+      [data-soa-step='00'],
+      [data-soa-step='06']
+    ) {
+    padding-bottom: calc(var(--consent, 12rem) + var(--space-4));
+  }
+}
+@media (min-width: 64rem) {
+  .soa :is([data-soa-step='start'], [data-soa-step='00']) .soa-nav {
+    justify-content: flex-start;
+  }
+}
 @media (min-width: 64rem) {
   html:has(.soa) .consent-banner {
     left: auto;

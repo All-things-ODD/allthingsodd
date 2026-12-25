@@ -80,6 +80,7 @@
       "name": "Gallery",
       "body": "For exhibitions, launches, workshops, talks, shoots, gatherings, performances and company events.",
       "bullets": [
+        "Up to 150 people, 320 m²",
         "Exhibitions and launches",
         "Workshops and talks",
         "Shoots and performances",
@@ -87,15 +88,21 @@
       ],
       "image": "../../assets/oddspace/opening-full-house.jpg",
       "goLabel": "Enquire about the gallery",
-      "href": "/oddspace/venue/#booking-form"
+      "href": "/oddspace/venue/?room=gallery#booking-form"
     },
     {
       "name": "Auditorium",
       "body": "Tiered seating for talks, screenings, presentations, workshops and smaller events.",
-      "bullets": ["Talks and screenings", "Presentations", "Workshops", "Smaller events"],
+      "bullets": [
+        "50 fixed tiered seats",
+        "Talks and screenings",
+        "Presentations",
+        "Workshops",
+        "Smaller events"
+      ],
       "image": "../../assets/oddspace/auditorium-tiered.jpg",
       "goLabel": "Enquire about the auditorium",
-      "href": "/oddspace/venue/#booking-form"
+      "href": "/oddspace/venue/?room=auditorium#booking-form"
     },
     {
       "name": "ODDstudio",
