@@ -233,8 +233,8 @@ export function wheelStage(stage: HTMLElement) {
   };
   // A film that has been left stops a moment later, not in the middle of the
   // change: a pause() stands in the way of everything else for as long as it
-  // takes. (In WebKit on the test machines one now and then takes sixteen
-  // seconds. That is the machine's, and only the scene it delays is ours.)
+  // takes. (Sixteen seconds in WebKit on Linux, for a film over 2 MB:
+  // film-file.ts.)
   let playing = new Set<number>();
   let stopping = 0;
   const allowed = (i: number) =>

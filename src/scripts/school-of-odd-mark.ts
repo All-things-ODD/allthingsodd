@@ -368,6 +368,9 @@ export async function mountMark(
       color,
       transparent: true,
       clearcoat: 0.5,
+      // Never from nothing: the first frame's own value would be another
+      // shader, made while that frame waited (2026-12-25).
+      iridescence: 0.4,
       iridescenceIOR: 1.6,
       polygonOffset: true,
       polygonOffsetFactor: 1,

@@ -1,3 +1,4 @@
+import { statSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { test, expect } from '../base';
 import { page as content } from '../content';
@@ -134,11 +135,27 @@ test('the arrow keys move one scene at a time, and the address follows', async (
   await page.keyboard.press('ArrowDown');
   await sceneIs(page, SCENES[2][0]);
   await page.keyboard.press('ArrowUp');
-  // Back from the School its film is stopped, and WebKit on Linux now and then
-  // stands still for sixteen seconds inside that one pause() (measured
-  // 2026-12-25: "SLOW pause 16387 intro-v2.mp4"). The scene is on by then, but
-  // the page cannot be asked until it is over.
-  await sceneIs(page, SCENES[1][0], 25_000);
+  await sceneIs(page, SCENES[1][0]);
+});
+
+// WebKit on Linux holds the whole page, up to twenty seconds, at the first
+// pause() of a looping film that does not fit its 2 MB buffer with room to
+// spare. It is given the School's phone cut for that (film-file.ts).
+test('the School of ODD film for WebKit on Linux fits its buffer', async ({
+  page,
+  browserName,
+}) => {
+  const { src, mobileSrc } = content('school-of-odd').film;
+  expect(statSync(`public${mobileSrc}`).size).toBeLessThan(1024 * 1024);
+  test.skip(browserName !== 'webkit' || process.platform !== 'linux', 'only that browser');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/#school-of-odd');
+  const film = page
+    .locator(`#stage-school-of-odd, [data-stage]`)
+    .locator(`video[data-src="${src}"]`);
+  await expect(film.first()).toHaveAttribute('src', new RegExp(`${mobileSrc}$`), {
+    timeout: 20_000,
+  });
 });
 
 // A press is answered where it is heard (2026-12-25). The words used to change
