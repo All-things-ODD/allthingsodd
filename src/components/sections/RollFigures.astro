@@ -26,6 +26,12 @@ const { items } = Astro.props;
   .roll-figures {
     padding-block: var(--space-section);
   }
+  /* A phone: the figures answer the two statements right above them. */
+  @media (max-width: 640px) {
+    .roll-figures {
+      padding-block: 0 calc(var(--space-section) / 2);
+    }
+  }
   .roll-figures-row {
     /* Side by side on a phone too: one look, not a screen of its own. */
     display: grid;

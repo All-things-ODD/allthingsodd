@@ -30,6 +30,8 @@ const { label, href, until } = Astro.props;
     right: var(--gutter-wide);
     bottom: max(var(--space-6), env(safe-area-inset-bottom, 0px));
     visibility: hidden;
+    /* No press on it while it is too faint to see, coming or going. */
+    pointer-events: none;
     opacity: 0;
     transform: translateY(1rem);
     transition:
@@ -41,7 +43,8 @@ const { label, href, until } = Astro.props;
     visibility: visible;
     opacity: 1;
     transform: none;
-    transition-delay: 0s;
+    pointer-events: auto;
+    transition-delay: 0s, 0s, 0.12s;
   }
   .enquiry-pill :global(.pill) {
     padding: 0.75rem 1.2rem;

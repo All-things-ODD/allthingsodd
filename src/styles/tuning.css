@@ -117,14 +117,21 @@
      next, and how long the first words stay over the hero's film. */
   --tune-roll-picture: 1;
   --tune-roll-read: 1.7;
+  /* ODDfest has eight pictures in its stack and the longest page, so both are
+     shorter there: a phone's picture, a laptop's, and the first words. */
+  --tune-fest-picture-touch: 0.5;
+  --tune-fest-picture: 0.6;
+  --tune-fest-read: 1.4;
   /* A flick of a finger is one picture: 0 lets the stack run freely. */
   --tune-roll-snap: 1;
 
   /* ---- A line the picture is seen through (RollWindow) */
   /* Where in the section's scroll it starts to open, and how much of the
-     scroll that takes. Both are shares: 0.45 is a little under halfway. */
-  --tune-window-start: 0.45;
-  --tune-window-open: 0.4;
+     scroll that takes. Both are shares: 0.5 is as the line comes to rest. */
+  --tune-window-start: 0.5;
+  --tune-window-open: 0.35;
+  /* How long the section is, in screens: one to stand on, the rest to open. */
+  --tune-window-long: 1.6;
 
   /* ---- The menu */
   /* The windows' way to their places and back, and the curve they take. */

@@ -205,7 +205,7 @@ if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
       </div>
     </section>
 
-    <section class="oddf-sub">
+    <section class="oddf-sub oddf-faq">
       <div class="wrap flow">
         <div class="section-head">
           <h2>Practical / FAQ</h2>
@@ -217,6 +217,41 @@ if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
 </Layout>
 
 <style>
+  /* How far this page rolls (2026-12-25: 25 screens of a phone, 16 in
+     production). The knobs are in tuning.css. */
+  :global(.oddf-frame) {
+    --tune-roll-picture: var(--tune-fest-picture);
+    --tune-roll-read: var(--tune-fest-read);
+  }
+  @media (max-width: 760px) {
+    :global(.oddf-frame) {
+      --tune-roll-picture: var(--tune-fest-picture-touch);
+    }
+  }
+  /* A phone: every word stays, the air between them is less. */
+  @media (max-width: 640px) {
+    /* The step's number stands beside it instead of on a line of its own. */
+    :global(.oddf-frame .roll-steps li) {
+      grid-template-columns: 2.75rem 1fr;
+      padding-block: var(--space-4);
+    }
+    :global(.oddf-frame .roll-steps p) {
+      margin-top: var(--space-2);
+    }
+    /* The credits as wide as the column, so more names share a line. */
+    .oddf-names :global(.roll-names.is-credits) {
+      padding-inline: 0;
+      gap: var(--space-6);
+    }
+    .oddf-names :global(.roll-names.is-credits p) {
+      margin-top: var(--space-2);
+      font-size: 1.05rem;
+    }
+    .oddf-faq :global(.faq-list .faq-item summary) {
+      padding-block: var(--space-3);
+    }
+  }
+
   .oddf-partner-inner {
     max-width: 46rem;
     margin-inline: auto;
@@ -237,7 +272,7 @@ if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
   }
   @media (max-width: 640px) {
     .oddf-partner-inner {
-      padding: var(--space-6);
+      padding-inline: var(--space-6);
     }
   }
 
@@ -354,6 +389,11 @@ if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
     letter-spacing: var(--tracking-display);
     color: var(--color-paper);
     text-wrap: balance;
+  }
+  @media (max-width: 640px) {
+    .oddf-still {
+      min-height: 50svh;
+    }
   }
 
   .oddf-names-lede {

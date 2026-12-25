@@ -82,6 +82,11 @@ const { halves } = Astro.props;
     height: 100%;
     object-fit: cover;
   }
+  @media (max-width: 640px) {
+    .roll-pair-grid {
+      row-gap: var(--space-8);
+    }
+  }
   .roll-pair-half .roll-pair-title {
     max-width: none;
     margin: var(--space-6) 0 0;

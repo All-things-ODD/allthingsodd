@@ -126,7 +126,7 @@ const { headline, image, alt, phoneAt, size } = Astro.props;
     }
   }
   :global(html.roll-js) .roll-window {
-    height: 200lvh;
+    height: calc(100lvh * var(--tune-window-long));
   }
   :global(html.roll-js) .roll-window-in {
     position: sticky;
