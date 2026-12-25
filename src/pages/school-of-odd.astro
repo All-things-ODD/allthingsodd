@@ -29,7 +29,9 @@ import { STAGE_HANDOFF_SCRIPT } from '../scripts/stage-handoff';
 import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
+import Photo from '../components/media/Photo.astro';
 import Logo from '../components/primitives/Logo.astro';
+import buildingPoster from '../assets/school-of-odd/building-poster.jpg';
 import oddspaceWordmark from '../assets/logos/oddspace-wordmark.svg';
 
 const entry = await getEntry('pages', 'school-of-odd');
@@ -308,7 +310,7 @@ const drops = Array.from({ length: 10 }, () => {
             why.routes.map((route, i) => (
               <figure id={`brief-${i}`}>
                 <div class="sod-still">
-                  <Image
+                  <Photo
                     src={route.image}
                     alt={route.alt}
                     widths={[480, 960, 1280]}
@@ -395,7 +397,11 @@ const drops = Array.from({ length: 10 }, () => {
 
     <section class="sod-method" aria-labelledby="sod-method-h">
       <h2 id="sod-method-h">
-        {methodHeading.map((part) => (accents.includes(part) ? <span class="sod-hot">{part}</span> : part))}
+        {
+          methodHeading.map((part) =>
+            accents.includes(part) ? <span class="sod-hot">{part}</span> : part,
+          )
+        }
       </h2>
       <div class="sod-method-items">
         {
@@ -438,12 +444,14 @@ const drops = Array.from({ length: 10 }, () => {
                         <span>{m.title}</span>
                       </span>
                       <span class="sod-phase-date sod-mono">{m.dates}</span>
-                      <span class="sod-phase-toggle" aria-hidden="true"></span>
+                      <span class="sod-phase-toggle" aria-hidden="true" />
                     </summary>
                     <div class="sod-module-weeks">
                       {m.weeks.map((week, j) => (
                         <article>
-                          <p class="sod-mono">{steps.week} {two(3 * i + j + 1)}</p>
+                          <p class="sod-mono">
+                            {steps.week} {two(3 * i + j + 1)}
+                          </p>
                           <h3>{week.title}</h3>
                           <p>{week.task}</p>
                         </article>
@@ -476,7 +484,7 @@ const drops = Array.from({ length: 10 }, () => {
         {
           backers.host.photos.map((ph, i) => (
             <li class="sod-frame">
-              <Image
+              <Photo
                 src={ph.image}
                 alt={ph.alt}
                 widths={[480, 960]}
@@ -537,7 +545,7 @@ const drops = Array.from({ length: 10 }, () => {
                   <>
                     <span class="sod-face-pic">
                       {m.image ? (
-                        <Image src={m.image} alt="" width={640} />
+                        <Photo src={m.image} alt="" width={640} />
                       ) : (
                         <span aria-hidden="true">{initials(m.name)}</span>
                       )}
@@ -645,13 +653,11 @@ const drops = Array.from({ length: 10 }, () => {
     >
       <div class="sod-space-pin">
         <div class="sod-scene">
-          <img
-            src="/school-of-odd/building-poster.jpg"
+          <Photo
+            src={buildingPoster}
             alt={space.scene.alt}
-            width="1600"
-            height="900"
-            loading="lazy"
-            decoding="async"
+            widths={[800, 1200, 1600]}
+            sizes="max(100vw, 178vh)"
           />
           <canvas aria-hidden="true"></canvas>
           <div class="sod-pinlabel sod-mono" data-sod-label aria-hidden="true">
@@ -1293,14 +1299,22 @@ const drops = Array.from({ length: 10 }, () => {
     inset: 12% 0;
     z-index: -1;
     background:
-      linear-gradient(var(--red), var(--red)) calc(var(--kx) * (100% + var(--b))) calc(var(--ky) * (100% + 1px)) / var(--b) 1px,
-      linear-gradient(var(--red), var(--red)) calc(var(--kx) * (100% + 1px)) calc(var(--ky) * (100% + var(--b))) / 1px var(--b),
-      linear-gradient(var(--red), var(--red)) calc(100% - var(--kx) * (100% + var(--b))) calc(var(--ky) * (100% + 1px)) / var(--b) 1px,
-      linear-gradient(var(--red), var(--red)) calc(100% - var(--kx) * (100% + 1px)) calc(var(--ky) * (100% + var(--b))) / 1px var(--b),
-      linear-gradient(var(--red), var(--red)) calc(var(--kx) * (100% + var(--b))) calc(100% - var(--ky) * (100% + 1px)) / var(--b) 1px,
-      linear-gradient(var(--red), var(--red)) calc(var(--kx) * (100% + 1px)) calc(100% - var(--ky) * (100% + var(--b))) / 1px var(--b),
-      linear-gradient(var(--red), var(--red)) calc(100% - var(--kx) * (100% + var(--b))) calc(100% - var(--ky) * (100% + 1px)) / var(--b) 1px,
-      linear-gradient(var(--red), var(--red)) calc(100% - var(--kx) * (100% + 1px)) calc(100% - var(--ky) * (100% + var(--b))) / 1px var(--b);
+      linear-gradient(var(--red), var(--red)) calc(var(--kx) * (100% + var(--b)))
+        calc(var(--ky) * (100% + 1px)) / var(--b) 1px,
+      linear-gradient(var(--red), var(--red)) calc(var(--kx) * (100% + 1px))
+        calc(var(--ky) * (100% + var(--b))) / 1px var(--b),
+      linear-gradient(var(--red), var(--red)) calc(100% - var(--kx) * (100% + var(--b)))
+        calc(var(--ky) * (100% + 1px)) / var(--b) 1px,
+      linear-gradient(var(--red), var(--red)) calc(100% - var(--kx) * (100% + 1px))
+        calc(var(--ky) * (100% + var(--b))) / 1px var(--b),
+      linear-gradient(var(--red), var(--red)) calc(var(--kx) * (100% + var(--b)))
+        calc(100% - var(--ky) * (100% + 1px)) / var(--b) 1px,
+      linear-gradient(var(--red), var(--red)) calc(var(--kx) * (100% + 1px))
+        calc(100% - var(--ky) * (100% + var(--b))) / 1px var(--b),
+      linear-gradient(var(--red), var(--red)) calc(100% - var(--kx) * (100% + var(--b)))
+        calc(100% - var(--ky) * (100% + 1px)) / var(--b) 1px,
+      linear-gradient(var(--red), var(--red)) calc(100% - var(--kx) * (100% + 1px))
+        calc(100% - var(--ky) * (100% + var(--b))) / 1px var(--b);
     background-repeat: no-repeat;
     opacity: calc(1 - var(--p, 0) * 5);
     pointer-events: none;
@@ -2729,7 +2743,7 @@ const drops = Array.from({ length: 10 }, () => {
     overflow: hidden;
     grid-row: 2;
   }
-  .sod-scene > img,
+  .sod-scene img,
   .sod-scene > canvas {
     position: absolute;
     inset: 0;

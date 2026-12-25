@@ -57,7 +57,7 @@
 
 import { drawFilm } from './film-frames';
 import { keepMoving } from './film-watch';
-import { filmFile } from './film-file';
+import { filmFile, lineIsThin, onceLineCarries } from './film-file';
 import { onPage } from './page-scope';
 
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -170,6 +170,13 @@ function resumeHandoff(video: HTMLVideoElement): Promise<void> {
 async function load(stage: Stage) {
   if (stage.loading || stage.failed || reduced() || SAVE_DATA) return;
   stage.loading = true;
+  if (lineIsThin()) {
+    onceLineCarries(() => {
+      stage.loading = false;
+      if (stages.includes(stage) && stage.visible) void load(stage);
+    });
+    return;
+  }
 
   // Pick once when loading. Rotating a phone must not interrupt playback.
   const { mobileSrc, src: defaultSrc } = stage.video.dataset;

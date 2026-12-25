@@ -19,6 +19,7 @@
 */
 import { Image, getImage } from 'astro:assets';
 import StageName from './StageName.astro';
+import { placeholder } from '../../lib/placeholder';
 import { avifSet, tallPoster } from '../../lib/posters';
 import type { StagePanel } from '../../lib/stage-panels';
 import { MARK_H, MARK_PATH, MARK_W } from '../../scripts/stage-mark';
@@ -71,6 +72,8 @@ const reels = await Promise.all(shown.map((p) => sized(p.reel, 1600)));
 const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
 // The stills as AVIF, the same files as on each one's own page (lib/posters.ts).
 const tall = await Promise.all(shown.map((p) => tallPoster(p.posterMobile)));
+// Their colours, until they are there.
+const under = await Promise.all(shown.map((p) => placeholder(p.posterMobile ?? p.poster)));
 const flat = await Promise.all(
   shown.map((p) =>
     typeof p.poster === 'string' ? undefined : avifSet(p.poster, [800, 1200, 1920]),
@@ -124,6 +127,7 @@ const flat = await Promise.all(
                     alt=""
                     widths={[800, 1200, 1920]}
                     sizes="100vw"
+                    style={under[i]}
                     loading={i === 0 ? 'eager' : 'lazy'}
                     fetchpriority={i === 0 && !cover ? 'high' : 'auto'}
                   />

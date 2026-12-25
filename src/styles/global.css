@@ -58,7 +58,7 @@
 
 /* The real faces. Both are subset and built by scripts/subset-fonts.py from
    src/assets/fonts/source/ — see that file for the full reasoning; the short
-   version is that these are 67KB over two requests where they used to be
+   version is that these are 43KB over two requests where they used to be
    114KB over four, because Forta is subset and unhinted and Gabarito is now
    the upstream VARIABLE font instead of three separate static weights.
 
@@ -95,6 +95,22 @@
     url('../assets/fonts/forta-regular.ttf') format('truetype');
   font-weight: 400;
   font-display: swap;
+  unicode-range:
+    U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+20AC,
+    U+2122, U+2190-2193, U+2197, U+2212;
+}
+/* The rest of the letters (š, ž, ā ...), fetched only by a page that has one.
+   The ranges are BASIC and EXTENDED in scripts/subset-fonts.py. */
+@font-face {
+  font-family: 'Forta';
+  src:
+    url('../assets/fonts/forta-regular-ext.woff2') format('woff2'),
+    url('../assets/fonts/forta-regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range:
+    U+0100-017F, U+0192, U+02C6-02C7, U+02D8-02DD, U+2030, U+2039-203A, U+2044, U+2202, U+2206,
+    U+220F, U+2211, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+FB01-FB02;
 }
 
 /* One variable file for every Gabarito weight the site uses. The range must
@@ -109,6 +125,20 @@
     url('../assets/fonts/gabarito-variable.ttf') format('truetype');
   font-weight: 400 700;
   font-display: swap;
+  unicode-range:
+    U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+20AC,
+    U+2122, U+2190-2193, U+2197, U+2212;
+}
+@font-face {
+  font-family: 'Gabarito';
+  src:
+    url('../assets/fonts/gabarito-variable-ext.woff2') format('woff2'),
+    url('../assets/fonts/gabarito-variable.ttf') format('truetype');
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range:
+    U+0100-017F, U+0192, U+02C6-02C7, U+02D8-02DD, U+2030, U+2039-203A, U+2044, U+2202, U+2206,
+    U+220F, U+2211, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+FB01-FB02;
 }
 
 * {

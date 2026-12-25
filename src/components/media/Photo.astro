@@ -6,13 +6,17 @@
 // Only a selector on a direct child or a sibling has to know of it.
 import type { ComponentProps } from 'astro/types';
 import { Image, Picture } from 'astro:assets';
+import { placeholder } from '../../lib/placeholder';
 
 type Props = ComponentProps<typeof Image>;
 const props = Astro.props as Record<string, unknown>;
+// Its colours until it is there (lib/placeholder.ts).
+const style = [await placeholder(props.src), props.style].filter(Boolean).join(';') || undefined;
 ---
 
 <Picture
   {...props as ComponentProps<typeof Picture>}
+  style={style}
   formats={['avif']}
   fallbackFormat="webp"
   pictureAttributes={{ class: 'photo-file' }}

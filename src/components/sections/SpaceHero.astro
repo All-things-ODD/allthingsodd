@@ -80,7 +80,7 @@ const {
             alt=""
             width={i === 0 ? 1400 : 800}
             loading="eager"
-            fetchpriority={i === 0 ? 'high' : undefined}
+            fetchpriority={i === 0 ? 'high' : i > 3 ? 'low' : undefined}
           />
         </div>
       ))
@@ -272,17 +272,19 @@ const {
       opacity: 0;
       animation: odds-crossfade 32s ease-in-out infinite;
     }
-    /* Negative delays start each slot part-way through the same cycle, so the
-       four never turn over together — one corner of the frame is always
-       mid-change and the others are settled. */
-    .cell-6 {
+    /* A quarter of the cycle apart, so the four never turn over together —
+       one corner of the frame is always mid-change and the others are settled.
+       All four start on the first set (2026-12-25): two used to open on the
+       second, which is fetched last, and stood empty on a slow line. The first
+       corner turns after four seconds. */
+    .cell-5 {
       animation-delay: -8s;
     }
     .cell-7 {
-      animation-delay: -16s;
+      animation-delay: 8s;
     }
     .cell-8 {
-      animation-delay: -24s;
+      animation-delay: 16s;
     }
   }
   @keyframes odds-crossfade {

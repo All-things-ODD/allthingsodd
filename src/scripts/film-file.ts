@@ -22,6 +22,24 @@ const STANDS_ON_SEEK =
   navigator.vendor.startsWith('Apple') && navigator.platform.startsWith('Linux');
 
 /**
+ * A line that cannot carry a film (2026-12-25). The upright ones run at 1 to 2
+ * Mbit/s: under one, the film stood still more than it moved, and took the line
+ * from the photographs and the next page. There the still stays, and the film
+ * comes if the line gets better. Safari and Firefox do not tell, and get it.
+ */
+type Line = EventTarget & { downlink?: number };
+const line = (navigator as Navigator & { connection?: Line }).connection;
+export const lineIsThin = () => (line?.downlink ?? 10) < 1;
+export function onceLineCarries(then: () => void) {
+  const look = () => {
+    if (lineIsThin()) return;
+    line?.removeEventListener('change', look);
+    then();
+  };
+  line?.addEventListener('change', look);
+}
+
+/**
  * Opens a scene's film. A wide film starts at `from` seconds and comes back
  * there when it has run out: a film's own opening is made for the film
  * (ODDfest's is eleven dark seconds before the first face), and a scene has a
@@ -31,6 +49,7 @@ const STANDS_ON_SEEK =
 export function openFilm(v: HTMLVideoElement, url: string, wide?: string, from?: string | number) {
   const at = url === wide ? Number(from) || 0 : 0;
   if (at && STANDS_ON_SEEK) return;
+  if (lineIsThin()) return onceLineCarries(() => v.src || openFilm(v, url, wide, from));
   v.src = filmFile(url) + (at ? `#t=${at}` : '');
   if (!at) return;
   let last = 0;

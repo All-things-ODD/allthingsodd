@@ -190,14 +190,16 @@ const rows = await Promise.all(
                 </span>
               )}
               <span class="cover-window" data-cover-window aria-hidden="true">
+                {/* Lazy: the hero shows no names, and a browser fetched 100 kB
+                    of pictures for them ahead of the page's own script. */}
                 {typeof r.picture === 'string' ? (
-                  <img src={r.picture} alt="" decoding="async" />
+                  <img src={r.picture} alt="" loading="lazy" decoding="async" />
                 ) : (
                   <Photo
                     src={r.picture}
                     alt=""
                     width={Math.min(720, r.picture.width)}
-                    loading="eager"
+                    loading="lazy"
                   />
                 )}
                 <svg
