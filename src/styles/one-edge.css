@@ -201,10 +201,6 @@ body.film-top.film-top.film-top
     .oddc-experience-heading,
     .oddc-experience-heading > p,
     .oddc-interest,
-    .odds-intro-line,
-    .odds-studio-callout,
-    .odds-how-label,
-    .odds-visit,
     .odds-events-note,
     .odds-gallery-note,
     .avail-section p
@@ -217,22 +213,12 @@ body.film-top.film-top.film-top
 }
 body.film-top.film-top.film-top
   main
-  :is(
-    .section-head,
-    .oddf-lookback,
-    .oddc-experience-heading,
-    .odds-studio-callout,
-    .proof-follow
-  ) {
+  :is(.section-head, .oddf-lookback, .oddc-experience-heading, .proof-follow) {
   align-items: flex-start;
   padding-inline: 0;
 }
 body.film-top.film-top.film-top main :is(.oddf-partner-inner, .oddf-lookback) {
   padding-inline: 0;
-}
-body.film-top.film-top.film-top main .odds-intro-line {
-  padding-inline: var(--edge);
-  max-width: none;
 }
 body.film-top.film-top.film-top
   main
@@ -263,8 +249,7 @@ body.film-top.film-top.film-top
     .oddf-join h2,
     .oddf-partner-inner h2,
     .oddf-bring-inner h2,
-    .oddc-experience-heading h2,
-    .odds-studio-callout h4
+    .oddc-experience-heading h2
   ) {
   max-width: 22ch;
   font: var(--text-display);

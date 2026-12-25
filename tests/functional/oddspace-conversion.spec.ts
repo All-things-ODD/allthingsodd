@@ -124,7 +124,7 @@ test('the rate card prices a selection and carries it into the enquiry', async (
   // only what is payable upfront, and the figure has to say so.
   await card.getByRole('radio', { name: rate('creative', 'share') }).check();
   await expect(card.locator('.vrc-estimate-figure')).toHaveText('€200 upfront');
-  await expect(card.locator('.vrc-estimate-vat')).toHaveText('+ VAT 25.5% · €251 incl. VAT');
+  await expect(card.locator('.vrc-estimate-vat')).toHaveText('+ VAT 25.5%, €251 incl. VAT');
 
   // And the choice travels to the form, so the first reply is about the date.
   const href = await card.locator('.vrc-cta a').getAttribute('href');
@@ -150,7 +150,7 @@ test('the rate card rounds VAT to the cent', async ({ page }) => {
   await card.getByRole('radio', { name: lane('company').name }).check();
   await card.getByRole('radio', { name: rate('company', 'half') }).check();
   await expect(figure).toHaveText('€750');
-  await expect(vat).toHaveText('+ VAT 25.5% · €941.25 incl. VAT');
+  await expect(vat).toHaveText('+ VAT 25.5%, €941.25 incl. VAT');
 
   // Revenue share with nothing added: no money, and no VAT line.
   await card.getByRole('radio', { name: lane('creative').name }).check();
@@ -166,7 +166,7 @@ test('the rate card rounds VAT to the cent', async ({ page }) => {
     input.dispatchEvent(new Event('change', { bubbles: true }));
   });
   await expect(figure).toHaveText('€99.99');
-  await expect(vat).toHaveText('+ VAT 25.5% · €125.49 incl. VAT');
+  await expect(vat).toHaveText('+ VAT 25.5%, €125.49 incl. VAT');
 });
 
 test('the enquiry form opens with the choice already written in', async ({ page }) => {

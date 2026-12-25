@@ -255,6 +255,9 @@ const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     display: flex;
     justify-content: center;
   }
+  :global(body.film-top) .avail-cta {
+    justify-content: flex-start;
+  }
 
   /* A phone gets a list, not a 7-column grid: only the days with a booking,
      each with its full date in front. */
@@ -268,6 +271,22 @@ const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     .avail-grid :global(.is-pad),
     .avail-grid :global(.is-free) {
       display: none;
+    }
+    /* Days gone by are no help in choosing one, as long as there are others. */
+    :global(.avail-grid:has(.avail-day:not(.is-past, .is-free, .is-pad)) .is-past.is-past) {
+      display: none;
+    }
+    .avail-bar {
+      gap: var(--space-2);
+    }
+    .avail-month {
+      white-space: nowrap;
+    }
+    /* Room and time on one line. */
+    .avail-grid :global(.avail-block) {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 0 var(--space-3);
     }
     .avail-grid :global(.avail-day) {
       min-height: 0;

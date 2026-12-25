@@ -11,6 +11,12 @@
 // photography, and a photo wall (`gallery`, 6b) added to section 6 — pictures,
 // not another prose section. See docs/architecture.md#oddspace-photography.
 //
+// 2026-12-25 (concept/scroll-home): twenty phone screens became about fourteen,
+// with every fact kept. The hero opens straight into the rooms, the three ways
+// in stand side by side with their prices, the calendar follows them, the photo
+// wall is a strip to swipe on a phone, and the page ends on the invitation
+// (`intro`), the two ways to act on it and the address.
+//
 // What went, and why it isn't "hidden for later": "Co-creative, not just
 // coworking", "Who it's for" and "The network is bigger than the room" were
 // three further prose sections restating what `whatItIs` and `vision`
@@ -33,7 +39,6 @@ import SubpageFrame from '../components/sections/SubpageFrame.astro';
 import SpaceHero from '../components/sections/SpaceHero.astro';
 import RollStatement from '../components/sections/RollStatement.astro';
 import RollStack from '../components/sections/RollStack.astro';
-import RollSteps from '../components/sections/RollSteps.astro';
 import FAQList from '../components/sections/FAQList.astro';
 import InstagramGallery from '../components/sections/InstagramGallery.astro';
 import AvailabilityCalendar from '../components/sections/AvailabilityCalendar.astro';
@@ -114,8 +119,7 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
       secondaryCta={page.secondaryCta}
     />
 
-    <!-- 2. What is ODDspace: one concrete explainer, plus the short human/
-         practical line (page.intro) directly under it. -->
+    <!-- 2. What is ODDspace: one concrete explainer over the hero's picture. -->
     <RollStatement
       slot="over"
       over
@@ -123,29 +127,26 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
       headline={page.whatItIs.headline}
       body={page.whatItIs.body}
     />
-    <p class="odds-intro-line reveal">{page.intro}</p>
 
     <!-- 3. What's here — the four real rooms, each routing to the enquiry
-         for that room (or, for ODDstudio, to its own page). -->
-    <section class="odds-sub">
-      <div class="wrap flow">
-        <div class="section-head">
-          <span class="eyebrow">What's here</span>
-          <h2>Four spaces, one roof.</h2>
-        </div>
-      </div>
-    </section>
-    <RollStack
-      label="What's here"
-      items={page.spaces.map((s) => ({
-        title: s.name,
-        body: s.body,
-        bullets: s.bullets,
-        image: s.image,
-        href: s.href,
-        cta: s.goLabel,
-      }))}
-    />
+         for that room (or, for ODDstudio, to its own page). The first picture
+         carries the chapter's title, so nothing stands between the front door
+         and the first room. -->
+    <div class="odds-rooms">
+      <h2 class="sr-only">Four spaces, one roof.</h2>
+      <RollStack
+        label="What's here"
+        items={page.spaces.map((s, i) => ({
+          eyebrow: i === 0 ? 'Four spaces, one roof' : undefined,
+          title: s.name,
+          body: s.body,
+          bullets: s.bullets,
+          image: s.image,
+          href: s.href,
+          cta: s.goLabel,
+        }))}
+      />
+    </div>
 
     <!-- 4. Enter the space — the page's conversion chapter, and now the only
          place prices appear: the two ways in side by side, the one carve-out
@@ -204,46 +205,59 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
               </Pill>
             </div>
           </div>
+          {
+            /* The one carve-out from "one membership, full access" — beside
+              the price it qualifies, because a member who learns this later
+              learns it from an invoice. See content.config.ts's
+              `studioCallout` and tests/functional/oddstudio.spec.ts. */
+          }
+          <aside class="odds-enter-card odds-studio-callout">
+            <span class="eyebrow">{page.studioCallout.eyebrow}</span>
+            <h3>{page.studioCallout.headline}</h3>
+            <p>{page.studioCallout.body}</p>
+            <div class="odds-enter-action">
+              <Pill href={page.studioCallout.cta.href} variant="outline" magnetic>
+                {page.studioCallout.cta.label}
+              </Pill>
+            </div>
+          </aside>
         </div>
 
-        {
-          /* The one carve-out from "one membership, full access" — directly
-            under the price it qualifies, because a member who learns this
-            later learns it from an invoice. See content.config.ts's
-            `studioCallout` and tests/functional/oddstudio.spec.ts. */
-        }
-        <aside class="odds-studio-callout reveal">
-          <span class="eyebrow">{page.studioCallout.eyebrow}</span>
-          <h4>{page.studioCallout.headline}</h4>
-          <p>{page.studioCallout.body}</p>
-          <Pill href={page.studioCallout.cta.href} variant="outline" magnetic>
-            {page.studioCallout.cta.label}
-          </Pill>
-        </aside>
-
-        <div class="odds-how flow">
-          <span class="odds-how-label">Joining</span>
-          <RollSteps items={page.howItWorks} />
+        <div class="odds-how reveal">
+          <h3 class="odds-how-label">Joining</h3>
+          <ol>
+            {
+              page.howItWorks.map((step) => (
+                <li>
+                  <span class="odds-how-number" aria-hidden="true">
+                    {step.number}
+                  </span>
+                  <div>
+                    <h4>{step.title}</h4>
+                    <p>{step.body}</p>
+                  </div>
+                </li>
+              ))
+            }
+          </ol>
         </div>
-
-        <p class="odds-visit reveal">
-          {page.visit.address} —{' '}
-          <a href={page.visit.directionsUrl} target="_blank" rel="noreferrer"> Get directions → </a>
-        </p>
       </div>
     </section>
 
-    <!-- 5. The bigger picture — why ODDspace exists at all. Only here. -->
-    <RollStatement
-      eyebrow={page.vision.eyebrow}
-      headline={page.vision.headline}
-      body={page.vision.body}
-    />
-    <PhotoBreak
-      image={photoVision}
-      alt="An audience listening, glasses in hand, at the ODDspace opening"
-      mark
-    />
+    <!-- 6a. Availability (2026-10-22) — which rooms are booked and when,
+         live from the booking calendar as room + time only, never who or
+         what. The cards above say what a
+         room costs; this says when it is free. -->
+    {
+      page.availability && (
+        <AvailabilityCalendar
+          eyebrow={page.availability.eyebrow}
+          headline={page.availability.headline}
+          note={page.availability.note}
+          cta={page.availability.cta}
+        />
+      )
+    }
 
     <!-- 6. What's on — a hand-kept list of the things a stranger can
          actually turn up to, replacing the consent-gated Google Calendar
@@ -266,7 +280,11 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
             <div class="odds-events-list reveal">
               {shownGroups.map((group) => (
                 <div class="odds-events-group">
-                  <h3 class="odds-events-heading">{group.heading}</h3>
+                  <h3
+                    class:list={['odds-events-heading', { 'is-month': group.heading !== 'On now' }]}
+                  >
+                    {group.heading}
+                  </h3>
                   <EventRows rows={group.rows} />
                 </div>
               ))}
@@ -289,21 +307,6 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
       )
     }
 
-    <!-- 6a. Availability (2026-10-22) — which rooms are booked and when,
-         live from the booking calendar as room + time only, never who or
-         what. The list above says what you can turn up to; this says when
-         the rooms are free to book. -->
-    {
-      page.availability && (
-        <AvailabilityCalendar
-          eyebrow={page.availability.eyebrow}
-          headline={page.availability.headline}
-          note={page.availability.note}
-          cta={page.availability.cta}
-        />
-      )
-    }
-
     <!-- 6b. Life at ODDspace (2026-09-14) — a wall of real photographs of
          the space in use, under the list of what's on: the list says what a
          stranger could turn up to, the wall shows what that looks like.
@@ -317,7 +320,7 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
               <h2>{page.gallery.title}</h2>
             </div>
             {page.gallery.note && <p class="odds-gallery-note reveal">{page.gallery.note}</p>}
-            <PhotoWall photos={page.gallery.photos} />
+            <PhotoWall photos={page.gallery.photos} strip />
           </div>
         </section>
       )
@@ -341,13 +344,53 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
       )
     }
 
+    <!-- 5. The bigger picture — why ODDspace exists at all. Only here. -->
+    <RollStatement
+      eyebrow={page.vision.eyebrow}
+      headline={page.vision.headline}
+      body={page.vision.body}
+    />
+    <PhotoBreak
+      image={photoVision}
+      alt="An audience listening, glasses in hand, at the ODDspace opening"
+      mark
+    />
+
     <!-- 7. FAQ. -->
-    <section class="odds-sub">
+    <section class="odds-sub odds-faq">
       <div class="wrap flow">
         <div class="section-head">
           <h2>Practical / FAQ</h2>
         </div>
         <FAQList items={page.faq} />
+      </div>
+    </section>
+
+    <!-- 8. The way in: the page's own invitation, its two doors and where to
+         turn up. -->
+    <section class="odds-sub odds-come">
+      <div class="wrap">
+        <h2>{page.intro}</h2>
+        <div class="odds-come-actions">
+          {
+            page.primaryCta && (
+              <Pill href={page.primaryCta.href} variant="solid" magnetic>
+                {page.primaryCta.label}
+              </Pill>
+            )
+          }
+          {
+            page.secondaryCta && (
+              <Pill href={page.secondaryCta.href} variant="outline" magnetic>
+                {page.secondaryCta.label}
+              </Pill>
+            )
+          }
+        </div>
+        <p class="odds-visit">
+          {page.visit.address} —{' '}
+          <a href={page.visit.directionsUrl} target="_blank" rel="noreferrer">Get directions →</a>
+        </p>
       </div>
     </section>
   </SubpageFrame>
@@ -357,32 +400,39 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
   /* .odds-sub takes layout.css's section rhythm; the class stays for markup
      readability only. */
 
-  /* Section 2's second line, a sibling of SectionIntro rather than part of
-     it. The intro's own bottom padding (half a section gap) is the step down
-     to this line, so no top margin; below, it is the edge of the group and
-     contributes the other half of the gap to section 3. */
-  .odds-intro-line {
-    max-width: var(--measure-prose);
-    margin-inline: auto;
-    margin-block: 0 calc(var(--space-section) / 2);
-    padding: 0 1.5rem;
-    text-align: center;
-    font: var(--text-body);
-    color: var(--color-paper-80);
+  /* Straight from the front door into the first room: no strip of page (nor
+     the phone's ticker) between the hero's picture and the next one. The next
+     room is a shorter scroll away than on the other pages. */
+  .odds-rooms {
+    --tune-roll-picture: 0.6;
+  }
+  :global(.oddf-frame:has(.odds-rooms)) {
+    --tune-roll-read: 1.35;
+  }
+  :global(.oddf-frame:has(.odds-rooms) .oddf-ticker) {
+    display: none;
+  }
+  :global(.oddf-center:has(> .odds-rooms)) {
+    padding-block-start: 0;
+  }
+  @media (max-width: 700px) {
+    :global(.oddf-center:has(> .odds-rooms)) {
+      --space-section: 2.4rem;
+    }
   }
 
-  /* "Enter the space" — two equal ways in, then the carve-out, the joining
-     steps and the address, in that order. */
+  /* "Enter the space" — work, event, studio side by side, then the joining
+     steps. */
   .odds-enter-grid {
     display: grid;
     /* minmax(0, 1fr) — same reason as SpaceShowcase's grid. */
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1px;
     background: var(--color-paper-12);
   }
   .odds-enter-card {
     background: var(--color-backstage);
-    padding: 2.6rem;
+    padding: 2rem;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -449,18 +499,38 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
     border-radius: var(--radius-pill);
     background: var(--color-paper-40);
   }
+  @media (max-width: 1100px) {
+    .odds-enter-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .odds-studio-callout {
+      grid-column: 1 / -1;
+    }
+  }
   @media (max-width: 760px) {
     .odds-enter-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
     .odds-enter-card {
-      padding: 2rem 1.6rem;
+      padding: 1.5rem 1.25rem;
+    }
+    .odds-enter-price {
+      margin-top: var(--space-4);
+    }
+    .odds-enter-action {
+      padding-top: var(--space-5);
+    }
+    .odds-enter-card .odds-rates-label {
+      margin-top: var(--space-5);
+    }
+    .odds-enter-card .odds-rate-name {
+      font: var(--text-small);
     }
   }
 
   /* Rates, inside the event card (they moved there on 2026-09-11 — see the
-     markup comment). Full-width of the card, so the price column still
-     lines up against the right edge the way a price list should. */
+     markup comment). Who it is for, and the price under it: a third of the
+     page is too narrow for the two side by side. */
   .odds-rates-label {
     display: block;
     align-self: stretch;
@@ -479,9 +549,7 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
   }
   .odds-rate-row {
     display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: baseline;
-    gap: var(--space-2) 1.5rem;
+    gap: var(--space-1);
     padding: var(--space-3) 0;
     border-top: 1px solid var(--color-paper-12);
   }
@@ -497,70 +565,79 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
   .odds-rate-price {
     font-family: var(--font-display);
     font-size: var(--font-size-body);
+    white-space: nowrap;
     color: var(--color-paper);
     font-variant-numeric: tabular-nums;
   }
   .odds-rate-note {
-    grid-column: 1 / -1;
     font: var(--text-small);
     color: var(--color-paper-40);
   }
 
-  /* Bordered, not a filled card: this qualifies the membership price above
-     it, so it should read as an annotation attached to that block rather
-     than a third competing offer. */
-  .odds-studio-callout {
-    max-width: 44rem;
-    margin-inline: auto;
-    padding: 1.6rem 1.8rem 1.8rem;
-    border: 1px solid var(--color-paper-20);
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-  .odds-studio-callout h4 {
-    font: var(--text-heading);
-    letter-spacing: var(--tracking-heading);
-    color: var(--color-paper);
-    margin: var(--space-3) 0 0;
-  }
-  .odds-studio-callout p {
-    font: var(--text-body);
-    color: var(--color-paper-60);
-    margin: var(--space-3) 0 0;
-    max-width: var(--measure-prose);
-  }
-  .odds-studio-callout :global(.pill) {
-    margin-top: var(--space-6);
-  }
-  @media (max-width: 640px) {
-    .odds-studio-callout {
-      padding: 1.3rem 1.1rem 1.5rem;
-    }
-  }
-
-  /* The offer (cards + carve-out) is one group; joining is the next, so it
-     replaces the wrap's flow step with the larger group step. Its own label
-     → FeatureGrid step is the `.flow` on .odds-how. */
-  .odds-how {
-    margin-block-start: var(--space-group);
-  }
+  /* Joining: three short steps on one line of the screen, under the offer. */
   .odds-how-label {
-    display: block;
-    text-align: center;
+    margin: 0;
     font: var(--text-small);
     font-weight: 600;
     letter-spacing: var(--tracking-eyebrow);
     text-transform: uppercase;
-    color: var(--color-paper-40);
+    color: var(--color-paper-60);
+  }
+  .odds-how ol {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5) var(--space-8);
+    margin: var(--space-4) 0 0;
+    padding: 0;
+  }
+  .odds-how li {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+  }
+  .odds-how-number,
+  .odds-how h4 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--font-size-body);
+    line-height: 1.5;
+    text-transform: uppercase;
+    color: var(--color-paper);
+  }
+  .odds-how p {
+    margin: var(--space-1) 0 0;
+    font: var(--text-body);
+    color: var(--color-paper-60);
+  }
+  @media (max-width: 760px) {
+    .odds-how ol {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
-  /* Block-end only (the UA paragraph margin): the top is the wrap's flow
-     step, which a `margin` shorthand here would outrank and zero. */
+  /* The last word: the invitation at the size of a chapter's title. */
+  .odds-come h2 {
+    max-width: 24ch;
+    margin: 0;
+    font: var(--text-display);
+    letter-spacing: var(--tracking-display);
+    color: var(--color-paper);
+    text-wrap: balance;
+  }
+  @media (max-width: 640px) {
+    .odds-come h2 {
+      font: var(--text-heading);
+      letter-spacing: var(--tracking-heading);
+    }
+  }
+  .odds-come-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-block-start: var(--space-6);
+  }
   .odds-visit {
-    margin-block-end: 0;
-    text-align: center;
+    margin: var(--space-6) 0 0;
     font: var(--text-small);
     color: var(--color-paper-60);
   }
@@ -573,6 +650,30 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
   .odds-visit a:hover {
     color: var(--color-heat);
     text-decoration-color: var(--color-heat);
+  }
+
+  /* Fifteen short questions are looked up, not read through: the Body size,
+     and two columns where there is room. */
+  .odds-faq :global(.faq-list.faq-list) {
+    max-width: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-12);
+    align-items: start;
+  }
+  .odds-faq :global(.faq-item.faq-item summary) {
+    padding-block: var(--space-3);
+    font: var(--text-body);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  @media (max-width: 860px) {
+    .odds-faq :global(.faq-list.faq-list) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .odds-faq :global(.faq-item.faq-item summary) {
+      padding-block: 0.65rem;
+    }
   }
 
   /* "What's happening" — the note above the list, and the one CTA under it
@@ -588,6 +689,12 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
     font: var(--text-body);
     color: var(--color-paper-60);
   }
+  @media (max-width: 700px) {
+    .odds-events-note,
+    .odds-gallery-note {
+      margin-block-start: 0;
+    }
+  }
   .odds-events-cta {
     display: flex;
     justify-content: center;
@@ -597,7 +704,32 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
      rows (the rows are EventRows.astro's), Past folded away at the end. */
   .odds-events-list {
     display: grid;
-    gap: var(--space-10);
+    gap: var(--space-6);
+  }
+  /* On a phone the row's own date says the month or the day of the week, so
+     the headings are only for a screen reader and the list is one run of rows. */
+  @media (max-width: 700px) {
+    .odds-events-group .is-month {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .odds-events-group + .odds-events-group {
+      margin-block-start: calc(-1 * var(--space-6) - 1px);
+    }
+  }
+  /* With room for it, the month stands beside its rows. */
+  @media (min-width: 1000px) {
+    .odds-events-group {
+      display: grid;
+      grid-template-columns: 11rem minmax(0, 1fr);
+    }
+    .odds-events-group .odds-events-heading {
+      padding-block-start: var(--space-4);
+      margin: 0;
+    }
   }
   .odds-events-heading {
     margin: 0 0 var(--space-3);
