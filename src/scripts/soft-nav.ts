@@ -127,6 +127,9 @@ const ahead = (key: string, { doc }: Page) =>
     document.head.append(link);
   });
 
+/** Lets the browser draw, and hear a press, between two pieces of work. */
+const breath = () => new Promise((next) => setTimeout(next));
+
 /** Fetches a page and its styles and scripts, once. Costs nothing on screen. */
 export function warm(href: string): Promise<Page> | null {
   const url = new URL(href, location.href);
@@ -146,7 +149,10 @@ export function warm(href: string): Promise<Page> | null {
   page = (async () => {
     const res = await fetch(key, { credentials: 'same-origin' });
     if (!res.ok) throw new Error(`${key} ${res.status}`);
-    const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+    const html = await res.text();
+    await breath();
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    await breath();
     // In the page's own order. New ones are loaded now but not in use yet.
     const loaded: Promise<unknown>[] = [];
     const sheets = [...doc.querySelectorAll<Sheet>(SHEETS)].map((like) => {
@@ -174,8 +180,10 @@ export function warm(href: string): Promise<Page> | null {
       return made;
     });
     ahead(key, { doc, sheets });
+    await breath();
+    const copy = doc.cloneNode(true) as Document;
     await Promise.all(loaded);
-    return { doc, sheets, copy: doc.cloneNode(true) as Document };
+    return { doc, sheets, copy };
   })();
   fetched.set(key, page);
   page.catch(() => fetched.delete(key));
@@ -616,18 +624,30 @@ async function change(url: URL, page: Page, back: number | null) {
   // fades in a little further down. Under the open menu it is out of sight, and
   // naming it would lift it over the menu.
   const under = document.body.classList.contains('menu-open');
+  // The heroes' own names are for a new document (global.css).
+  const heroes: [HTMLElement, string][] = [];
+  const nameless = (from: ParentNode) =>
+    from.querySelectorAll<HTMLElement>('[style*="view-transition-name"]').forEach((el) => {
+      heroes.push([el, el.style.getPropertyValue('view-transition-name')]);
+      el.style.setProperty('view-transition-name', 'none');
+    });
   const name = () => !under && nameOn(document.body)?.setAttribute('data-soft-name', '');
   root.classList.add('soft-change');
+  nameless(document.body);
+  if (page.copy) nameless(page.copy.body);
   name();
   const fade = document.startViewTransition(async () => {
     await swap(url, page, back, () => fade.finished);
     // swap() gives <html> the new page's classes.
     root.classList.add('soft-change');
+    nameless(document.body);
     name();
   });
   const done = () => {
     root.classList.remove('soft-change');
     document.querySelector('[data-soft-name]')?.removeAttribute('data-soft-name');
+    // The first one told of an element is its own; the last, "none", is ours.
+    heroes.reverse().forEach(([el, own]) => el.style.setProperty('view-transition-name', own));
   };
   fade.ready.catch(() => {});
   fade.finished.then(done, done);
@@ -651,7 +671,9 @@ export async function go(href: string, link?: Element) {
   overtaken = false;
   let over = () => {};
   settled = new Promise<void>((free) => (over = free));
-  const dim = setTimeout(() => waiting(url, link), 120);
+  // With the name on screen the words round it step aside at once (aside). Read
+  // on past it, nothing on screen answered the press until the page came.
+  const dim = setTimeout(() => waiting(url, link), nameOn(document.body) ? 120 : 0);
   try {
     // A slow connection: the browser's own way shows that it is working.
     const page = await Promise.race([
@@ -736,6 +758,19 @@ if (scope) {
     (e: PointerEvent) => {
       const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href]');
       if (a) void warm(a.href)?.catch(() => {});
+    },
+    { passive: true },
+  );
+  // A mouse rests on a link before it presses it: by then the page is here.
+  let over = 0;
+  scope.keep(
+    document,
+    'pointerover',
+    (e: PointerEvent) => {
+      clearTimeout(over);
+      if (lean || e.pointerType !== 'mouse') return;
+      const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href]');
+      if (a) over = window.setTimeout(() => void warm(a.href)?.catch(() => {}), 90);
     },
     { passive: true },
   );

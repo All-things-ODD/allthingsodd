@@ -395,10 +395,9 @@ summary:focus-visible,
 
 /* A page put in place of another without a new document (soft-nav.ts), with
    no picture to carry over: the whole screen fades from one to the other. The
-   heroes' own names above are for a new document and stay out of this one. */
-html.soft-change * {
-  view-transition-name: none !important;
-}
+   heroes' own names above are for a new document and stay out of this one
+   (soft-nav.ts takes them off: a rule for every element had both pages worked
+   out again, a quarter of a second on a slow laptop). */
 html.soft-change [data-soft-name] {
   view-transition-name: soft-name !important;
 }
