@@ -35,7 +35,6 @@ interface Page {
 }
 const fetched = new Map<string, Promise<Page>>();
 const scrolls = new Map<number, number>();
-const wasSchool = () => slash(here) === SCHOOL;
 let here = location.pathname;
 let place = 0;
 let runs = 0;
@@ -46,7 +45,6 @@ let runs = 0;
  */
 const turns = new Map<string, number>();
 const turn = (key: string) => `${PAGES.indexOf(key)}.${(turns.get(key) ?? 0) + 1}`;
-let schoolSeen = wasSchool();
 let busy = false;
 
 const can = (url: URL) =>
@@ -59,10 +57,7 @@ const can = (url: URL) =>
   // Each page's modules hold on to it for as long as the document lives, so a
   // long visit gets a clean one now and then.
   runs < 12 &&
-  // The School's 3D modules set themselves up once in a document: in and out,
-  // but not in again. A loaded Turnstile has listeners of its own that must
-  // not be taken down.
-  !(slash(url.pathname) === SCHOOL && schoolSeen) &&
+  // A loaded Turnstile has listeners of its own that must not be taken down.
   !('turnstile' in window);
 
 const SHEETS = 'head link[rel="stylesheet"], head style';
@@ -357,7 +352,6 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
   old.remove();
 
   here = url.pathname;
-  if (wasSchool()) schoolSeen = true;
   scrollTo({ top: back ?? 0, behavior: 'instant' });
   scope!.enter();
   // The inline ones run here and now: the picture handed over

@@ -167,8 +167,14 @@ function listen() {
 
 /** Starts the mouse and, where a phone allows it unasked, the tilt. Once. */
 export function startLean() {
-  if (started) return;
+  if (started && els.every((el) => el.isConnected)) return;
+  // The page has been left and opened again in the same document (soft-nav.ts),
+  // which took the listeners down with it: from the beginning.
   started = true;
+  listening = tilted = held = down = false;
+  Object.assign(tilt, newTilt());
+  Object.assign(lean, { x: 0, y: 0, v: 0, s: 0, p: 0 });
+  sx = sy = 0;
   window.addEventListener(
     'pointermove',
     (e) => {

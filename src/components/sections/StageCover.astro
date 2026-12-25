@@ -484,6 +484,7 @@ const rows = await Promise.all(
     letter-spacing: var(--tracking-eyebrow);
     text-transform: uppercase;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
     transition: opacity 0.9s ease 0.5s;
   }
   .arrive-cue::after {
@@ -518,22 +519,34 @@ const rows = await Promise.all(
       opacity: 0;
       animation: cover-late 0.01s linear 2.5s both;
     }
-    /* What ODD is and the way on come when the mark is whole; if nobody says
+    /* The way on comes when the mark is whole; if nobody says
        so, anyway. */
     :global(html.cover-hero:not(.cover-seen)) :is(.arrive-what, .arrive-cue) {
       opacity: 0;
       animation: cover-late 0.01s linear 4s both;
     }
+    /* What ODD is does not wait for the mark: on a slow line that was five
+       seconds of a screen that had not yet said anything (2026-12-25). */
+    :global(html.cover-hero) .arrive-what,
     :global(html.cover-hero:not(.cover-seen)) .arrive-what {
-      transform: translateY(12px);
+      opacity: 1;
+      transition: none;
+      animation: arrive-says 0.9s var(--ease-out-expo) 0.5s backwards;
     }
     .arrive-cue::after {
       animation: arrive-on 2.4s var(--ease-out-expo) infinite;
     }
   }
+  @keyframes arrive-says {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
   /* The mark opens: the words give way to the scene's own. */
   :global(html.cover-hero) .stage-cover.is-open :is(.arrive-line, .arrive-what, .arrive-cue) {
     opacity: 0;
+    animation: none;
     transition: opacity 0.45s ease;
   }
   /* A narrow screen, or a low one: the line a role smaller, so that each half
