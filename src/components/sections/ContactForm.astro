@@ -186,6 +186,17 @@ const { contact, social } = site.data;
     align-items: center;
     gap: 1.2rem;
   }
+  /* The answer can be three lines long: beside it the button broke in two. */
+  .field-submit :global(.pill) {
+    flex-shrink: 0;
+  }
+  @media (max-width: 640px) {
+    .field-submit {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-3);
+    }
+  }
   .form-fallback {
     margin: 0;
     font: var(--text-small);
@@ -196,6 +207,7 @@ const { contact, social } = site.data;
   }
   .form-status {
     margin: 0;
+    scroll-margin-block: var(--space-6);
     font: var(--text-small);
     color: var(--color-paper-60);
   }

@@ -21,6 +21,9 @@ declare global {
 }
 
 let loaded = false;
+/** The page gtag was configured on. It reports that address with every event
+ *  until told otherwise, and soft-nav.ts changes pages without a new document. */
+let configuredOn = '';
 
 // Staff switch (2026-12-24). GA4's "Internal Traffic" data filter drops every
 // event whose traffic_type is "internal". The property's own rules mark it by
@@ -118,6 +121,7 @@ function loadGtag(): void {
   // `set` as well as `config`: every later event has to carry it, not only
   // the page view.
   if (internal) window.gtag('set', { traffic_type: 'internal' });
+  configuredOn = window.location.pathname;
   window.gtag('config', GA_MEASUREMENT_ID, {
     anonymize_ip: true,
     ...(internal ? { traffic_type: 'internal' } : {}),
@@ -136,7 +140,11 @@ function loadGtag(): void {
 // distribution. Same measure as GA4's own: how far down the page the bottom
 // of the viewport has been. Started only once consent exists, so a mark
 // passed before Accept is reported on the next scroll rather than lost.
+// Once per page: a page put in by soft-nav.ts has a body, and marks, of its own.
+let scrollOn: HTMLElement | null = null;
 function initScrollDepth(): void {
+  if (scrollOn === document.body) return;
+  scrollOn = document.body;
   const marks = [25, 50, 75];
   const onScroll = () => {
     const root = document.documentElement;
@@ -160,7 +168,9 @@ function initScrollDepth(): void {
  *  that — the next load starts from no consent, and this never fires. */
 export function initAnalytics(): void {
   onConsentChange((state) => {
-    if (state.statistics) loadGtag();
+    if (!state.statistics) return;
+    loadGtag();
+    if (loaded) initScrollDepth();
   });
   initCtaTracking();
 }
@@ -263,10 +273,12 @@ export function trackEvent(name: string, params?: Record<string, unknown>): void
   loadGtag();
   if (typeof window.gtag !== 'function') return;
   let safe = params;
+  if (window.location.pathname !== configuredOn)
+    safe = { page_location: withoutSecrets(window.location.href), ...params };
   if (params) {
     const clashes = GA4_ATTRIBUTION_PARAMS.filter((k) => k in params);
     if (clashes.length) {
-      safe = { ...params };
+      safe = { ...safe };
       for (const k of clashes) delete safe[k];
       console.warn(
         `trackEvent("${name}"): dropped ${clashes.join(', ')} — GA4 treats ` +

@@ -1260,6 +1260,16 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     color: var(--color-paper-60);
     white-space: nowrap;
   }
+  /* The page round the dialog sets its own titles and paragraphs from the left
+     edge (one-edge.css); in here they are the form's, as on the venue page. */
+  #cw-dialog .cw-count {
+    margin-left: auto;
+  }
+  #cw-dialog .cw-step-head {
+    max-width: none;
+    font: var(--text-heading);
+    letter-spacing: var(--tracking-heading);
+  }
   .cw-close {
     flex: none;
     display: grid;

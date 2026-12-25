@@ -8,7 +8,7 @@ import { lanePhrase } from './venue-lanes';
 import { captureSubmitSource } from './utm';
 import { API_BASE } from './api-base';
 import { trackEvent } from './analytics';
-import { postJson, failureText } from './post-json';
+import { postJson, failureText, keepInView } from './post-json';
 import { turnstileHeaders } from './turnstile';
 
 // The Worker copies every enquiry to this inbox (CLAUDE.md, Growth OS).
@@ -108,6 +108,7 @@ if (form instanceof HTMLFormElement) {
     sending = true;
     submitBtn?.setAttribute('disabled', 'true');
     status.textContent = 'Sending…';
+    const inView = keepInView(status);
 
     const fields = Object.fromEntries(new FormData(form));
     const studio = isStudio();
@@ -147,6 +148,7 @@ if (form instanceof HTMLFormElement) {
               : 'network',
       });
     }
+    inView();
     sending = false;
     submitBtn?.removeAttribute('disabled');
   });

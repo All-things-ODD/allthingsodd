@@ -118,6 +118,14 @@ body.film-top.film-top.film-top
   inset: 0;
   background: var(--film-band);
 }
+/* A short phone (375 x 667): lifted over the cookie question, the longest hero
+   reaches the menu bar. Its small line steps back until that is answered
+   instead of lying under the menu. Opacity, so that nothing moves. */
+@media (max-width: 760px) and (max-height: 700px) {
+  body.film-top.film-top.film-top .roll-hold[style*='--consent'] .hero-centered-head > .eyebrow {
+    opacity: 0;
+  }
+}
 /* A film or a photograph is a dark ground, on ODDspace's light page too. */
 body.film-top.film-top.film-top .roll-hold .say {
   --color-paper: var(--swatch-paper);

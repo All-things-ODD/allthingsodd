@@ -49,6 +49,19 @@ let busy = false;
 /** The change under way, if there is one, is done. */
 let settled = Promise.resolve();
 
+/** Something is typed or chosen in a form on this page. A new page then opens
+ *  the browser's own way, which has the answers waiting on the way back; taken
+ *  out of the document, the form came back empty (2026-12-25). */
+const typed = () =>
+  [...document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')].some(
+    (f) =>
+      !!f.form &&
+      f.type !== 'hidden' &&
+      (/^(checkbox|radio)$/.test(f.type)
+        ? (f as HTMLInputElement).checked !== (f as HTMLInputElement).defaultChecked
+        : f.value !== f.defaultValue),
+  );
+
 const can = (url: URL) =>
   !!scope &&
   url.origin === location.origin &&
@@ -60,7 +73,8 @@ const can = (url: URL) =>
   // long visit gets a clean one now and then.
   runs < 12 &&
   // A loaded Turnstile has listeners of its own that must not be taken down.
-  !('turnstile' in window);
+  !('turnstile' in window) &&
+  !typed();
 
 const SHEETS = 'head link[rel="stylesheet"], head style';
 const known = (like: Element) =>

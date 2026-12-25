@@ -535,6 +535,14 @@ test('a network failure says so, keeps the answers and lets the person try again
   await expect(page.locator('[data-soa-submit-status]')).toContainText(
     fillTokens(client.submit.network, { contactEmail: copy.facts.contactEmail }),
   );
+  // It was Paper on Paper once the red had gone (2026-12-25).
+  const [ink, ground] = await page
+    .locator('[data-soa-submit-status]')
+    .evaluate((el) => [
+      getComputedStyle(el).color,
+      getComputedStyle(el.closest('[data-soa]')!).backgroundColor,
+    ]);
+  expect(ink).not.toBe(ground);
   await expect(page.locator('[data-soa-action="submit"]')).toBeEnabled();
   expect((await stored(page)).app.personal.fullName).toBe(a.personal.fullName);
 });

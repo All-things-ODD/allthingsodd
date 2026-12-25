@@ -131,7 +131,9 @@ const { newsletterHref } = site.data;
     visibility: visible;
     pointer-events: auto;
   }
-  .nl-popup-mark {
+  /* :global, because Logo draws its own svg: scoped, the 20px never reached it
+     and the mark filled the panel, with the field under a phone's keyboard. */
+  .nl-popup :global(.nl-popup-mark) {
     display: block;
     height: 20px;
     width: auto;
