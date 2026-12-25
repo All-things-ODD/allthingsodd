@@ -1081,6 +1081,12 @@ const flat = await Promise.all(
      in one row, and no line over the name, which would stand on it. The
      cookie box is most of that screen, so the words do not wait above it. */
   @media (max-height: 30rem) and (orientation: landscape) {
+    /* The names reach the foot here: sound and pause stand beside Menu. */
+    .stage-sound {
+      top: 0.85rem;
+      bottom: auto;
+      right: calc(var(--gutter-wide) + 4.75rem);
+    }
     .stage {
       --foot: var(--space-8);
     }
