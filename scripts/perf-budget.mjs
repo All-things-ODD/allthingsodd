@@ -213,15 +213,30 @@ const FROM = arg('--from', null);
 const browser = FROM
   ? null
   : await chromium.launch(process.env.PW_CHROME ? { executablePath: process.env.PW_CHROME } : {});
+// The line as it stands. A time over it is measured again, up to AGAIN times,
+// before it counts: a shared machine is slow now and then, and a page that has
+// really become slower is slow every time.
+const AGAIN = 4;
+const held = existsSync(FILE) ? JSON.parse(readFileSync(FILE, 'utf8')) : null;
+const late = (device, path, m) =>
+  !UPDATE &&
+  !NO_TIMES.includes(path) &&
+  Object.entries(m).some(
+    ([k, v]) =>
+      METRICS[k][1] === 'time' && v > (held?.[device]?.pages?.[path]?.[k] ?? Infinity) * SLACK,
+  );
 const got = FROM ? JSON.parse(readFileSync(FROM, 'utf8')) : {};
 for (const device of FROM ? [] : Object.keys(DEVICES)) {
   got[device] = { pages: {}, change: Infinity };
   for (const path of PAGES) {
     let m = await measure(browser, device, path);
     for (let i = 1; i < RUNS; i++) m = best(m, await measure(browser, device, path));
+    for (let i = 0; i < AGAIN && late(device, path, m); i++)
+      m = best(m, await measure(browser, device, path));
     got[device].pages[path] = m;
   }
-  for (let i = 0; i < RUNS; i++) {
+  const slow = () => !UPDATE && got[device].change > (held?.[device]?.change ?? Infinity) * SLACK;
+  for (let i = 0; i < RUNS || (i < RUNS + AGAIN && slow()); i++) {
     try {
       got[device].change = Math.min(got[device].change, await change(browser, device));
     } catch (e) {
