@@ -46,7 +46,7 @@ const { headline, image, alt, phoneAt } = Astro.props;
 <style>
   .roll-window {
     /* 0 while the line is read, 1 with the picture whole. */
-    --open: clamp(0, (var(--p, 0) - 0.45) / 0.4, 1);
+    --open: clamp(0, (var(--p, 0) - var(--tune-window-start)) / var(--tune-window-open), 1);
     /* Edge to edge, over the side rails (30) and under the nav (50). */
     position: relative;
     z-index: 40;

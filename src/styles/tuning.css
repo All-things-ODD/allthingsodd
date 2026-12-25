@@ -109,6 +109,12 @@
   /* From one page to another through the names: the picture opens. */
   --tune-jump-open: 1050ms;
 
+  /* ---- A line the picture is seen through (RollWindow) */
+  /* Where in the section's scroll it starts to open, and how much of the
+     scroll that takes. Both are shares: 0.45 is a little under halfway. */
+  --tune-window-start: 0.45;
+  --tune-window-open: 0.4;
+
   /* ---- The menu */
   /* The windows' way to their places and back, and the curve they take. */
   --tune-menu-move: 850ms;
