@@ -25,6 +25,25 @@ const page = entry.data;
 if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
   throw new Error('oddfest.json is missing required fullbleed-video hero fields');
 }
+
+// Who may join and what it costs: asked before anyone sends an idea, so the
+// FAQ's own answers also stand beside the ask, and the cost in the form.
+const answerTo = (question: string) => {
+  const found = page.faq.find((f) => f.question === question);
+  if (!found) throw new Error(`oddfest.json has no FAQ entry "${question}"`);
+  return found;
+};
+const who = answerTo('Who can host an event at ODDfest?');
+const cost = answerTo('Does it cost something to take part?');
+
+// Someone who only wants to come has no programme to read yet: the thank-you
+// page's own newsletter line is their next step.
+const lastYear = await getEntry('pages', 'oddfest-2026');
+const hearFirst =
+  lastYear?.data._template === 'oddfest2026'
+    ? lastYear.data.participate.find((p) => p.href === '#newsletter')
+    : undefined;
+if (!hearFirst) throw new Error('oddfest-2026.json has no newsletter entry in "participate"');
 ---
 
 <Layout
@@ -83,6 +102,16 @@ if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
         <span class="eyebrow">{page.join.eyebrow}</span>
         <h2>{page.join.headline}</h2>
         <p>{page.join.body}</p>
+        <dl class="oddf-join-answers">
+          {
+            [who, cost].map((f) => (
+              <div>
+                <dt>{f.question}</dt>
+                <dd>{f.answer}</dd>
+              </div>
+            ))
+          }
+        </dl>
         <div class="oddf-join-actions">
           <Pill href={page.join.cta.href} variant="ticket" magnetic class="oddf-join-cta">
             {page.join.cta.label}
@@ -92,7 +121,7 @@ if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
           </Pill>
         </div>
         <p class="oddf-join-reassurance">{page.join.reassurance}</p>
-        <CreativeWeekForm />
+        <CreativeWeekForm cost={cost.answer} />
       </div>
     </section>
 
@@ -157,6 +186,14 @@ if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
         <section class="oddf-sub oddf-still">
           <div class="wrap">
             <p class="oddf-examples-closing">{page.examplesIntro.closing}</p>
+
+            <div class="oddf-hear">
+              <span class="eyebrow">{hearFirst.eyebrow}</span>
+              <p>{hearFirst.title}</p>
+              <Pill href={hearFirst.href} variant="outline" magnetic>
+                {hearFirst.linkLabel}
+              </Pill>
+            </div>
           </div>
         </section>
       )
@@ -336,6 +373,27 @@ if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
     max-width: var(--measure-prose);
     margin: var(--space-4) auto 0;
   }
+  .oddf-join-answers {
+    display: grid;
+    gap: var(--space-5) var(--space-8);
+    margin: var(--space-6) 0 0;
+    text-align: left;
+  }
+  @media (min-width: 761px) {
+    .oddf-join-answers {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .oddf-join-answers dt {
+    font: var(--text-body);
+    font-weight: 600;
+    color: var(--color-paper);
+  }
+  .oddf-join-answers dd {
+    margin: var(--space-1) 0 0;
+    font: var(--text-body);
+    color: var(--color-paper-60);
+  }
   .oddf-join-actions {
     margin-top: var(--space-6);
     display: flex;
@@ -389,6 +447,14 @@ if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
     letter-spacing: var(--tracking-display);
     color: var(--color-paper);
     text-wrap: balance;
+  }
+  .oddf-hear {
+    margin-top: var(--space-8);
+  }
+  .oddf-hear p {
+    margin: var(--space-2) 0 var(--space-4);
+    font: var(--text-body);
+    color: var(--color-paper);
   }
   @media (max-width: 640px) {
     .oddf-still {

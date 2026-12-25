@@ -55,6 +55,12 @@ import {
   LIMITS,
 } from '../../scripts/creative-week-schema';
 
+interface Props {
+  /** The FAQ's answer on what taking part costs, said before the questions. */
+  cost: string;
+}
+const { cost } = Astro.props;
+
 const STEPS = [
   'Your idea',
   'Making it happen',
@@ -118,17 +124,20 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
             <span class="cw-step-num" aria-hidden="true">{num(0)}</span>
             <span>{STEPS[0]}</span>
           </h2>
-          <p class="cw-key">
-            An exhibition, an industry gathering, a club night or a workshop: what would you bring
-            to Helsinki’s creative week? You should have a clear concept, but your venue, team or
-            funding can still be taking shape. It takes around 5–10 minutes, one submission per
-            idea.
-          </p>
-          <p class="cw-key">
-            Questions marked <span class="req" aria-hidden="true">*</span><span class="sr-only"
-              >with an asterisk</span
-            > need an answer. Everything else is optional.
-          </p>
+          <div class="cw-intro">
+            <p class="cw-key">
+              An exhibition, an industry gathering, a club night or a workshop: what would you bring
+              to Helsinki’s creative week? You should have a clear concept, but your venue, team or
+              funding can still be taking shape.
+            </p>
+            <p class="cw-key">{cost}</p>
+            <p class="cw-key">
+              It takes around 5–10 minutes, one submission per idea. Questions marked <span
+                class="req"
+                aria-hidden="true">*</span
+              ><span class="sr-only">with an asterisk</span> need an answer. Everything else is optional.
+            </p>
+          </div>
 
           <div class="field" data-label="Working title">
             <label for="cw-title">Working title <span class="req" aria-hidden="true">*</span></label
@@ -907,6 +916,11 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     font: var(--text-small);
     color: var(--color-paper-60);
   }
+  /* Three short notes read as one before the first question. */
+  .cw-intro {
+    display: grid;
+    gap: var(--space-3);
+  }
   .req {
     color: var(--color-heat);
     font-weight: 600;
@@ -1038,6 +1052,9 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     height: 1.15rem;
     margin: 0;
     accent-color: var(--color-paper);
+    /* An empty circle or box on Ink. The light one is a filled white disc,
+       which reads as already chosen. */
+    color-scheme: dark;
   }
   /* An answer that runs to two lines keeps its control on the first. */
   .cw-step[data-step='review'] .check,
@@ -1254,6 +1271,17 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     text-transform: uppercase;
     color: var(--color-paper);
   }
+  /* The title stays on one line beside "Ready to send", so the sheet does not
+     shift on its last step. */
+  @media (max-width: 480px) {
+    .cw-head-row {
+      gap: var(--space-2);
+    }
+    .cw-head-title {
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+  }
   .cw-count {
     margin: 0 0 0 auto;
     font: var(--text-small);
@@ -1319,7 +1347,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: var(--space-8) var(--space-6) var(--space-10);
+    padding: var(--space-5) var(--space-6) var(--space-10);
   }
   @media (min-width: 720px) {
     .cw-body {
@@ -1459,9 +1487,6 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       grid-template-columns: minmax(0, 1fr);
       gap: 0;
     }
-    .cw-review :global(dd) {
-      margin-bottom: var(--space-2);
-    }
   }
   .cw-review :global(dt) {
     font: var(--text-small);
@@ -1473,6 +1498,12 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     color: var(--color-paper);
     white-space: pre-line;
     overflow-wrap: anywhere;
+  }
+  /* One column: each answer keeps to its own label. */
+  @media (max-width: 480px) {
+    .cw-review :global(dd) {
+      margin-bottom: var(--space-3);
+    }
   }
 
   /* ---- the sticky bar ----
