@@ -154,6 +154,11 @@ export function warm(href: string): Promise<Page> | null {
     const res = await fetch(key, { credentials: 'same-origin' });
     if (!res.ok) throw new Error(`${key} ${res.status}`);
     const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+    // Read this way, what a page says to a browser without JavaScript becomes
+    // ordinary elements, and its styles applied: every page opened from the
+    // homepage came without its Menu, and ODDfest without the bar that opens
+    // its form (2026-12-25).
+    doc.querySelectorAll('noscript').forEach((n) => n.remove());
     // In the page's own order. New ones are loaded now but not in use yet.
     const loaded: Promise<unknown>[] = [];
     const sheets = [...doc.querySelectorAll<Sheet>(SHEETS)].map((like) => {
