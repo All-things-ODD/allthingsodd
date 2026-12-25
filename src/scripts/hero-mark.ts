@@ -12,6 +12,12 @@
  * (school-of-odd-mark.ts), so the two are one family. A mouse leans it, and a
  * press makes it jump.
  *
+ * It hangs in Helsinki's own light (helsinki-sun.ts, 2026-12-26): what lights
+ * the polished mark is the sun over the city right now, from the side it
+ * stands on for somebody who faces north, and the sky it makes. Low gold on a
+ * winter's day, silver at night. The mark's own colour is never changed, and
+ * plain it is Paper at every hour.
+ *
  * Sent on, it comes to rest face on, exactly where the flat mark stands, and
  * that one opens onto the first scene.
  *
@@ -21,6 +27,7 @@
  */
 import {
   ACESFilmicToneMapping,
+  Color,
   CanvasTexture,
   DirectionalLight,
   EquirectangularReflectionMapping,
@@ -40,6 +47,7 @@ import {
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { MARK_H as H, MARK_PATH, MARK_W as W } from './stage-mark';
+import { daylight, helsinki, sunOver, type Daylight } from './helsinki-sun';
 import { freeLight } from './three-free';
 import { num } from './tuning';
 
@@ -58,6 +66,10 @@ const PACE = num('--tune-hero-looks', 1); // the loop of looks: bigger is faster
 const LEAN = num('--tune-hero-lean', 1); // how far a mouse leans it
 /** 0: the flat mark only. 1: the solid, where the machine keeps up. 2: always. */
 const SOLID = num('--tune-hero-solid', 1);
+/** Helsinki's sun on the mark: 0 studio light at every hour, 1 the city's. */
+const SUN = num('--tune-hero-sun', 1);
+/** The hour it is lit for, by Helsinki's clock; 24 is now. */
+const HOUR = num('--tune-hero-hour', 24);
 
 // What a look asks of the mark: an offset from its place (in mark heights), a
 // turn (radians) and how far it is pulled out behind its face.
@@ -221,7 +233,7 @@ function smooth(geometry: ExtrudeGeometry) {
  * a band at the horizon: the mark then shows a strip of it you can read, not
  * one colour. Null without a picture.
  */
-function world(picture: HTMLImageElement | null, wide: number) {
+function world(picture: HTMLImageElement | null, wide: number, day: Daylight, way: number) {
   if (!picture?.complete || !picture.naturalWidth) return null;
   const canvas = document.createElement('canvas');
   canvas.width = wide;
@@ -263,11 +275,12 @@ function world(picture: HTMLImageElement | null, wide: number) {
   g.fillRect(0, 0, wide, tall);
   // Lights: a long one overhead and a fill underfoot all the way round, and
   // a strip at each side of the viewer, which the mark catches as it rolls.
-  const light = (x: number, y: number, rx: number, ry: number, much: number) => {
+  const light = (x: number, y: number, rx: number, ry: number, much: number, of = day.sky) => {
+    const c = of.join(' ');
     const glow = g.createRadialGradient(0, 0, 0, 0, 0, 1);
-    glow.addColorStop(0, `rgb(255 255 255 / ${much})`);
-    glow.addColorStop(0.55, `rgb(255 255 255 / ${much * 0.8})`);
-    glow.addColorStop(1, 'rgb(255 255 255 / 0)');
+    glow.addColorStop(0, `rgb(${c} / ${much})`);
+    glow.addColorStop(0.55, `rgb(${c} / ${much * 0.8})`);
+    glow.addColorStop(1, `rgb(${c} / 0)`);
     g.save();
     g.translate(x * wide, y * tall);
     g.scale(rx * wide, ry * tall);
@@ -275,10 +288,17 @@ function world(picture: HTMLImageElement | null, wide: number) {
     g.fillRect(-1, -1, 2, 2);
     g.restore();
   };
-  for (const x of [0, 0.25, 0.5, 0.75, 1]) light(x, 0.09, 0.16, 0.12, 1);
-  for (const x of [0.125, 0.375, 0.625, 0.875]) light(x, 0.95, 0.14, 0.07, 0.6);
+  for (const x of [0, 0.25, 0.5, 0.75, 1]) light(x, 0.09, 0.16, 0.12, day.much);
+  for (const x of [0.125, 0.375, 0.625, 0.875]) light(x, 0.95, 0.14, 0.07, 0.6 * day.much);
   // Face on, the mark looks at three quarters of the way round.
-  for (const x of [0, 0.5, 1]) light(x, 0.5, 0.03, 0.3, 0.95);
+  for (const x of [0, 0.5, 1]) light(x, 0.5, 0.03, 0.3, 0.95 * day.much);
+  // The sun's side of the sky, low along the horizon, twice so that the round
+  // has no seam. East is to the right of somebody who faces north.
+  const sunX = (((0.75 + (way - 180) / 360) % 1) + 1) % 1;
+  for (const x of [sunX - 1, sunX, sunX + 1]) {
+    light(x, 0.42, 0.2, 0.16, 0.42, day.low);
+    light(x, 0.4, 0.05, 0.1, 0.95, day.low);
+  }
   const texture = new CanvasTexture(canvas);
   texture.mapping = EquirectangularReflectionMapping;
   texture.colorSpace = SRGBColorSpace;
@@ -339,7 +359,11 @@ export function heroMark(
 
   const scene = new Scene();
   const pmrem = new PMREMGenerator(renderer);
-  const seen = world(picture, coarse ? 1024 : 2048);
+  const now = sunOver(helsinki(HOUR < 24 ? HOUR : -1));
+  // Studio light, as it was: a white sky and the sun behind the viewer.
+  const day = daylight(SUN ? now.high : 90);
+  const way = SUN ? now.way : 180;
+  const seen = world(picture, coarse ? 1024 : 2048, day, way);
   const room = seen
     ? pmrem.fromEquirectangular(seen)
     : pmrem.fromScene(new RoomEnvironment(), 0.04);
@@ -352,6 +376,13 @@ export function heroMark(
   const lamp = new PointLight(RED, 0);
   const sun = new DirectionalLight(0xffffff, 3);
   sun.position.set(-0.6, 1, 6);
+  // From where the sun stands, but never from behind: the face stays lit.
+  const from = new Vector2(Math.sin((way * Math.PI) / 180), Math.sin((now.high * Math.PI) / 180));
+  const white = new Color(0xffffff);
+  const low = new Color().setRGB(
+    ...(day.low.map((v) => v / 255) as [number, number, number]),
+    SRGBColorSpace,
+  );
   scene.add(lamp, sun);
   const camera = new PerspectiveCamera(30, 1, 0.1, 200);
 
@@ -511,8 +542,13 @@ export function heroMark(
     scene.environmentIntensity += (is.glow - scene.environmentIntensity) * k;
     const lit = MathUtils.clamp((scene.environmentIntensity - 0.1) / 1.2, 0, 1);
     face.iridescence = lit * (0.4 + 0.4 * Math.sin(T * 0.11));
-    lamp.intensity = lit * 11;
+    lamp.intensity = lit * 11 * day.red;
     sun.intensity = 3 - lit * 1.8;
+    if (SUN) {
+      // Plain, the mark is Paper in white light; polished, it takes the hour's.
+      sun.color.lerpColors(white, low, lit);
+      sun.position.set(-0.6 + lit * from.x * 5, 1 + lit * Math.max(0, from.y) * 4, 6 - lit * 2);
+    }
     const near = 1 - Math.exp(-dt * 4);
     leanX += (wantX - leanX) * near;
     leanY += (wantY - leanY) * near;
