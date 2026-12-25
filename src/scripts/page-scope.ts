@@ -4,6 +4,10 @@ interface Scope {
   again(): void;
   keep(target: EventTarget, type: string, fn: (e: never) => void, options?: unknown): void;
   onPage(name: string, fn: () => void): void;
+  /** pushState or replaceState, unheard by GA4's own page counting. */
+  address(how: 'push' | 'replace', state: unknown, url: string): void;
+  /** What document.referrer would say, had this page been a document. */
+  referrer?: string;
   /** This page came in without a new document. */
   soft?: boolean;
   leave(): void;
