@@ -2259,6 +2259,32 @@ const pages = defineCollection({
         contact: z.object({ eyebrow: z.string(), title: z.string(), body: z.string() }),
       }),
 
+      // Pictures (2026-12-25): every photograph ODD has shown, in one endless
+      // field. `where` is only what the site's own content or the file's name
+      // says of the picture; the photographer is read from photo-credits.json.
+      // `near`: strong enough to be one of the large ones.
+      z.object({
+        _template: z.literal('pictures'),
+        seo,
+        title: z.string(),
+        hint: z.string(),
+        // The link to the page, from About and ODDfest 2026.
+        entrance: z.string(),
+        gather: z.string(),
+        scatter: z.string(),
+        uncredited: z.string(),
+        groups: z.array(z.object({ id: z.string(), name: z.string() })),
+        pictures: z.array(
+          z.object({
+            image: image(),
+            alt: z.string(),
+            group: z.string(),
+            where: z.string(),
+            near: z.boolean().optional(),
+          }),
+        ),
+      }),
+
       z.object({
         _template: z.literal('about'),
         seo,
