@@ -33,6 +33,8 @@ const PAGES = [
   '/oddspace/',
   '/work-with-odd/',
   '/about/',
+  '/oddfest-2026/',
+  '/pictures/',
 ];
 const slash = (p: string) => (p.endsWith('/') ? p : `${p}/`);
 
@@ -505,7 +507,8 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
     await whole(below);
     scripts.forEach((s) => s.src && s.isConnected && s.replaceWith(revive(s, fresh)));
   };
-  if (shown) shown().then(rest, rest);
+  // The field of pictures takes no time to set up, and is black until then.
+  if (shown && key !== '/pictures/') shown().then(rest, rest);
   else requestAnimationFrame(() => requestAnimationFrame(rest));
   // The name goes from where it stood to its place on this page now, not when
   // the page's own script has arrived: on a slow line that was a second later,
