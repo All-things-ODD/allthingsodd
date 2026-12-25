@@ -24,14 +24,21 @@ export interface Letter {
   wx: number;
 }
 
-/** Solid letters for a line of text, set with the font's own spacing. */
-export function setLine(
+/**
+  Solid letters for a line of text, set with the font's own spacing. A letter
+  that comes twice is one geometry. `rest` is waited for after each one made.
+*/
+export async function setLine(
   text: string,
   size: number,
   depth: number,
+  rest: () => Promise<unknown>,
   bevel = 0,
+  // How finely a curve and an edge are cut.
+  fine = { curveSegments: 10, bevelSegments: 3 },
   replacement?: { word: string; geometry: ExtrudeGeometry; width: number },
 ) {
+  const made = new Map<string, ExtrudeGeometry>();
   const scale = size / data.resolution;
   const wide = (ch: string) => (advance[ch]?.ha ?? 0) * scale;
   // three.js throws on a letter the font file lacks, so those are dropped.
@@ -44,7 +51,7 @@ export function setLine(
   const width = widths.reduce((a, b) => a + b, 0) + wide(' ') * (words.length - 1);
   const letters: Letter[] = [];
   let cursor = -width / 2;
-  words.forEach((w, word) => {
+  for (const [word, w] of words.entries()) {
     if (replacement && w === replacement.word) {
       letters.push({
         geometry: replacement.geometry,
@@ -53,26 +60,30 @@ export function setLine(
         wx: 0,
       });
       cursor += replacement.width + wide(' ');
-      return;
+      continue;
     }
     let own = -(widths[word] ?? 0) / 2;
     for (const ch of w) {
       const cw = wide(ch);
-      const geometry = new ExtrudeGeometry(font.generateShapes(ch, size), {
-        depth,
-        curveSegments: 10,
-        bevelEnabled: bevel > 0,
-        bevelThickness: bevel,
-        bevelSize: bevel,
-        bevelSegments: 3,
-      });
-      // Forta is one height throughout: every letter stands 1.05 of the size.
-      geometry.translate(-cw / 2, -size * 0.527, -depth / 2);
+      let geometry = made.get(ch);
+      if (!geometry) {
+        geometry = new ExtrudeGeometry(font.generateShapes(ch, size), {
+          depth,
+          ...fine,
+          bevelEnabled: bevel > 0,
+          bevelThickness: bevel,
+          bevelSize: bevel,
+        });
+        // Forta is one height throughout: every letter stands 1.05 of the size.
+        geometry.translate(-cw / 2, -size * 0.527, -depth / 2);
+        made.set(ch, geometry);
+        await rest();
+      }
       letters.push({ geometry, word, x: cursor + cw / 2, wx: own + cw / 2 });
       cursor += cw;
       own += cw;
     }
     cursor += wide(' ');
-  });
+  }
   return { letters, width, widths };
 }

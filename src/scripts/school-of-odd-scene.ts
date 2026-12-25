@@ -52,7 +52,8 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { lean, touch } from './school-of-odd-lean';
+import type { lean as Lean } from './school-of-odd-lean';
+import { modest, watchPace } from './school-of-odd-pace';
 import { setLine } from './school-of-odd-type';
 
 const INK = 0x0e090b;
@@ -186,14 +187,10 @@ function graded(shader: WebGLProgramParametersWithUniforms) {
     );
 }
 
-// The build is done in steps with a breath between them: in one piece it held
-// the page still for most of a second, in the middle of somebody's scroll.
-const breath = () => new Promise<void>((done) => setTimeout(done));
-
 // Where the door stands: on the scan's own facade, at the scan's own
 // pavement height, found by looking at it from the street.
 // ponytail: each ray tests every triangle of the block; a BVH if six rays ever cost a visible pause.
-async function placeDoor(block: Object3D) {
+async function placeDoor(block: Object3D, turn: () => Promise<void>) {
   block.updateMatrixWorld(true);
   const ray = new Raycaster();
   const from = new Vector3();
@@ -203,7 +200,7 @@ async function placeDoor(block: Object3D) {
     const d = ray.intersectObject(block, true)[0]?.distance ?? 0;
     // A tree or a car in the way is not the facade.
     if (d > 12 && d < 38) reach.push(d);
-    await breath();
+    await turn();
   }
   reach.sort((a, b) => a - b);
   const door = DOOR_NEAR.clone();
@@ -216,7 +213,7 @@ async function placeDoor(block: Object3D) {
   for (const d of [1, 2.5, 4.5]) {
     ray.set(from.copy(door).addScaledVector(OUT, d).setY(30), new Vector3(0, -1, 0));
     ground = Math.min(ground, ray.intersectObject(block, true)[0]?.point.y ?? Infinity);
-    await breath();
+    await turn();
   }
   door.y = Math.abs(ground) < 6 ? ground : 0;
   return door;
@@ -224,16 +221,23 @@ async function placeDoor(block: Object3D) {
 
 // The doorway: the film in the opening (a plain lit one without it), a red
 // frame, the name over it, a glow.
-function buildDoor(name: string, stacked: boolean, film: HTMLVideoElement | null) {
+async function buildDoor(
+  name: string,
+  stacked: boolean,
+  film: HTMLVideoElement | null,
+  turn: () => Promise<void>,
+) {
   const group = new Group();
   const flat = (color: number) => new MeshBasicMaterial({ color, fog: false });
   const paper = flat(PAPER);
   const red = flat(RED);
 
   let opening = paper;
+  let unhook = () => {};
   if (film) {
     const map = new VideoTexture(film);
     map.colorSpace = SRGBColorSpace;
+    unhook = () => map.dispose();
     const shownW = (FILM_SHOWN * DOOR_W) / DOOR_H / FILM_ASPECT;
     map.repeat.set(shownW, FILM_SHOWN);
     map.offset.set((1 - shownW) / 2, (1 - FILM_SHOWN) / 2);
@@ -255,7 +259,7 @@ function buildDoor(name: string, stacked: boolean, film: HTMLVideoElement | null
 
   // The name: one line over the door, or a stack of words on a tall screen.
   const size = stacked ? 0.46 : 0.44;
-  const line = setLine(name, size, 0.14);
+  const line = await setLine(name, size, 0.14, turn);
   const rows = stacked ? line.widths.length : 1;
   const pitch = size * 1.3;
   const boardW = (stacked ? Math.max(...line.widths) : line.width) + size * 1.4;
@@ -302,10 +306,21 @@ function buildDoor(name: string, stacked: boolean, film: HTMLVideoElement | null
   group.add(glow);
 
   group.rotation.y = Math.atan2(OUT.x, OUT.z);
-  return { group, glow: glow.material };
+  return { group, glow: glow.material, unhook };
 }
 
-export async function mountScene(host: HTMLElement, progress: () => number) {
+export async function mountScene(
+  host: HTMLElement,
+  progress: () => number,
+  // Handed over and not imported, see mountMark. `light`: a line on which the
+  // full scan would take too long to come.
+  {
+    lean,
+    touch,
+    turn,
+    light,
+  }: { lean: typeof Lean; touch: boolean; turn: () => Promise<void>; light: boolean },
+) {
   const canvas = host.querySelector<HTMLCanvasElement>('canvas');
   const frameEl = canvas?.parentElement;
   if (!canvas || !frameEl) return;
@@ -323,7 +338,8 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
   }));
   const name = host.getAttribute('data-sod-name') ?? '';
 
-  const small = window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
+  const small =
+    light || modest || window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
   const renderer = new WebGLRenderer({
     canvas,
     antialias: true,
@@ -336,17 +352,40 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
   // Listened for from the start: the build below takes a while to finish.
   let lost = false;
   let raf = 0;
+  // Filled in once the film has a texture that follows it (see buildDoor).
+  let unhook = () => {};
+  const scene = new Scene();
+  // Left for another page (soft-nav.ts), which takes the context away: all that
+  // was made goes. The film may be playing on that page by now, and must not
+  // go on calling this one's texture.
+  const free = () => {
+    unhook();
+    scene.traverse((o) => {
+      const { geometry, material } = o as Partial<Mesh>;
+      geometry?.dispose();
+      for (const m of [material ?? []].flat()) {
+        (m as MeshBasicMaterial).map?.dispose();
+        m.dispose();
+      }
+    });
+    scene.clear();
+    renderer.dispose();
+  };
   renderer.domElement.addEventListener('webglcontextlost', () => {
+    if (lost) return;
     lost = true;
     cancelAnimationFrame(raf);
     raf = 0;
+    if (!host.isConnected) return free();
     host.setAttribute('data-scene-state', 'poster');
   });
   // 1.5 is where the scan stops looking sharper and the frame rate still holds.
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+  let ratio = Math.min(window.devicePixelRatio, 1.5);
+  renderer.setPixelRatio(ratio);
+  // Asking for a shader's log makes the browser wait for that shader.
+  renderer.debug.checkShaderErrors = false;
   renderer.setClearColor(INK);
 
-  const scene = new Scene();
   const fog = new Fog(INK, 200, 500);
   scene.fog = fog;
   const camera = new PerspectiveCamera(FOV, 1, 0.5, 2000);
@@ -358,7 +397,8 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
     loader.loadAsync(file('building')),
     loader.loadAsync(file('context')),
   ]);
-  await breath();
+  if (lost) return;
+  await turn();
   const maps = new Set<Texture>();
   for (const model of [block.scene, context.scene]) {
     model.traverse((o) => {
@@ -372,11 +412,13 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
     scene.add(model);
   }
 
-  const at = await placeDoor(block.scene);
+  const at = await placeDoor(block.scene, turn);
   // The hero's own film. It has a frame to show once it has been on screen,
   // which it has by the time anyone is down here.
   const film = document.querySelector<HTMLVideoElement>('.sod-hero video');
-  const door = buildDoor(name, frameEl.clientWidth < frameEl.clientHeight * 0.9, film);
+  const door = await buildDoor(name, frameEl.clientWidth < frameEl.clientHeight * 0.9, film, turn);
+  unhook = door.unhook;
+  if (lost) return free();
   door.group.position.copy(at);
   scene.add(door.group);
   grade.uDoor.value.set(at.x, at.y + 2, at.z, 0);
@@ -454,11 +496,28 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
   const projected = new Vector3();
   let visible = false;
   let shownAlt = '';
+  let shownLabel = '';
   let rolling = false;
+
+  // Where the device cannot keep up: fewer pixels, then every second frame.
+  let half = false;
+  const sharp = (most: number) => () => {
+    ratio = Math.min(ratio, most);
+    renderer.setPixelRatio(ratio);
+  };
+  const pace = watchPace([
+    sharp(1.2),
+    sharp(0.9),
+    () => {
+      half = true;
+    },
+  ]);
 
   const draw = (time: number) => {
     if (lost) return;
     raf = visible ? requestAnimationFrame(draw) : 0;
+    if (time) pace(time);
+    if (half && time && time - prev < 1000 / 30 - 4) return;
     const dt = Math.max(0, Math.min(0.033, (time - prev) / 1000 || 0.016));
     prev = time;
     orbitV += (lean.s - seenS) * ORBIT_KICK - (orbit * ORBIT_STIFF + orbitV * ORBIT_DAMP) * dt;
@@ -566,8 +625,10 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
           }
         }
       }
-      label.style.opacity = (on * free).toFixed(3);
-      label.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      // Nothing is written while it is out of sight.
+      const seen = (on * free).toFixed(3);
+      if (seen !== shownLabel) label.style.opacity = shownLabel = seen;
+      if (on * free > 0) label.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
     }
   };
 
@@ -578,7 +639,7 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
   for (const map of maps) {
     if (lost) return;
     renderer.initTexture(map);
-    await breath();
+    await turn();
   }
 
   new IntersectionObserver((entries) => {

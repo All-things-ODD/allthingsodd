@@ -982,7 +982,11 @@ const drops = Array.from({ length: 10 }, () => {
     height: 100%;
     pointer-events: none;
   }
-  :global(html.sod-js) .sod:not([data-mark-state='fallback']) .sod-title {
+  /* The heading is there from the start and the solid letters take over once
+     they are ready, however long the line and the phone need for that: it
+     stands at their size and place (FILL_LINE, FILL_STACK, CAP and ROW_GAP in
+     school-of-odd-mark.ts), so the change is a dissolve on the same name. */
+  .sod[data-mark-state='ready'] .sod-title {
     opacity: 0;
   }
   :global(html.sod-js) .sod[data-mark-state='fallback'] .sod-art {
@@ -1044,6 +1048,11 @@ const drops = Array.from({ length: 10 }, () => {
   }
   :global(html.sod-js) .sod-title .sod-ch {
     animation: sod-rise 1s var(--ease-out-expo) calc(0.82s + var(--c) * 40ms) both;
+  }
+  /* While the solid letters may still come in time to be the first thing seen,
+     it holds back a moment: on a quick line they assemble out of the dark. */
+  :global(html.sod-js) .sod:not([data-mark-state]) .sod-title .sod-ch {
+    animation-delay: calc(1.5s + var(--c) * 40ms);
   }
   @keyframes sod-rise {
     from {
@@ -1112,16 +1121,27 @@ const drops = Array.from({ length: 10 }, () => {
   :global(html.sod-js) .sod-scrollhint {
     display: flex;
   }
+  /* The red moves inside a window that stands still: painted once, not on every frame. */
   .sod-scrollhint::after {
     content: '';
     width: 1px;
     height: 1.5rem;
-    background: linear-gradient(var(--red), var(--red)) no-repeat top / 100% 40% var(--line);
+    order: 2;
+    background: var(--line);
+  }
+  .sod-scrollhint::before {
+    content: '';
+    order: 1;
+    z-index: 1;
+    width: 1px;
+    height: 0.6rem;
+    margin: 0 calc(-1px - var(--space-4)) 0.9rem 0;
+    background: var(--red);
     animation: sod-hint 1.8s ease-in-out infinite;
   }
   @keyframes sod-hint {
     50% {
-      background-position: bottom;
+      transform: translateY(0.9rem);
     }
   }
   /* iPhones only, and only until it is tapped: Safari asks for the tilt sensor
@@ -1326,8 +1346,45 @@ const drops = Array.from({ length: 10 }, () => {
       opacity: 0;
     }
   }
+  /* At the solid letters' own size and place: 1.389 of their units to the em. */
   :global(html.sod-js) .sod-title {
-    transform: translateY(calc(var(--p, 0) * -26svh));
+    position: absolute;
+    inset: 50% 0 auto;
+    margin: 0;
+    font-size: 5.424vw;
+    line-height: 1;
+    letter-spacing: 0;
+    font-kerning: none;
+    transform: translateY(calc(-50% - 0.02em + var(--p, 0) * -26svh));
+  }
+  :global(html.sod-js) .sod-title .sod-word {
+    height: 0.866em;
+    padding-block: 0.11em 0;
+    line-height: 0.756;
+  }
+  :global(html.sod-js) .sod-title .sod-word.is-red {
+    padding-block: 0.02em 0.09em;
+  }
+  :global(html.sod-js) .sod-title :global(.sod-brand-logo) {
+    display: block;
+    height: 0.756em;
+  }
+  :global(html.sod-js) .sod-deadbar {
+    grid-row: 3;
+  }
+  @media (max-aspect-ratio: 9/10) {
+    :global(html.sod-js) .sod-title {
+      font-size: 10.693vw;
+    }
+    :global(html.sod-js) .sod-title .sod-word.is-red {
+      display: block;
+      height: 1.94em;
+      margin-top: 0.346em;
+    }
+    :global(html.sod-js) .sod-title :global(.sod-brand-logo) {
+      height: 1.841em;
+      margin-inline: auto;
+    }
   }
   :global(html.sod-js) .sod-brief {
     position: sticky;

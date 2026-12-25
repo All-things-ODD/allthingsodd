@@ -20,10 +20,28 @@
   plain, readable page (design-system rule 5).
 */
 
-import { askTilt, canAskTilt, lean, startLean } from './school-of-odd-lean';
 import './school-of-odd-door';
+import { askTilt, canAskTilt, dropLean, lean, startLean, touch } from './school-of-odd-lean';
 
 const root = document.documentElement;
+
+/*
+  What the two 3D files need from here (`turn`, `lean`, `touch`) is handed to
+  them, never imported by them. This script runs under a new address on each
+  visit (soft-nav.ts); a file that imported it back would fetch the plain
+  address and start the whole page a second time, with two wordmarks fighting
+  over one canvas.
+*/
+
+/** Waits until the page has nothing more pressing to do, a fifth of a second at most. */
+const turn = () =>
+  new Promise<void>((done) =>
+    setTimeout(() => {
+      if ('requestIdleCallback' in window) requestIdleCallback(() => done(), { timeout: 200 });
+      else done();
+    }),
+  );
+
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
 interface Scrub {
@@ -56,9 +74,14 @@ function record(step: string, e: unknown) {
 
 function start() {
   const connection = (
-    navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
+    navigator as Navigator & {
+      connection?: { saveData?: boolean; effectiveType?: string; downlink?: number };
+    }
   ).connection;
   const saveData = connection?.saveData === true;
+  // On a 2G line the 3D code is half a minute and the building some minutes:
+  // the heading and the photograph stay, as they do on Data Saver.
+  const flat = saveData || /2g/.test(connection?.effectiveType ?? '');
 
   // The wordmark. The <h1> and the bar's text show instead if this has not
   // drawn within five seconds, fails, or the visitor is on Data Saver. The
@@ -346,53 +369,84 @@ function start() {
       minute: '2-digit',
       second: '2-digit',
     });
-    const show = () => (clock.textContent = fmt.format(new Date()));
+    const show = () => {
+      if (!document.hidden) clock.textContent = fmt.format(new Date());
+    };
     show();
     window.setInterval(show, 1000);
   });
 
   guard('mark', () => {
     if (!sod) return;
-    if (saveData) return plain();
-    // Reuse the same context in Three. Skip its bundle when only software
-    // rendering is available, leaving the animated type and film in place.
-    const canvas = sod.querySelector<HTMLCanvasElement>('canvas[data-sod-mark]');
-    const context = canvas?.getContext('webgl2', {
-      alpha: true,
-      antialias: true,
-      failIfMajorPerformanceCaveat: true,
-    });
-    if (!context) return plain();
-    canvas!.dataset.gl = ''; // let go of in soft-nav.ts
+    if (flat) return plain();
     const open = scrubs.find((s) => s.el.classList.contains('sod-open'));
-    // The page's own words and film first: the 3D library is as big as the rest
-    // of the page together, and its turn comes once the page has been drawn.
-    new Promise<void>((drawn) => requestAnimationFrame(() => setTimeout(drawn)))
-      .then(() => import('./school-of-odd-mark'))
-      .then((m) => {
-        // Left for another page meanwhile (soft-nav.ts).
-        if (!sod.isConnected) return;
-        seated = m.DOCK_TO;
-        return m.mountMark(sod, context, () => Math.max(open?.cur ?? 0, hold));
-      })
-      .catch((e) => {
-        record('mark', e);
-        plain();
+    const mount = async () => {
+      // Reuse the same context in Three. Skip its bundle when only software
+      // rendering is available, leaving the animated type and film in place.
+      const canvas = sod.querySelector<HTMLCanvasElement>('canvas[data-sod-mark]');
+      const context = canvas?.getContext('webgl2', {
+        alpha: true,
+        antialias: true,
+        failIfMajorPerformanceCaveat: true,
       });
+      if (!context) return plain();
+      canvas!.dataset.gl = ''; // let go of in soft-nav.ts
+      const m = await import('./school-of-odd-mark');
+      await turn();
+      // Left for another page meanwhile (soft-nav.ts).
+      if (!sod.isConnected) return;
+      seated = m.DOCK_TO;
+      await m.mountMark(sod, context, () => Math.max(open?.cur ?? 0, hold), {
+        lean,
+        touch,
+        turn,
+        left: dropLean,
+      });
+    };
+    // The page's own words, picture and scroll first: the 3D library is as big
+    // as the rest of the page together, and its turn comes once everything the
+    // page opens with is here and the browser has nothing better to do. The
+    // heading stands in its place meanwhile.
+    const begin = () =>
+      void turn()
+        .then(mount)
+        .catch((e) => {
+          if (!sod.isConnected) return;
+          record('mark', e);
+          plain();
+        });
+    if (document.readyState === 'complete') begin();
+    else window.addEventListener('load', begin, { once: true });
   });
 
   guard('scene', () => {
     const scene = document.querySelector<HTMLElement>('[data-sod-scene]');
     const sceneScrub = scrubs.find((s) => s.el === scene);
-    if (!scene || !sceneScrub || saveData) return;
+    if (!scene || !sceneScrub || flat) return;
     let asked = false;
     const mount = () => {
       if (asked) return;
       asked = true;
       near.disconnect();
+      // The building is unpacked by WebAssembly. Where the page's policy does
+      // not allow it (come to from a page with the site's stricter one, without
+      // a new document) nobody is made to fetch megabytes that cannot be used.
+      try {
+        new WebAssembly.Module(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0]));
+      } catch {
+        return scene.setAttribute('data-scene-state', 'poster');
+      }
       import('./school-of-odd-scene')
-        .then((m) => {
-          if (scene.isConnected) m.mountScene(scene, () => Math.max(0, sceneScrub.cur));
+        .then(async (m) => {
+          await turn();
+          if (!scene.isConnected) return;
+          const light = lead < 6 || (connection?.downlink ?? 10) < 5;
+          await m.mountScene(scene, () => Math.max(0, sceneScrub.cur), {
+            lean,
+            touch,
+            turn,
+            light,
+          });
         })
         .catch(() => scene.setAttribute('data-scene-state', 'poster'));
     };

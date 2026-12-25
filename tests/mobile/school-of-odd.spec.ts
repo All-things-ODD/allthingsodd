@@ -51,6 +51,56 @@ test.describe('/school-of-odd/ moves', () => {
       .toBe(true);
   });
 
+  test('the name and the scroll do not wait for the 3D code', async ({ page }) => {
+    // A line on which the 3D library never comes.
+    await page.route(/three\.module/, () => {});
+    await settle(page);
+    const name = page.locator('.sod-title');
+    await expect(name).toHaveCSS('opacity', '1');
+    // Each letter has risen into its window.
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          [...document.querySelectorAll('.sod-title .sod-ch')].every((ch) => {
+            const m = new DOMMatrixReadOnly(getComputedStyle(ch).transform);
+            return Math.abs(m.m42) < 1;
+          }),
+        ),
+      )
+      .toBe(true);
+    await page.evaluate(() => window.scrollTo(0, 900));
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          document.querySelector<HTMLElement>('[data-scrub]')?.style.getPropertyValue('--p'),
+        ),
+      )
+      .not.toBe('0.0000');
+  });
+
+  test('left and opened again without a new document, the page starts once', async ({ page }) => {
+    const starts: string[] = [];
+    page.on('request', (r) => {
+      if (/school-of-odd\.astro_astro_type_script/.test(r.url())) starts.push(r.url());
+    });
+    await page.goto('/oddfest/');
+    await page.waitForLoadState('load');
+    await page.evaluate(() => {
+      const a = document.createElement('a');
+      a.href = '/school-of-odd/';
+      document.querySelector('main')?.append(a);
+      a.click();
+    });
+    await expect(page.locator('.sod')).toHaveAttribute('data-mark-state', /^(ready|fallback)$/, {
+      timeout: 15_000,
+    });
+    // A 3D file that imports the page's own script loads it under a second
+    // address, and everything on the page then runs twice.
+    const files = new Set(starts.map((url) => url.replace(/\?.*/, '')));
+    expect(files.size).toBeGreaterThan(0);
+    expect(new Set(starts).size).toBe(files.size);
+  });
+
   test('moving: scrolling writes progress to the pinned screen', async ({ page }) => {
     await settle(page);
     const progress = () =>

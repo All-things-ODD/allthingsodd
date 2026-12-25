@@ -10,7 +10,8 @@
 
   The real heading is the <h1> under it. The page shows that instead when
   this module cannot run (no WebGL, Data Saver, a failed download) and for
-  reduced motion, where none of this is loaded.
+  reduced motion, where none of this is loaded. It also stands there first, at
+  this one's size and place, and gives way once the solid letters are ready.
 */
 import {
   ACESFilmicToneMapping,
@@ -26,20 +27,23 @@ import {
   MathUtils,
   Mesh,
   MeshPhysicalMaterial,
+  NoToneMapping,
   PMREMGenerator,
   PerspectiveCamera,
   PointLight,
   Scene,
   ShaderMaterial,
+  Shape,
   TorusGeometry,
   TorusKnotGeometry,
+  WebGLRenderTarget,
   WebGLRenderer,
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
-import oddMark from '../assets/logos/odd-mark.svg?raw';
-import { lean, touch } from './school-of-odd-lean';
+import type { lean as Lean } from './school-of-odd-lean';
+import { watchPace } from './school-of-odd-pace';
 import { setLine } from './school-of-odd-type';
+import { MARK_H, MARK_PATH, MARK_W } from './stage-mark';
 
 const PAPER = 0xe2dfde;
 const RED = 0xe5341b;
@@ -253,14 +257,37 @@ interface Piece extends Pose {
   look: number;
 }
 
-// Built in steps with room between them: taken in one go it held the page still
-// while its opening was running, for longer the slower the phone.
-const breath = () => new Promise<void>((done) => setTimeout(done));
+// The official outline: one closed line of curves (stage-mark.ts).
+function markShape() {
+  const at = (MARK_PATH.match(/-?[\d.]+/g) ?? []).map(Number);
+  const shape = new Shape();
+  shape.moveTo(at[0] ?? 0, at[1] ?? 0);
+  for (let i = 2; i + 5 < at.length; i += 6) {
+    const [ax = 0, ay = 0, bx = 0, by = 0, x = 0, y = 0] = at.slice(i, i + 6);
+    shape.bezierCurveTo(ax, ay, bx, by, x, y);
+  }
+  return shape;
+}
 
+/** How far an element's own CSS entrance has come: ms since it was put in, or none. */
+const since = (el: Element | null) => Number(el?.getAnimations()[0]?.currentTime ?? Infinity);
+
+/**
+  Built in steps with room between them: taken in one go it held the page still
+  while its opening was running, for longer the slower the phone.
+*/
 export async function mountMark(
   host: HTMLElement,
   context: WebGL2RenderingContext,
   progress: () => number,
+  // Handed over, not imported: this file is loaded once and the page's own
+  // script again on every visit (soft-nav.ts), each with a lean of its own.
+  {
+    lean,
+    touch,
+    turn,
+    left,
+  }: { lean: typeof Lean; touch: boolean; turn: () => Promise<void>; left: () => void },
 ) {
   const canvas = host.querySelector<HTMLCanvasElement>('canvas[data-sod-mark]');
   const home = host.querySelector<HTMLElement>('.sod-hero');
@@ -270,14 +297,59 @@ export async function mountMark(
   const seat = slot.parentElement ?? slot;
 
   const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, touch ? 1.5 : 2));
-  renderer.toneMapping = ACESFilmicToneMapping;
-
+  // Asking for a shader's log makes the browser wait for that shader.
+  renderer.debug.checkShaderErrors = false;
+  let ratio = Math.min(window.devicePixelRatio, touch ? 1.5 : 2);
+  renderer.setPixelRatio(ratio);
   const scene = new Scene();
+
+  // Left for another page (soft-nav.ts), which takes the context away: all that
+  // was made goes, and with it what would hold on to the old page. The same
+  // loss on the page itself (a phone short of memory) shows the heading again.
+  let lost = false;
+  const free = () => {
+    lost = true;
+    scene.traverse((o) => {
+      const { geometry, material } = o as Partial<Mesh>;
+      geometry?.dispose();
+      for (const m of [material ?? []].flat()) m.dispose();
+    });
+    scene.environment?.dispose();
+    scene.clear();
+    renderer.dispose();
+    left();
+  };
+  canvas.addEventListener('webglcontextlost', () => {
+    if (lost) return;
+    if (!host.isConnected) return free();
+    lost = true;
+    host.setAttribute('data-mark-state', 'fallback');
+  });
+  /** The page's turn, then ours again. True when there is nothing left to build for. */
+  const over = async () => {
+    await turn();
+    return lost;
+  };
+  if (await over()) return;
+
+  // The light: a room, seen from its middle. Its shaders are made ahead, off
+  // the main thread where the browser can, and then it is drawn. 128 pixels a
+  // side hold all that is left of it after the blur.
+  const room = new RoomEnvironment();
   const pmrem = new PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  const aside = new WebGLRenderTarget(1, 1);
+  renderer.toneMapping = NoToneMapping;
+  renderer.setRenderTarget(aside);
+  const lit = renderer.compileAsync(room, new PerspectiveCamera());
+  renderer.setRenderTarget(null);
+  await lit;
+  if (await over()) return;
+  scene.environment = pmrem.fromScene(room, 0.04, 0.1, 100, { size: 128 }).texture;
+  renderer.toneMapping = ACESFilmicToneMapping;
+  aside.dispose();
   pmrem.dispose();
-  await breath();
+  room.dispose();
+  if (await over()) return;
   const lamp = new PointLight(RED, 30);
   scene.add(lamp);
   const camera = new PerspectiveCamera(30, 1, 0.1, 200);
@@ -303,32 +375,43 @@ export async function mountMark(
   // Match Forta's cap height and preserve the proportions of the brand asset.
   // Extrude the actual SVG silhouette; rotate the SVG's downward y axis
   // into the scene instead of mirroring the mesh's face winding.
-  const markHeight = 137.892;
-  const markScale = 1.05 / markHeight;
-  const markWidth = 434.41 * markScale;
+  const markScale = 1.05 / MARK_H;
+  const markWidth = MARK_W * markScale;
   const depth = 0.16;
   const bevel = 0.022;
-  const shapes = new SVGLoader()
-    .parse(oddMark)
-    .paths.flatMap((path) => SVGLoader.createShapes(path));
-  const geometry = new ExtrudeGeometry(shapes, {
+  // A phone's letters are some thirty pixels tall: half the corners do there.
+  const fine = touch
+    ? { curveSegments: 6, bevelSegments: 2 }
+    : { curveSegments: 10, bevelSegments: 3 };
+  const geometry = new ExtrudeGeometry(markShape(), {
     depth: depth / markScale,
-    curveSegments: 10,
+    ...fine,
     bevelEnabled: true,
     bevelThickness: bevel / markScale,
     bevelSize: bevel / markScale,
-    bevelSegments: 3,
   });
   geometry.scale(markScale, markScale, markScale);
   geometry.rotateX(Math.PI);
   geometry.translate(-markWidth / 2, 1.05 / 2, depth / 2);
-  await breath();
-  const line = setLine(name, 1, depth, bevel, { word: 'ODD', geometry, width: markWidth });
-  await breath();
+  if (await over()) return;
+  const line = await setLine(name, 1, depth, turn, bevel, fine, {
+    word: 'ODD',
+    geometry,
+    width: markWidth,
+  });
+  if (lost) return;
+  // Their edges show in one look out of six, long after the name has landed:
+  // one set is made now, for its shader, and the rest when there is time.
+  const outlines: LineSegments[] = [];
+  const cut = new Map<BufferGeometry, EdgesGeometry>();
   const pieces: Piece[] = line.letters.map((letter, i) => {
     const tone = letter.geometry === geometry ? 1 : 0;
     const mesh = new Mesh(letter.geometry, faces[tone]);
-    mesh.add(new LineSegments(new EdgesGeometry(letter.geometry, 35), edges[tone]));
+    const outline = new LineSegments(new BufferGeometry(), edges[tone]);
+    outline.visible = false;
+    outline.userData.of = letter.geometry;
+    outlines.push(outline);
+    mesh.add(outline);
     mesh.visible = false;
     group.add(mesh);
     const a = i * 2.399;
@@ -352,7 +435,14 @@ export async function mountMark(
     };
   });
   const n = pieces.length;
-  await breath();
+  const cutEdges = (outline: LineSegments) => {
+    const of = outline.userData.of as BufferGeometry;
+    let made = cut.get(of);
+    if (!made) cut.set(of, (made = new EdgesGeometry(of, 35)));
+    outline.geometry = made;
+  };
+  if (outlines[0]) cutEdges(outlines[0]);
+  if (await over()) return;
 
   const floor = buildFloor();
   scene.add(floor.lines);
@@ -376,12 +466,13 @@ export async function mountMark(
     { body: new Mesh(new TorusGeometry(0.95, 0.018, 8, 120), chrome), rate: 0.09, phase: 4.2 },
   ];
   for (const thing of things) art.add(thing.body);
-  await breath();
+  if (await over()) return;
   // The shaders are made off the main thread where the browser can, not in the
-  // first frame that is drawn.
-  await renderer.compileAsync(scene, camera);
-  // Left for another page meanwhile (soft-nav.ts).
-  if (!host.isConnected) return;
+  // first frame that is drawn, and one kind at a time where it cannot.
+  for (const kind of [pieces[0]?.mesh, things[0]?.body, things[1]?.body, floor.lines]) {
+    if (kind) await renderer.compileAsync(kind, camera, scene);
+    if (await over()) return;
+  }
 
   // One line when there is room for it, a stack of words on a narrow screen.
   // The camera sees the whole window, so a point on the page has a place in
@@ -393,6 +484,8 @@ export async function mountMark(
   let span = line.width;
   let rise = line.width * 0.2;
   let fit = '';
+  // The seat in the bar, while the name is in it.
+  let box: DOMRect | null = null;
   const layout = () => {
     const w = document.documentElement.clientWidth || 1;
     const h = window.innerHeight || 1;
@@ -443,32 +536,68 @@ export async function mountMark(
     floor.material.uniforms.uNear.value = dist * 0.5;
     floor.material.uniforms.uFar.value = dist * 1.12;
     fit = '';
+    box = null;
   };
   window.addEventListener('resize', layout);
   layout();
 
-  // A lost context cannot be drawn to: the heading shows again, and the loop stops.
-  let lost = false;
-  canvas.addEventListener('webglcontextlost', () => {
-    lost = true;
-    host.setAttribute('data-mark-state', 'fallback');
-  });
+  // Where the device cannot keep up: fewer pixels, then the name alone, then
+  // every second frame.
+  let bare = false;
+  let half = false;
+  const sharp = (most: number) => () => {
+    ratio = Math.min(ratio, most);
+    renderer.setPixelRatio(ratio);
+    fit = '';
+  };
+  const pace = watchPace([
+    sharp(1.25),
+    sharp(1),
+    () => {
+      bare = true;
+    },
+    () => {
+      half = true;
+    },
+  ]);
 
-  // Which look a moment falls in, and how far into it.
+  // Which look a moment falls in, and how far into it. One object, filled
+  // again for each letter of each frame.
+  const now = { i: 0, t: 0 };
   const at = (seconds: number) => {
     let t = ((seconds % LOOP) + LOOP) % LOOP;
+    now.i = now.t = 0;
     for (let i = 0; i < LOOKS.length; i++) {
       const hold = LOOKS[i]?.hold ?? 0;
-      if (t < hold) return { i, t };
+      if (t < hold) {
+        now.i = i;
+        now.t = t;
+        break;
+      }
       t -= hold;
     }
-    return { i: 0, t: 0 };
+    return now;
   };
 
   const want: Pose = { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, deep: 1 };
   let last = 0;
   let began = 0;
   let shown = false;
+  // The page's loader has lifted by then.
+  const opens =
+    performance.now() + Math.max(0, ASSEMBLE_AT - since(host.querySelector('.sod-loader')));
+  // The heading is up already: the solid letters start where it stands.
+  const letter = host.querySelector('.sod-title .sod-ch')?.getAnimations()[0]?.effect;
+  const late = (letter?.getComputedTiming().progress ?? 1) > 0;
+  if (late)
+    for (const p of pieces) Object.assign(p, { x: p.bx, y: p.by, z: 0, rx: 0, ry: 0, rz: 0 });
+  // Seated in the bar the two boxes stand still: read now and then, not on
+  // every frame, where each reading had the browser style the page at once.
+  let to = slot.getBoundingClientRect();
+  let readAt = 0;
+  let still = 0;
+  let was = -1;
+  const kick = (piece: Piece, k: number, dv: number) => (piece.v[k] = (piece.v[k] ?? 0) + dv);
   // The lean's finger totals as last seen: the difference is this frame's.
   let seenS = lean.s;
   let seenP = lean.p;
@@ -479,16 +608,24 @@ export async function mountMark(
     requestAnimationFrame(draw);
     // Keep the full frame rate during the flight. In the small header
     // the lettering barely moves, so 30 fps is enough.
+    // Once the page has stood still for a while, half of that.
     const position = progress();
-    if (position >= DOCK_TO && lean.s === seenS && lean.p === seenP && time - last < 1000 / 30 - 1)
-      return;
-    const dt = Math.min(0.033, (time - last) / 1000 || 0.016);
+    if (position !== was || lean.v !== 0) still = time;
+    was = position;
+    const idle = lean.s === seenS && lean.p === seenP;
+    if (position >= DOCK_TO) {
+      if (idle && time - last < 1000 / (time - still > 3000 ? 15 : 30) - 4) return;
+    } else {
+      pace(time);
+      if (half && time - last < 1000 / 30 - 4) return;
+    }
+    const dt = Math.min(0.067, (time - last) / 1000 || 0.016);
     last = time;
     const flick = lean.s - seenS;
     const tapped = lean.p !== seenP;
     seenS = lean.s;
     seenP = lean.p;
-    if (time < ASSEMBLE_AT) return;
+    if (time < opens) return;
     began ||= time;
     const T = (time - began) / 1000;
     // 0 at home in the middle of the film, 1 seated in the bar.
@@ -496,10 +633,22 @@ export async function mountMark(
 
     // Seated, the canvas shrinks to the seat and the camera keeps just that
     // window of its view: the name stays put and the page under it is free.
-    const box = d >= 1 ? seat.getBoundingClientRect() : null;
-    const key = box ? [box.left, box.top, box.width, box.height].join() : `${fullW},${fullH}`;
-    if (key !== fit) {
-      fit = key;
+    const seated = d >= 1;
+    if (!seated || !box || time - readAt > 500) {
+      readAt = time;
+      const next = seated ? seat.getBoundingClientRect() : null;
+      to = slot.getBoundingClientRect();
+      if (
+        next?.left !== box?.left ||
+        next?.top !== box?.top ||
+        next?.width !== box?.width ||
+        next?.height !== box?.height
+      )
+        fit = '';
+      box = next;
+    }
+    if (!fit) {
+      fit = 'set';
       if (box) {
         // Moved by transform, not left/top: the browser counts a moved box as a
         // layout shift (0.4 twice a visit), and a see-through canvas shifts nothing.
@@ -517,11 +666,16 @@ export async function mountMark(
       }
     }
 
-    pieces.forEach((piece, i) => {
+    // Seated in the bar the looks only breathe: the name has to stay readable.
+    const loose = 1 - 0.92 * d;
+    // The springs are stepped in 60ths of a second, whatever the frame rate.
+    const parts = Math.max(1, Math.round(dt * 60));
+    for (let i = 0; i < n; i++) {
+      const piece = pieces[i];
       // Each letter runs a little behind the one before it.
-      const own = T - i * 0.07;
-      if (own < 0) return;
-      const now = at(own);
+      const own = T - (late && T < 1 ? 0 : i * 0.07);
+      if (!piece || own < 0) continue;
+      at(own);
       if (now.i !== piece.look) {
         // A finished full turn is the same as no turn: drop it, don't unwind.
         piece.look = now.i;
@@ -531,33 +685,34 @@ export async function mountMark(
       want.x = want.y = want.z = want.rx = want.ry = want.rz = 0;
       want.deep = 1;
       LOOKS[now.i]?.pose(want, i, n, now.t);
-      // Seated in the bar the looks only breathe: the name has to stay readable.
-      const loose = 1 - 0.92 * d;
       for (const c of CHANNELS) if (c !== 'deep') want[c] *= loose;
       want.deep = MathUtils.lerp(want.deep, 1, 0.92 * d);
       // In the bar the name is always one line.
       want.x += MathUtils.lerp(piece.bx, piece.lx, d);
       want.y += piece.by * (1 - d);
       // A finger kicks the springs; seated in the bar the name stays readable.
-      const kick = (k: number, dv: number) => (piece.v[k] = (piece.v[k] ?? 0) + dv * loose);
-      if (flick) kick(CH_RY, flick * FLICK * (1 - (RIPPLE * i) / Math.max(1, n - 1)));
+      if (flick)
+        kick(piece, CH_RY, loose * flick * FLICK * (1 - (RIPPLE * i) / Math.max(1, n - 1)));
       if (tapped) {
         // Letters a touch staggered in size (golden-ratio steps, 0.8 to 1.2).
         const size = 0.8 + 0.4 * ((i * 0.618) % 1);
-        kick(CH_Z, TAP_JUMP * size);
-        kick(CH_RX, TAP_TIP * size);
+        kick(piece, CH_Z, loose * TAP_JUMP * size);
+        kick(piece, CH_RX, loose * TAP_TIP * size);
       }
-      CHANNELS.forEach((c, k) => {
-        const v = (piece.v[k] ?? 0) + ((want[c] - piece[c]) * 42 - (piece.v[k] ?? 0) * 9.5) * dt;
-        piece.v[k] = v;
-        piece[c] += v * dt;
-      });
+      for (let part = 0; part < parts; part++)
+        for (let k = 0; k < CHANNELS.length; k++) {
+          const c = CHANNELS[k] ?? 'x';
+          const was = piece.v[k] ?? 0;
+          const v = was + ((want[c] - piece[c]) * 42 - was * 9.5) * (dt / parts);
+          piece.v[k] = v;
+          piece[c] += v * (dt / parts);
+        }
       piece.mesh.position.set(piece.x, piece.y, piece.z);
       piece.mesh.rotation.set(piece.rx, piece.ry, piece.rz);
       piece.mesh.scale.x = piece.mesh.scale.y = MathUtils.lerp(piece.bs, 1, d);
       piece.mesh.scale.z = Math.max(0.05, piece.deep);
       piece.mesh.visible = true;
-    });
+    }
 
     // Surface, edges and the turn of the whole name ease towards the look.
     const look = LOOKS[at(T).i];
@@ -571,6 +726,9 @@ export async function mountMark(
       m.iridescence = 0.4 + 0.4 * Math.sin(T * 0.11);
     }
     for (const m of edges) m.opacity += (look.line - m.opacity) * k;
+    // Edges nobody can see are not drawn: they are half of all the name draws.
+    const drawn = (edges[0]?.opacity ?? 0) > 0.004;
+    for (const o of outlines) o.visible = drawn;
     // Seated, it turns less: it has to stay readable at the size of a label.
     const calm = 1 - 0.85 * d;
     // A phone leans it twice as far as a mouse does: tilting a phone is a
@@ -590,7 +748,6 @@ export async function mountMark(
     const unit = (2 * dist * HALF_TAN) / fullH;
     // Seated, the film's middle is not needed: nothing at home is drawn.
     const from = d < 1 ? home.getBoundingClientRect() : null;
-    const to = slot.getBoundingClientRect();
     if (from) {
       homeX = (from.left + from.width / 2 - fullW / 2) * unit;
       homeY = (fullH / 2 - from.top - from.height / 2) * unit;
@@ -608,7 +765,7 @@ export async function mountMark(
     );
 
     // The floor flares as the name lands, settles, and stays with the film.
-    floor.lines.visible = !box;
+    floor.lines.visible = !seated;
     floor.lines.position.set(hx, hy - radius - dist * 0.085, 0);
     floor.lines.rotation.x = T * 0.012;
     floor.material.uniforms.uAlpha.value =
@@ -616,7 +773,7 @@ export async function mountMark(
       MathUtils.lerp(FLOOR_PEAK, FLOOR_REST, MathUtils.smoothstep(T, 1.1, 3.2)) *
       (1 - d);
 
-    art.visible = !box;
+    art.visible = !seated && !bare;
     art.position.set(hx, hy, 0);
     art.scale.setScalar((span / line.width) * (1 - d) * MathUtils.smoothstep(T, 1.5, 4));
     for (const thing of things) {
@@ -637,4 +794,8 @@ export async function mountMark(
     shown = true;
   };
   requestAnimationFrame(draw);
+  for (const outline of outlines.slice(1)) {
+    if (await over()) return;
+    cutEdges(outline);
+  }
 }

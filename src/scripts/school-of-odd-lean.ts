@@ -124,7 +124,6 @@ export const canAskTilt = () =>
   window.matchMedia(TOUCH).matches &&
   typeof gate() === 'function';
 
-let started = false;
 let listening = false;
 const tilt = newTilt();
 // Set once a tilt reading has arrived.
@@ -165,12 +164,15 @@ function listen() {
   );
 }
 
-/** Starts the mouse and, where a phone allows it unasked, the tilt. Once. */
+/** Lets go of the page: this module outlives it when it is left (soft-nav.ts). */
+export const dropLean = () => {
+  els = [];
+};
+
+/** Starts the mouse and, where a phone allows it unasked, the tilt. Once a visit. */
 export function startLean() {
-  if (started && els.every((el) => el.isConnected)) return;
-  // The page has been left and opened again in the same document (soft-nav.ts),
-  // which took the listeners down with it: from the beginning.
-  started = true;
+  // The page may have been left and opened again in the same document
+  // (soft-nav.ts), which took the listeners down with it: from the beginning.
   listening = tilted = held = down = false;
   Object.assign(tilt, newTilt());
   Object.assign(lean, { x: 0, y: 0, v: 0, s: 0, p: 0 });
