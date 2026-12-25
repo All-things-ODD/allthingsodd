@@ -184,9 +184,7 @@ const flat = await Promise.all(
                 (2026-12-23, Aki: it has to be clear what each of these is).
                 The closing scene is ODD itself, which the hero has said. */}
             {kinds[p.id] && !p.figures && <span class="eyebrow stage-kind">{kinds[p.id]}</span>}
-            <p class="stage-statement" data-stage-title>
-              {p.statement}
-            </p>
+            <p class="stage-statement">{p.statement}</p>
             <span class="eyebrow stage-eyebrow">{p.eyebrow}</span>
             {p.figures && (
               <ul class="stage-figures">

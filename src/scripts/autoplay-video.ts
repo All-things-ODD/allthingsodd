@@ -144,7 +144,6 @@ function whenReady(video: HTMLVideoElement): Promise<boolean> {
 function resumeHandoff(video: HTMLVideoElement): Promise<void> {
   const t = Number(video.dataset.handoffT);
   delete video.dataset.handoffT;
-  delete video.dataset.handoffAt;
   if (!Number.isFinite(t)) return Promise.resolve();
   let to = t;
   if (Number.isFinite(video.duration) && video.duration > 0) to %= video.duration;
