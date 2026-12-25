@@ -315,16 +315,6 @@ export function holdPreviews(on: boolean) {
 
 const last = (entries: IntersectionObserverEntry[]) => entries[entries.length - 1];
 
-// Whatever stopped a film (a call, a lost connection, the phone itself), it goes on.
-setInterval(() => {
-  if (document.hidden) return;
-  stages.forEach((s) => {
-    if (!s.ready || s.failed || !wanted(s)) return;
-    if (s.video.paused && !refused.has(s)) sync(s);
-    else keepMoving(s.video);
-  });
-}, 1000);
-
 // Several pages share this module, so it runs once: each page is set up here.
 onPage('films', () => {
   stages.length = 0;
@@ -401,8 +391,16 @@ onPage('films', () => {
 
   if (stages.length) {
     document.addEventListener('visibilitychange', () => stages.forEach(sync));
-    // Whatever stopped a film (a call, a stalled connection), it goes on again.
-    setInterval(() => stages.forEach((s) => s.video.paused && wanted(s) && sync(s)), 1500);
+    // Whatever stopped a film (a call, a lost connection, the phone itself), it
+    // goes on again. Set for each page: a page's timers go with it, and one set
+    // for all of them watched the first page's films only (2026-12-25).
+    setInterval(() => {
+      stages.forEach((s) => {
+        if (!s.ready || s.failed || !wanted(s)) return;
+        if (s.video.paused) sync(s);
+        else keepMoving(s.video);
+      });
+    }, 1000);
     REDUCED.addEventListener('change', () =>
       stages.forEach((stage) => {
         // Turned off again: a stage that never loaded starts now if it is
