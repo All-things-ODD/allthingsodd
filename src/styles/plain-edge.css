@@ -18,6 +18,10 @@ body.one-edge {
   body.one-edge {
     --edge: var(--gutter);
   }
+  /* The mark stands on it too, as on the film pages. */
+  body.one-edge > nav .nav-wrap {
+    padding-inline: var(--edge);
+  }
 }
 
 /* ---- where everything starts */

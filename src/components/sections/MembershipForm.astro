@@ -403,7 +403,14 @@ const { eyebrow, headline, body, ctaLabel } = Astro.props;
     display: grid;
     gap: var(--space-3);
   }
+  .msf-head h2 {
+    margin: 0;
+    font: var(--text-heading);
+    letter-spacing: var(--tracking-heading);
+  }
   .msf-head p {
+    margin: 0;
+    font: var(--text-body);
     color: var(--color-paper-80);
   }
   .msf-opener {

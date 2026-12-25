@@ -39,6 +39,7 @@ import SubpageFrame from '../components/sections/SubpageFrame.astro';
 import SpaceHero from '../components/sections/SpaceHero.astro';
 import RollStatement from '../components/sections/RollStatement.astro';
 import RollStack from '../components/sections/RollStack.astro';
+import FeatureGrid from '../components/sections/FeatureGrid.astro';
 import FAQList from '../components/sections/FAQList.astro';
 import InstagramGallery from '../components/sections/InstagramGallery.astro';
 import AvailabilityCalendar from '../components/sections/AvailabilityCalendar.astro';
@@ -225,21 +226,7 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
 
         <div class="odds-how reveal">
           <h3 class="odds-how-label">Joining</h3>
-          <ol>
-            {
-              page.howItWorks.map((step) => (
-                <li>
-                  <span class="odds-how-number" aria-hidden="true">
-                    {step.number}
-                  </span>
-                  <div>
-                    <h4>{step.title}</h4>
-                    <p>{step.body}</p>
-                  </div>
-                </li>
-              ))
-            }
-          </ol>
+          <FeatureGrid cards={page.howItWorks} headingLevel="h4" steps />
         </div>
       </div>
     </section>
@@ -357,12 +344,12 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
     />
 
     <!-- 7. FAQ. -->
-    <section class="odds-sub odds-faq">
+    <section class="odds-sub">
       <div class="wrap flow">
         <div class="section-head">
           <h2>Practical / FAQ</h2>
         </div>
-        <FAQList items={page.faq} />
+        <FAQList items={page.faq} lookup />
       </div>
     </section>
 
@@ -583,36 +570,8 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
     text-transform: uppercase;
     color: var(--color-paper-60);
   }
-  .odds-how ol {
-    list-style: none;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-5) var(--space-8);
-    margin: var(--space-4) 0 0;
-    padding: 0;
-  }
-  .odds-how li {
-    display: grid;
-    grid-template-columns: 2.25rem minmax(0, 1fr);
-  }
-  .odds-how-number,
-  .odds-how h4 {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: var(--font-size-body);
-    line-height: 1.5;
-    text-transform: uppercase;
-    color: var(--color-paper);
-  }
-  .odds-how p {
-    margin: var(--space-1) 0 0;
-    font: var(--text-body);
-    color: var(--color-paper-60);
-  }
-  @media (max-width: 760px) {
-    .odds-how ol {
-      grid-template-columns: minmax(0, 1fr);
-    }
+  .odds-how :global(.oddf-grid) {
+    margin-block-start: var(--space-4);
   }
 
   /* The last word: the invitation at the size of a chapter's title. */
@@ -650,30 +609,6 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
   .odds-visit a:hover {
     color: var(--color-heat);
     text-decoration-color: var(--color-heat);
-  }
-
-  /* Fifteen short questions are looked up, not read through: the Body size,
-     and two columns where there is room. */
-  .odds-faq :global(.faq-list.faq-list) {
-    max-width: none;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--space-12);
-    align-items: start;
-  }
-  .odds-faq :global(.faq-item.faq-item summary) {
-    padding-block: var(--space-3);
-    font: var(--text-body);
-    font-weight: 600;
-    letter-spacing: 0;
-  }
-  @media (max-width: 860px) {
-    .odds-faq :global(.faq-list.faq-list) {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .odds-faq :global(.faq-item.faq-item summary) {
-      padding-block: 0.65rem;
-    }
   }
 
   /* "What's happening" — the note above the list, and the one CTA under it

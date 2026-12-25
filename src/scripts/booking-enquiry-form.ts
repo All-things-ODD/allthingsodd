@@ -507,7 +507,7 @@ if (form instanceof HTMLFormElement && dialog instanceof HTMLDialogElement) {
       if (!o.value) continue;
       const taken = live && startTaken(feed!, date, Number(o.value.slice(0, 2)), chosenRooms());
       o.disabled = taken;
-      o.textContent = taken ? `${o.value} · booked` : o.value;
+      o.textContent = taken ? `${o.value}, booked` : o.value;
     }
   };
 

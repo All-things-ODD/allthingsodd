@@ -448,6 +448,13 @@ body:has(.roll-hold.is-closing) .oddf-rail {
     height: 100lvh;
   }
 }
+/* A low screen sizes it by its words, and it still begins under the nav: the
+   whole screen, or the words end 74px above where they are lifted from. */
+@media (max-height: 620px) {
+  body.film-top :is(.oddfest-hero, .space-hero) {
+    min-height: 100svh;
+  }
+}
 body.film-top .hero-centered {
   min-height: 100lvh;
 }

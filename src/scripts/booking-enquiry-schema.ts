@@ -140,7 +140,7 @@ export interface SpaceInfo {
 export const SPACE_INFO: Record<(typeof SPACES)[number]['value'], SpaceInfo> = {
   gallery: {
     capacity: 150,
-    meta: '150 people · 320 m²',
+    meta: '150 people, 320 m²',
     blurb: 'The big room at street level. Openings, launches, concerts, club nights.',
     more: [
       'Its floor takes a crowd and its walls are usually hung with work, so tell us early if you need them clear.',
@@ -158,7 +158,7 @@ export const SPACE_INFO: Record<(typeof SPACES)[number]['value'], SpaceInfo> = {
   },
   auditorium: {
     capacity: 50,
-    meta: '50 seated · fixed tiers',
+    meta: '50 seated, fixed tiers',
     blurb: 'Tiered seating, a large screen and sound. Talks, panels, screenings.',
     fixedSeating: true,
     more: [

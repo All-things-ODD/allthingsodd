@@ -126,6 +126,17 @@ body.film-top.film-top.film-top
     opacity: 0;
   }
 }
+/* ODDspace's words are the shorter ones: only the smallest phone (320 x 568). */
+@media (max-width: 760px) and (max-height: 620px) {
+  body.film-top.film-top.film-top .roll-hold[style*='--consent'] .space-hero-meta {
+    animation: none;
+    opacity: 0;
+  }
+  /* Lifted this far, they stand on the light half of the picture. */
+  body.film-top.film-top.film-top .roll-hold[style*='--consent'] .space-hero-scrim {
+    background-color: rgb(14 9 11 / 35%);
+  }
+}
 /* A film or a photograph is a dark ground, on ODDspace's light page too. */
 body.film-top.film-top.film-top .roll-hold .say {
   --color-paper: var(--swatch-paper);

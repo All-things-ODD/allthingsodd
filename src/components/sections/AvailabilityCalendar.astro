@@ -281,12 +281,6 @@ const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     :global(.avail-grid:has(.avail-day:not(.is-past, .is-free, .is-pad)) .is-past.is-past) {
       display: none;
     }
-    .avail-bar {
-      gap: var(--space-2);
-    }
-    .avail-month {
-      white-space: nowrap;
-    }
     /* Room and time on one line. */
     .avail-grid :global(.avail-block) {
       flex-direction: row;
@@ -320,6 +314,26 @@ const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     }
     .avail-grid :global(.avail-blocks) {
       flex: 1;
+    }
+  }
+  /* The month on a row of its own, as in the booking form: on one line with
+     the two buttons, "September 2026" pushed Next off a phone's screen. */
+  @media (max-width: 520px) {
+    .avail-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+    }
+    .avail-month {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      text-align: left;
+    }
+    .avail-nav {
+      justify-self: start;
+    }
+    .avail-nav[data-next] {
+      justify-self: end;
     }
   }
 </style>

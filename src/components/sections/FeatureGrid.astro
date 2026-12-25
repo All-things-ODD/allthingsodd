@@ -17,15 +17,18 @@ interface Props {
   // future case a caller needs a different level rather than forcing every
   // page's heading hierarchy through one fixed tag.
   headingLevel?: 'h2' | 'h3' | 'h4';
+  /** Short steps in a row, number beside the title, without the cards
+   * (the ODDspace pages). */
+  steps?: boolean;
 }
-const { cards, headingLevel = 'h3' } = Astro.props;
+const { cards, headingLevel = 'h3', steps = false } = Astro.props;
 const Heading = headingLevel;
 // How many cards one full row may hold. Four cards go two-by-two rather than
 // three-and-one; five go three-and-two. The card width itself lives in CSS.
 const perRow = cards.length === 4 ? 2 : Math.min(cards.length, 3);
 ---
 
-<div class="oddf-grid reveal" style={`--per-row: ${perRow}`}>
+<div class:list={['oddf-grid', 'reveal', steps && 'is-steps']} style={`--per-row: ${perRow}`}>
   {
     cards.map((c) => (
       <div>
@@ -145,6 +148,39 @@ const perRow = cards.length === 4 ? 2 : Math.min(cards.length, 3);
   @media (hover: hover) {
     .oddf-grid-link:hover {
       text-decoration-color: var(--color-heat);
+    }
+  }
+  .oddf-grid.is-steps {
+    max-width: none;
+    margin-inline: 0;
+    display: grid;
+    grid-template-columns: repeat(var(--per-row), minmax(0, 1fr));
+    gap: var(--space-5) var(--space-8);
+  }
+  .oddf-grid.is-steps > div {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    align-content: start;
+    padding: 0;
+    background: none;
+    text-align: left;
+  }
+  .is-steps .band-meta,
+  .is-steps :is(h2, h3, h4) {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--font-size-body);
+    line-height: 1.5;
+    letter-spacing: 0;
+    color: var(--color-paper);
+  }
+  .is-steps :is(p, .oddf-grid-link) {
+    grid-column: 2;
+    margin-top: var(--space-1);
+  }
+  @media (max-width: 760px) {
+    .oddf-grid.is-steps {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
   @media (prefers-reduced-motion: no-preference) {

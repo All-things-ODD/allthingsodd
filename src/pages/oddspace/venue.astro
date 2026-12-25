@@ -28,6 +28,8 @@ import AvailabilityCalendar from '../../components/sections/AvailabilityCalendar
 import { ODDSPACE_INSTAGRAM_FEED_ID } from '../../scripts/oddspace-instagram-config';
 import Pill from '../../components/primitives/Pill.astro';
 import BookingEnquiryForm from '../../components/sections/BookingEnquiryForm.astro';
+import '../../styles/plain-edge.css';
+import '../../styles/space-pages.css';
 
 const entry = await getEntry('pages', 'oddspace-venue');
 if (!entry || entry.data._template !== 'oddspace-venue')
@@ -45,6 +47,7 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
   description={page.seo.description}
   ogImage={page.seo.ogImage}
   theme="light"
+  edge
 >
   <SubpageFrame slug={page._slug} railLeft={page.railLeft} railRight={page.railRight}>
     <SpaceHero
@@ -80,7 +83,7 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
           <span class="eyebrow">{page.spacesIntro.eyebrow}</span>
           <h2>{page.spacesIntro.headline}</h2>
         </div>
-        <SpaceShowcase spaces={page.spaces} />
+        <SpaceShowcase spaces={page.spaces} compact />
       </div>
     </section>
 
@@ -122,30 +125,8 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
       </div>
     </section>
 
-    <PhotoBreak
-      image={page.heroPhotos[0].image}
-      alt="The ODDspace gallery floor set up for an event"
-    />
-
-    <!-- 4. More than a room. -->
-    <SectionIntro
-      eyebrow={page.whatWeCanDo.eyebrow}
-      headline={page.whatWeCanDo.headline}
-      body={page.whatWeCanDo.body}
-    />
-
-    <!-- 5. How booking works. -->
-    <section class="odsv-sub">
-      <div class="wrap flow">
-        <div class="section-head">
-          <span class="eyebrow">Booking</span>
-          <h2>How it works.</h2>
-        </div>
-        <FeatureGrid cards={page.howItWorks} />
-      </div>
-    </section>
-
-    <!-- 5b. Availability (2026-10-22): the booked rooms, live from the
+    <!-- 5b. Availability (2026-10-22; straight after the price since 2026-12-25,
+         as the two are asked together): the booked rooms, live from the
          booking calendar, so a planner can see whether a date is free
          before writing to us. Room + time only, never who or what. -->
     {
@@ -158,6 +139,27 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
         />
       )
     }
+
+    <!-- 5c. How booking works. -->
+    <section class="odsv-sub">
+      <div class="wrap flow">
+        <div class="section-head">
+          <span class="eyebrow">Booking</span>
+          <h2>How it works.</h2>
+        </div>
+        <FeatureGrid cards={page.howItWorks} steps />
+      </div>
+    </section>
+
+    <!-- People in the room: the page's other pictures show it empty. -->
+    <PhotoBreak image={page.heroPhotos[6].image} alt={page.heroPhotos[6].alt} />
+
+    <!-- 5d. More than a room. -->
+    <SectionIntro
+      eyebrow={page.whatWeCanDo.eyebrow}
+      headline={page.whatWeCanDo.headline}
+      body={page.whatWeCanDo.body}
+    />
 
     <!-- 6. The honest half. See the route comment: these are the specs a
          real event needs that this site cannot yet verify. Naming them as
@@ -214,7 +216,7 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
           <span class="eyebrow">Practical</span>
           <h2>Questions people actually ask.</h2>
         </div>
-        <FAQList items={page.faq} />
+        <FAQList items={page.faq} lookup />
       </div>
     </section>
 
@@ -265,27 +267,30 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
     color: var(--color-paper-80);
   }
 
-  /* Event types as a wrapping row of chips rather than a bulleted column:
+  /* Event types as a wrapping run of words rather than a bulleted column:
      this is a scan, not a read — a visitor is looking for their own format
-     in it and leaving as soon as they find it. */
+     in it and leaving as soon as they find it. No outlines (2026-12-25): the
+     rate card's choices are outlined pills, and these cannot be pressed. */
   .odsv-types {
     padding-block-start: var(--space-content);
   }
   .odsv-type-list {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--space-3);
+    gap: var(--space-2) var(--space-6);
     margin: 0;
     padding: 0;
     list-style: none;
-  }
-  .odsv-type-list li {
-    padding: 0.45rem 0.9rem;
-    border: 1px solid var(--color-paper-12);
-    border-radius: var(--radius-pill);
     font: var(--text-small);
-    color: var(--color-paper-80);
+    font-weight: 600;
+    color: var(--color-paper);
+  }
+  @media (max-width: 640px) {
+    .odsv-type-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--space-4);
+    }
   }
 
   /* The lede under the section head: the tighter step in place of flow. */
@@ -299,7 +304,7 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
   }
   .odsv-rates {
     max-width: 42rem;
-    margin-inline: auto;
+    padding-block-start: var(--space-4);
   }
   .odsv-rates-label {
     display: block;
@@ -345,12 +350,6 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
     color: var(--color-paper-60);
   }
 
-  .odsv-ask-inner {
-    max-width: 46rem;
-    margin-inline: auto;
-    padding: var(--space-10);
-    border: 1px solid var(--color-paper-12);
-  }
   .odsv-ask-inner h2 {
     margin: var(--space-3) 0 0;
     font: var(--text-heading);
@@ -367,7 +366,13 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
     padding: 0;
     list-style: none;
     display: grid;
-    gap: var(--space-3);
+    gap: var(--space-2) var(--space-12);
+  }
+  @media (min-width: 861px) {
+    .odsv-ask-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      max-width: 60rem;
+    }
   }
   .odsv-ask-list li {
     max-width: var(--measure-prose);
@@ -385,12 +390,6 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
     height: 1px;
     background: var(--color-paper-40);
   }
-  @media (max-width: 640px) {
-    .odsv-ask-inner {
-      padding: var(--space-6);
-    }
-  }
-
   .odsv-final-inner {
     max-width: 44rem;
     margin-inline: auto;
