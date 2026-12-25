@@ -1508,8 +1508,8 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
 
   /* ---- the sticky bar ----
      Ink on either ground, pinned to the swatches, so it reads as something
-     over the page: a full-width bar at the foot of a phone screen, a
-     floating panel from 720px. Under reduced motion it simply appears. */
+     over the page: a full-width bar at the foot of a phone screen, in the
+     nav's own row from 720px. Under reduced motion it simply appears. */
   .cw-sticky {
     --color-paper: var(--swatch-paper);
     --color-ink: var(--swatch-ink);
@@ -1543,28 +1543,15 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       visibility 0s;
   }
   /* What Tab brings up stops above the bar, not under it. */
-  :global(html:has(.cw-sticky.is-shown)) {
-    scroll-padding-bottom: 6rem;
+  @media (max-width: 719px) {
+    :global(html:has(.cw-sticky.is-shown)) {
+      scroll-padding-bottom: 6rem;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .cw-sticky,
     .cw-sticky.is-shown {
       transition: none;
-    }
-  }
-  @media (min-width: 720px) {
-    .cw-sticky {
-      left: 50%;
-      right: auto;
-      bottom: var(--space-5);
-      width: max-content;
-      max-width: calc(100vw - 2 * var(--space-5));
-      padding: var(--space-3) var(--space-3) var(--space-3) var(--space-6);
-      border-radius: var(--radius-panel);
-      transform: translate(-50%, 150%);
-    }
-    .cw-sticky.is-shown {
-      transform: translate(-50%, 0);
     }
   }
   .cw-sticky-text {
@@ -1583,6 +1570,30 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
   .cw-sticky :global(.cw-sticky-cta:focus-visible) {
     outline: 2px solid var(--swatch-paper);
     outline-offset: 2px;
+  }
+  /* With room for it, in the bar at the top beside Menu, as on the other pages
+     (InterestBar.astro): there it covers nothing. */
+  @media (min-width: 720px) {
+    .cw-sticky {
+      inset: 0 calc(var(--gutter-wide) + 5.5rem) auto auto;
+      z-index: 60;
+      height: var(--nav-h);
+      padding: 0;
+      background: none;
+      box-shadow: none;
+      transform: translateY(-40%);
+    }
+    .cw-sticky-text {
+      color: var(--swatch-paper);
+    }
+    .cw-sticky :global(.cw-sticky-cta) {
+      min-height: 2.5rem;
+    }
+  }
+  @media (min-width: 720px) and (max-width: 999px) {
+    .cw-sticky-text {
+      display: none;
+    }
   }
   /* Five lines of small print beside the button on the smallest phones: the
      button says it alone. */

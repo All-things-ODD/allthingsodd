@@ -209,3 +209,18 @@ body.one-edge.one-edge.one-edge main .p-cta {
   text-align: left;
   padding-inline: var(--space-4);
 }
+
+/* Four figures on a line are as wide as they are, or one runs into the next. */
+@media (min-width: 1025px) {
+  body.one-edge.one-edge.one-edge main .proof-grid.is-four {
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-between;
+    column-gap: var(--space-6);
+  }
+  body.one-edge.one-edge.one-edge main .proof-grid.is-four .proof-item {
+    padding-inline: 0;
+  }
+  body.one-edge.one-edge.one-edge.film-top main .proof-grid.is-four .proof-value {
+    font-size: clamp(3.25rem, 5.6vw, 7rem);
+  }
+}

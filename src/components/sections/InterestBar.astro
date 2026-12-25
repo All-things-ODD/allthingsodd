@@ -57,15 +57,16 @@ const { name, meta, cta, until } = Astro.props;
     // Each looks past the screen's edge without end, or a jump over the
     // statement goes unseen.
     new IntersectionObserver(
-      ([e]) => {
-        begun = e.isIntersecting;
+      (all) => {
+        // The last word counts: the page moves while it is being put together.
+        begun = all[all.length - 1].isIntersecting;
         sync();
       },
       { rootMargin: `100000px 0px ${Math.round(screenH() * -0.45)}px 0px` },
     ).observe(over);
     new IntersectionObserver(
-      ([e]) => {
-        gone = !e.isIntersecting;
+      (all) => {
+        gone = !all[all.length - 1].isIntersecting;
         sync();
       },
       { rootMargin: `${Math.round(screenH() * -0.8)}px 0px 100000px 0px` },

@@ -661,9 +661,13 @@ html.roll-js .af-still {
 }
 
 /* Full-screen pictures carry their own words where the reminder bar sits. */
-body.film-top:not(.past-film) .cw-sticky,
 body:has(.roll-hold.is-closing) .cw-sticky {
   visibility: hidden;
+}
+@media (max-width: 719px) {
+  body.film-top:not(.past-film) .cw-sticky {
+    visibility: hidden;
+  }
 }
 
 /* No dividers on the stage pages: space separates (Aki, 2 Dec 2026). The
