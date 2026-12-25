@@ -72,6 +72,7 @@ else if (stage) {
   const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
   /** How much of a scene's words must be there before they take a press. */
   const PRESSABLE = 0.85;
+  const TRAVEL = num('--tune-words-travel', 0.6); // how far the words come and go
   // Ease in-out so the wipe starts and lands softly rather than tracking the
   // wheel linearly.
   const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -285,7 +286,7 @@ else if (stage) {
     ticking = false;
     const p = progress();
     const reduced = REDUCED.matches;
-    setVar(stage, '--step', `${step()}px`);
+    setVar(stage, '--step', `${step() * TRAVEL}px`);
 
     layers.forEach((layer, i) => {
       let t = i === 0 ? 1 : clamp(p - (i - 1), 0, 1);
@@ -411,7 +412,7 @@ else if (stage) {
         // A push made while a scene is still arriving is not kept for later
         // (2026-12-24, Aki: a long roll went on a few scenes past where the
         // hand had stopped). --tune-wheel-queue: 1 keeps one, as before.
-        if (by && !leaving && (WHEEL_QUEUE || !flying)) stepBy(by);
+        if (by && !leaving && (WHEEL_QUEUE || ready())) stepBy(by);
       },
       { passive: false },
     );
@@ -486,15 +487,28 @@ else if (stage) {
 
   // ---- jumping: the index, and the arrow / page keys while on the stage.
   const go = (i: number, by = ease) => {
-    const top = stageTop - navH() + clamp(i, 0, n - 1) * step();
+    bound = clamp(i, 0, n - 1);
+    const top = stageTop - navH() + bound * step();
     glide(top, by, beat(ids[clamp(i, 0, n - 1) % real]).pace);
   };
+  // The scene is all but in its place, its picture and its words whole: a new
+  // push is a new push (2026-12-25). The glide's soft end is a third of its
+  // time, and a push made in it did nothing.
+  const READY = num('--tune-wheel-ready', 0.97);
+  const ready = () => !flying || (!leap && Math.abs(progress() - bound) < 1 - READY);
+  let bound = 0; // the scene the glide is on its way to
   const stepBy = (by: number) => {
-    if (flying) {
+    if (!ready()) {
       nextBy = by;
       return;
     }
     let at = Math.round(progress());
+    if (loop && at === n - 1 && by > 0) {
+      // Not quite at the end of the loop yet: on from the top, the same picture.
+      at = 0;
+      lastY -= (n - 1) * step();
+      scrollTo({ top: stageTop - navH(), behavior: 'instant' });
+    }
     if (loop && at === 0 && by < 0) {
       // Up from the top is the end of the loop: same picture, other end.
       at = n - 1;

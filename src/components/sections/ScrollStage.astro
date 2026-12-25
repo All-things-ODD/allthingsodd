@@ -21,6 +21,7 @@ import { Image, getImage } from 'astro:assets';
 import StageName from './StageName.astro';
 import { avifSet, tallPoster } from '../../lib/posters';
 import type { StagePanel } from '../../lib/stage-panels';
+import { MARK_H, MARK_PATH, MARK_W } from '../../scripts/stage-mark';
 
 interface Props {
   panels: StagePanel[];
@@ -225,6 +226,14 @@ const flat = await Promise.all(
     </nav>
     <p class="stage-count" aria-hidden="true" data-count></p>
     {
+      /* A phone: the next scene, small in the ODD mark (stage-touch.ts draws
+         it, this is its place and what a finger presses). The names above say
+         the same to a screen reader. */
+    }
+    <button type="button" class="stage-next" data-stage-next aria-hidden="true" tabindex="-1">
+      <svg viewBox={`0 0 ${MARK_W} ${MARK_H}`} focusable="false"><path d={MARK_PATH}></path></svg>
+    </button>
+    {
       /* A scene's own sound, off until asked for (stage-extras.ts). Hidden on
          scenes that have none. */
     }
@@ -310,6 +319,9 @@ const flat = await Promise.all(
   .stage-count {
     display: none;
   }
+  .stage-next {
+    display: none;
+  }
   /* Over the scene's link, in the corner under the index. */
   .stage-sound {
     position: absolute;
@@ -373,7 +385,7 @@ const flat = await Promise.all(
   @media (max-width: 760px) {
     .stage-sound {
       right: var(--gutter);
-      bottom: calc(var(--foot) + 2.25rem + 100lvh - 100svh);
+      bottom: calc(var(--foot) + 4rem + 100lvh - 100svh);
     }
   }
   /* On the same line as Menu, from the words' own edge. */
@@ -962,7 +974,48 @@ const flat = await Promise.all(
     }
     :global(html.stage-js) .stage-count {
       display: block;
-      bottom: calc(var(--foot) + 0.95rem + 100lvh - 100svh);
+      bottom: calc(var(--foot) + 2.9rem + 100lvh - 100svh);
+    }
+    /* Beside the scene's button and as tall: the mark in it is the script's.
+       The words are Paper on Ink, and so is its ground. */
+    :global(html.stage-touch) .stage-next {
+      position: absolute;
+      z-index: 5;
+      right: var(--gutter);
+      bottom: calc(var(--foot) + 100lvh - 100svh);
+      display: grid;
+      width: calc(var(--tune-next-size) * 1px);
+      height: 2.9rem;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      background: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* A thin line round the mark, so that a dark film in it on a dark film
+       is still seen. It goes along as the window opens, and fades. */
+    .stage-next svg {
+      display: block;
+      width: 100%;
+      overflow: visible;
+      opacity: 0;
+      fill: none;
+      stroke: var(--color-paper);
+      stroke-width: 1.5px;
+      pointer-events: none;
+    }
+    .stage-next path {
+      vector-effect: non-scaling-stroke;
+    }
+    :global(html:is(.is-leaving, .stage-opening, .stage-covered)) .stage-next {
+      opacity: 0;
+      transition: opacity var(--tune-leave) ease;
+    }
+    :global(html.stage-touch) .stage-layer.is-next {
+      transition: opacity var(--tune-leave) ease;
+    }
+    :global(html.stage-touch:is(.is-leaving, .stage-opening, .stage-covered)) .stage-layer.is-next {
+      opacity: 0;
     }
     .stage-cap,
     :global(html.stage-js) .stage-cap {
@@ -1011,6 +1064,17 @@ const flat = await Promise.all(
   /* No room beside the longest button. */
   @media (max-width: 380px) {
     :global(html.stage-js) .stage-count {
+      display: none;
+    }
+    /* The small window takes the number's place over the button. */
+    :global(html.stage-touch) .stage-next {
+      bottom: calc(var(--foot) + 3.2rem + 100lvh - 100svh);
+      width: calc(var(--tune-next-size) * 0.78px);
+      height: 1.4rem;
+    }
+  }
+  @media (max-width: 340px) {
+    :global(html.stage-touch) .stage-next {
       display: none;
     }
   }
