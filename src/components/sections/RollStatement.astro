@@ -135,6 +135,10 @@ const [head, ...rest] = lines;
     opacity: calc(1 - var(--out, 0));
     padding-block: calc(var(--nav-h) + var(--space-4)) var(--space-8);
   }
+  /* The top goes first: the big words are gone before they reach the menu row. */
+  :global(html.roll-js) .is-over:not(.is-tall) :is(.eyebrow, h2) {
+    opacity: calc(1 - 3 * var(--out, 0));
+  }
   :global(html.roll-js) .is-over.is-tall {
     height: auto;
     padding-block-end: 30svh;
