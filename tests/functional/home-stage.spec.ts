@@ -147,6 +147,8 @@ test('School of ODD opens a second time without a new page load', async ({ page 
     await expect(page.locator('html')).toHaveClass(/stage-js/, { timeout: 20_000 });
     await expect(page.locator('[data-cap]:not([inert])')).toHaveCount(1, { timeout: 20_000 });
     await expect(page.locator('#stage-school-of-odd:not([inert])')).toHaveCount(1);
+    // And on screen: Firefox had it a screen or two above the window.
+    await expect(page.locator('#stage-school-of-odd')).toBeInViewport({ ratio: 0.9 });
     await pressStill(page.locator('#stage-school-of-odd [data-stage-link]'));
     await expect
       .poll(() => new URL(page.url()).pathname, { timeout: 20_000 })

@@ -65,7 +65,13 @@ export async function stands(el: Locator) {
  * A link further down the page is brought up first, once.
  */
 export async function pressStill(link: Locator) {
-  await link.scrollIntoViewIfNeeded();
+  // At once: the site scrolls smoothly, WebKit reports the end of a long
+  // scroll before it is there, and a press on the way stops it and misses.
+  await link.evaluate((el) => {
+    const { top, bottom } = el.getBoundingClientRect();
+    if (top < 0 || bottom > innerHeight)
+      el.scrollIntoView({ block: 'center', behavior: 'instant' });
+  });
   await stands(link);
   const box = (await link.boundingBox())!;
   await link.page().mouse.click(box.x + box.width / 2, box.y + box.height / 2);

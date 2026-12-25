@@ -108,6 +108,8 @@ for (const route of PAGES) {
   test(`${route}: the page is a loop, and its end is its hero again`, async ({ page }) => {
     await open(page, route, 'no-preference');
     await expect(page.locator('html')).toHaveClass(/roll-js/);
+    // Laid out to its end: until then the page is still growing (roll.ts, unfold).
+    await expect(page.locator('html')).toHaveAttribute('data-roll-ready', 'whole');
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await expect.poll(() => page.evaluate(() => window.scrollY < window.innerHeight)).toBe(true);
     await expect(page.locator('.roll-hold')).not.toHaveClass(/is-closing/);
@@ -152,11 +154,17 @@ test.describe("a page's own script that does not arrive", () => {
   /** Opens the page with its scripts failing until it asks for itself again. */
   async function openBroken(page: Page, fail: 'gone' | 'cut off') {
     let documents = 0;
-    await page.route(`**${ROUTE}`, (route) => {
+    // The fresh copy names files of its own, as a new version does. Under the
+    // old names WebKit would answer from memory that they are gone.
+    await page.route(`**${ROUTE}`, async (route) => {
       documents++;
-      return route.continue();
+      if (documents === 1) return route.continue();
+      const response = await route.fetch();
+      const body = (await response.text()).replace(/( src="\/_astro\/[^"?]+\.js)"/g, '$1?v=2"');
+      return route.fulfill({ response, body });
     });
-    await page.route('**/_astro/*.js', (route) => {
+    // The page's own scripts. What they share with other pages is still there.
+    await page.route(/\/_astro\/[^/]*_script_[^/]*\.js(\?.*)?$/, (route) => {
       if (documents > 1) return route.continue();
       return fail === 'gone' ? route.fulfill({ status: 404, body: 'gone' }) : route.abort();
     });

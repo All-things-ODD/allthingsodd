@@ -11,10 +11,13 @@
 body.film-top {
   --edge: var(--gutter-wide);
   --foot: clamp(2.5rem, 8svh, 5.5rem);
-  /* Above the cookie question for as long as it is there. The words are
-     moved, not given more padding (2026-12-24, the performance budget):
-     padding animated was a layout of the hero on every frame, and counted as
-     the page jumping under the reader on every page that opens with a film. */
+}
+/* Above the cookie question for as long as it is there. The words are
+   moved, not given more padding (2026-12-24, the performance budget):
+   padding animated was a layout of the hero on every frame, and counted as
+   the page jumping under the reader on every page that opens with a film.
+   The hero alone knows of it (ROOM in consent.ts). */
+body.film-top .roll-hold {
   --lift: max(0px, calc(var(--consent, 0px) + var(--space-4) - var(--foot)));
 }
 @media (max-width: 760px) {
@@ -140,6 +143,8 @@ body.film-top.film-top.film-top .roll-hold .say {
 @media (max-height: 620px) and (orientation: landscape) {
   body.film-top {
     --foot: var(--space-8);
+  }
+  body.film-top .roll-hold {
     --lift: 0px;
   }
   body.film-top.film-top.film-top :is(.oddfest-hero-overlay, .space-hero-overlay),

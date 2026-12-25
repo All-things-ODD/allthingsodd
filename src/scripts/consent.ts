@@ -170,3 +170,7 @@ export function onConsentChange(callback: (state: ConsentState) => void): void {
     callback((event as CustomEvent<ConsentState>).detail);
   });
 }
+
+/** What makes room for the cookie question: the homepage's stage, or the hero of
+ *  a page that opens with a film. It is given the question's height, `--consent`. */
+export const ROOM = '.stage, .roll-hold';

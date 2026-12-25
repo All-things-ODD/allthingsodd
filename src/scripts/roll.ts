@@ -38,6 +38,9 @@ interface Box {
 const box = (el: HTMLElement): Box => ({ el, top: 0, height: 0 });
 const all = (s: string, from: ParentNode = document) => [...from.querySelectorAll<HTMLElement>(s)];
 
+/** What global.css folds under `data-folded`: the two say the same. */
+const FOLDED =
+  ':is(.oddf-center > *, main > .roll-film ~ *, main ~ footer):not(script, [data-open])';
 const lit = all('[data-roll="lit"]').map(box);
 const pinned = all('[data-roll="pinned"]').map(box);
 const steps = all('[data-roll="step"]').map(box);
@@ -193,7 +196,9 @@ const stackAt = (s: Stack, vh: number) =>
 function frame() {
   const vh = screenH();
   const y = scrollY;
-  const away = (b: Box) => b.top + b.height < y || b.top > y + vh;
+  // With room to spare: back at the top the next words are exactly a screen
+  // away, and a fraction of a pixel decided whether they were lit again.
+  const away = (b: Box) => b.top + b.height < y - vh / 2 || b.top > y + vh * 1.5;
   if (!close(y, vh) && hold && over) {
     const top = over.top - y;
     // The hero's words are gone before the statement reaches them.
@@ -269,22 +274,47 @@ function measure() {
   // A hero taller than the screen is held by its foot, so all of it is seen.
   if (hold) {
     holdH = hold.offsetHeight;
-    setVar(hold, '--hold-top', `${Math.min(0, screenH() - holdH)}px`);
   }
-  for (const { el } of pinned) {
+  const tall = pinned.map(({ el }) => {
     const kids = el.querySelector<HTMLElement>('[data-roll-inner]')?.children;
-    if (!kids?.length) continue;
+    if (!kids?.length) return false;
     // The words themselves, not the full-screen box they are centred in.
     const words =
       kids[kids.length - 1].getBoundingClientRect().bottom - kids[0].getBoundingClientRect().top;
-    el.classList.toggle('is-tall', words > screenH() - 170);
-  }
+    return words > screenH() - 170;
+  });
+  // Read first and written after, so that the page is laid out once.
+  if (hold) setVar(hold, '--hold-top', `${Math.min(0, screenH() - holdH)}px`);
+  pinned.forEach(({ el }, i) => el.classList.toggle('is-tall', tall[i]));
   places();
 }
 
-function start() {
+function dress() {
+  const snaps = TOUCH && !!stacks.length && !!num('--tune-roll-snap', 1);
+  if (!root.hasAttribute('data-roll-ready')) root.setAttribute('data-roll-ready', '');
   root.classList.toggle('roll-js', !reduced.matches);
-  root.classList.toggle('roll-snaps', TOUCH && !!stacks.length && !!num('--tune-roll-snap', 1));
+  root.classList.toggle('roll-snaps', snaps);
+}
+
+/**
+ * The first frame draws the opening screens and leaves the rest folded
+ * (Layout.astro, global.css): a long page laid out in one go held a phone still
+ * for a quarter of a second (2026-12-25). Opens the next `n` sections, all of
+ * them without a number, and says whether any are left.
+ */
+function unfold(n = Infinity) {
+  if (!root.hasAttribute('data-folded')) return false;
+  const folded = all(FOLDED);
+  folded.slice(0, n).forEach((el) => {
+    el.setAttribute('data-open', '');
+    if (n < Infinity) void el.offsetHeight;
+  });
+  // The word stays on <html>: taking it off is a restyle of the whole page.
+  return folded.length > n;
+}
+
+function start() {
+  dress();
   if (reduced.matches) {
     hold?.classList.remove('is-closing');
     if (hold) hold.style.clipPath = '';
@@ -298,6 +328,9 @@ function start() {
   }
   measure();
   frame();
+  // Every section has its own height now (nothing folded): tests wait for it.
+  if (!root.hasAttribute('data-folded') || !all(FOLDED).length)
+    root.setAttribute('data-roll-ready', 'whole');
 }
 
 if (hold || lit.length || pinned.length || steps.length || stacks.length) {
@@ -346,9 +379,23 @@ if (hold || lit.length || pinned.length || steps.length || stacks.length) {
         scrollTo({ top, behavior: 'instant' });
       }),
     );
-  start();
-  // Coming from the homepage the name is already there, and stays as it is.
-  if (hold && !root.classList.contains('from-stage')) sayName([hold], () => true);
-  else if (!reduced.matches) nameArrives(hold?.querySelector<HTMLElement>('.say'));
   hopping(all('main h1, main h2'));
+  const fromStage = root.classList.contains('from-stage');
+  const open = () => {
+    start();
+    // Coming from the homepage the name is already there, and stays as it is.
+    if (hold && !fromStage) sayName([hold], () => true);
+    else if (!reduced.matches) nameArrives(hold?.querySelector<HTMLElement>('.say'));
+  };
+  // Opened at its top, the page is drawn as it now is and then measured, in two
+  // turns: measured at once, a phone stood still for both (0.16 s, 2026-12-25).
+  // Anywhere else its pictures have to stand right in the first frame.
+  if (fromStage || scrollY > 8 || location.hash || reduced.matches) {
+    unfold();
+    open();
+  } else {
+    dress();
+    const next = () => (unfold(1) ? setTimeout(next) : open());
+    requestAnimationFrame(() => setTimeout(next));
+  }
 }

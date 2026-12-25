@@ -364,7 +364,7 @@ const flat = await Promise.all(
   }
   /* On a laptop the cookie question lies over its corner until answered. */
   @media (min-width: 761px) {
-    :global(html[style*='--consent']) .stage-sound {
+    .stage[style*='--consent'] .stage-sound {
       visibility: hidden;
     }
   }

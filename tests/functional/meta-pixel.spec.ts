@@ -100,8 +100,6 @@ test('statistics consent alone loads no pixel', async ({ page, context }) => {
 
   // Opening the settings clears the choice; ticking statistics only and
   // saving must still not start the pixel.
-  // Pressed once the long page has stopped scrolling to it (WebKit on CI,
-  // 2026-12-25: the press came while it moved, and nothing opened).
   await pressStill(page.locator('#consentSettingsLink'));
   await expect(page.locator('#consentBanner')).toHaveClass(/is-visible/);
   await page.locator('.consent-check[data-category="statistics"]').check();

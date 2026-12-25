@@ -137,12 +137,22 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 // See docs/deployment.md#domain-migration.
 const legacyRedirect = import.meta.env.PUBLIC_LEGACY_REDIRECT === '1';
 
-/** See the <script is:inline> in <head> below for what this is and why. */
-const revealOptIn = `(function(){var d=document.documentElement;try{if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){d.classList.add('reveal-js');setTimeout(function(){if(!d.hasAttribute('data-reveal-ready'))d.classList.remove('reveal-js');},4000);}}catch(e){d.classList.remove('reveal-js');}})();`;
+/** See the <script is:inline> in <head> below for what this is and why.
+ *  A rolling page (roll.ts, `data-roll`) is also drawn as such from the first
+ *  frame: put on by the module, the whole page was styled twice, a tenth of a
+ *  second on a phone (2026-12-25). Without the module it is an ordinary page
+ *  again once loaded. Opened from outside, everything under its first screens
+ *  waits folded (global.css) and roll.ts lays it out a piece at a time. One script for both: each has a hash in the CSP header,
+ *  and that line is as long as Cloudflare takes. */
+const revealOptIn = `(function(){var d=document.documentElement;try{if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){d.classList.add('reveal-js');if(d.hasAttribute('data-roll')){d.classList.add('roll-js');var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='navigate'&&!location.hash&&!(window.oddScope&&oddScope.soft))d.setAttribute('data-folded','');addEventListener('load',function(){if(!d.hasAttribute('data-roll-ready')){d.classList.remove('roll-js');d.removeAttribute('data-folded');}});}setTimeout(function(){if(!d.hasAttribute('data-reveal-ready'))d.classList.remove('reveal-js');},4000);}}catch(e){d.classList.remove('reveal-js','roll-js');}})();`;
 ---
 
 <!doctype html>
-<html lang="en">
+<html
+  lang="en"
+  data-roll={stagePage ? '' : undefined}
+  data-nav={bare ? 'none' : homeScene ? 'back' : undefined}
+>
   <head>
     <meta charset="utf-8" />
     {

@@ -147,6 +147,10 @@ body {
   font: var(--text-body);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  /* Clipped and never a scroller of its own: when a page is put in place of
+     another (soft-nav.ts) Firefox could take the new body for one, and the
+     stage then stayed a screen or two above the window (2026-12-25). */
+  overflow-x: clip;
   position: relative;
   margin: 0;
 }
@@ -749,4 +753,13 @@ body:not(:has(.bb)) .cursor {
 /* Below the first screen of a page that is just being put in (soft-nav.ts). */
 [data-later] {
   display: none !important;
+}
+
+/* While a rolling page opens, what is under its first screens takes a screen's
+   room and no work (Layout.astro sets this, roll.ts opens it piece by piece).
+   One scrolled to before its turn is drawn all the same. */
+html[data-folded]
+  :is(.oddf-center > *, main > .roll-film ~ *, main ~ footer):not(script, [data-open]) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 100vh;
 }

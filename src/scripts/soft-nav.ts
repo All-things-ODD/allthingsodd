@@ -11,7 +11,7 @@
  * Everything is still a page of its own with an address of its own. If
  * anything here is missing or fails, the browser simply goes there.
  */
-import { hasConsent } from './consent';
+import { hasConsent, ROOM } from './consent';
 import { framesOf } from './film-frames';
 import { scope } from './page-scope';
 import { nameArrives, nameLeft } from './stage-leave';
@@ -235,12 +235,10 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
       document.head.append(s);
     });
   const added = [...root.classList].filter((c) => !before.has(c));
-  // The room the cookie question takes stays through the change: its script
-  // comes back late on a slow line, and the words would stand too low, then jump.
-  const room = root.style.getPropertyValue('--consent');
   root.getAttributeNames().forEach((a) => attrs.has(a) && a !== 'class' && root.removeAttribute(a));
-  if (room) root.style.setProperty('--consent', room);
-  root.setAttribute('lang', doc.documentElement.lang);
+  // `lang`, and what the head's script and tokens.css go by (Layout.astro).
+  for (const { name, value } of doc.documentElement.attributes)
+    if (name !== 'class' && name !== 'style') root.setAttribute(name, value);
   root.className = added.join(' ');
   headScripts
     .filter((s) => !s.src)
@@ -276,6 +274,10 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
     const again = body.querySelector('#consentBanner');
     again?.classList.add('is-visible');
     again?.toggleAttribute('data-asked', asked.hasAttribute('data-asked'));
+    // And the room it takes: its script comes back late on a slow line, and
+    // the words would stand too low, then jump.
+    const room = old.querySelector<HTMLElement>(ROOM)?.style.getPropertyValue('--consent');
+    if (room) body.querySelector<HTMLElement>(ROOM)?.style.setProperty('--consent', room);
   }
   const below = back === null && !url.hash ? later(body) : [];
   root.append(body);

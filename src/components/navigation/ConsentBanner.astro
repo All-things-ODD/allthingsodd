@@ -94,6 +94,7 @@ const categories = togglableCategories(buildDeclaration(GA_MEASUREMENT_ID, META_
     acceptAll,
     rejectAll,
     CONSENT_OPEN_EVENT,
+    ROOM,
   } from '../../scripts/consent';
   import { initAnalytics } from '../../scripts/analytics';
   import { initMetaPixel } from '../../scripts/meta-pixel';
@@ -114,12 +115,14 @@ const categories = togglableCategories(buildDeclaration(GA_MEASUREMENT_ID, META_
 
   if (banner && accept && reject && customise && save && detail) {
     // How much of the bottom edge the question takes: the homepage lifts its
-    // text and button above it on a phone (ScrollStage.astro).
-    const root = document.documentElement;
+    // text and button above it on a phone (ScrollStage.astro), a rolling page
+    // its hero's words (one-edge.css). Told to them and not to the root, where
+    // it restyled every element on the page as it opened (2026-12-25).
+    const hero = document.querySelector<HTMLElement>(ROOM);
     const room = () => {
-      if (!detail.hidden) return;
+      if (!detail.hidden || !hero) return;
       const px = banner.offsetHeight + parseFloat(getComputedStyle(banner).bottom);
-      root.style.setProperty('--consent', `${Math.ceil(px)}px`);
+      hero.style.setProperty('--consent', `${Math.ceil(px)}px`);
     };
     const show = () => {
       room();
@@ -131,7 +134,7 @@ const categories = togglableCategories(buildDeclaration(GA_MEASUREMENT_ID, META_
     const hide = () => {
       banner.classList.remove('is-visible');
       banner.removeAttribute('data-asked');
-      root.style.removeProperty('--consent');
+      hero?.style.removeProperty('--consent');
       // Collapse the detail panel too, so reopening from the footer starts
       // at the same simple two-button state a first-time visitor sees.
       detail.hidden = true;
