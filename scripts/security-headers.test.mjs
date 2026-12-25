@@ -28,15 +28,23 @@ test('puts the hashes in script-src and frames nowhere', () => {
   assert.match(file, /Strict-Transport-Security: max-age=31536000/);
 });
 
-test('lets WebAssembly and blob: textures run on /school-of-odd/ only', () => {
+test('lets WebAssembly run in the School building worker only, never on a page', () => {
   const lines = headersFile([sha('a()')]).split('\n');
+  const policies = lines.filter((l) => l.includes('Content-Security-Policy:'));
+  const worker = lines.indexOf('/_astro/school-of-odd-unpack*');
+  assert.equal(lines[worker + 1], '  ! Content-Security-Policy');
+  assert.deepEqual(
+    policies.filter((l) => l.includes('wasm-unsafe-eval')),
+    [lines[worker + 2]],
+  );
+  // The file is a script of this origin, which is what a page may start.
+  assert.match(policies[0], /script-src 'self'/);
+  assert.doesNotMatch(policies[0], /worker-src|child-src/);
   const at = lines.indexOf('/school-of-odd/*');
-  const [site, school] = [lines.find((l) => l.includes('Content-Security-Policy')), lines[at + 2]];
   assert.equal(lines[at + 1], '  ! Content-Security-Policy');
-  assert.doesNotMatch(site, /wasm-unsafe-eval|connect-src [^;]*blob:/);
-  assert.match(school, /script-src 'self' [^;]*'wasm-unsafe-eval'[^;]*'sha256-/);
-  assert.match(school, /connect-src [^;]*blob:/);
-  assert.doesNotMatch(school, /stripe|behold/);
+  assert.match(lines[at + 2], /script-src 'self' [^;]*'sha256-/);
+  assert.doesNotMatch(lines.join('\n'), /connect-src [^;]*blob:/);
+  assert.doesNotMatch(lines[at + 2], /stripe|behold/);
 });
 
 test('refuses a policy longer than Cloudflare accepts', () => {
@@ -61,5 +69,8 @@ test('opens the camera and microphone on the application form only', () => {
   assert.match(site, /camera=\(\), microphone=\(\)/);
   const school = lines[lines.indexOf('/school-of-odd/*') + 2];
   assert.match(school, /media-src 'self' blob:/);
-  assert.doesNotMatch(lines.find((l) => l.includes('Content-Security-Policy')), /media-src/);
+  assert.doesNotMatch(
+    lines.find((l) => l.includes('Content-Security-Policy')),
+    /media-src/,
+  );
 });

@@ -70,19 +70,17 @@ const POLICY = {
   'upgrade-insecure-requests': [],
 };
 
-// The 3D building on /school-of-odd/ (2026-12-16) needs two sources more: the
-// model's geometry is unpacked by a WebAssembly decoder ('wasm-unsafe-eval'
-// allows WebAssembly only, not eval), and three.js reads the model's own
-// textures through blob: URLs it makes itself. Those pages get a policy line of
-// their own, because the site-wide line has no room for them, and they load
-// nothing from the shop's or the Instagram wall's origins.
-// The application form plays back a video answer the applicant has just
-// recorded (2026-12-23): a blob: URL in a <video>, so media-src names it.
-const SCHOOL = {
-  'script-src': ["'wasm-unsafe-eval'"],
-  'connect-src': ['blob:'],
-  'media-src': ["'self'", 'blob:'],
-};
+// The School of ODD's pages have a policy line of their own: the application
+// form plays back a video answer the applicant has just recorded (2026-12-23),
+// a blob: URL in a <video>, so media-src names it, and they load nothing from
+// the shop's or the Instagram wall's origins.
+const SCHOOL = { 'media-src': ["'self'", 'blob:'] };
+// The 3D building there is unpacked by a WebAssembly decoder. No page may run
+// WebAssembly: the decoder is a worker, and a worker goes by the headers of its
+// own file (src/scripts/school-of-odd-unpack.ts), whichever page started it.
+// 'wasm-unsafe-eval' allows WebAssembly only, not eval.
+const UNPACK_POLICY =
+  "  Content-Security-Policy: default-src 'none'; script-src 'wasm-unsafe-eval'; connect-src 'self'";
 const NOT_ON_SCHOOL = /stripe\.com|link\.com|behold\.so/;
 
 function policyLine(scriptHashes, extra = {}, drop = /^$/) {
@@ -172,6 +170,11 @@ export function headersFile(scriptHashes, videos = []) {
     // Content-hashed file names: safe to cache for a year.
     '/_astro/*',
     '  Cache-Control: public, max-age=31536000, immutable',
+    '',
+    // After /* and /_astro/* in Cloudflare's order, like the pages above.
+    '/_astro/school-of-odd-unpack*',
+    '  ! Content-Security-Policy',
+    UNPACK_POLICY,
     '',
     ...videos.flatMap(([path, size]) => [path, `  X-Asset-Size: ${size}`, '']),
   ];

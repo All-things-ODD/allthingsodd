@@ -29,32 +29,37 @@
 import {
   AdditiveBlending,
   BoxGeometry,
+  BufferAttribute,
+  BufferGeometry,
   CanvasTexture,
   Fog,
   Group,
+  InterleavedBuffer,
+  InterleavedBufferAttribute,
+  LinearFilter,
+  LinearMipmapLinearFilter,
   MathUtils,
   Mesh,
   MeshBasicMaterial,
   PerspectiveCamera,
   PlaneGeometry,
-  Raycaster,
+  RepeatWrapping,
   SRGBColorSpace,
   Scene,
+  Sphere,
   Sprite,
   SpriteMaterial,
+  Texture,
   Vector3,
   Vector4,
   VideoTexture,
   WebGLRenderer,
-  type Object3D,
-  type Texture,
   type WebGLProgramParametersWithUniforms,
 } from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import type { lean as Lean } from './school-of-odd-lean';
 import { modest, watchPace } from './school-of-odd-pace';
 import { setLine } from './school-of-odd-type';
+import type { Answer, Ask, Model } from './school-of-odd-unpack';
 
 const INK = 0x0e090b;
 const PAPER = 0xe2dfde;
@@ -187,36 +192,56 @@ function graded(shader: WebGLProgramParametersWithUniforms) {
     );
 }
 
-// Where the door stands: on the scan's own facade, at the scan's own
-// pavement height, found by looking at it from the street.
-// ponytail: each ray tests every triangle of the block; a BVH if six rays ever cost a visible pause.
-async function placeDoor(block: Object3D, turn: () => Promise<void>) {
-  block.updateMatrixWorld(true);
-  const ray = new Raycaster();
-  const from = new Vector3();
-  const reach: number[] = [];
-  for (const h of [2.2, 5, 9]) {
-    ray.set(from.copy(DOOR_NEAR).addScaledVector(OUT, 25).setY(h), OUT.clone().negate());
-    const d = ray.intersectObject(block, true)[0]?.distance ?? 0;
-    // A tree or a car in the way is not the facade.
-    if (d > 12 && d < 38) reach.push(d);
-    await turn();
-  }
-  reach.sort((a, b) => a - b);
-  const door = DOOR_NEAR.clone();
-  const hit = reach[reach.length >> 1];
-  if (hit) door.addScaledVector(OUT, 25 - hit);
-  // Clear of the scan's lumps.
-  door.addScaledVector(OUT, 0.7);
+/** The two scans, unpacked in a worker (school-of-odd-unpack.ts), and where the door stands. */
+function unpack(worker: Worker, files: string[]) {
+  return new Promise<Exclude<Answer, { error: string }>>((done, fail) => {
+    worker.onmessage = ({ data }: MessageEvent<Answer>) =>
+      'error' in data ? fail(new Error(data.error)) : done(data);
+    worker.onerror = (e) => fail(new Error(e.message || 'no worker'));
+    const ask: Ask = { files, near: DOOR_NEAR.toArray(), out: OUT.toArray() };
+    worker.postMessage(ask);
+  });
+}
 
-  let ground = Infinity;
-  for (const d of [1, 2.5, 4.5]) {
-    ray.set(from.copy(door).addScaledVector(OUT, d).setY(30), new Vector3(0, -1, 0));
-    ground = Math.min(ground, ray.intersectObject(block, true)[0]?.point.y ?? Infinity);
-    await turn();
-  }
-  door.y = Math.abs(ground) < 6 ? ground : 0;
-  return door;
+/** One unpacked scan as meshes, one for each of its photographs. */
+function dress({ parts, move, scale }: Model) {
+  return parts.map(({ index, position, uv, picture }) => {
+    const geometry = new BufferGeometry();
+    // Each list is let go of once the graphics card has it: megabytes, on a phone.
+    const spent = function (this: { array: unknown }) {
+      this.array = null;
+    };
+    const list = new BufferAttribute(index, 1);
+    list.onUpload(spent);
+    geometry.setIndex(list);
+    for (const [name, { array, size, stride }] of [
+      ['position', position],
+      ['uv', uv],
+    ] as const) {
+      const buffer = new InterleavedBuffer(array, stride);
+      buffer.onUpload(spent);
+      geometry.setAttribute(name, new InterleavedBufferAttribute(buffer, size, 0, true));
+    }
+    // The scan's numbers run from -1 to 1 on every axis.
+    geometry.boundingSphere = new Sphere(new Vector3(), Math.sqrt(3));
+    const map = new Texture(
+      picture,
+      undefined,
+      RepeatWrapping,
+      RepeatWrapping,
+      LinearFilter,
+      LinearMipmapLinearFilter,
+    );
+    map.colorSpace = SRGBColorSpace;
+    map.flipY = false;
+    map.needsUpdate = true;
+    const material = new MeshBasicMaterial({ map });
+    material.onBeforeCompile = graded;
+    const mesh = new Mesh(geometry, material);
+    mesh.position.fromArray(move);
+    mesh.scale.fromArray(scale);
+    return mesh;
+  });
 }
 
 // The doorway: the film in the opening (a plain lit one without it), a red
@@ -358,7 +383,9 @@ export async function mountScene(
   // Left for another page (soft-nav.ts), which takes the context away: all that
   // was made goes. The film may be playing on that page by now, and must not
   // go on calling this one's texture.
+  let worker: Worker | undefined;
   const free = () => {
+    worker?.terminate();
     unhook();
     scene.traverse((o) => {
       const { geometry, material } = o as Partial<Mesh>;
@@ -391,31 +418,21 @@ export async function mountScene(
   const camera = new PerspectiveCamera(FOV, 1, 0.5, 2000);
 
   host.setAttribute('data-scene-state', 'loading');
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const file = (part: string) => `/school-of-odd/3d/${part}${small ? '.m' : ''}.glb`;
-  const [block, context] = await Promise.all([
-    loader.loadAsync(file('building')),
-    loader.loadAsync(file('context')),
-  ]);
+  // The name of this file is in its security rule, see there.
+  worker = new Worker(new URL('./school-of-odd-unpack.ts', import.meta.url));
+  const { models, door: found } = await unpack(worker, [file('building'), file('context')]).finally(
+    () => worker?.terminate(),
+  );
   if (lost) return;
+  const at = new Vector3(...found);
+  const scans = models.flatMap(dress);
+  scene.add(...scans);
   await turn();
-  const maps = new Set<Texture>();
-  for (const model of [block.scene, context.scene]) {
-    model.traverse((o) => {
-      const material = (o as Mesh).material;
-      for (const m of Array.isArray(material) ? material : material ? [material] : []) {
-        m.onBeforeCompile = graded;
-        const map = (m as MeshBasicMaterial).map;
-        if (map) maps.add(map);
-      }
-    });
-    scene.add(model);
-  }
-
-  const at = await placeDoor(block.scene, turn);
   // The hero's own film. It has a frame to show once it has been on screen,
   // which it has by the time anyone is down here.
-  const film = document.querySelector<HTMLVideoElement>('.sod-hero video');
+  const hero = document.querySelector<HTMLElement>('.sod-hero');
+  const film = hero?.querySelector('video') ?? null;
   const door = await buildDoor(name, frameEl.clientWidth < frameEl.clientHeight * 0.9, film, turn);
   unhook = door.unhook;
   if (lost) return free();
@@ -466,7 +483,8 @@ export async function mountScene(
     // top of the page, where it covers the same frame: the loop's cut starts
     // the top at this size (`sod-arrive` in the page's CSS).
     const shown = FILM_SHOWN * 0.9 * Math.min(DOOR_W, DOOR_H * camera.aspect);
-    document.documentElement.style.setProperty(
+    // On the hero and not on <html>, where it had the whole page styled again.
+    hero?.style.setProperty(
       '--sod-door-s',
       ((Math.min(FILM_ASPECT, camera.aspect) * DOOR_H) / shown).toFixed(3),
     );
@@ -636,9 +654,24 @@ export async function mountScene(
   // the scan's pictures go to the graphics card one at a time, all before the
   // first frame is drawn: drawn cold, that one frame did the lot at once.
   await renderer.compileAsync(scene, camera);
-  for (const map of maps) {
+  // Then each scan's triangles, by drawing one of them.
+  for (const scan of scans) {
     if (lost) return;
-    renderer.initTexture(map);
+    const { map } = scan.material;
+    if (map) {
+      renderer.initTexture(map);
+      (map.image as ImageBitmap).close();
+      await turn();
+    }
+    if (lost) return;
+    const all = scan.geometry.drawRange.count;
+    scan.geometry.setDrawRange(0, 3);
+    scan.frustumCulled = false;
+    for (const o of scene.children) o.visible = o === scan;
+    renderer.render(scene, camera);
+    for (const o of scene.children) o.visible = true;
+    scan.frustumCulled = true;
+    scan.geometry.setDrawRange(0, all);
     await turn();
   }
 

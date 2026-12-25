@@ -428,14 +428,6 @@ function start() {
       if (asked) return;
       asked = true;
       near.disconnect();
-      // The building is unpacked by WebAssembly. Where the page's policy does
-      // not allow it (come to from a page with the site's stricter one, without
-      // a new document) nobody is made to fetch megabytes that cannot be used.
-      try {
-        new WebAssembly.Module(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0]));
-      } catch {
-        return scene.setAttribute('data-scene-state', 'poster');
-      }
       import('./school-of-odd-scene')
         .then(async (m) => {
           await turn();
