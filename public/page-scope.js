@@ -112,7 +112,11 @@
           function (r) {
             if (r.status === 404) again();
           },
-          function () {},
+          // The line went as the page came: it is without its script until there
+          // is one. The page is then read anew, where it stands (2026-12-25).
+          function () {
+            add.call(window, 'online', again, { once: true });
+          },
         );
     },
     true,

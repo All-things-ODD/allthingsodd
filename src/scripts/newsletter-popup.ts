@@ -13,6 +13,7 @@
 // `data-newsletter-open` opens it at once, on any page and however often. The
 // homepage has no footer, so the menu's Newsletter entry is its way to sign up.
 import { trackEvent } from './analytics';
+import { backCloses, backIsFree } from './back-closes';
 
 const SEEN_KEY = 'oddNewsletterPopupSeen';
 const DELAY_MS = 15000;
@@ -126,6 +127,7 @@ if (backdrop && popup && closeBtn) {
       });
     });
     document.addEventListener('keydown', onKeydown);
+    backCloses(close);
     markSeen();
     // Shown vs. newsletter_signup with signup_source popup_newsletter is
     // the popup's whole report card, so one that was asked for is counted
@@ -138,6 +140,7 @@ if (backdrop && popup && closeBtn) {
     backdrop.classList.remove('is-open');
     popup.classList.remove('is-open');
     document.removeEventListener('keydown', onKeydown);
+    backIsFree();
     trackEvent('newsletter_popup_closed');
     const finish = () => {
       backdrop.hidden = true;

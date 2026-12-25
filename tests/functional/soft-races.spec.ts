@@ -131,3 +131,17 @@ test('back on a phone is where the page was left, past words too tall to pin', a
   await page.waitForTimeout(2000);
   expect(Math.abs((await page.evaluate(() => scrollY)) - left)).toBeLessThan(5);
 });
+
+test('without a line, back still goes to the page that is here', async ({ page, context }) => {
+  await page.goto('/oddfest/');
+  await page.waitForLoadState('load');
+  await follow(page, '/about/');
+  await isIn(page, '/about/');
+  // The page just left is fetched again a moment later.
+  await page.waitForTimeout(3000);
+  await context.setOffline(true);
+  await follow(page, '/oddspace/');
+  await expect(page.locator('.line-note')).toHaveCount(1);
+  await page.evaluate(() => history.back());
+  await isIn(page, '/oddfest/');
+});
