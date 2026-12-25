@@ -304,3 +304,16 @@ html.roll-js body.film-top .af-still {
     }
   }
 }
+
+/* The page runs to the very edges of the screen (Layout.astro, viewport-fit),
+   so on a phone on its side the edge moves clear of the notch. */
+@media (orientation: landscape) and (max-height: 30rem) {
+  :root {
+    --gutter: max(1.75rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    --gutter-wide: max(
+      clamp(2.5rem, 8vw, 7.5rem),
+      env(safe-area-inset-left, 0px),
+      env(safe-area-inset-right, 0px)
+    );
+  }
+}

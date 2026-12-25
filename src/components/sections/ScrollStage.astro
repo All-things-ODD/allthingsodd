@@ -244,7 +244,7 @@ const flat = await Promise.all(
         <path class="stage-sound-wave" d="M12.5 5a4 4 0 0 1 0 6M15 2.5a7.5 7.5 0 0 1 0 11"></path>
         <path class="stage-sound-cut" d="M12.5 5.5l5 5m0-5l-5 5"></path>
       </svg>
-      <span data-sound-says>Sound off</span>
+      <span class="sr-only" data-sound-says>Sound off</span>
     </button>
     {
       hint && (
@@ -316,19 +316,18 @@ const flat = await Promise.all(
     z-index: 6;
     right: var(--gutter-wide);
     bottom: calc(var(--space-6) + 100lvh - 100svh);
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-height: 44px;
-    padding: 0 var(--space-4);
-    border: 1px solid rgb(226 223 222 / 45%);
-    border-radius: var(--radius-pill);
-    background: rgb(14 9 11 / 55%);
+    /* Only the speaker (2026-12-25, Aki): no word, no pill. What it says is
+       for a screen reader; the square around it is for a thumb. */
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -0.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
     color: var(--color-paper);
-    font: var(--text-small);
-    font-weight: 600;
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
+    filter: drop-shadow(0 0 6px rgb(14 9 11 / 70%));
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
@@ -353,10 +352,6 @@ const flat = await Promise.all(
   .stage-sound[data-state='on'] .stage-sound-wave {
     display: inline;
   }
-  .stage-sound[data-state='on'] {
-    background: var(--swatch-paper);
-    color: var(--color-ink);
-  }
   .stage-sound[data-state='loading'] {
     opacity: 0.7;
   }
@@ -367,13 +362,18 @@ const flat = await Promise.all(
   :global(html.is-leaving) .stage-sound {
     visibility: hidden;
   }
-  /* On a phone it stands under Menu, where a thumb does not swipe and the
-     scene's own words and button are not: at the foot it sat among them. */
+  /* On a laptop the cookie question lies over its corner until answered. */
+  @media (min-width: 761px) {
+    :global(html[style*='--consent']) .stage-sound {
+      visibility: hidden;
+    }
+  }
+  /* On a phone in the lower corner, over the scene's number and level with
+     nothing else: up by Menu it read as part of it (2026-12-25, Aki). */
   @media (max-width: 760px) {
     .stage-sound {
       right: var(--gutter);
-      bottom: auto;
-      top: var(--space-12);
+      bottom: calc(var(--foot) + 2.25rem + 100lvh - 100svh);
     }
   }
   /* On the same line as Menu, from the words' own edge. */
@@ -586,6 +586,9 @@ const flat = await Promise.all(
     top: var(--nav-h, 4.5rem);
     height: calc(100lvh - var(--nav-h, 4.5rem));
     overflow: hidden;
+    /* Hidden can still be scrolled, by the browser itself bringing a link
+       into view: the scene then stood too high, with a black strip under it. */
+    overflow: clip;
   }
   :global(html.stage-js) .stage-layer {
     position: absolute;
@@ -759,8 +762,11 @@ const flat = await Promise.all(
     overflow: hidden;
     overscroll-behavior: none;
   }
+  /* Of the page and not fixed to the window: Safari cuts what is fixed off at
+     its toolbar until the bar has moved once, and a strip of black stood there
+     (2026-12-25, Aki, iPhone 14). The page itself never scrolls here. */
   :global(html.stage-touch) .stage {
-    position: fixed;
+    position: absolute;
     inset: 0 0 auto;
     height: 100lvh;
     touch-action: pinch-zoom;

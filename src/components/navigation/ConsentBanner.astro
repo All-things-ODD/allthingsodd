@@ -194,7 +194,7 @@ const categories = togglableCategories(buildDeclaration(GA_MEASUREMENT_ID, META_
     position: fixed;
     left: var(--space-4);
     right: var(--space-4);
-    bottom: var(--space-4);
+    bottom: max(var(--space-4), env(safe-area-inset-bottom, 0px));
     z-index: 300;
     /* A strip along the bottom edge (2026-12-23): one row of words and the
        three answers. As a panel it took an eighth of a laptop screen and a

@@ -315,12 +315,12 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
     if (parent.moveBefore) parent.moveBefore(film, slot);
     else slot.before(film);
     slot.remove();
-    if (film.paused) film.play().catch(() => {});
-    // A film that has been moved takes a frame or two to be drawn again. Its
-    // picture as it is at this moment lies under it meanwhile: not the page's
-    // poster and not the still left when the words stepped aside, which the
-    // film has run past by now.
+    // A film that has been moved takes a frame or two to be drawn again, and
+    // some browsers draw another frame of it first. Its picture as it is now
+    // lies over it meanwhile: not the page's poster and not the still left
+    // when the words stepped aside. It goes once the film has moved on.
     const drawn = framesOf(film)?.canvas ?? film;
+    const waits = film.paused && !framesOf(film);
     const still = document.createElement('canvas');
     still.width = film.videoWidth || drawn.width;
     still.height = film.videoHeight || drawn.height;
@@ -332,11 +332,23 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
       still.style.objectFit = like.objectFit;
       still.style.objectPosition = like.objectPosition;
       still.style.filter = like.filter;
-      film.before(still);
-      still
-        .animate([{ opacity: 1 }, { opacity: 1 }], { duration: 1500 })
-        .finished.then(() => still.remove());
+      // Over a film that stands on this very frame; under one that runs.
+      if (waits) film.after(still);
+      else film.before(still);
+      const gone = () => still.remove();
+      setTimeout(gone, 1500);
+      if (waits) {
+        const at = film.currentTime;
+        const moved = () => {
+          if (film.currentTime === at) return;
+          film.removeEventListener('timeupdate', moved);
+          if (film.requestVideoFrameCallback) film.requestVideoFrameCallback(gone);
+          else gone();
+        };
+        film.addEventListener('timeupdate', moved);
+      }
     }
+    if (film.paused) film.play().catch(() => {});
   }
   // A browser keeps only so many 3D pictures alive: this page's are done.
   old.querySelectorAll<HTMLCanvasElement>('canvas[data-gl]').forEach((c) => {

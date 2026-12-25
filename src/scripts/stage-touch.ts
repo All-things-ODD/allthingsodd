@@ -31,6 +31,7 @@ import { markAt, markClip, stageClip } from './stage-mark';
 import {
   LEAVE_TOUCH_MS,
   handOffPicture,
+  holdFilm,
   nameLeft,
   onButton,
   plainClick,
@@ -284,6 +285,8 @@ export function touchStage(stage: HTMLElement) {
       moving() &&
       document.visibilityState === 'visible' &&
       !document.body.classList.contains('menu-open');
+    // Held for the change of page (stage-leave.ts).
+    if (root.classList.contains('is-leaving')) return;
     films.forEach((v, i) => {
       if (!v) return;
       if (!awake) {
@@ -308,7 +311,8 @@ export function touchStage(stage: HTMLElement) {
   setInterval(() => {
     drive();
     if (!moving() || document.hidden || document.body.classList.contains('menu-open')) return;
-    films.forEach((v, i) => v?.src && seen(i) && keepMoving(v));
+    if (!root.classList.contains('is-leaving'))
+      films.forEach((v, i) => v?.src && seen(i) && keepMoving(v));
   }, 1000);
   document.addEventListener('visibilitychange', drive);
   REDUCED.addEventListener('change', drive);
@@ -600,6 +604,7 @@ export function touchStage(stage: HTMLElement) {
     leaving = true;
     breath.drop();
     root.classList.add('is-leaving');
+    holdFilm(films[i]);
     // A phone leaves a little sooner than the fades' full length, as before.
     void whenLeft(stage, LEAVE_TOUCH_MS).then(() => {
       const film = films[i];

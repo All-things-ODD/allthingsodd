@@ -136,6 +136,20 @@ test('the arrow keys move one scene at a time, and the address follows', async (
   await sceneIs(page, SCENES[1][0]);
 });
 
+// The loop goes both ways from the hero too (2026-12-25, Aki): up from the
+// start is the last scene, and on from there is the first.
+test('back from the hero is the last scene, and on from it the first', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveClass(/stage-covered/);
+  await expect(page.locator('[data-cover-on]')).toBeVisible();
+  await page.keyboard.press('ArrowUp');
+  await expect(page.locator('html')).not.toHaveClass(/stage-covered/, { timeout: 20_000 });
+  await sceneIs(page, SCENES[SCENES.length - 1][0]);
+  await page.keyboard.press('ArrowDown');
+  await sceneIs(page, SCENES[0][0]);
+});
+
 // A stylesheet that applies to nothing yet is the last thing a browser
 // fetches. On a slow line the one for a scene's page stood behind every
 // picture the stage was still loading: the press waited its whole four

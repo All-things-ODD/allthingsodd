@@ -7,9 +7,22 @@
  */
 import { filmStart } from './film-file';
 import { framesOf } from './film-frames';
-import { ms } from './tuning';
+import { ms, num } from './tuning';
 
 const KEY = 'odd-stage-handoff';
+
+/**
+ * The film stands still on the frame its page was opened on, and goes on there
+ * (soft-nav.ts). The films cut about once a second: one that ran on cut in the
+ * middle of the change every now and then, and it looked as if something else
+ * had flashed from behind the page (2026-12-25, Aki, ODDfest's first opening).
+ * 0 lets it run. A film that is drawn frame by frame is left alone.
+ */
+export function holdFilm(film?: HTMLVideoElement | null) {
+  if (!film || film.paused || framesOf(film) || !num('--tune-change-hold', 1)) return false;
+  film.pause();
+  return true;
+}
 
 /**
  * Leaves the picture on screen, and a film's time, for the next page. `of`:

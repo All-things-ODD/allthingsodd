@@ -163,7 +163,9 @@ export function stageExtras(stage: HTMLElement) {
     const from = el.volume;
     const t0 = performance.now();
     const step = (now: number) => {
-      const k = SOUND_FADE ? Math.min(1, (now - t0) / SOUND_FADE) : 1;
+      // A frame can carry a time from before the press: below nothing is an
+      // error, and the sound then stayed silent (2026-12-25).
+      const k = SOUND_FADE ? Math.min(1, Math.max(0, now - t0) / SOUND_FADE) : 1;
       el.volume = from + (to - from) * k;
       if (k < 1) fade = requestAnimationFrame(step);
       else if (!to) el.pause();

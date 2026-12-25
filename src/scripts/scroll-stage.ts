@@ -24,6 +24,7 @@ import { stageHold } from './stage-hold';
 import { sayName } from './stage-names';
 import {
   handOffPicture,
+  holdFilm,
   nameLeft,
   onButton,
   plainClick,
@@ -183,6 +184,7 @@ else if (stage) {
   };
 
   // ---- films
+  let held = false;
   const wired = new Set<number>();
   const load = (panel: number) => {
     if (panel >= n) return;
@@ -214,6 +216,8 @@ else if (stage) {
     if (!shown || shown.classList.contains('is-playing')) load(current + 1);
   };
   const setPlaying = (wanted: Set<number>) => {
+    // Held for the change of page (stage-leave.ts).
+    if (held) return;
     videos.forEach((v, i) => {
       if (!v) return;
       if (wanted.has(i) && filmsAllowed() && document.visibilityState === 'visible') {
@@ -590,6 +594,7 @@ else if (stage) {
         requestAnimationFrame(leave);
         return;
       }
+      held = holdFilm(videos[src(i)]);
       const shot = gl && shotOf(i, reelNow);
       const film = videos[src(i)];
       if (shot) {
@@ -617,6 +622,7 @@ else if (stage) {
   // first showing: a press made before everything had loaded was undone by it.
   addEventListener('pageshow', (e) => {
     if (!e.persisted) return;
+    held = false;
     leaving = false;
     root.classList.remove('is-leaving');
     caps.forEach((c) => {

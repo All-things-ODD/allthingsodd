@@ -299,6 +299,13 @@ export function stageCover() {
   // Something that lies over the page and is not of it (the tuning panel)
   // keeps its own wheel and keys.
   const apart = (e: Event) => !!(e.target as Element | null)?.closest?.('[data-apart]');
+  // Back from the start is the end: the loop goes both ways, from the hero too.
+  const back = () => {
+    const last = stage.querySelectorAll('.stage-index button').length - 1;
+    if (skip && !opening && last > 0)
+      dispatchEvent(new CustomEvent('stage:place', { detail: last }));
+    skip?.();
+  };
   let pushed = 0;
   let pushedAt = 0;
   const wheel = (e: WheelEvent) => {
@@ -313,8 +320,9 @@ export function stageCover() {
       if (e.timeStamp - pushedAt > 400) pushed = 0;
       pushedAt = e.timeStamp;
       const by = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1;
-      pushed = Math.max(0, pushed + e.deltaY * by);
+      pushed += e.deltaY * by;
       if (pushed > HERO_PUSH) skip?.();
+      else if (pushed < -HERO_PUSH) back();
       return;
     }
     if (skip) return skip();
@@ -326,9 +334,10 @@ export function stageCover() {
   cover.addEventListener(
     'touchend',
     (e) => {
-      const up = touchY - e.changedTouches[0].clientY > 40;
-      // The hero: a swipe up sends it on, a touch does not.
-      if (HERO) return void (up && skip?.());
+      const by = touchY - e.changedTouches[0].clientY;
+      const up = by > 40;
+      // The hero: a swipe sends it on, a touch does not. Down is backwards.
+      if (HERO) return void (up ? skip?.() : by < -40 && back());
       if (skip) return skip();
       if (up) open(FILM ? Math.max(0, lit) : 0);
     },
@@ -337,6 +346,11 @@ export function stageCover() {
   const keys = (e: KeyboardEvent) => {
     if (document.body.classList.contains('menu-open') || apart(e)) return;
     const on = ['ArrowDown', 'PageDown', ' ', 'End'];
+    if (HERO && ['ArrowUp', 'PageUp'].includes(e.key)) {
+      e.preventDefault();
+      e.stopPropagation();
+      return back();
+    }
     // The hero has nothing to choose, so Enter and Escape let it go as well.
     if (!on.includes(e.key) && !(HERO && ['Enter', 'Escape'].includes(e.key))) return;
     if ([' ', 'Enter'].includes(e.key) && (e.target as Element).closest('a, button')) return;

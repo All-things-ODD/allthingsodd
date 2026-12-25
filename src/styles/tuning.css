@@ -82,6 +82,9 @@
   --tune-hold-rest: 260ms;
 
   /* ---- Leaving a scene for its page */
+  /* 1: the film stands still while its page opens, so it cannot cut to another
+     shot in the middle of the change. 0: it runs on. */
+  --tune-change-hold: 1;
   /* The words, the names and the shade step aside in this time. */
   --tune-leave: 380ms;
   /* The page opens no sooner than this after the press: laptop, phone. */
