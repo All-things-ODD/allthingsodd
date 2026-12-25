@@ -36,7 +36,7 @@ const { items } = Astro.props;
         </div>
         <div class="resource-meta">
           {item.date && <span class="resource-date">{item.date}</span>}
-          <span class="resource-go">Open ↗</span>
+          <span class="resource-go">{item.href.startsWith('http') ? 'Open ↗' : 'Open →'}</span>
         </div>
       </a>
     ))

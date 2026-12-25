@@ -13,6 +13,8 @@ import PageIntro from '../components/sections/PageIntro.astro';
 import LogoStrip from '../components/sections/LogoStrip.astro';
 import ResourceList from '../components/sections/ResourceList.astro';
 import ArchiveYear from '../components/sections/ArchiveYear.astro';
+import PhotoWall from '../components/sections/PhotoWall.astro';
+import { photographers } from '../components/sections/photo-credits';
 import SocialIcon from '../components/primitives/SocialIcon.astro';
 import { deriveHandle } from '../components/primitives/social-handle';
 import '../styles/plain-edge.css';
@@ -32,6 +34,16 @@ const { featuredIn, social } = site.data;
 // list; this filter is Media-page-only.
 const pressLogos = featuredIn.filter((item) => item.pressCoverage);
 
+// A look at what the photobanks hold, before a journalist leaves for Flickr:
+// the thank-you page's first landscapes, each with its photographer.
+const thanks = await getEntry('pages', 'oddfest-2026');
+if (thanks?.data._template !== 'oddfest2026')
+  throw new Error('oddfest-2026.json content entry missing or malformed');
+const bankPhotos = thanks.data.gallery.photos
+  .filter((p) => p.image.width > p.image.height && photographers(p.image).length > 0)
+  .slice(0, 4)
+  .map((p) => ({ ...p, caption: `Photo: ${photographers(p.image)[0]}` }));
+
 // Same canonical-URL pattern as StructuredData.astro — never a hardcoded
 // domain in page content.
 const siteUrl = Astro.site?.toString().replace(/\/$/, '') ?? '';
@@ -39,11 +51,19 @@ const keyFacts = [...page.boilerplate.keyFacts, { label: 'Website', value: siteU
 ---
 
 <Layout title={page.seo.title} description={page.seo.description} ogImage={page.seo.ogImage} edge>
-  <PageIntro eyebrow={page.eyebrow} title={page.title} intro={page.intro} />
+  <PageIntro
+    eyebrow={page.eyebrow}
+    title={page.title}
+    intro={page.intro}
+    primaryCta={{
+      label: `${page.pressContact.eyebrow}: ${page.pressContact.email}`,
+      href: `mailto:${page.pressContact.email}`,
+    }}
+  />
 
   {
     page.jumpLinks && page.jumpLinks.length > 0 && (
-      <nav class="media-jumplinks reveal" aria-label="Jump to section">
+      <nav class="media-jumplinks" aria-label="Jump to section">
         <div class="wrap">
           <ul>
             {page.jumpLinks.map((link) => (
@@ -151,6 +171,7 @@ const keyFacts = [...page.boilerplate.keyFacts, { label: 'Website', value: siteU
         page.mediaBank.photos.length > 0 && (
           <>
             <h3 class="media-bank-heading">Photography</h3>
+            <PhotoWall photos={bankPhotos} strip />
             <div class="photo-resource-list">
               {page.mediaBank.photos.map((item) => (
                 <div class="photo-resource-item">
@@ -264,8 +285,10 @@ const keyFacts = [...page.boilerplate.keyFacts, { label: 'Website', value: siteU
   .media-jumplinks a {
     font: var(--text-small);
     font-weight: 600;
-    color: var(--color-paper-60);
-    text-decoration: none;
+    color: var(--color-paper-80);
+    text-decoration: underline;
+    text-decoration-color: var(--color-paper-20);
+    text-underline-offset: 5px;
     padding: 0.3rem 0;
   }
   @media (hover: none) {
@@ -315,7 +338,8 @@ const keyFacts = [...page.boilerplate.keyFacts, { label: 'Website', value: siteU
     background: transparent;
     border: 1px solid var(--color-paper-20);
     border-radius: var(--radius-pill);
-    padding: 0.4rem 0.7rem;
+    min-height: 44px;
+    padding: 0 1rem;
     cursor: pointer;
     transition:
       color var(--duration-fast) ease,
@@ -509,8 +533,10 @@ const keyFacts = [...page.boilerplate.keyFacts, { label: 'Website', value: siteU
     color: var(--color-paper-40);
   }
   .media-contact-email {
-    display: inline-block;
-    margin-top: var(--space-5);
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: var(--space-3);
     font: var(--text-body);
     font-weight: 600;
     color: var(--color-paper-80);
@@ -550,8 +576,8 @@ const keyFacts = [...page.boilerplate.keyFacts, { label: 'Website', value: siteU
   .media-social-list {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-3) 1.6rem;
-    margin: var(--space-6) 0 0;
+    gap: 0 1.6rem;
+    margin: var(--space-4) 0 0;
     padding: 0;
     list-style: none;
   }
@@ -559,7 +585,7 @@ const keyFacts = [...page.boilerplate.keyFacts, { label: 'Website', value: siteU
     display: flex;
     align-items: center;
     gap: 0.55rem;
-    padding: 0.4rem 0;
+    min-height: 44px;
     color: var(--color-paper-60);
     text-decoration: none;
     transition: color var(--duration-fast) ease;

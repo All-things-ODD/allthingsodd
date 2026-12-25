@@ -16,7 +16,6 @@ import SubpageFrame from '../components/sections/SubpageFrame.astro';
 import SpaceHero from '../components/sections/SpaceHero.astro';
 import ProofGrid from '../components/sections/ProofGrid.astro';
 import Timeline from '../components/sections/Timeline.astro';
-import FeatureGrid from '../components/sections/FeatureGrid.astro';
 import OddfestExamples from '../components/sections/OddfestExamples.astro';
 import AftermovieFeature from '../components/sections/AftermovieFeature.astro';
 import PhotoBreak from '../components/sections/PhotoBreak.astro';
@@ -24,6 +23,7 @@ import SectionIntro from '../components/sections/SectionIntro.astro';
 import ParticipateBand from '../components/sections/ParticipateBand.astro';
 import EvidenceGrid from '../components/sections/EvidenceGrid.astro';
 import PhotoWall from '../components/sections/PhotoWall.astro';
+import Fold from '../components/primitives/Fold.astro';
 import Pill from '../components/primitives/Pill.astro';
 import { photographers } from '../components/sections/photo-credits';
 import oddfestWordmark from '../assets/logos/oddfest-wordmark.svg';
@@ -62,8 +62,8 @@ const statusClass = (status: string) => `is-${status.toLowerCase().replace(' ', 
 const share = (count: number, items: { count: number }[]) =>
   Math.round((count / items.reduce((sum, i) => sum + i.count, 0)) * 100);
 
-// A card with a checked photo becomes an evidence card; the rest stay text
-// cards in a FeatureGrid under them.
+// A card with a checked photo becomes an evidence card; the rest are
+// rows that open, under them.
 type Cards = typeof page.direct.items;
 const proven = (cards: Cards) => cards.flatMap((c) => (c.photo ? [{ ...c, ...c.photo }] : []));
 const unproven = (cards: Cards) => cards.filter((c) => !c.photo);
@@ -78,6 +78,25 @@ const around = (text: string, emphasis: string) => {
 const loudQuotes = page.voices.quotes.filter((q) => q.emphasis);
 const quietQuotes = page.voices.quotes.filter((q) => !q.emphasis);
 const wallCredits = photographers(page.gallery.photos).join(', ');
+
+// The way around the report: every chapter by its own eyebrow.
+const chapters = [
+  ['numbers', page.numbers.eyebrow],
+  ['compare', page.compare.eyebrow],
+  ['year', page.year.eyebrow],
+  ['money', page.money.eyebrow],
+  ['direct', page.direct.eyebrow],
+  ['lineup', page.lineup.eyebrow],
+  ...(examples.length > 0 ? [['highlights', page.highlights.eyebrow]] : []),
+  ['partners', page.partnerOverview.eyebrow],
+  ['indirect', page.indirect.eyebrow],
+  ['press', page.media.eyebrow],
+  ['voices', page.voices.eyebrow],
+  ['photos', page.gallery.eyebrow ?? page.gallery.title],
+  ['promises', page.promises.eyebrow],
+  ['learned', page.learned.eyebrow],
+  ['next', page.next.eyebrow],
+];
 
 const paragraphs = (body: string) =>
   body
@@ -107,6 +126,26 @@ const paragraphs = (body: string) =>
       secondaryCta={page.secondaryCta}
     />
 
+    <nav class="ir-nav" aria-label="Jump to section" data-section-nav>
+      <ul>
+        {
+          chapters.map(([id, label]) => (
+            <li>
+              <a href={`#${id}`}>{label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <!-- The results come first; the letter that tells them follows. -->
+    <div class="ir-anchor" id="numbers"></div>
+    <ProofGrid
+      eyebrow={page.numbers.eyebrow}
+      title={page.numbers.title}
+      items={page.numbers.items}
+    />
+
     <!-- The letter: one sentence in two inks, then the founder's paragraphs. -->
     <section class="ir-letter">
       <div class="wrap flow">
@@ -128,14 +167,7 @@ const paragraphs = (body: string) =>
       )
     }
 
-    <div id="numbers"></div>
-    <ProofGrid
-      eyebrow={page.numbers.eyebrow}
-      title={page.numbers.title}
-      items={page.numbers.items}
-    />
-
-    <!-- 2025 against 2026: one ruled table, a tbody per group. The note sits
+    <!-- 2025 against 2026: a ruled table per group. The note sits
          under the measure so a phone keeps three columns. -->
     <section class="ir-sub" id="compare">
       <div class="wrap flow">
@@ -144,54 +176,61 @@ const paragraphs = (body: string) =>
           <h2>{page.compare.title}</h2>
         </div>
         <p class="ir-lede reveal">{page.compare.lede}</p>
-        <div class="ir-table-wrap reveal">
-          <table class="ir-table">
-            <thead>
-              <tr>
-                <th scope="col">Measure</th>
-                <th scope="col">2025</th>
-                <th scope="col">2026</th>
-              </tr>
-            </thead>
-            {
-              page.compare.areas.map((g) => (
-                <tbody>
-                  <tr class="ir-table-group">
-                    <th scope="colgroup" colspan="3">
-                      {g.title}
-                    </th>
-                  </tr>
-                  {g.rows.map((r) => (
+        <div class="ir-folds reveal">
+          {
+            page.compare.areas.map((g, n) => (
+              <Fold title={g.title} open={n === 0}>
+                <table class="ir-table">
+                  <thead>
                     <tr>
-                      <th scope="row">
-                        {r.measure}
-                        {r.note && <span class="ir-table-note">{r.note}</span>}
-                      </th>
-                      <td>{r.y2025}</td>
-                      <td>
-                        {r.y2026}
-                        {r.trend && (
-                          <span class={`ir-trend is-${r.trend}`}>{trendLabel[r.trend]}</span>
-                        )}
-                      </td>
+                      <th scope="col">Measure</th>
+                      <th scope="col">2025</th>
+                      <th scope="col">2026</th>
                     </tr>
-                  ))}
-                </tbody>
-              ))
-            }
-          </table>
+                  </thead>
+                  <tbody>
+                    {g.rows.map((r) => (
+                      <tr>
+                        <th scope="row">
+                          {r.measure}
+                          {r.note && <span class="ir-table-note">{r.note}</span>}
+                        </th>
+                        <td>{r.y2025}</td>
+                        <td>
+                          {r.y2026}
+                          {r.trend && (
+                            <span class={`ir-trend is-${r.trend}`}>{trendLabel[r.trend]}</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </Fold>
+            ))
+          }
         </div>
       </div>
     </section>
 
-    <section class="ir-sub">
+    <section class="ir-sub" id="year">
       <div class="wrap flow">
         <div class="section-head">
           <span class="eyebrow">{page.year.eyebrow}</span>
           <h2>{page.year.title}</h2>
         </div>
-        <Timeline items={page.year.items} />
-        {page.year.evidence && <EvidenceGrid items={page.year.evidence} />}
+        {
+          page.year.evidence && (
+            <div class="ir-side">
+              <EvidenceGrid items={page.year.evidence} />
+            </div>
+          )
+        }
+        <div class="ir-folds reveal">
+          <Fold title={`${page.year.items[0].year} – ${page.year.items.at(-1)!.year}`}>
+            <Timeline items={page.year.items} entrance={false} />
+          </Fold>
+        </div>
       </div>
     </section>
 
@@ -231,17 +270,25 @@ const paragraphs = (body: string) =>
       </div>
     </section>
 
-    <section class="ir-sub">
+    <section class="ir-sub" id="direct">
       <div class="wrap flow">
         <div class="section-head">
           <span class="eyebrow">{page.direct.eyebrow}</span>
           <h2>{page.direct.title}</h2>
         </div>
         <p class="ir-lede reveal">{page.direct.body}</p>
-        <EvidenceGrid items={proven(page.direct.items)} />
+        <div class="ir-side">
+          <EvidenceGrid items={proven(page.direct.items)} />
+        </div>
         {
           unproven(page.direct.items).length > 0 && (
-            <FeatureGrid cards={unproven(page.direct.items)} />
+            <div class="ir-folds reveal">
+              {unproven(page.direct.items).map((c) => (
+                <Fold title={c.title}>
+                  <p>{c.body}</p>
+                </Fold>
+              ))}
+            </div>
           )
         }
       </div>
@@ -266,21 +313,26 @@ const paragraphs = (body: string) =>
             ))
           }
         </ul>
-        {page.lineup.evidence && <EvidenceGrid items={page.lineup.evidence} />}
-        <div class="ir-breakdowns">
+        {
+          page.lineup.evidence && (
+            <div class="ir-side">
+              <EvidenceGrid items={page.lineup.evidence} />
+            </div>
+          )
+        }
+        <div class="ir-folds reveal">
           {
             page.lineup.breakdowns.map((b) => (
-              <div class="reveal">
-                <h3 class="ir-breakdown-title">{b.title}</h3>
+              <Fold title={b.title}>
                 <ul class="ir-bars">
-                  {b.items.map((i, n) => (
-                    <li style={`--share: ${share(i.count, b.items)}%; --i: ${n}`}>
+                  {b.items.map((i) => (
+                    <li style={`--share: ${share(i.count, b.items)}%`}>
                       <span>{i.label}</span>
                       <span class="ir-bar-count">{share(i.count, b.items)}%</span>
                     </li>
                   ))}
                 </ul>
-              </div>
+              </Fold>
             ))
           }
         </div>
@@ -292,14 +344,16 @@ const paragraphs = (body: string) =>
 
     {
       examples.length > 0 && (
-        <section class="ir-sub">
+        <section class="ir-sub" id="highlights">
           <div class="wrap flow">
             <div class="section-head">
               <span class="eyebrow">{page.highlights.eyebrow}</span>
               <h2>{page.highlights.title}</h2>
             </div>
             <p class="ir-lede reveal">{page.highlights.lede}</p>
-            <OddfestExamples items={examples} />
+            <div class="ir-side">
+              <OddfestExamples items={examples} />
+            </div>
           </div>
         </section>
       )
@@ -318,33 +372,46 @@ const paragraphs = (body: string) =>
           {partnerCount}
           <span class="ir-total-label">{page.partnerOverview.countLabel}</span>
         </p>
-        <dl class="ir-partners reveal">
+        <div class="ir-folds reveal">
           {
-            partnerGroups.map((g) => (
-              <div>
-                <dt>
-                  {g.label} <span>{g.names.length}</span>
-                </dt>
-                <dd>{g.names.join(', ')}</dd>
-              </div>
+            partnerGroups.map((g, n) => (
+              <Fold title={g.label} count={g.names.length} open={n === 0}>
+                <p>{g.names.join(', ')}</p>
+              </Fold>
             ))
           }
-        </dl>
-        <FeatureGrid cards={page.partnerOverview.items} />
+        </div>
+        <div class="ir-folds reveal">
+          {
+            page.partnerOverview.items.map((c) => (
+              <Fold title={c.title}>
+                <p>{c.body}</p>
+              </Fold>
+            ))
+          }
+        </div>
       </div>
     </section>
 
-    <section class="ir-sub">
+    <section class="ir-sub" id="indirect">
       <div class="wrap flow">
         <div class="section-head">
           <span class="eyebrow">{page.indirect.eyebrow}</span>
           <h2>{page.indirect.title}</h2>
         </div>
         <p class="ir-lede reveal">{page.indirect.lede}</p>
-        <EvidenceGrid items={proven(page.indirect.items)} />
+        <div class="ir-side">
+          <EvidenceGrid items={proven(page.indirect.items)} />
+        </div>
         {
           unproven(page.indirect.items).length > 0 && (
-            <FeatureGrid cards={unproven(page.indirect.items)} />
+            <div class="ir-folds reveal">
+              {unproven(page.indirect.items).map((c) => (
+                <Fold title={c.title}>
+                  <p>{c.body}</p>
+                </Fold>
+              ))}
+            </div>
           )
         }
       </div>
@@ -353,7 +420,7 @@ const paragraphs = (body: string) =>
     <PhotoBreak image={page.photoBreak.image} alt={page.photoBreak.alt} tall />
 
     <!-- Press: the same ruled list as Work with ODD's "In the press". -->
-    <section class="ir-sub">
+    <section class="ir-sub" id="press">
       <div class="wrap flow">
         <div class="section-head">
           <span class="eyebrow">{page.media.eyebrow}</span>
@@ -398,7 +465,7 @@ const paragraphs = (body: string) =>
     {films[1] && <AftermovieFeature {...films[1]} dialog={!films[0]} />}
 
     <!-- Voices: the scores, then anonymous lines from the feedback forms. -->
-    <section class="ir-sub">
+    <section class="ir-sub" id="voices">
       <div class="wrap flow">
         <div class="section-head">
           <span class="eyebrow">{page.voices.eyebrow}</span>
@@ -433,20 +500,22 @@ const paragraphs = (body: string) =>
             );
           })
         }
-        <ul class="ir-quotes">
-          {
-            quietQuotes.map((q) => (
-              <li class="reveal">
-                <figure>
-                  <blockquote>
-                    <p>{q.text}</p>
-                  </blockquote>
-                  <figcaption>{q.from}</figcaption>
-                </figure>
-              </li>
-            ))
-          }
-        </ul>
+        <div class="ir-side">
+          <ul class="ir-quotes reveal">
+            {
+              quietQuotes.map((q) => (
+                <li>
+                  <figure>
+                    <blockquote>
+                      <p>{q.text}</p>
+                    </blockquote>
+                    <figcaption>{q.from}</figcaption>
+                  </figure>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
       </div>
     </section>
 
@@ -458,7 +527,7 @@ const paragraphs = (body: string) =>
           {page.gallery.eyebrow && <span class="eyebrow">{page.gallery.eyebrow}</span>}
           <h2>{page.gallery.title}</h2>
         </div>
-        <PhotoWall photos={page.gallery.photos} />
+        <PhotoWall photos={page.gallery.photos} strip />
         <p class="ir-note reveal">Photos: {wallCredits}</p>
         <div class="ir-actions">
           <Pill
@@ -483,27 +552,36 @@ const paragraphs = (body: string) =>
           <h2>{page.promises.title}</h2>
         </div>
         <p class="ir-lede reveal">{page.promises.lede}</p>
-        <ol class="ir-promises">
+        <div class="ir-folds ir-promises reveal">
           {
             page.promises.items.map((p) => (
-              <li class="reveal">
-                <span class={`ir-status ${statusClass(p.status)}`}>{p.status}</span>
-                <p class="ir-said">{p.said}</p>
-                <p class="ir-did">{p.did}</p>
-              </li>
+              <Fold title={p.said}>
+                <span slot="before" class={`ir-status ${statusClass(p.status)}`}>
+                  {p.status}
+                </span>
+                <p>{p.did}</p>
+              </Fold>
             ))
           }
-        </ol>
+        </div>
       </div>
     </section>
 
-    <section class="ir-sub">
+    <section class="ir-sub" id="learned">
       <div class="wrap flow">
         <div class="section-head">
           <span class="eyebrow">{page.learned.eyebrow}</span>
           <h2>{page.learned.title}</h2>
         </div>
-        <FeatureGrid cards={page.learned.items} />
+        <div class="ir-folds reveal">
+          {
+            page.learned.items.map((c) => (
+              <Fold title={c.title}>
+                <p>{c.body}</p>
+              </Fold>
+            ))
+          }
+        </div>
       </div>
     </section>
 
@@ -513,22 +591,124 @@ const paragraphs = (body: string) =>
       )
     }
 
+    <div class="ir-anchor" id="next"></div>
     <SectionIntro
       eyebrow={page.next.eyebrow}
       headline={page.next.headline}
       body={page.next.body}
       cta={page.next.cta}
+      ctaAs="button"
     />
 
     <ParticipateBand title={page.participateTitle} items={page.participate} />
   </SubpageFrame>
 </Layout>
 
+<script src="../scripts/section-nav.ts"></script>
+
 <style>
+  /* The chapters, one line that stays under the nav. A phone swipes along it. */
+  .ir-nav {
+    --ir-nav-h: 3rem;
+    position: sticky;
+    top: var(--nav-h);
+    /* Over the full-screen pictures (40), under the nav (50). */
+    z-index: 45;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--color-paper-12);
+  }
+  .ir-nav::-webkit-scrollbar {
+    display: none;
+  }
+  .ir-nav ul {
+    display: flex;
+    gap: var(--space-5);
+    width: max-content;
+    margin: 0;
+    padding: 0 var(--edge, var(--gutter));
+    list-style: none;
+  }
+  .ir-nav a {
+    display: flex;
+    align-items: center;
+    min-height: var(--ir-nav-h);
+    font: var(--text-small);
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--color-paper-60);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    transition: color var(--duration-fast) ease;
+  }
+  .ir-nav a:hover,
+  .ir-nav a[aria-current] {
+    color: var(--color-paper);
+  }
+  .ir-nav a[aria-current] {
+    border-bottom-color: var(--color-amber-bright);
+  }
+  .ir-nav a:focus-visible {
+    outline-offset: -4px;
+  }
+  .ir-sub,
+  .ir-anchor {
+    scroll-margin-top: 3rem;
+  }
+  @media print {
+    .ir-nav {
+      display: none;
+    }
+  }
+
+  /* Rows that open (Fold), on the table's measure. */
+  .ir-folds {
+    max-width: 52rem;
+    margin-inline: 0;
+    margin-block-end: 0;
+  }
+
+  /* A promise is a sentence, not a title. */
+  .ir-promises :global(h3) {
+    font: var(--text-body);
+    font-weight: 600;
+    letter-spacing: normal;
+    text-wrap: wrap;
+  }
+
+  /* Pictures and quotes go sideways on a phone, like the photo wall's strip:
+     the next one looks in from the edge. */
+  @media (max-width: 639.98px) {
+    .ir-side {
+      margin-inline: calc(-1 * var(--gutter));
+    }
+    .ir-side :global(:is(.ev, .examples-grid, .ir-quotes)) {
+      display: flex;
+      gap: var(--space-3);
+      padding-inline: var(--gutter);
+      scroll-padding-inline: var(--gutter);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x proximity;
+      scrollbar-width: none;
+    }
+    .ir-side :global(:is(.ev, .examples-grid, .ir-quotes)::-webkit-scrollbar) {
+      display: none;
+    }
+    .ir-side :global(:is(.ev, .examples-grid, .ir-quotes) > *) {
+      flex: none;
+      width: 80%;
+      scroll-snap-align: start;
+    }
+  }
+
   /* The letter: the thank-you page's device — one Display sentence in two
      inks — then the founder's paragraphs on a reading measure. */
   .ir-letter-text {
     max-width: 26ch;
+    overflow-wrap: break-word;
     margin-inline: 0;
     margin-block: 0;
     text-align: left;
@@ -747,13 +927,7 @@ const paragraphs = (body: string) =>
     justify-content: flex-start;
   }
 
-  /* 2025 against 2026: a ruled table in tabular figures, 2026 in full ink.
-     Cells wrap; the box scrolls sideways only if one cannot. */
-  .ir-table-wrap {
-    max-width: 52rem;
-    margin-inline: 0;
-    overflow-x: auto;
-  }
+  /* 2025 against 2026: a ruled table in tabular figures, 2026 in full ink. */
   .ir-table {
     width: 100%;
     border-collapse: collapse;
@@ -769,10 +943,7 @@ const paragraphs = (body: string) =>
     vertical-align: top;
   }
   .ir-table thead th,
-  .ir-table-group th,
   .ir-trend,
-  .ir-breakdown-title,
-  .ir-partners dt,
   .ir-status {
     font: var(--text-small);
     font-weight: 600;
@@ -782,10 +953,6 @@ const paragraphs = (body: string) =>
   .ir-table thead th {
     border-top: none;
     color: var(--color-paper-40);
-  }
-  .ir-table-group th {
-    padding-top: var(--space-6);
-    color: var(--color-amber-bright);
   }
   .ir-table tbody th[scope='row'] {
     width: 42%;
@@ -814,20 +981,6 @@ const paragraphs = (body: string) =>
 
   /* The lineup's breakdowns: one bar per row, drawn to scale on a faint
      full-width track, so every bar shares the same 0–100%. */
-  .ir-breakdowns {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-8) var(--space-grid);
-  }
-  @media (min-width: 820px) {
-    .ir-breakdowns {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  .ir-breakdown-title {
-    margin: 0 0 var(--space-4);
-    color: var(--color-paper-40);
-  }
   .ir-bars {
     display: grid;
     gap: var(--space-3);
@@ -856,81 +1009,10 @@ const paragraphs = (body: string) =>
     color: var(--color-paper-60);
     font-variant-numeric: tabular-nums;
   }
-  /* Each bar draws in from the left when its breakdown scrolls into view, a
-     beat after the one above it. The figure beside it never moves, and with
-     reduced motion or no script the bars are simply drawn. */
-  @media (prefers-reduced-motion: no-preference) {
-    :global(html.reveal-js) .ir-bars li::after {
-      transform: scaleX(0);
-      transform-origin: left;
-      transition: transform var(--duration-reveal) ease calc(var(--i) * 60ms + 150ms);
-    }
-    :global(html.reveal-js) .reveal.in .ir-bars li::after {
-      transform: none;
-    }
-  }
-
-  /* Partners: each credits group as a ruled row, label left, names right. */
-  .ir-partners {
-    max-width: 52rem;
-    margin-inline: 0;
-    margin-block-end: 0;
-  }
-  .ir-partners div {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-2);
-    padding-block: var(--space-4);
-    border-top: 1px solid var(--color-paper-12);
-  }
-  .ir-partners div:last-child {
-    border-bottom: 1px solid var(--color-paper-12);
-  }
-  @media (min-width: 640px) {
-    .ir-partners div {
-      grid-template-columns: 11rem minmax(0, 1fr);
-      gap: var(--space-5);
-    }
-  }
-  .ir-partners dt {
-    color: var(--color-paper-40);
-  }
-  .ir-partners dt span {
-    color: var(--color-amber-bright);
-  }
-  .ir-partners dd {
-    margin: 0;
-    font: var(--text-body);
-    color: var(--color-paper-80);
-  }
-
-  /* The 2025 promises: status · what was said · what happened, stacked on a
-     phone. The glyph is decoration (empty alt text); the word is the status. */
-  .ir-promises {
-    max-width: 60rem;
-    margin-inline: 0;
-    margin-block-end: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .ir-promises li {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-2);
-    padding-block: var(--space-5);
-    border-top: 1px solid var(--color-paper-12);
-  }
-  .ir-promises li:last-child {
-    border-bottom: 1px solid var(--color-paper-12);
-  }
-  @media (min-width: 820px) {
-    .ir-promises li {
-      grid-template-columns: 8rem minmax(0, 1fr) minmax(0, 1.25fr);
-      gap: var(--space-6);
-      align-items: baseline;
-    }
-  }
+  /* The 2025 promises: the glyph is decoration (empty alt text); the word is
+     the status. */
   .ir-status {
+    grid-column: 1 / -1;
     white-space: nowrap;
     color: var(--color-paper-80);
   }
@@ -950,17 +1032,5 @@ const paragraphs = (body: string) =>
     content: '○';
     content: '○' / '';
     color: var(--color-paper-40);
-  }
-  .ir-said,
-  .ir-did {
-    margin: 0;
-    font: var(--text-body);
-  }
-  .ir-said {
-    font-weight: 600;
-    color: var(--color-paper);
-  }
-  .ir-did {
-    color: var(--color-paper-60);
   }
 </style>

@@ -124,7 +124,7 @@ const [quoteBefore, quoteAfter] = page.quote.emphasis
       <div class="wrap flow">
         <span class="eyebrow reveal">{page.reflection.eyebrow}</span>
         <h2 class="ty-count reveal">
-          <span class="ty-count-value" data-credited-count>{creditedCount}</span>
+          <span class="ty-count-value" data-credited-count>{creditedCount}</span>{' '}
           <span class="ty-count-label">{page.reflection.countLabel}</span>
         </h2>
         <div class="ty-story-body reveal">
@@ -190,7 +190,7 @@ const [quoteBefore, quoteAfter] = page.quote.emphasis
           <h2>{page.gallery.title}</h2>
         </div>
         {page.gallery.note && <p class="ty-lede reveal">{page.gallery.note}</p>}
-        <PhotoWall photos={page.gallery.photos} />
+        <PhotoWall photos={page.gallery.photos} strip />
         <div class="ty-actions">
           <Pill
             href={page.gallery.link.href}
@@ -445,6 +445,18 @@ const [quoteBefore, quoteAfter] = page.quote.emphasis
     column-gap: var(--space-6);
     max-width: 56rem;
     margin-inline: 0;
+  }
+
+  /* 44px for a thumb; the rows' own padding gives part of it. */
+  @media (hover: none) {
+    .ty-names.is-row li {
+      padding-block: 0;
+    }
+    .ty-names.is-row :is(a, li) {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
   }
 
   .ty-actions {
