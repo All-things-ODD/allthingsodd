@@ -287,11 +287,16 @@ const categories = togglableCategories(buildDeclaration(GA_MEASUREMENT_ID, META_
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
-    /* The detail panel can outgrow a short viewport once every category is
-       expanded — scroll inside the banner rather than pushing the action
-       buttons off-screen, which would leave no way to answer it. */
-    max-height: min(46vh, 20rem);
-    overflow-y: auto;
+  }
+  /* The panel scrolls, not a list inside it: two that scroll, one in the other,
+     left "Save choices" half out of a small phone's screen. The answers stay
+     at its foot instead, over what scrolls by. */
+  .consent-banner:has(.consent-detail:not([hidden])) .consent-actions {
+    position: sticky;
+    bottom: calc(-1 * var(--space-5));
+    margin: 0 calc(-1 * var(--space-5)) calc(-1 * var(--space-5));
+    padding: var(--space-3) var(--space-5) var(--space-5);
+    background: var(--color-backstage);
   }
   .consent-row {
     display: flex;

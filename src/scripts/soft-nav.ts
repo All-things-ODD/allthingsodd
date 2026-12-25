@@ -14,6 +14,7 @@
 import { trackPageView } from './analytics';
 import { hasConsent, ROOM } from './consent';
 import { dropFrames, framesOf } from './film-frames';
+import { lineIsBack } from './line-down';
 import { scope } from './page-scope';
 import { nameArrives, nameLeft } from './stage-leave';
 import { ms } from './tuning';
@@ -355,6 +356,7 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
   // What the page says of itself to whoever it is shared with, too.
   for (const q of [
     'meta[name="description"]',
+    'meta[name="theme-color"]',
     'link[rel="canonical"]',
     ...['title', 'description', 'url', 'image'].map((k) => `meta[property="og:${k}"]`),
     'meta[name="twitter:image"]',
@@ -643,7 +645,7 @@ export async function go(href: string, link?: Element) {
   const ready = busy ? null : warm(url.href);
   if (!ready) {
     overtaken = true;
-    location.href = url.href;
+    if (navigator.onLine || (await lineIsBack())) location.href = url.href;
     return;
   }
   busy = true;
@@ -670,8 +672,14 @@ export async function go(href: string, link?: Element) {
     scope!.referrer = left;
     scope!.address('push', { odd: place }, url.href);
     await change(url, page, null);
-  } catch {
+  } catch (e) {
     if (overtaken) return;
+    // No line: the browser's own way would end on its error page. This page
+    // comes back to full light and stays until there is one (line-down.ts).
+    if ((e as Error).message !== 'slow') {
+      dimmed.splice(0).forEach((a) => a.cancel());
+      if (!(await lineIsBack()) || overtaken) return;
+    }
     location.href = url.href;
     if (location.pathname === url.pathname) location.reload();
   } finally {
@@ -697,7 +705,7 @@ if (scope) {
       await settled;
       if (location.href !== url.href || slash(url.pathname) === slash(here)) return;
       const page = busy ? null : warm(url.href);
-      if (!page) return location.reload();
+      if (!page) return void lineIsBack().then((is) => is && location.reload());
       busy = true;
       bound = url.href;
       overtaken = false;
@@ -710,7 +718,7 @@ if (scope) {
         const next = await page;
         if (!overtaken) await change(url, next, scrolls.get(place) ?? 0);
       } catch {
-        if (overtaken) return;
+        if (overtaken || !(await lineIsBack()) || overtaken) return;
         location.reload();
       } finally {
         busy = false;

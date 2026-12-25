@@ -1,0 +1,65 @@
+/*
+  Text made larger by the visitor (2026-12-25): Android's font size and page
+  zoom, and any browser's own, at 130 to 200 per cent on a phone. Written in
+  em, which grows with both, so none of this reaches a phone at 100 per cent:
+  the narrowest one, 320px, is 20em wide.
+
+  The words that are read grow all the way. The headings, twice as large to
+  begin with, grow only as far as their longest word fits the screen: they ran
+  off its edge and could not be read.
+*/
+@media (max-width: 19.95em) {
+  html:root {
+    --font-size-hero: min(3.25rem, 14vw);
+    --font-size-display: min(2.125rem, 9.6vw);
+    --font-size-heading: min(1.5rem, 8vw);
+    --gutter: min(1.75rem, 7vw);
+    --gutter-wide: min(2.5rem, 7vw);
+  }
+  body {
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+  /* The way back lay under Menu. The mark beside it leads to the same place. */
+  body > nav .nav-back.nav-back {
+    display: none;
+  }
+  /* What stands side by side stands one under another. */
+  .proof-grid,
+  .roll-figures-row {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-auto-flow: row !important;
+  }
+  .interest-bar.interest-bar .pill {
+    flex: 0 1 auto;
+    white-space: normal;
+    text-align: center;
+  }
+  /* A counter or a button is one word. */
+  .sod :is(.sod-mono, a, button) {
+    overflow-wrap: normal;
+    hyphens: manual;
+  }
+  /* Its headings by the longest word, and two names that set the width of
+     what stood beside them. */
+  .sod.sod {
+    --sod-big: 11.5vw !important;
+  }
+  .sod .sod-host-name img {
+    width: min(14rem, 100%) !important;
+  }
+  .sod .sod-score-head h2 {
+    font-size: 11.5vw !important;
+  }
+  .sod .sod-cta-in {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .sod .sod-panel-h {
+    white-space: normal !important;
+  }
+  /* School of ODD's name between its two buttons. */
+  .sod-bar .sod-mark.sod-mark {
+    padding-inline: var(--space-2);
+    font-size: 5vw;
+  }
+}

@@ -180,6 +180,11 @@ const revealOptIn = `${legacyRedirect}(function(){var d=document.documentElement
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {
+      /* Android draws its address bar in this: without it a white bar stood
+         over a black page. --swatch-paper and --swatch-ink in tokens.css. */
+    }
+    <meta name="theme-color" content={theme === 'light' ? '#e2dfde' : '#0e090b'} />
     <link rel="canonical" href={canonicalURL} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     {
@@ -311,6 +316,7 @@ const revealOptIn = `${legacyRedirect}(function(){var d=document.documentElement
     <script src="../scripts/magnetic.ts"></script>
     <script src="../scripts/nav-height.ts"></script>
     {softPage && <script src="../scripts/soft-nav.ts" />}
+    <script src="../scripts/line-down.ts"></script>
     <script>
       if (new URLSearchParams(location.search).has('films')) void import('../scripts/film-check');
       // ?tune: the knobs of src/styles/tuning.css in a panel, for trying values on the page.
