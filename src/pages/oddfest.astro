@@ -79,6 +79,10 @@ if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
             {page.join.altCta.label}
           </Pill>
         </div>
+        <p>
+          {page.join.several}{' '}
+          <a class="oddf-join-guide" href={page.join.guide.href}>{page.join.guide.label}</a>
+        </p>
         <p class="oddf-join-reassurance">{page.join.reassurance}</p>
         <CreativeWeekForm />
       </div>
@@ -316,6 +320,11 @@ if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
   }
   .oddf-join-actions :global(.oddf-join-cta.pill) {
     padding: 1rem 2.4rem;
+  }
+  .oddf-join-guide {
+    display: inline-block;
+    color: var(--color-paper);
+    text-underline-offset: 0.2em;
   }
   .oddf-join .oddf-join-reassurance {
     font: var(--text-small);

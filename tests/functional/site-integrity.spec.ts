@@ -10,6 +10,7 @@ import { test, expect, type Page } from '@playwright/test';
 const ROUTES = [
   '/',
   '/oddfest',
+  '/oddfest/host-guide',
   '/oddfest-2026',
   '/oddference',
   '/oddagency',

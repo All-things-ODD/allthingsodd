@@ -28,6 +28,7 @@ const ROUTES = [
   '/',
   '/about',
   '/oddfest',
+  '/oddfest/host-guide',
   '/oddfest-2026',
   '/oddference',
   '/oddspace',

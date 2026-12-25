@@ -729,6 +729,10 @@ const pages = defineCollection({
           headline: z.string(),
           body: z.string(),
           reassurance: z.string(),
+          // For a house with more than one event that week, and the way to
+          // the host guide (2026-12-25).
+          several: z.string(),
+          guide: linkCta,
           cta: linkCta,
           altCta: linkCta,
         }),
@@ -2426,6 +2430,9 @@ const pages = defineCollection({
          *  Free text, not a date type, so it reads "3 September 2026". */
         lastUpdated: z.string(),
         intro: z.string(),
+        /** A button under the intro, for a document with one thing to do
+         *  (the ODDfest host guide's way into the event form). */
+        primaryCta: linkCta.optional(),
         /** Heading for a contents list, e.g. "What's in here". Present =
          *  the document renders one, linking to every section. Long
          *  operational documents (the ODDspace event info pack) need it;
