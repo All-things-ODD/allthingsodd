@@ -1,0 +1,40 @@
+/*
+ * One light per world (concept/scroll-home, 2026-12-25).
+ *
+ * The only map from a world to its colour. `data-world` stands on the page's
+ * <body> (Layout.astro, stagePage), on the homepage's as the scenes change
+ * (stage-extras.ts), and on each name in the two indexes. Whatever carries the
+ * light reads `var(--world, <its own Ink or Paper>)`: a world without a line
+ * here is neutral, on either ground.
+ *
+ * Written on :root because global.css points the accents at Paper on <body>
+ * (Aki, 22 December: Ink and Paper only). That still holds for everything
+ * else. The light is a keyline, a wash at the foot of a scene, or a small
+ * label on plain Ink (4.5:1 or more). Never text on a photograph, a fill or a
+ * button.
+ */
+:root {
+  --light-oddfest: var(--color-amber-bright);
+  --light-oddference: var(--color-signal-bright);
+  /* The red its own page and button have. */
+  --light-school: #e5341b;
+}
+[data-world] {
+  --world: initial;
+}
+[data-world='oddfest'] {
+  --world: var(--light-oddfest);
+}
+[data-world='oddference'] {
+  --world: var(--light-oddference);
+}
+[data-world='school-of-odd'] {
+  --world: var(--light-school);
+}
+
+/* The page's small labels, where they stand on its plain Ink. */
+body:is([data-world='oddfest'], [data-world='oddference'])
+  :is(.section-head, .roll-steps, .roll-names.is-credits)
+  .eyebrow {
+  color: var(--world);
+}

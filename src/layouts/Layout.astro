@@ -259,7 +259,10 @@ const revealOptIn = `(function(){var d=document.documentElement;try{if(!window.m
     -->
     <script is:inline set:html={revealOptIn} />
   </head>
-  <body class:list={[theme === 'light' && 'theme-light', stagePage && 'film-top']}>
+  <body
+    class:list={[theme === 'light' && 'theme-light', stagePage && 'film-top']}
+    data-world={stagePage}
+  >
     <a class="skip-link" href="#main-content">Skip to content</a>
     <div class="grain" aria-hidden="true"></div>
     <SteamFilters />

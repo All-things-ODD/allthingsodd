@@ -14,6 +14,7 @@ interface Props {
 const { current } = Astro.props;
 const links = await Promise.all(
   (await stagePanels()).map(async (p) => ({
+    id: p.id,
     name: p.name,
     statement: p.statement,
     attrs: {
@@ -40,7 +41,7 @@ const links = await Promise.all(
   <ul class="wrap">
     {
       links.map((l) => (
-        <li>
+        <li data-world={l.id}>
           <a {...l.attrs}>
             <span class="name">
               <span>{l.name}</span>
@@ -62,7 +63,7 @@ const links = await Promise.all(
     position: absolute;
     inset: calc(50% - 1.25px) -0.15em auto;
     height: 2.5px;
-    background: var(--color-paper);
+    background: var(--world, var(--color-paper));
     transform: scaleX(0);
     transform-origin: 0 50%;
     transition: transform var(--duration-base) ease;
@@ -117,8 +118,9 @@ const links = await Promise.all(
     font: var(--text-body);
     color: var(--color-paper-60);
   }
-  .stage-index-list a[aria-current] {
-    opacity: 0.4;
+  /* The words step back, the strike in its world's light does not. */
+  .stage-index-list a[aria-current] :is(.name, .statement) {
+    color: color-mix(in srgb, var(--color-paper) 40%, transparent);
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .stage-index-list a:not([aria-current]):hover .name {

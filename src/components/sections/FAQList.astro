@@ -73,7 +73,7 @@ const { items } = Astro.props;
   .faq-icon::after {
     content: '';
     position: absolute;
-    background: var(--color-paper-60);
+    background: var(--world, var(--color-paper-60));
     transition: transform var(--duration-fast) ease;
   }
   .faq-icon::before {
@@ -109,6 +109,6 @@ const { items } = Astro.props;
     transition: color var(--duration-fast) ease;
   }
   .faq-item summary:hover span:first-child {
-    color: var(--color-heat);
+    color: var(--world, var(--color-heat));
   }
 </style>

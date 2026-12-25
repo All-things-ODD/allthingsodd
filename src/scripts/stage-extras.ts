@@ -226,10 +226,14 @@ export function stageExtras(stage: HTMLElement) {
   }, 300);
   tuneIn(ids[at]);
 
+  // The world on screen, for its light (world.css).
+  document.body.dataset.world = ids[at];
+
   stage.addEventListener('stage:scene', (e) => {
     const i = ids.indexOf((e as CustomEvent<string>).detail);
     if (i < 0 || i === at) return;
     at = i;
+    document.body.dataset.world = ids[i];
     tuneIn(ids[i]);
     document.title = i && ids[i] !== 'odd' ? `${names[i]} | All Things ODD` : home;
     if (performance.now() - touched < 1500) navigator.vibrate?.(8);

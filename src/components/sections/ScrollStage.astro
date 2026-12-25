@@ -133,6 +133,15 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
     </div>
     <canvas class="stage-canvas" data-stage-canvas aria-hidden="true"></canvas>
     <div class="stage-scrim stage-scrim--gl" aria-hidden="true"></div>
+    {
+      /* The scene's own light at the foot of the picture (world.css). One
+         still wash for each, so a change is opacity and nothing is redrawn. */
+    }
+    <div class="stage-world" aria-hidden="true">
+      <i data-world="oddfest"></i>
+      <i data-world="oddference"></i>
+      <i data-world="school-of-odd"></i>
+    </div>
 
     <ol class="stage-caps">
       {
@@ -188,7 +197,12 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
     <nav class="stage-index" aria-label="Jump to">
       {
         panels.map((p, i) => (
-          <button type="button" data-jump={i} style={i === 0 ? '--on: 1' : undefined}>
+          <button
+            type="button"
+            data-jump={i}
+            data-world={p.id}
+            style={i === 0 ? '--on: 1' : undefined}
+          >
             <span>{p.name}</span>
           </button>
         ))
@@ -405,6 +419,42 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
   }
   :global(html.is-leaving) .stage-scrim::after {
     opacity: 1;
+  }
+  .stage-world {
+    display: none;
+  }
+  :global(html.stage-js) .stage-world {
+    position: absolute;
+    inset: auto 0 0;
+    display: block;
+    height: 45%;
+    opacity: var(--tune-world-light);
+    pointer-events: none;
+    transition: opacity var(--tune-leave) ease;
+  }
+  /* Over the phone's layers (1 and 2), under the words (3) as on a laptop. */
+  :global(html.stage-touch) .stage-world {
+    z-index: 2;
+  }
+  .stage-world i {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, var(--world), transparent);
+    opacity: 0;
+    transition: opacity var(--tune-world) ease;
+  }
+  :global(body[data-world='oddfest']) .stage-world i[data-world='oddfest'],
+  :global(body[data-world='oddference']) .stage-world i[data-world='oddference'],
+  :global(body[data-world='school-of-odd']) .stage-world i[data-world='school-of-odd'] {
+    opacity: 1;
+  }
+  :global(html.is-leaving) .stage-world {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .stage-world i {
+      transition: none;
+    }
   }
   .stage-caps {
     list-style: none;
@@ -665,7 +715,7 @@ const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
     position: absolute;
     inset: calc(50% - 1.25px) -0.15em auto;
     height: 2.5px;
-    background: var(--color-paper);
+    background: var(--world, var(--color-paper));
     transform: scaleX(var(--on, 0));
     transform-origin: var(--from, 0%) 50%;
   }

@@ -102,6 +102,10 @@
   --tune-name-rise: 700ms;
   /* A change with no picture to carry over: one page fades into the other. */
   --tune-page-fade: 400ms;
+  /* Each world's own light at the foot of its scene (world.css): how long one
+     gives way to the next, and how strong it is (0: none). */
+  --tune-world: 900ms;
+  --tune-world-light: 0.3;
   /* From one page to another through the names: the picture opens. */
   --tune-jump-open: 1050ms;
 
