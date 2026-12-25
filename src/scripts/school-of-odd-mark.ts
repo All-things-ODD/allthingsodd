@@ -571,7 +571,7 @@ export async function mountMark(
   // frame, all of it came at once, just as the name should begin to move.
   const away = new PerspectiveCamera();
   away.position.z = -500;
-  const met = new Set<BufferGeometry>();
+  const met = new Set<unknown>();
   for (const thing of [floor.lines, ...things.map((t) => t.body), ...pieces.map((p) => p.mesh)]) {
     if (met.has(thing.geometry)) continue;
     met.add(thing.geometry);
@@ -579,8 +579,11 @@ export async function mountMark(
     thing.visible = true;
     const outline = thing.children[0];
     if (outline) outline.visible = outline === outlines[0];
-    await renderer.compileAsync(thing, camera, scene);
-    if (await over()) return;
+    if (!met.has(thing.material)) {
+      met.add(thing.material);
+      await renderer.compileAsync(thing, camera, scene);
+      if (await over()) return;
+    }
     thing.traverse((o) => (o.frustumCulled = false));
     renderer.render(scene, away);
     thing.traverse((o) => (o.frustumCulled = o !== floor.lines));

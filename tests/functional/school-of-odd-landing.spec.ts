@@ -19,10 +19,7 @@ test('programme overview reveals three weekly assignments per phase', async ({ p
       await summary.click();
       await expect(phase.locator('article:visible')).toHaveCount(0);
     }
-    await expect(page.locator('.sod-invite a')).toHaveAttribute(
-      'href',
-      '/school-of-odd/apply/',
-    );
+    await expect(page.locator('.sod-invite a')).toHaveAttribute('href', '/school-of-odd/apply/');
   }
 });
 
@@ -39,4 +36,22 @@ test('the official ODD mark is part of the hero and header lockup in still mode'
   await expect(path).toHaveCount(1);
   await expect(header.locator('svg path')).toHaveAttribute('d', (await path.getAttribute('d'))!);
   await expect(header).toHaveAttribute('aria-label', (await hero.getAttribute('aria-label'))!);
+});
+
+// Each new text node has every `:has()` rule on the page asked again, and the
+// whole page styled with it: once a second, for as long as it is open.
+test('the clock writes over its own words instead of changing the page', async ({ page }) => {
+  await suppressInterruptions(page);
+  await page.goto('/school-of-odd/');
+  const clock = page.locator('[data-sod-clock]');
+  await expect(clock).toHaveText(/^\d\d:\d\d:\d\d$/);
+  const [first, node] = await clock.evaluate((el) => {
+    (window as unknown as { was: ChildNode | null }).was = el.firstChild;
+    return [el.textContent, el.childNodes.length];
+  });
+  expect(node).toBe(1);
+  await expect(clock).not.toHaveText(first!);
+  expect(
+    await clock.evaluate((el) => (window as unknown as { was: ChildNode }).was === el.firstChild),
+  ).toBe(true);
 });

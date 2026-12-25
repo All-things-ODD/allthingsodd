@@ -596,6 +596,8 @@ export async function mountScene(
 
   const draw = (time: number) => {
     if (lost) return;
+    // One loop, also when a picture is asked for while it runs.
+    cancelAnimationFrame(raf);
     raf = visible ? requestAnimationFrame(draw) : 0;
     if (time) pace(time);
     if (half && time && time - prev < 1000 / 30 - 4) return;
@@ -734,7 +736,7 @@ export async function mountScene(
     if (lost) return;
     const { map } = scan.material;
     if (map) {
-      await send(renderer, map, small ? 1 << 20 : 1 << 21, async () => {
+      await send(renderer, map, small ? 1 << 20 : 1 << 22, async () => {
         await turn();
         return lost;
       });
