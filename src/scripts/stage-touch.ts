@@ -278,6 +278,7 @@ export function touchStage(stage: HTMLElement) {
     layers.forEach((layer, i) => {
       const on = i === a || (i === b && (t > 0 || peek > 0 || small));
       layer.style.visibility = on ? 'visible' : 'hidden';
+      layer.classList.toggle('is-off', !on);
       if (!on) return;
       const next = i === b && t > 0;
       const rest = i === b && !next && !peek; // the small window, waiting
@@ -457,6 +458,8 @@ export function touchStage(stage: HTMLElement) {
     if (current >= 0 && resting()) void fetchReel(current);
   };
   stage.addEventListener('stage:still', drive);
+  // Nobody saw the first film under the hero: in case a browser rested it.
+  addEventListener('stage:uncovering', drive);
   // Whatever stopped a film (a call, a lost connection), it goes on again.
   setInterval(() => {
     drive();

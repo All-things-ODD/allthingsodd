@@ -290,27 +290,41 @@ export const drawable = (p: Picture | null | undefined): p is Picture =>
  * Safari, new picture or not, so a phone would send the same frame to the GPU
  * two or three times over; the browser's own frame callback does not.
  */
-const counts = new WeakMap<HTMLVideoElement, { n: number; t: number }>();
+interface Count {
+  n: number;
+  t: number;
+  /** When it was last asked for, and whether the browser is still telling. */
+  asked: number;
+  on: boolean;
+}
+const counts = new WeakMap<HTMLVideoElement, Count>();
 export function frameOf(p: Picture): number {
   if (p instanceof HTMLCanvasElement) return drawnOn.get(p) ?? 0;
   if (!(p instanceof HTMLVideoElement)) return 0;
   if (!p.requestVideoFrameCallback) return p.currentTime;
+  const now = performance.now();
   let c = counts.get(p);
-  if (!c) {
-    const own = (c = { n: 1, t: p.currentTime });
-    counts.set(p, own);
+  if (!c) counts.set(p, (c = { n: 1, t: p.currentTime, asked: now, on: false }));
+  const own = c;
+  own.asked = now;
+  if (!own.on) {
+    own.on = true;
+    own.n++;
     const next = () => {
       own.n++;
       own.t = p.currentTime;
-      p.requestVideoFrameCallback(next);
+      // Nobody draws this film any more: every answer is a turn of the whole
+      // page, so it is not asked for until somebody does (2026-12-25).
+      if (performance.now() - own.asked > 400) own.on = false;
+      else p.requestVideoFrameCallback(next);
     };
     p.requestVideoFrameCallback(next);
-  } else if (Math.abs(p.currentTime - c.t) > 0.15) {
+  } else if (Math.abs(p.currentTime - own.t) > 0.15) {
     // The callback went quiet: never hold on to an old picture.
-    c.n++;
-    c.t = p.currentTime;
+    own.n++;
+    own.t = p.currentTime;
   }
-  return c.n;
+  return own.n;
 }
 
 export function createStageGL(canvas: HTMLCanvasElement) {

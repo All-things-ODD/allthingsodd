@@ -287,7 +287,7 @@ const flat = await Promise.all(
 </section>
 <script is:inline set:html={placeScript} />
 
-<script src="../../scripts/scroll-stage.ts"></script>
+<script src="../../scripts/stage-start.ts"></script>
 
 <style>
   /* ---- Without JS (and before it runs): a plain stack of full-screen
@@ -505,9 +505,9 @@ const flat = await Promise.all(
     opacity: 0;
     transition: opacity var(--tune-world) ease;
   }
-  :global(body[data-world='oddfest']) .stage-world i[data-world='oddfest'],
-  :global(body[data-world='oddference']) .stage-world i[data-world='oddference'],
-  :global(body[data-world='school-of-odd']) .stage-world i[data-world='school-of-odd'] {
+  .stage-world[data-scene='oddfest'] i[data-world='oddfest'],
+  .stage-world[data-scene='oddference'] i[data-world='oddference'],
+  .stage-world[data-scene='school-of-odd'] i[data-world='school-of-odd'] {
     opacity: 1;
   }
   :global(html.is-leaving) .stage-world {
@@ -624,7 +624,38 @@ const flat = await Promise.all(
     outline-offset: 4px;
   }
 
-  /* ---- With JS: one sticky stage, layers stacked, scroll drives --t. */
+  /* ---- With JS: one sticky stage, layers stacked, scroll drives --came. */
+  /* What the scroll writes on a layer or a scene's words, frame by frame, is
+     for that box and what stands right in it. Not handed on by itself: every
+     letter of the two names was worked out anew in each frame (2026-12-25). */
+  @property --came {
+    syntax: '*';
+    inherits: false;
+  }
+  @property --over {
+    syntax: '*';
+    inherits: false;
+  }
+  @property --way {
+    syntax: '*';
+    inherits: false;
+  }
+  @property --sign {
+    syntax: '*';
+    inherits: false;
+  }
+  @property --seen {
+    syntax: '*';
+    inherits: false;
+  }
+  @property --there {
+    syntax: '*';
+    inherits: false;
+  }
+  @property --press {
+    syntax: '*';
+    inherits: false;
+  }
   :global(html.stage-js) .stage {
     height: calc(var(--n) * (100lvh - var(--nav-h, 4.5rem)));
   }
@@ -641,19 +672,22 @@ const flat = await Promise.all(
     position: absolute;
     inset: 0;
     height: auto;
-    /* --t: 0 hidden below, 1 fully in. --o: how far the next layer has
+    /* --came: 0 hidden below, 1 fully in. --over: how far the next layer has
        covered this one. Both written by scroll-stage.ts. */
-    clip-path: inset(calc((1 - var(--t, 0)) * 100%) 0 0 0);
+    clip-path: inset(calc((1 - var(--came, 0)) * 100%) 0 0 0);
   }
   :global(html.stage-js) .stage-media {
-    transform: translate3d(0, calc(var(--o, 0) * -18%), 0) scale(calc(1.14 - 0.14 * var(--t, 0)));
+    --came: inherit;
+    --over: inherit;
+    transform: translate3d(0, calc(var(--over, 0) * -18%), 0)
+      scale(calc(1.14 - 0.14 * var(--came, 0)));
   }
   /* The stage is as tall as the screen with the address bar away, so the bar
      never moves it; the words stay clear of the bar while it is there. */
   :global(html.stage-js) .stage-cap {
     top: 0;
     height: calc(100% - (100lvh - 100svh));
-    visibility: var(--v, hidden);
+    visibility: var(--there, hidden);
     /* As wide as its words, and the ground with it. Never under the names
        on the right. */
     right: auto;
@@ -662,14 +696,17 @@ const flat = await Promise.all(
   }
   /* The words are gone by the time the mark is fully open, so the middle of
      every change is only pictures. The lines part as they travel (--j, and
-     --sg: 1 leaving, -1 arriving), whichever way that is. The name too: it is
+     --sign: 1 leaving, -1 arriving), whichever way that is. The name too: it is
      another component's element, and without :global it stood whole while the
      rest went, and was then gone in one frame (2026-12-25). */
   :global(html.stage-js) .stage-cap > :global(*) {
-    opacity: var(--a, 0);
+    --seen: inherit;
+    --way: inherit;
+    --sign: inherit;
+    opacity: var(--seen, 0);
     transform: translate3d(
       0,
-      calc(var(--d, 0) * -1 * (0.4 + var(--sg, 1) * var(--j, 0)) * var(--step, 0px)),
+      calc(var(--way, 0) * -1 * (0.4 + var(--sign, 1) * var(--j, 0)) * var(--step, 0px)),
       0
     );
   }
@@ -727,7 +764,13 @@ const flat = await Promise.all(
     }
   }
   :global(html.stage-js) .stage-cap .stage-link {
-    pointer-events: var(--pe, none);
+    --press: inherit;
+    pointer-events: var(--press, none);
+  }
+  /* On their way the words are layers of their own, so that nothing is drawn
+     anew while they move; at rest they are part of the page again. */
+  :global(html.stage-js) .stage-cap.is-moving > :global(*) {
+    will-change: transform, opacity;
   }
 
   :global(html.stage-js) .stage-index {
@@ -960,6 +1003,10 @@ const flat = await Promise.all(
     pointer-events: none;
   }
 
+  /* Under the hero's Ink (stage-cover.ts). The films run on. */
+  .stage.is-unseen .stage-sticky {
+    opacity: 0;
+  }
   /* Slow drift for panels that have only a still (ODDspace, Work with ODD),
      so every panel moves. Motion-safe only. */
   /* The cookie question answered, the words and the names settle back down
@@ -989,6 +1036,14 @@ const flat = await Promise.all(
     .stage-media--still .stage-poster {
       animation: stage-drift var(--tune-drift) ease-in-out infinite alternate;
     }
+  }
+  /* Out of sight a still does not drift: a browser moved it all the same, and
+     drew the whole screen for it sixty times a second. Under the canvas, and
+     on a scene that is not on (stage-touch.ts, scroll-stage.ts). */
+  :global(html.stage-gl) .stage-poster,
+  .stage-layer.is-off .stage-poster,
+  :global(html.stage-touch .stage-poster.stage-photo:not(.is-on, .was-on)) {
+    animation-play-state: paused;
   }
   @keyframes stage-drift {
     from {

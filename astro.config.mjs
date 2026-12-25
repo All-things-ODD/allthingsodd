@@ -6,6 +6,36 @@ import modulePreload from './scripts/module-preload.mjs';
 import releasePages from './scripts/release-pages.mjs';
 import securityHeaders from './scripts/security-headers.mjs';
 
+// What several pages' scripts share, as a few files and not as seventeen of a few
+// hundred bytes (2026-12-25): each had a request and a compression of its own,
+// on a line that has little to spare. A group takes along what its files
+// import unless a group with a higher priority has it, so the lowest layer
+// has the highest number. No page asks for a group it has no use for.
+/** @param {string} names */
+const scripts = (names) => new RegExp(`/src/scripts/(${names})\\.ts$`);
+const SHARED = [
+  // Every page.
+  {
+    name: 'base',
+    priority: 4,
+    test: /vite\/preload-helper|\/src\/scripts\/(page-scope|consent|analytics|meta-pixel|api-base|utm|post-json|turnstile)\.ts$/,
+  },
+  // Every page with the site's own menu.
+  {
+    name: 'site',
+    priority: 3,
+    test: scripts('tuning|screen|film-file|film-frames|stage-leave|soft-nav'),
+  },
+  // The homepage and the pages its scenes lead to (roll.ts).
+  { name: 'scene', priority: 2, test: scripts('stage-(mark|names)|full-stop') },
+  // What the homepage's two stages have in common (stage-start.ts).
+  {
+    name: 'stage',
+    priority: 1,
+    test: scripts('stage-(answer|cover|extras|hint|hold|story)|cover-opening'),
+  },
+];
+
 // https://astro.build/config
 export default defineConfig({
   // The production domain, cut over from odd-field-guide.surge.sh on
@@ -18,6 +48,12 @@ export default defineConfig({
   // src/. The one place that does NOT read from it is public/robots.txt
   // (a static file Astro copies verbatim) — update its Sitemap: line too.
   site: 'https://allthingsodd.co',
+
+  vite: {
+    environments: {
+      client: { build: { rolldownOptions: { output: { codeSplitting: { groups: SHARED } } } } },
+    },
+  },
 
   integrations: [
     // Every page names the files its scripts import.

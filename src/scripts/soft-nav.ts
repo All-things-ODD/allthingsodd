@@ -113,19 +113,26 @@ const known = (like: Element) =>
  * they start at the change and not a round trip after it, when the homepage
  * stood for a second without its script and a page's name came in late.
  */
-const ahead = (key: string, { doc }: Page) =>
+const ahead = (key: string, { doc }: Page) => {
+  const there = new Set(
+    [...document.head.querySelectorAll('link')].map((l) => l.getAttribute('href')),
+  );
   doc.querySelectorAll<HTMLScriptElement>('script[src]').forEach((s) => {
     const src = s.getAttribute('src')!;
     const module = s.getAttribute('type') === 'module';
     const href = module && s.closest('body') ? src + turn(key) : src;
-    if ([...document.head.querySelectorAll('link')].some((l) => l.getAttribute('href') === href))
-      return;
+    if (there.has(href)) return;
     const link = document.createElement('link');
     link.rel = module ? 'modulepreload' : 'preload';
     if (!module) link.as = 'script';
     link.href = href;
     document.head.append(link);
   });
+  // And what they import, as the page's own head names it (module-preload.mjs).
+  doc.head.querySelectorAll('link[rel="modulepreload"]').forEach((l) => {
+    if (!there.has(l.getAttribute('href'))) document.head.append(document.importNode(l));
+  });
+};
 
 /** Fetches a page and its styles and scripts, once. Costs nothing on screen. */
 export function warm(href: string): Promise<Page> | null {

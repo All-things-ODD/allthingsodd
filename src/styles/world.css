@@ -2,8 +2,8 @@
  * One light per world (concept/scroll-home, 2026-12-25).
  *
  * The only map from a world to its colour. `data-world` stands on the page's
- * <body> (Layout.astro, stagePage), on the homepage's as the scenes change
- * (stage-extras.ts), and on each name in the two indexes. Whatever carries the
+ * <body> (Layout.astro, stagePage), on the homepage's three lights
+ * (ScrollStage.astro), and on each name in the two indexes. Whatever carries the
  * light reads `var(--world, <its own Ink or Paper>)`: a world without a line
  * here is neutral, on either ground.
  *

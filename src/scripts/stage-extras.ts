@@ -125,17 +125,30 @@ export function stageExtras(stage: HTMLElement) {
     // there whole for a moment before they started over (2026-12-25).
     if (REDUCED.matches || cap.dataset.counted) return;
     cap.dataset.counted = '1';
+    // Each number keeps the room it needs in the end: as wide as whatever it
+    // was counting through, the four of them jittered from side to side, and
+    // the whole page was laid out for every one of them.
+    const row = [...cap.querySelectorAll<HTMLElement>('.stage-figures li')];
+    const room = row.map((li) => li.getBoundingClientRect());
+    const keep = (li: HTMLElement, width = '', height = '', contain = '') =>
+      Object.assign(li.style, { width, height, contain });
+    row.forEach((li, i) =>
+      keep(li, `${room[i].width + 0.02}px`, `${room[i].height}px`, 'layout size'),
+    );
+    setTimeout(() => row.forEach((li) => keep(li)), 1600);
     cap.querySelectorAll<HTMLElement>('.stage-figures strong').forEach((el) => {
       const said = el.textContent ?? '';
       const m = /^(\D*)([\d,.]+)(.*)$/.exec(said);
       const to = m ? Number(m[2].replace(/,/g, '')) : NaN;
       if (!m || !Number.isFinite(to)) return;
+      const text = document.createTextNode(said);
+      el.replaceChildren(text);
       const t0 = performance.now();
       const step = (now: number) => {
         const k = Math.min(1, Math.max(0, (now - t0) / 1400));
         const e = 1 - (1 - k) ** 3;
-        el.textContent =
-          k >= 1 ? said : `${m[1]}${Math.round(to * e).toLocaleString('en-GB')}${m[3]}`;
+        const shows = k >= 1 ? said : `${m[1]}${Math.round(to * e).toLocaleString('en-GB')}${m[3]}`;
+        if (text.data !== shows) text.data = shows;
         if (k < 1 && here()) requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
@@ -246,14 +259,18 @@ export function stageExtras(stage: HTMLElement) {
     });
   }
 
-  // The world on screen, for its light (world.css).
-  document.body.dataset.world = ids[at];
+  // The scene on screen, for its light at the foot of the picture. Said where
+  // the light is and not on <body>: every element on the page inherits a
+  // world's colour from there, and all of them were worked out anew in the
+  // middle of each change (2026-12-25).
+  const light = stage.querySelector<HTMLElement>('.stage-world');
+  if (light) light.dataset.scene = ids[at];
 
   stage.addEventListener('stage:scene', (e) => {
     const i = ids.indexOf((e as CustomEvent<string>).detail);
     if (i < 0 || i === at) return;
     at = i;
-    document.body.dataset.world = ids[i];
+    if (light) light.dataset.scene = ids[i];
     tuneIn(ids[i]);
     document.title = i && ids[i] !== 'odd' ? `${names[i]} | All Things ODD` : home;
     if (performance.now() - touched < 1500) navigator.vibrate?.(8);
