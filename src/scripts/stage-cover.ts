@@ -176,7 +176,13 @@ export function stageCover() {
     stage.style.zIndex = '';
     stage.inert = false;
     films.forEach((f) => f.querySelector('video')?.pause());
+    // The focus goes on from the cover to the scene, and not to nowhere.
+    const on = cover.contains(document.activeElement);
     root.classList.remove('stage-covered');
+    if (on)
+      stage
+        .querySelector<HTMLElement>('[data-cap]:not([inert]) [data-stage-link]')
+        ?.focus({ preventScroll: true });
     cover.classList.remove('is-opening');
     removeEventListener('keydown', keys, true);
     dispatchEvent(new Event('stage:uncovered'));

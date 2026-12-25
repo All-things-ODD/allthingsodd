@@ -432,6 +432,8 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
   const main = document.getElementById('main-content');
   if (main) {
     main.tabIndex = -1;
+    // What a screen reader says as the focus lands: which page this is now.
+    main.setAttribute('aria-label', doc.title);
     main.style.outline = 'none';
     main.focus({ preventScroll: true });
   }

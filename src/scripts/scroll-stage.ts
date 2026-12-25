@@ -67,7 +67,7 @@ else if (stage) {
   const saveData =
     (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData ===
     true;
-  const filmsAllowed = () => !REDUCED.matches && !saveData;
+  const filmsAllowed = () => !REDUCED.matches && !saveData && !stage.hasAttribute('data-still');
 
   const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
   /** How much of a scene's words must be there before they take a press. */
@@ -432,6 +432,7 @@ else if (stage) {
   }).observe(stage);
   document.addEventListener('visibilitychange', request);
   REDUCED.addEventListener('change', request);
+  stage.addEventListener('stage:still', request);
 
   // ---- our own eased scroll. The browser's `behavior: 'smooth'` is
   // unreliable here (html carries scroll-behavior: smooth, and a long smooth
@@ -743,7 +744,7 @@ else if (stage) {
       const p = leap ? leap.from + leap.k : progress();
       const i = leap ? leap.from : Math.min(n - 1, Math.floor(p + 1e-4));
       const j = leap ? leap.to : i + 1;
-      reelNow += dt * 1000 * (1 - breath.k);
+      if (filmsAllowed()) reelNow += dt * 1000 * (1 - breath.k);
       const here = shotOf(i, reelNow);
       const next = j < n ? shotOf(j, reelNow) : here;
       if (!here || !next) return;

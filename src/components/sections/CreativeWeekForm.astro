@@ -1511,6 +1511,10 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       opacity var(--duration-base) ease,
       visibility 0s;
   }
+  /* What Tab brings up stops above the bar, not under it. */
+  :global(html:has(.cw-sticky.is-shown)) {
+    scroll-padding-bottom: 6rem;
+  }
   @media (prefers-reduced-motion: reduce) {
     .cw-sticky,
     .cw-sticky.is-shown {

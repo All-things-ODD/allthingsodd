@@ -55,7 +55,7 @@ const rest = nav
     <a href={home} class="menu-mark" aria-label="ODD"><Logo /></a>
     <button type="button" class="menu-close" id="menuClose">Close</button>
   </div>
-  <nav class="menu-links" data-worlds>
+  <nav class="menu-links" aria-label="All pages" data-worlds>
     {
       worlds.map((w) => (
         <a class="world" href={w.href} data-world={w.id}>
@@ -517,7 +517,7 @@ const rest = nav
   .menu-social a {
     display: grid;
     place-items: center;
-    width: 38px;
+    width: 44px;
     height: 44px;
     color: var(--color-paper);
   }

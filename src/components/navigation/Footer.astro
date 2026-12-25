@@ -19,7 +19,7 @@ const footerLinks = nav.flatMap((item) => item.children ?? [item]);
 <footer>
   <div class="wrap foot-top">
     <a href="/" class="mark foot-mark" aria-label="ODD"><Logo /></a>
-    <nav class="foot-nav">
+    <nav class="foot-nav" aria-label="Footer">
       {
         footerLinks.map((item) => (
           <a
@@ -382,6 +382,24 @@ const footerLinks = nav.flatMap((item) => item.children ?? [item]);
     color: var(--color-ink);
   }
 
+  /* 44px for a thumb. The rows' own gaps give it, so the footer is no taller. */
+  @media (hover: none) {
+    .foot-nav {
+      row-gap: 0;
+    }
+    .foot-mark,
+    .foot-nav a,
+    .foot-bottom a,
+    .foot-legal-btn {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+    .foot-bottom,
+    .foot-legal {
+      row-gap: 0;
+    }
+  }
   @media (max-width: 700px) {
     .foot-top,
     .foot-mid,

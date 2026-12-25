@@ -199,6 +199,7 @@ const flat = await Promise.all(
               href={p.href}
               data-stage-link
               data-plain={p.figures ? '' : undefined}
+              tabindex={i >= panels.length ? -1 : undefined}
             >
               <span class="stage-cta">
                 {p.cta.replace(/\s*→$/, '')}
@@ -254,6 +255,24 @@ const flat = await Promise.all(
         <path class="stage-sound-cut" d="M12.5 5.5l5 5m0-5l-5 5"></path>
       </svg>
       <span class="sr-only" data-sound-says>Sound off</span>
+    </button>
+    {
+      /* Stops the films and the photographs (WCAG 2.2.2, as VideoToggle does
+         on the pages): in the corner, with the speaker beside it. */
+    }
+    <button
+      type="button"
+      class="stage-sound stage-still"
+      data-stage-still
+      data-pause="Pause background video"
+      data-play="Play background video"
+      aria-label="Pause background video"
+      hidden
+    >
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path class="stage-still-pause" d="M4 2.5h2.5v11H4zM9.5 2.5H12v11H9.5z"></path>
+        <path class="stage-still-play" d="M4.5 2.5v11l9-5.5z"></path>
+      </svg>
     </button>
     {
       hint && (
@@ -369,6 +388,20 @@ const flat = await Promise.all(
   }
   .stage-sound[hidden] {
     display: none;
+  }
+  .stage-sound:has(+ .stage-still:not([hidden])) {
+    margin-right: 2rem;
+  }
+  .stage-sound .stage-still-play {
+    fill: currentColor;
+    stroke: none;
+  }
+  .stage:not([data-still]) .stage-still-play,
+  .stage[data-still] .stage-still-pause {
+    display: none;
+  }
+  .stage[data-still] .stage-poster {
+    animation-play-state: paused;
   }
   :global(html.stage-covered) .stage-sound,
   :global(html.is-leaving) .stage-sound {
@@ -966,11 +999,15 @@ const flat = await Promise.all(
       --foot: max(var(--space-10), calc(var(--consent, 0px) + var(--space-4)));
     }
     /* Still there for a screen reader, which cannot flick. */
-    :global(html.stage-js) .stage-index {
+    /* And for a key, which brings it up: at 200% zoom a laptop is this narrow. */
+    :global(html.stage-js) .stage-index:not(:has(:focus-visible)) {
       width: 1px;
       height: 1px;
       overflow: hidden;
       clip-path: inset(50%);
+    }
+    .stage-index:has(:focus-visible) ~ :is(.stage-count, .stage-sound) {
+      opacity: 0;
     }
     :global(html.stage-js) .stage-count {
       display: block;

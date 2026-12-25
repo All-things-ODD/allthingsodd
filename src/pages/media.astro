@@ -268,6 +268,16 @@ const keyFacts = [...page.boilerplate.keyFacts, { label: 'Website', value: siteU
     text-decoration: none;
     padding: 0.3rem 0;
   }
+  @media (hover: none) {
+    .media-jumplinks ul {
+      row-gap: 0;
+    }
+    .media-jumplinks a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+  }
   .media-jumplinks a:hover,
   .media-jumplinks a:focus-visible {
     color: var(--color-heat);

@@ -114,6 +114,11 @@
 * {
   box-sizing: border-box;
 }
+@media (prefers-reduced-motion: reduce) {
+  html:root {
+    scroll-behavior: auto;
+  }
+}
 html {
   scroll-behavior: smooth;
   /* In-page anchors (#newsletter, #enquiry-form, #archive …) and scrollIntoView
@@ -258,7 +263,9 @@ a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
-select:focus-visible {
+select:focus-visible,
+summary:focus-visible,
+[tabindex='0']:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }

@@ -357,3 +357,18 @@ test.describe('the foot of the menu', () => {
     await expect(page.locator('#newsletterPopup')).toBeHidden();
   });
 });
+
+test('the films can be paused, and a key on the hero lands on the scene', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await page.locator('[data-cover-on]').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#stage-oddfest [data-stage-link]')).toBeFocused({ timeout: 15_000 });
+  const still = page.locator('[data-stage-still]');
+  await still.click();
+  await expect(still).toHaveAccessibleName(/^Play/);
+  await expect
+    .poll(() => page.evaluate(() => [...document.querySelectorAll('video')].every((v) => v.paused)))
+    .toBe(true);
+  await expect(page).toHaveURL(/\/(#oddfest)?$/);
+});

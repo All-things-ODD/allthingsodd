@@ -129,7 +129,7 @@ export function touchStage(stage: HTMLElement) {
   const saveData =
     (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData ===
     true;
-  const moving = () => !REDUCED.matches && !saveData;
+  const moving = () => !REDUCED.matches && !saveData && !stage.hasAttribute('data-still');
   const mod = (i: number) => ((i % n) + n) % n;
   /** A jump: from place `at` on, the panels are counted from `to` instead, so
    *  the one that was chosen stands next to the one it was chosen on. */
@@ -447,6 +447,7 @@ export function touchStage(stage: HTMLElement) {
     // as the page opened (2026-12-24).
     if (current >= 0 && resting()) void fetchReel(current);
   };
+  stage.addEventListener('stage:still', drive);
   // Whatever stopped a film (a call, a lost connection), it goes on again.
   setInterval(() => {
     drive();

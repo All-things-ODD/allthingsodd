@@ -228,6 +228,19 @@ export function stageExtras(stage: HTMLElement) {
   }, 300);
   tuneIn(ids[at]);
 
+  // ---- the pictures stand still until asked to move again. Both stages ask
+  // for `data-still` wherever they ask for Reduce Motion.
+  const stillBtn = stage.querySelector<HTMLButtonElement>('[data-stage-still]');
+  if (stillBtn && !REDUCED.matches && !saveData) {
+    stillBtn.hidden = false;
+    stillBtn.addEventListener('click', () => {
+      stop();
+      const still = stage.toggleAttribute('data-still');
+      stillBtn.setAttribute('aria-label', stillBtn.dataset[still ? 'play' : 'pause'] ?? '');
+      stage.dispatchEvent(new Event('stage:still'));
+    });
+  }
+
   // The world on screen, for its light (world.css).
   document.body.dataset.world = ids[at];
 

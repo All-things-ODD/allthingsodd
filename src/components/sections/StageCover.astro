@@ -142,7 +142,9 @@ const rows = await Promise.all(
     film && (
       <div class="arrive">
         {/* One sentence to a reader; two lines round the mark to the eye. */}
-        <p class="sr-only">{film.headline}</p>
+        <p class="sr-only" role="heading" aria-level="1">
+          {film.headline}
+        </p>
         <p class="arrive-line arrive-a" aria-hidden="true">
           {above}
         </p>

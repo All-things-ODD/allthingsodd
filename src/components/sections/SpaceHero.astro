@@ -632,6 +632,9 @@ const {
      component's header comment already describes for its plain text. Fixed
      swatch colors here restore the intended light-pill/dark-text solid
      button regardless of the page's theme. */
+  .space-hero-overlay :global(.space-hero-pill-solid.pill-solid:focus-visible) {
+    outline-color: var(--swatch-paper);
+  }
   .space-hero-overlay :global(.space-hero-pill-solid.pill-solid) {
     background: var(--swatch-paper);
     color: var(--swatch-ink);
