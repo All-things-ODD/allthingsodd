@@ -14,6 +14,7 @@ import RollSteps from '../components/sections/RollSteps.astro';
 import ProofGrid from '../components/sections/ProofGrid.astro';
 import PhotoBreak from '../components/sections/PhotoBreak.astro';
 import PhotoWall from '../components/sections/PhotoWall.astro';
+import PicturesLink from '../components/sections/PicturesLink.astro';
 import LogoStrip from '../components/sections/LogoStrip.astro';
 import Converge from '../components/sections/Converge.astro';
 import VideoAndPictures from '../components/sections/VideoAndPictures.astro';
@@ -154,6 +155,7 @@ const ways = (audience: string) =>
           </div>
           {page.gallery.note && <p class="about-lede reveal">{page.gallery.note}</p>}
           <PhotoWall photos={wall} strip />
+          <PicturesLink />
         </div>
       </section>
     )
