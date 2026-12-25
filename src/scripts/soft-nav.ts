@@ -127,8 +127,10 @@ const ahead = (key: string, { doc }: Page) =>
     document.head.append(link);
   });
 
+/** Pressed, and what moves first waits for the page: no pauses then. */
+let hurry = false;
 /** Lets the browser draw, and hear a press, between two pieces of work. */
-const breath = () => new Promise((next) => setTimeout(next));
+const breath = () => (hurry ? null : new Promise((next) => setTimeout(next)));
 
 /** Fetches a page and its styles and scripts, once. Costs nothing on screen. */
 export function warm(href: string): Promise<Page> | null {
@@ -673,7 +675,8 @@ export async function go(href: string, link?: Element) {
   settled = new Promise<void>((free) => (over = free));
   // With the name on screen the words round it step aside at once (aside). Read
   // on past it, nothing on screen answered the press until the page came.
-  const dim = setTimeout(() => waiting(url, link), nameOn(document.body) ? 120 : 0);
+  hurry = !!nameOn(document.body);
+  const dim = setTimeout(() => waiting(url, link), hurry ? 120 : 0);
   try {
     // A slow connection: the browser's own way shows that it is working.
     const page = await Promise.race([
@@ -697,7 +700,7 @@ export async function go(href: string, link?: Element) {
     location.href = url.href;
     if (location.pathname === url.pathname) location.reload();
   } finally {
-    busy = false;
+    busy = hurry = false;
     over();
   }
 }
