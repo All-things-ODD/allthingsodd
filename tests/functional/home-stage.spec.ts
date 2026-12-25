@@ -1,3 +1,4 @@
+import { statSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { test, expect } from '../base';
 import { page as content } from '../content';
@@ -134,11 +135,27 @@ test('the arrow keys move one scene at a time, and the address follows', async (
   await page.keyboard.press('ArrowDown');
   await sceneIs(page, SCENES[2][0]);
   await page.keyboard.press('ArrowUp');
-  // Back from the School its film is stopped, and WebKit on Linux now and then
-  // stands still for sixteen seconds inside that one pause() (measured
-  // 2026-12-25: "SLOW pause 16387 intro-v2.mp4"). The scene is on by then, but
-  // the page cannot be asked until it is over.
-  await sceneIs(page, SCENES[1][0], 25_000);
+  await sceneIs(page, SCENES[1][0]);
+});
+
+// WebKit on Linux holds the whole page, up to twenty seconds, at the first
+// pause() of a looping film that does not fit its 2 MB buffer with room to
+// spare. It is given the School's phone cut for that (film-file.ts).
+test('the School of ODD film for WebKit on Linux fits its buffer', async ({
+  page,
+  browserName,
+}) => {
+  const { src, mobileSrc } = content('school-of-odd').film;
+  expect(statSync(`public${mobileSrc}`).size).toBeLessThan(1024 * 1024);
+  test.skip(browserName !== 'webkit' || process.platform !== 'linux', 'only that browser');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/#school-of-odd');
+  const film = page
+    .locator(`#stage-school-of-odd, [data-stage]`)
+    .locator(`video[data-src="${src}"]`);
+  await expect(film.first()).toHaveAttribute('src', new RegExp(`${mobileSrc}$`), {
+    timeout: 20_000,
+  });
 });
 
 // A press is answered where it is heard (2026-12-25). The words used to change
@@ -310,6 +327,45 @@ test('the mark on a scene’s page leads back to that scene', async ({ page }) =
     await expect(page.locator('html')).not.toHaveClass(covered);
     await sceneIs(page, id);
   }
+});
+
+test('the focus goes on with the scene, and its name is said once it has settled', async ({
+  page,
+  browserName,
+}) => {
+  const ids = SCENES.map(([id]) => id);
+  const link = (id: string) => page.locator(`#stage-${id} a[data-stage-link]`);
+  const says = page.locator('[data-scene-says]');
+  await page.goto(`/#${ids[1]}`);
+  await sceneIs(page, ids[1]);
+  // Nothing is said of the scene the page opens on.
+  await page.waitForTimeout(1_500);
+  await expect(says).toBeEmpty();
+  const heard = await says.evaluateHandle((el) => {
+    const all: string[] = [];
+    new MutationObserver(() => all.push(el.textContent ?? '')).observe(el, { childList: true });
+    return all;
+  });
+
+  await link(ids[1]).focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(link(ids[2])).toBeFocused();
+  await sceneIs(page, ids[2]);
+  const name = (i: number) => page.locator('[data-jump]').nth(i).textContent();
+  await expect(says).toHaveText((await name(2))!.trim());
+
+  // Two at once: only the one it ends on. And a focus that was not in the
+  // scene is left where it is.
+  await page.locator('#menuToggle').focus();
+  await page.keyboard.press('ArrowDown');
+  await sceneIs(page, ids[3]);
+  await page.keyboard.press('ArrowDown');
+  await sceneIs(page, ids[4]);
+  await expect(says).toHaveText((await name(4))!.trim(), { timeout: 15_000 });
+  await expect(page.locator('#menuToggle')).toBeFocused();
+  // CI's WebKit draws a change in seconds, so there the one between may settle.
+  if (browserName !== 'chromium') return;
+  expect(await heard.jsonValue()).toEqual([(await name(2))!.trim(), (await name(4))!.trim()]);
 });
 
 for (const [id, href] of WORLDS) {

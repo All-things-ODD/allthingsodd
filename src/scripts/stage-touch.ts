@@ -27,7 +27,7 @@ import { stageCover } from './stage-cover';
 import { stageHint, stageHintSeen } from './stage-hint';
 import { stageHold } from './stage-hold';
 import { beat, enterOf, lightAt } from './stage-story';
-import { sayName } from './stage-names';
+import { onlyScene, sayName } from './stage-names';
 import { MARK_H, MARK_W, markAt, markClip, stageClip } from './stage-mark';
 import {
   LEAVE_TOUCH_MS,
@@ -110,6 +110,7 @@ export function touchStage(stage: HTMLElement) {
   };
   const layers = own('[data-layer]');
   const caps = own('[data-cap]');
+  const only = onlyScene(caps);
   const jumps = own('[data-jump]');
   const medias = layers.map((l) => l.querySelector<HTMLElement>('[data-media]')!);
   const films = layers.map((l) => l.querySelector<HTMLVideoElement>('video'));
@@ -278,6 +279,7 @@ export function touchStage(stage: HTMLElement) {
     layers.forEach((layer, i) => {
       const on = i === a || (i === b && (t > 0 || peek > 0 || small));
       layer.style.visibility = on ? 'visible' : 'hidden';
+      layer.classList.toggle('is-off', !on);
       if (!on) return;
       const next = i === b && t > 0;
       const rest = i === b && !next && !peek; // the small window, waiting
@@ -381,7 +383,7 @@ export function touchStage(stage: HTMLElement) {
     }
     current = active;
     stage.dispatchEvent(new CustomEvent('stage:scene', { detail: ids[active] }));
-    caps.forEach((c, i) => c.toggleAttribute('inert', i !== active));
+    only(active);
     jumps.forEach((j, i) => {
       j.setAttribute('aria-current', String(i === active));
       j.style.setProperty('--on', i === active ? '1' : '0');
@@ -457,6 +459,8 @@ export function touchStage(stage: HTMLElement) {
     if (current >= 0 && resting()) void fetchReel(current);
   };
   stage.addEventListener('stage:still', drive);
+  // Nobody saw the first film under the hero: in case a browser rested it.
+  addEventListener('stage:uncovering', drive);
   // Whatever stopped a film (a call, a lost connection), it goes on again.
   setInterval(() => {
     drive();

@@ -206,9 +206,7 @@ a {
 /* film grain, ambient texture over the whole page */
 .grain {
   position: fixed;
-  inset: -60%;
-  width: 220%;
-  height: 220%;
+  inset: -70px;
   z-index: 200;
   pointer-events: none;
   opacity: 0.045;
@@ -220,17 +218,13 @@ a {
     animation: grain 0.5s steps(1) infinite;
   }
 }
-/* The grain surface is deliberately oversized (220% of the viewport, so its
-   jitter never exposes an edge) and repaints on a 0.5s step for the whole
-   life of every page. On a phone that is a full-screen composited layer being
-   invalidated twice a second, forever, behind everything else — the most
-   expensive purely-decorative thing on the site per pixel of value.
+/* The surface is the screen and half a tile more on each side, so that its
+   jitter never shows an edge. It was 220% of the screen both ways, close to
+   five screens of it kept by a phone's graphics chip and laid over everything
+   in every frame (2026-12-25). It looks the same: the pattern repeats.
 
-   Kept, not deleted: the texture is a real part of the ODD surface. Slowed to
-   a 1.2s step below the tablet breakpoint instead. The jitter is what sells
-   "film grain" rather than "a noise PNG", and it still reads as alive at this
-   rate; it just stops asking a phone GPU for 120 full-screen invalidations a
-   minute. Desktop is untouched. */
+   Slowed to a 1.2s step below the tablet breakpoint: the jitter still reads as
+   film grain, and a phone is asked for less. */
 @media (prefers-reduced-motion: no-preference) and (max-width: 820px) {
   .grain {
     animation-duration: 1.2s;
@@ -246,24 +240,26 @@ html.sod-moved .grain {
     animation-duration: 1.2s;
   }
 }
+/* Never further than half a tile, 70px, which is all the surface has to spare:
+   the pattern is the same again after 140px. */
 @keyframes grain {
   0% {
     transform: translate(0, 0);
   }
   20% {
-    transform: translate(-6%, -4%);
+    transform: translate(-51px, 66px);
   }
   40% {
-    transform: translate(5%, 6%);
+    transform: translate(43px, -29px);
   }
   60% {
-    transform: translate(-4%, 5%);
+    transform: translate(-34px, -47px);
   }
   80% {
-    transform: translate(6%, -3%);
+    transform: translate(51px, 56px);
   }
   100% {
-    transform: translate(-3%, 4%);
+    transform: translate(-26px, 66px);
   }
 }
 
@@ -408,10 +404,9 @@ summary:focus-visible,
 
 /* A page put in place of another without a new document (soft-nav.ts), with
    no picture to carry over: the whole screen fades from one to the other. The
-   heroes' own names above are for a new document and stay out of this one. */
-html.soft-change * {
-  view-transition-name: none !important;
-}
+   heroes' own names above are for a new document and stay out of this one
+   (soft-nav.ts takes them off: a rule for every element had both pages worked
+   out again, a quarter of a second on a slow laptop). */
 html.soft-change [data-soft-name] {
   view-transition-name: soft-name !important;
 }
@@ -613,6 +608,46 @@ html.from-stage .sod-hero > :is(img, video) {
   }
 }
 
+/* What roll.ts writes in every frame of a scroll. Each is told to the element
+   it is for and is not handed down: handed down, one number on the hero had
+   everything in it worked out again, for every frame (2026-12-25). Where a
+   browser does not know @property they are handed down and look the same. */
+@property --hero {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+@property --dim {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --out {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --cap-a {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --cap-d {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --hold-h {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --hold-top {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
 /* The hero's picture holds still while the page's first statement rolls over
    it, and leaves together with it (roll.ts, RollStatement.astro `over`). */
 .roll-film {
@@ -662,6 +697,7 @@ body.film-top > nav :is(.nav-links, .nav-info) {
   z-index: 1;
 }
 html.roll-js .roll-hold::after {
+  --dim: inherit;
   content: '';
   position: absolute;
   inset: 0;
@@ -686,8 +722,8 @@ html.roll-js
   :is(.oddfest-hero-overlay, .space-hero-overlay, .hero-centered > .wrap) {
   pointer-events: none;
 }
-/* Under the hero's own rule it was outweighed, and the page jumped up by that
-   margin at its end, as the hero opened there again (2026-12-25). */
+/* Named after <body> so that it holds against the hero's own rule: left standing,
+   the page moved by it (40px, 24px on a phone) as the hero opened over its end. */
 body.film-top .roll-hold .hero-centered {
   margin-block-end: 0;
 }
@@ -921,6 +957,10 @@ html[data-folded]
   font: var(--text-small);
   text-align: center;
   box-shadow: var(--shadow-panel);
+}
+/* A row that runs by itself, out of sight (rows.ts): it stands still there. */
+[data-unseen] {
+  animation-play-state: paused !important;
 }
 
 /* The homepage's way to every page when no script runs (Layout.astro). */

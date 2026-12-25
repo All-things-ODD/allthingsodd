@@ -10,7 +10,7 @@
  *     the hero on does not count as taking over
  *   - 1 to 6 go straight to a scene, Home and End to the first and last,
  *     Enter into the one on screen
- *   - the tab says which scene is on
+ *   - the tab says which scene is on, and a screen reader hears its name
  *   - the closing numbers count up when their scene arrives
  *   - a phone ticks, where it can, when a swiped scene lands
  */
@@ -27,6 +27,8 @@ const EACH_MS = ms('--tune-trailer-each', 6500); // a scene's turn in it
 const SOUND_VOLUME = num('--tune-sound', 0.7); // how loud a scene's sound is, 0 to 1
 const SOUND_FADE = ms('--tune-sound-fade', 500); // how long it takes to come up or go down
 const STILL_MS = ms('--tune-trailer-still', 6500); // a mouse has been still this long before a scene changes under it
+
+const SAY_MS = 900; // from halfway into a change to its end, and a moment
 
 export function stageExtras(stage: HTMLElement) {
   if (done.has(stage)) return;
@@ -125,17 +127,30 @@ export function stageExtras(stage: HTMLElement) {
     // there whole for a moment before they started over (2026-12-25).
     if (REDUCED.matches || cap.dataset.counted) return;
     cap.dataset.counted = '1';
+    // Each number keeps the room it needs in the end: as wide as whatever it
+    // was counting through, the four of them jittered from side to side, and
+    // the whole page was laid out for every one of them.
+    const row = [...cap.querySelectorAll<HTMLElement>('.stage-figures li')];
+    const room = row.map((li) => li.getBoundingClientRect());
+    const keep = (li: HTMLElement, width = '', height = '', contain = '') =>
+      Object.assign(li.style, { width, height, contain });
+    row.forEach((li, i) =>
+      keep(li, `${room[i].width + 0.02}px`, `${room[i].height}px`, 'layout size'),
+    );
+    setTimeout(() => row.forEach((li) => keep(li)), 1600);
     cap.querySelectorAll<HTMLElement>('.stage-figures strong').forEach((el) => {
       const said = el.textContent ?? '';
       const m = /^(\D*)([\d,.]+)(.*)$/.exec(said);
       const to = m ? Number(m[2].replace(/,/g, '')) : NaN;
       if (!m || !Number.isFinite(to)) return;
+      const text = document.createTextNode(said);
+      el.replaceChildren(text);
       const t0 = performance.now();
       const step = (now: number) => {
         const k = Math.min(1, Math.max(0, (now - t0) / 1400));
         const e = 1 - (1 - k) ** 3;
-        el.textContent =
-          k >= 1 ? said : `${m[1]}${Math.round(to * e).toLocaleString('en-GB')}${m[3]}`;
+        const shows = k >= 1 ? said : `${m[1]}${Math.round(to * e).toLocaleString('en-GB')}${m[3]}`;
+        if (text.data !== shows) text.data = shows;
         if (k < 1 && here()) requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
@@ -246,15 +261,36 @@ export function stageExtras(stage: HTMLElement) {
     });
   }
 
-  // The world on screen, for its light (world.css).
-  document.body.dataset.world = ids[at];
+  // The scene on screen, for its light at the foot of the picture. Said where
+  // the light is and not on <body>: every element on the page inherits a
+  // world's colour from there, and all of them were worked out anew in the
+  // middle of each change (2026-12-25).
+  const light = stage.querySelector<HTMLElement>('.stage-world');
+  if (light) light.dataset.scene = ids[at];
+
+  // ---- its name, said once the scene has settled: a change still going or
+  // another scene on its way starts the wait over, so a scroll through several
+  // says only the last. Never for the scene the page opened on.
+  const says = stage.querySelector<HTMLElement>('[data-scene-says]');
+  let saying = 0;
+  const announce = () => {
+    window.clearTimeout(saying);
+    saying = window.setTimeout(() => {
+      saying = 0;
+      if (says && here()) says.textContent = names[at];
+    }, SAY_MS);
+  };
+  (['scroll', 'touchmove'] as const).forEach((t) =>
+    addEventListener(t, () => saying && announce(), { passive: true }),
+  );
 
   stage.addEventListener('stage:scene', (e) => {
     const i = ids.indexOf((e as CustomEvent<string>).detail);
     if (i < 0 || i === at) return;
     at = i;
-    document.body.dataset.world = ids[i];
+    if (light) light.dataset.scene = ids[i];
     tuneIn(ids[i]);
+    announce();
     document.title = i && ids[i] !== 'odd' ? `${names[i]} | All Things ODD` : home;
     if (performance.now() - touched < 1500) navigator.vibrate?.(8);
     const cap = stage.querySelector<HTMLElement>(`#stage-${ids[i]}`);

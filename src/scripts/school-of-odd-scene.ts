@@ -28,6 +28,7 @@
 */
 import {
   AdditiveBlending,
+  Box2,
   BoxGeometry,
   BufferAttribute,
   BufferGeometry,
@@ -50,6 +51,7 @@ import {
   Sprite,
   SpriteMaterial,
   Texture,
+  Vector2,
   Vector3,
   Vector4,
   VideoTexture,
@@ -242,6 +244,31 @@ function dress({ parts, move, scale }: Model) {
     mesh.scale.fromArray(scale);
     return mesh;
   });
+}
+
+/**
+ * One photograph to the graphics card, a strip at a time with the page's own
+ * work in between. A laptop's are 4096 pixels a side, 64 MB each, and sent
+ * whole each of them held the page still for 0.15 s while the words above
+ * were being scrolled (2026-12-25). `wait`: the page's turn; true, and the
+ * card is gone.
+ */
+const STRIP = 1024;
+async function send(renderer: WebGLRenderer, map: Texture, wait: () => Promise<boolean>) {
+  const image = map.image as ImageBitmap;
+  // Its place on the card first, empty.
+  map.source.dataReady = false;
+  renderer.initTexture(map);
+  map.source.dataReady = true;
+  const from = new Texture(image);
+  for (let y = 0; y < image.height; y += STRIP) {
+    if (await wait()) return;
+    const end = Math.min(image.height, y + STRIP);
+    // Its smaller copies are made once, from all of it.
+    map.generateMipmaps = end === image.height;
+    const strip = new Box2(new Vector2(0, y), new Vector2(image.width, end));
+    renderer.copyTextureToTexture(from, map, strip, strip.min);
+  }
 }
 
 // The doorway: the film in the opening (a plain lit one without it), a red
@@ -662,8 +689,12 @@ export async function mountScene(
     if (lost) return;
     const { map } = scan.material;
     if (map) {
-      renderer.initTexture(map);
+      await send(renderer, map, async () => {
+        await turn();
+        return lost;
+      });
       (map.image as ImageBitmap).close();
+      if (lost) return;
       await turn();
     }
     if (lost) return;

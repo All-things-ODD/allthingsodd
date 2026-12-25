@@ -25,6 +25,45 @@ const place = (name: HTMLElement) => {
 };
 
 /**
+ * One scene can be reached, the others are inert. The words of a scene that
+ * goes take the focus with them, so an arrow key pressed on a scene's button
+ * left the Tab key to start over from the top (2026-12-25). It goes on to the
+ * new scene's button, and only from inside the scene left behind. That button
+ * may not be on screen yet, so it is asked again until it is; a focus that has
+ * gone somewhere else meanwhile stays there.
+ */
+export function onlyScene(caps: HTMLElement[]) {
+  // The browser lets go as soon as the words are out of sight, before the next
+  // scene is on: what had the focus is remembered from when it got it.
+  let held: Element | null = null;
+  let ring = false; // only for somebody who had one
+  addEventListener('focusin', (e) => {
+    held = e.target as Element;
+    ring = held.matches(':focus-visible');
+  });
+  addEventListener('pointerdown', () => (held = null), { passive: true, capture: true });
+  const free = () => {
+    const at = document.activeElement;
+    return !at || at === document.body || at === held;
+  };
+  return (active: number) => {
+    const inside = free() && caps.some((c, i) => i !== active && c.contains(held));
+    caps.forEach((c, i) => c.toggleAttribute('inert', i !== active));
+    if (!inside) return;
+    let tries = 40;
+    const hand = () => {
+      if (!held || !free()) return;
+      const link = caps
+        .find((c) => c.isConnected && !c.inert)
+        ?.querySelector<HTMLElement>('[data-stage-link]');
+      link?.focus({ preventScroll: true, focusVisible: ring } as FocusOptions);
+      if (link && document.activeElement !== link && tries--) window.setTimeout(hand, 50);
+    };
+    hand();
+  };
+}
+
+/**
  * `there`: the name has been on screen all along (the page was put in place of
  * the one before it, soft-nav.ts), so it does not arrive a second time.
  */

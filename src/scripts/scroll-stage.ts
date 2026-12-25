@@ -2,9 +2,9 @@
   Drives ScrollStage.astro (concept/scroll-home, 2026-12-21).
 
   Scroll position inside the stage → p, from 0 (first panel) to n − 1 (last).
-  Each layer i gets --t (how far it has wiped in over the one before) and --o
+  Each layer i gets --came (how far it has wiped in over the one before) and --over
   (how far the next one has covered it); each caption gets its distance from
-  p as --d and an opacity --a. Only the films on screen play: the panel you
+  p as --way and an opacity --seen. Only the films on screen play: the panel you
   are on and, during a wipe, the one coming in. The next one is loaded ahead.
 
   Films follow autoplay-video.ts's rule: the poster is the truth until
@@ -22,7 +22,7 @@ import { stageAnswer } from './stage-answer';
 import { stageCover } from './stage-cover';
 import { stageHint, stageHintSeen } from './stage-hint';
 import { stageHold } from './stage-hold';
-import { sayName } from './stage-names';
+import { onlyScene, sayName } from './stage-names';
 import {
   handOffPicture,
   holdFilm,
@@ -40,21 +40,19 @@ import { go as goTo, warm } from './soft-nav';
 import { scrollableInside } from './wheel-loop';
 import { beat, enterOf, lightAt } from './stage-story';
 import { wheelPush } from './wheel-push';
-import { TOUCH, hardwareGL, pace, setVar } from './screen';
-import { touchStage } from './stage-touch';
-import { createStageGL, drawable, frameOf, type Shot } from './stage-gl';
+import { hardwareGL, pace, setVar } from './screen';
+import { createStageGL, drawable, frameOf, type Picture, type Shot } from './stage-gl';
 import { scope } from './page-scope';
 
-const stage = document.querySelector<HTMLElement>('[data-stage]');
-
-// A finger has a stage of its own; this one is for a mouse, a trackpad and keys.
-if (stage && TOUCH) touchStage(stage);
-else if (stage) {
+// A finger has a stage of its own (stage-touch.ts); this one is for a mouse, a
+// trackpad and keys. stage-start.ts fetches the one the machine needs.
+export function wheelStage(stage: HTMLElement) {
   const root = document.documentElement;
   root.classList.add('stage-js');
 
   const layers = [...stage.querySelectorAll<HTMLElement>('[data-layer]')];
   const caps = [...stage.querySelectorAll<HTMLElement>('[data-cap]')];
+  const only = onlyScene(caps);
   const jumps = [...stage.querySelectorAll<HTMLButtonElement>('[data-jump]')];
   const count = stage.querySelector<HTMLElement>('[data-count]');
   const videos = layers.map((l) => l.querySelector<HTMLVideoElement>('video'));
@@ -111,10 +109,15 @@ else if (stage) {
   // the browser's: 0 never, 2 on any machine (tuning.css).
   const STAGE_GL = num('--tune-stage-gl', 1);
   const canvas = stage.querySelector<HTMLCanvasElement>('[data-stage-canvas]');
+  // Its light is written on the shade itself. On the stage every element in it
+  // inherited the number, and four hundred were worked out anew in each frame
+  // of every change (2026-12-25).
+  const scrim = stage.querySelector<HTMLElement>('.stage-scrim--gl')!;
   let gl =
     canvas && !REDUCED.matches && STAGE_GL && (STAGE_GL >= 2 || hardwareGL())
       ? createStageGL(canvas)
       : null;
+  let wake = () => {}; // the WebGL drawing, from its rest (below)
   const src = (i: number) => (gl && loop && i === n - 1 ? 0 : i);
   const posters = layers.map((l) => l.querySelector<HTMLImageElement>('.stage-poster')!);
   if (gl) posters.forEach((img) => (img.loading = 'eager'));
@@ -230,8 +233,8 @@ else if (stage) {
   };
   // A film that has been left stops a moment later, not in the middle of the
   // change: a pause() stands in the way of everything else for as long as it
-  // takes. (In WebKit on the test machines one now and then takes sixteen
-  // seconds. That is the machine's, and only the scene it delays is ours.)
+  // takes. (Sixteen seconds in WebKit on Linux, for a film over 2 MB:
+  // film-file.ts.)
   let playing = new Set<number>();
   let stopping = 0;
   const allowed = (i: number) =>
@@ -324,6 +327,7 @@ else if (stage) {
   const render = () => {
     ticking = false;
     drawnY = scrollY;
+    wake();
     const p = progress();
     const reduced = REDUCED.matches;
     setVar(stage, '--step', `${step() * TRAVEL}px`);
@@ -338,8 +342,10 @@ else if (stage) {
         t = follow(t);
         o = follow(o);
       }
-      setVar(layer, '--t', t);
-      setVar(layer, '--o', o);
+      setVar(layer, '--came', t);
+      setVar(layer, '--over', o);
+      // Not come yet, or wholly covered.
+      layer.classList.toggle('is-off', !t || o === 1);
     });
 
     caps.forEach((cap, i) => {
@@ -351,14 +357,15 @@ else if (stage) {
             : 1
         : clamp(p - i, -1, 1);
       const a = clamp(1 - (Math.abs(d) - 0.16) / 0.26, 0, 1);
-      setVar(cap, '--d', reduced ? 0 : d);
-      setVar(cap, '--sg', d < 0 ? -1 : 1);
-      setVar(cap, '--a', reduced ? (Math.abs(d) < 0.5 ? 1 : 0) : a);
-      setVar(cap, '--v', a > 0.01 ? 'visible' : 'hidden');
+      setVar(cap, '--way', reduced ? 0 : d);
+      cap.classList.toggle('is-moving', !reduced && a > 0.01 && Math.abs(d) > 0.001);
+      setVar(cap, '--sign', d < 0 ? -1 : 1);
+      setVar(cap, '--seen', reduced ? (Math.abs(d) < 0.5 ? 1 : 0) : a);
+      setVar(cap, '--there', a > 0.01 ? 'visible' : 'hidden');
       // Only words that are all but whole can be pressed. Every scene's button
       // stands in the same place, so one that is still coming in must not take
       // a press meant for the one that is on screen.
-      setVar(cap, '--pe', (reduced ? Math.abs(d) < 0.5 : a > PRESSABLE) ? 'auto' : 'none');
+      setVar(cap, '--press', (reduced ? Math.abs(d) < 0.5 : a > PRESSABLE) ? 'auto' : 'none');
     });
 
     // The strike in the index slides off one name as it reaches the next.
@@ -381,10 +388,7 @@ else if (stage) {
       current = active;
       const shownActive = loop && active === n - 1 ? 0 : active;
       jumps.forEach((b, i) => b.setAttribute('aria-current', String(i === shownActive)));
-      caps.forEach((c, i) => {
-        if (i === active) c.removeAttribute('inert');
-        else c.setAttribute('inert', '');
-      });
+      only(active);
       sayName(caps, (i) => (loop && i === n - 1 ? 0 : i) === shownActive, there);
       there = false;
       if (count)
@@ -487,6 +491,7 @@ else if (stage) {
     );
 
   const request = () => {
+    wake();
     if (!ticking) {
       ticking = true;
       requestAnimationFrame(render);
@@ -795,6 +800,7 @@ else if (stage) {
         (e) => {
           pointer.x = e.clientX / innerWidth;
           pointer.y = e.clientY / innerHeight;
+          wake();
           pointer.force = Math.min(1, pointer.force + Math.hypot(e.movementX, e.movementY) / 260);
         },
         { passive: true },
@@ -832,8 +838,55 @@ else if (stage) {
     // Asked for on any machine (--tune-stage-gl: 2), there is nothing to prove.
     let proven = STAGE_GL > 1;
     if (proven) pace.keeps = true;
-    addEventListener('stage:uncovering', () => (under = false), { once: true });
+    addEventListener('stage:uncovering', () => ((under = false), wake()), { once: true });
+    // At rest there is something new to draw when the film has its next
+    // picture, and not at every frame of the screen: a frame asked for costs
+    // the whole page a turn, sixty or a hundred and twenty times a second,
+    // drawn or not (2026-12-25). So the film says when, a movement of the hand
+    // or the scroll says it at once, and the clock after a twentieth of a
+    // second whatever happens.
+    let settled = false; // this machine has been judged, and keeps up
+    let asleep = 0;
+    let nap = 0; // which rest this is: the film's answer to an earlier one is late
+    wake = () => {
+      if (!asleep) return;
+      clearTimeout(asleep);
+      asleep = 0;
+      nap++;
+      requestAnimationFrame(paint);
+    };
+    const rest = (ms = 50, film?: Picture) => {
+      const mine = ++nap;
+      asleep = window.setTimeout(wake, ms);
+      if (film instanceof HTMLVideoElement && !film.paused)
+        film.requestVideoFrameCallback(() => mine === nap && wake());
+    };
+    // In the quiet between two pictures one of the next scene's photographs is
+    // sent ahead, so that none is sent in the middle of a change.
+    let sending = 0;
+    const ahead = (i: number) => reelImages[src(Math.min(n - 1, i + 1))].some((q) => gl?.warm(q));
+    /** Until this picture has something new: thirty times a second for a
+     *  photograph on its slow way closer, at once for a film drawn by hand
+     *  or in a browser that does not say when. */
+    const until = ({ from, fromZoom }: Shot, now: number, i: number) => {
+      window.clearTimeout(sending);
+      sending = window.setTimeout(() => asleep && ahead(i), 12);
+      if (fromZoom > 1) rest(Math.max(4, 24 - (now - drawnAt)));
+      else if (from instanceof HTMLImageElement) rest();
+      else if (from instanceof HTMLVideoElement && 'requestVideoFrameCallback' in from)
+        rest(50, from);
+      else requestAnimationFrame(paint);
+    };
     const paint = (now: number) => {
+      try {
+        picture(now);
+      } catch (e) {
+        // One picture that could not be drawn is not the end of them.
+        requestAnimationFrame(paint);
+        throw e;
+      }
+    };
+    const picture = (now: number) => {
       if (!gl) return;
       if (gl.lost || behind || REDUCED.matches) {
         // Back to the layers and the CSS wipe.
@@ -844,7 +897,6 @@ else if (stage) {
         request();
         return;
       }
-      requestAnimationFrame(paint);
       if (drew && STAGE_GL < 2 && now - began > 1500) {
         since ||= now;
         judged++;
@@ -859,7 +911,10 @@ else if (stage) {
           // late: the same picture with fewer pixels, a step at a time
           // (2026-12-24, --tune-stage-lighter).
           if ((behind || mean > 24) && slow < 2 && gl.lighter()) behind = false;
-          else pace.keeps = proven = !behind;
+          else {
+            pace.keeps = proven = !behind;
+            settled = !behind;
+          }
           judged = waited = since = 0;
         }
         // Fifteen that each came with the screen's next frame are proof enough
@@ -867,7 +922,7 @@ else if (stage) {
         else if (judged === 15 && waited / judged < 25) pace.keeps = proven = true;
       }
       drew = false;
-      if (document.body.classList.contains('menu-open')) return;
+      if (document.body.classList.contains('menu-open')) return rest(100);
       const dt = Math.min(0.1, (now - before) / 1000) || 0.016;
       before = now;
       const v = clamp((scrollY - lastY) / innerHeight / dt, -3, 3);
@@ -882,13 +937,13 @@ else if (stage) {
       if (filmsAllowed()) reelNow += dt * 1000 * (1 - breath.k);
       const here = shotOf(i, reelNow);
       const next = j < n ? shotOf(j, reelNow) : here;
-      if (!here || !next) return;
+      if (!here || !next) return rest();
       if (!opened) {
         openFrom ||= now;
         const k = clamp((now - openFrom) / OPEN, 0, 1);
         gl.draw({ a: null, b: here, t: ease(k), velocity: 0, pointer });
         drew = true;
-        setVar(stage, '--scrim', clamp(k * 2 - 1, 0, 1));
+        setVar(scrim, '--scrim', clamp(k * 2 - 1, 0, 1));
         if (k >= 1) {
           opened = true;
           root.classList.remove('stage-intro');
@@ -913,19 +968,19 @@ else if (stage) {
         }
         const peek = held > 0.01 ? { ...window_, tall: 0.36 * held } : undefined;
         const still = t === 0 && !speed && !stir && !peek;
+        const unseen = under && proven && root.classList.contains('stage-covered');
         const shown = [
           gl.size,
           i,
-          frameOf(here.from),
+          unseen ? 0 : frameOf(here.from),
           here.mix.toFixed(3),
           here.fromZoom.toFixed(5),
         ];
         const key = shown.join();
-        const unseen = under && proven && root.classList.contains('stage-covered');
         if (unseen || (still && (key === drawn || (here.fromZoom > 1 && now - drawnAt < 30)))) {
-          // Nothing to draw: send the next photographs ahead instead.
-          if (now - drawnAt > 8) reelImages[src(Math.min(n - 1, i + 1))].some((q) => gl!.warm(q));
-          return;
+          if (!unseen) return until(here, now, i);
+          ahead(i);
+          return rest(200);
         }
         drawn = still ? key : '';
         drawnAt = now;
@@ -945,9 +1000,17 @@ else if (stage) {
         });
         drew = true;
         // The scrim is for the words; it lifts while there are none.
-        setVar(stage, '--scrim', 1 - 0.7 * Math.sin(Math.PI * t));
+        setVar(scrim, '--scrim', 1 - 0.7 * Math.sin(Math.PI * t));
+        // How long the next frame takes to come is what the machine is judged
+        // by: until that is settled, and while something moves, ask for it.
+        if (still && (settled || STAGE_GL > 1)) {
+          drew = false;
+          root.classList.add('stage-gl');
+          return until(here, now, i);
+        }
       }
       root.classList.add('stage-gl');
+      requestAnimationFrame(paint);
     };
     requestAnimationFrame(paint);
     try {

@@ -174,11 +174,18 @@ export function stageCover() {
     window.clearTimeout(warm);
     sticky.style.transform = sticky.style.clipPath = sticky.style.opacity = '';
     stage.style.zIndex = '';
-    stage.inert = false;
+    stage.classList.remove('is-unseen');
     films.forEach((f) => f.querySelector('video')?.pause());
     // The focus goes on from the cover to the scene, and not to nowhere.
     const on = cover.contains(document.activeElement);
+    // The whole stage inherits this, so it is worked out anew: after the last
+    // frame of the opening and not in it, unless somebody needs it now.
+    const awake = () => {
+      if (!root.classList.contains('stage-covered')) stage.inert = false;
+    };
     root.classList.remove('stage-covered');
+    if (on || REDUCED) awake();
+    else window.setTimeout(awake, 80);
     if (on)
       stage
         .querySelector<HTMLElement>('[data-cap]:not([inert]) [data-stage-link]')
@@ -439,6 +446,10 @@ export function stageCover() {
         clear: () => innerHeight,
         whole: () => {
           seen();
+          // The Ink is over the whole stage until the mark is let go, and a
+          // browser draws what is under it all the same, the film's every
+          // frame: four fifths of the work of a hero that stands (2026-12-25).
+          if (!opening) stage.classList.add('is-unseen');
           alive();
           if (HERO_HOLD_MS) window.setTimeout(() => skip?.(), HERO_HOLD_MS);
         },
@@ -456,6 +467,7 @@ export function stageCover() {
       skip = () => {
         if (opening) return;
         opening = true;
+        stage.classList.remove('is-unseen');
         // From here on the stage is looked at through the mark (scroll-stage.ts).
         dispatchEvent(new Event('stage:uncovering'));
         if (!solid?.shown) return drawn.go();
