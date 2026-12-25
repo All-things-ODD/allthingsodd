@@ -154,6 +154,9 @@ export function warm(href: string): Promise<Page> | null {
     const res = await fetch(key, { credentials: 'same-origin' });
     if (!res.ok) throw new Error(`${key} ${res.status}`);
     const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+    // Parsed without scripts, what a page has for a browser without them is
+    // real here: its styles hid Menu, its pictures would all be fetched.
+    doc.querySelectorAll('noscript').forEach((n) => n.remove());
     // In the page's own order. New ones are loaded now but not in use yet.
     const loaded: Promise<unknown>[] = [];
     const sheets = [...doc.querySelectorAll<Sheet>(SHEETS)].map((like) => {
