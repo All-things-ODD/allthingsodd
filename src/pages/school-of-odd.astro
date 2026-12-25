@@ -732,6 +732,10 @@ const drops = Array.from({ length: 10 }, () => {
 <style>
   .sod {
     --red: #e5341b;
+    /* Small words on Paper are Ink: the red is 3.27:1 there, and the brand's
+       Amber is Paper on this site for now (global.css, 22 Dec 2026). The signs
+       beside them, fills and large type stay red. */
+    --red-read: var(--color-ink);
     --line: var(--color-paper-20);
     --bar-h: 4.25rem;
     --pin-h: calc(100svh - var(--bar-h));
@@ -1897,6 +1901,9 @@ const drops = Array.from({ length: 10 }, () => {
   .sod-panel:nth-child(2n + 1) .sod-panel-top span:first-child {
     color: var(--red);
   }
+  .sod-panel:nth-child(4n + 3) .sod-panel-top span:first-child {
+    color: var(--red-read);
+  }
   .sod-ghost {
     position: absolute;
     top: 50%;
@@ -2041,7 +2048,7 @@ const drops = Array.from({ length: 10 }, () => {
   }
   .sod-module summary:hover .sod-phase,
   .sod-module[open] .sod-phase {
-    color: var(--red);
+    color: var(--red-read);
   }
   .sod-phase {
     display: flex;
@@ -2050,7 +2057,7 @@ const drops = Array.from({ length: 10 }, () => {
     font: var(--text-heading);
   }
   .sod-phase > .sod-mono {
-    color: var(--red);
+    color: var(--red-read);
   }
   .sod-phase-toggle {
     display: grid;
@@ -2606,7 +2613,7 @@ const drops = Array.from({ length: 10 }, () => {
   }
   .sod-faq-label {
     margin: 0;
-    color: var(--red);
+    color: var(--red-read);
   }
   .sod-faq-h {
     max-width: 11ch;
@@ -2636,18 +2643,19 @@ const drops = Array.from({ length: 10 }, () => {
     outline-offset: 4px;
   }
   .sod-q-n {
-    color: var(--red);
+    color: var(--red-read);
   }
   .sod-q-t {
     font: 400 clamp(1.25rem, 2vw, 2rem) / 1.12 var(--font-display);
     letter-spacing: -0.01em;
-    transition: color var(--duration-fast);
   }
   .sod-q summary:hover .sod-q-t {
-    color: var(--red);
+    text-decoration: underline 2px var(--red);
+    text-underline-offset: 0.2em;
   }
   /* The plus: two bars; open, the upright one turns flat into a minus. */
   .sod-q-x {
+    color: var(--red);
     position: relative;
     align-self: center;
     width: 1.25rem;
@@ -2697,7 +2705,7 @@ const drops = Array.from({ length: 10 }, () => {
     text-underline-offset: 0.2em;
   }
   .sod-faq-more a:hover {
-    color: var(--red);
+    text-decoration-color: var(--red);
   }
   @media (max-width: 760px) {
     .sod .sod-faq {

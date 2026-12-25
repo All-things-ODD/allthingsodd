@@ -244,8 +244,8 @@ was kept current by hand via the manual publish at the top of this document
 — which is why the live site could be newer than the last green deploy job.
 
 As of run 34665827122 (PR #26) the `Deploy to production` job is green and
-publishes both hosts on its own. Two things follow: a CloudCannon content
-edit reaches the live site again with nobody running a command, and a red
+publishes both hosts on its own. Two things follow: a content edit
+reaches the live site again with nobody running a command, and a red
 deploy job on `main` is now a real signal rather than the normal state. It
 should not go back to being normalised.
 
@@ -463,9 +463,8 @@ commit to main (code, or a content edit)
 `main` is the deploy branch. All three jobs — `checks`, `functional`,
 `deploy` — run on every push; `deploy` only runs after both others pass,
 only on `main`, only on an actual push (not a PR). **This is what makes a
-CloudCannon content edit actually go live without anyone running a manual
-command** — the commit CloudCannon makes is a normal push to `main`, same as
-a code change. `functional` runs the cross-browser interaction suite and the
+content edit go live without anyone running a manual command**: it is a normal
+push to `main`, same as a code change. `functional` runs the cross-browser interaction suite and the
 console-error check, not full visual regression — see
 [docs/architecture.md#visual-regression](architecture.md#visual-regression)
 for why that stays a local pre-commit step instead.

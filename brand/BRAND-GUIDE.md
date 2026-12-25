@@ -147,7 +147,7 @@ somewhere else, and never add motion that content depends on.
 2. **Compose, do not invent.** Look in `src/components/sections/` before writing
    a section: `PageIntro`, `SectionIntro`, `FeatureGrid`, `ProgramGrid`,
    `CaseGrid`, `AudienceList`, `PathwayList`, `Timeline`, `PricingGrid`,
-   `FAQList`, `PersonGrid`, `ParticipateBand`, `PhotoBreak`, `LogoStrip`.
+   `FAQList`, `ParticipateBand`, `PhotoBreak`, `LogoStrip`.
 3. **The page shape that works:**
    `Hero → what it is (SectionIntro) → how it works (numbered cells) → proof
 (figures, photographs, names) → the one ask (band or ParticipateBand) →
