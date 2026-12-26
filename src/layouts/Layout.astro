@@ -357,6 +357,20 @@ const revealOptIn = `${legacyRedirect}(function(){var d=document.documentElement
         /* storage is shut */
       }
       if (metered) void import('../scripts/phone-meter');
+      // The small movements (extras.ts), once the page has loaded and settled. A
+      // page put in place of another (soft-nav.ts) has loaded already.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const { body } = document;
+        const settled = () =>
+          setTimeout(
+            () =>
+              body.isConnected &&
+              void import('../scripts/extras').then((m) => body.isConnected && m.extras()),
+            700,
+          );
+        if (document.readyState === 'complete') settled();
+        else addEventListener('load', settled, { once: true });
+      }
     </script>
     {film && <script src="../scripts/roll.ts" />}
     <script>

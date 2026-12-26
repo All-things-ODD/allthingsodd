@@ -27,6 +27,7 @@ const GROUPS: [RegExp, string][] = [
   [/^menu-/, 'The menu'],
   [/^shade-/, 'The shades'],
   [/^settle/, 'The cookie question'],
+  [/^extras/, 'The small movements'],
 ];
 const LABELS: Record<string, string> = {
   'hero-pace': 'Pace of the opening, bigger is faster',
@@ -100,6 +101,7 @@ const LABELS: Record<string, string> = {
   'shade-band': 'Pages, the band across the middle',
   'shade-menu': 'Menu, under a window’s words',
   settle: 'Words settle after the cookie answer',
+  extras: 'All of them: 0 off, 1 where it keeps up, 2 always',
 };
 
 interface Knob {

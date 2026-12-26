@@ -199,6 +199,10 @@
      Answered, the words and the names settle back down in this time. */
   --tune-settle: 600ms;
 
+  /* ---- The small movements (extras.ts) */
+  /* All of them: 0 none, 1 where the phone keeps up, 2 always. */
+  --tune-extras: 1;
+
   /* ---- School of ODD's 3D (school-of-odd-scene.ts, -pace.ts) */
   /* The building: the most pixels drawn to one of the page's, a side. Less is
      lighter and softer. */
