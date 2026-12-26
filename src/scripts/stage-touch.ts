@@ -24,7 +24,6 @@ import { keepMoving } from './film-watch';
 import { stageExtras } from './stage-extras';
 import { stageAnswer } from './stage-answer';
 import { stageCover } from './stage-cover';
-import { stageHint, stageHintSeen } from './stage-hint';
 import { stageHold } from './stage-hold';
 import { beat, enterOf, lightAt } from './stage-story';
 import { onlyScene, sayName } from './stage-names';
@@ -553,7 +552,6 @@ export function touchStage(stage: HTMLElement) {
   const release = (e?: TouchEvent) => {
     window.clearTimeout(lean);
     root.classList.remove('is-held');
-    stageHintSeen(eye.k > 0.5);
     hold(false);
     if (refused) {
       refused = false;
@@ -696,7 +694,6 @@ export function touchStage(stage: HTMLElement) {
     });
   }
 
-  if (moving()) stageHint(stage);
   draw();
   if (first && moving()) open(stage);
   stageExtras(stage);

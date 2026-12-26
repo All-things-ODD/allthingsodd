@@ -164,15 +164,6 @@ export function buildDeclaration(
           scope: 'Only on the homepage, on a phone',
         },
         {
-          name: 'odd-held',
-          provider: 'ODD (this site)',
-          purpose:
-            'Records that you have held the picture on the homepage still, so the line that says you can is not shown again.',
-          retention: 'Until you clear it',
-          kind: 'localStorage',
-          scope: 'Only on the homepage',
-        },
-        {
           name: '__stripe_mid, __stripe_sid',
           provider: 'Stripe Payments Europe, Ltd.',
           purpose:

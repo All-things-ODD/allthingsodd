@@ -96,8 +96,6 @@
   --tune-wheel-pause: 160ms;
   --tune-wheel-seen: 1250ms;
   --tune-wheel-enough: 24;
-  /* The line that says the picture can be held comes after this long. */
-  --tune-hint-wait: 4500ms;
   /* Holding the picture: a mouse press this long is a hold, and one that
      ends sooner is a click; a finger must rest still for the last value.
      Held, the film slows to this share of its speed. */

@@ -20,7 +20,6 @@
 import { stageExtras } from './stage-extras';
 import { stageAnswer } from './stage-answer';
 import { stageCover } from './stage-cover';
-import { stageHint, stageHintSeen } from './stage-hint';
 import { stageHold } from './stage-hold';
 import { onlyScene, sayName } from './stage-names';
 import {
@@ -171,7 +170,6 @@ export function wheelStage(stage: HTMLElement) {
   let peeking = false;
   const window_ = { x: 0.5, y: 0.5 };
   ['pointerup', 'pointercancel', 'blur'].forEach((t) => addEventListener(t, () => breath.up()));
-  ['pointerup', 'blur'].forEach((t) => addEventListener(t, () => stageHintSeen(breath.k > 0.5)));
   stage.addEventListener('dragstart', (e) => e.preventDefault());
   const shotOf = (panel: number, now: number): Shot | null => {
     const i = src(panel);
@@ -1038,7 +1036,6 @@ export function wheelStage(stage: HTMLElement) {
     });
   }
   lastY = scrollY;
-  if (gl) stageHint(stage);
 
   render();
   stageExtras(stage);

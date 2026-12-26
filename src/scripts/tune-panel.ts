@@ -17,7 +17,7 @@ import { tune, tuned, tunedLink } from './tuning';
 const GROUPS: [RegExp, string][] = [
   [/^hero-/, 'The hero'],
   [
-    /^(enter|mark-lobes|stage-gl|stage-pixels|stage-lighter|photo|drift|trailer|hint|hold|wheel|hand|flick|name-answers)/,
+    /^(enter|mark-lobes|stage-gl|stage-pixels|stage-lighter|photo|drift|trailer|hold|wheel|hand|flick|name-answers)/,
     'The scenes',
   ],
   [/^(leave|change)/, 'Leaving a scene'],
@@ -62,7 +62,6 @@ const LABELS: Record<string, string> = {
   'wheel-pause': 'A wheel quiet this long was let go',
   'wheel-seen': 'A wheel kept turning moves on after this long',
   'wheel-enough': 'Wheel travel before a push counts (px)',
-  'hint-wait': 'Before the hold hint comes',
   'hold-wait': 'A mouse press this long is a hold, not a click',
   'hold-slowest': 'Film speed while held, as a share',
   'hold-rest': 'A finger rests this long to hold, not tap',

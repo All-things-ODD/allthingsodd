@@ -144,7 +144,7 @@ test.describe('landscape and short viewports', () => {
   The homepage is the stage, with the menu as its only navigation, and both
   are laid out for the screen's height as well as its width. On a 320px phone
   and on a phone held on its side the words of a scene used to run off the top
-  of the screen and under the hint, and the menu's windows covered each
+  of the screen, and the menu's windows covered each
   other's names (2026-12-24, a sweep of eleven screen sizes).
 */
 test.describe('the homepage on a small or a low screen', () => {
@@ -173,9 +173,6 @@ test.describe('the homepage on a small or a low screen', () => {
         await expect(cap.locator('[data-stage-logo]')).toHaveCSS('opacity', '1');
         await stands(cap.locator('.stage-cta'));
         const wrong = await cap.evaluate((el) => {
-          // The hint shows itself once, some seconds in: here it is simply on.
-          const hint = document.querySelector<HTMLElement>('[data-stage-hint]');
-          hint?.classList.add('is-on');
           const shown = (e: Element | null): e is HTMLElement =>
             !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
           const box = (e: Element) => e.getBoundingClientRect();
@@ -189,7 +186,7 @@ test.describe('the homepage on a small or a low screen', () => {
               out.push(`${part.className} leaves the screen at ${Math.round(r.top)}`);
           }
           const menu = document.querySelector('#menuToggle');
-          const edges = [menu, hint].filter(shown);
+          const edges = [menu].filter(shown);
           const meet = (a: DOMRect, b: DOMRect) =>
             Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
             Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
@@ -197,8 +194,6 @@ test.describe('the homepage on a small or a low screen', () => {
           for (const edge of edges)
             if (words[0] && meet(box(words[0]), box(edge)))
               out.push(`the name stands under ${edge.id || edge.className}`);
-          if (shown(hint) && shown(menu) && meet(box(hint), box(menu)))
-            out.push('the hint runs into Menu');
           // A finger needs 44px both ways.
           const small = [menu, ...document.querySelectorAll('.stage-index button')]
             .filter(shown)

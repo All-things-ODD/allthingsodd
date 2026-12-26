@@ -478,8 +478,6 @@ const pages = defineCollection({
     return z.discriminatedUnion('_template', [
       z.object({
         _template: z.literal('home'),
-        // concept/scroll-home: the line that says a stage picture can be held.
-        stageHint: z.string().optional(),
         // concept/scroll-home: the homepage's own words, one line over all
         // five and three per panel (stage-panels.ts).
         stage: z
