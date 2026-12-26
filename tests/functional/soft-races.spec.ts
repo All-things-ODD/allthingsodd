@@ -121,7 +121,11 @@ test('back on a phone is where the page was left, past words too tall to pin', a
   // Its first words scroll by instead of being pinned, which makes the page shorter.
   await expect(page.locator('.roll-statement.is-tall')).toHaveCount(1, { timeout: 15_000 });
   await page.locator('footer').evaluate((el: HTMLElement) => scrollTo(0, el.offsetTop - 1200));
-  await page.waitForTimeout(500);
+  // The page glides there, and Firefox takes its time over it.
+  let was = -1;
+  await expect
+    .poll(async () => was === (was = await page.evaluate(() => scrollY)), { intervals: [400] })
+    .toBe(true);
   const left = await page.evaluate(() => scrollY);
   await follow(page, '/about/');
   await isIn(page, '/about/');
