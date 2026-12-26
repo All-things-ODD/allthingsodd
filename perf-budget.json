@@ -65,7 +65,7 @@
       "/about/": {
         "files": 40,
         "kb": 410,
-        "scriptKb": 40,
+        "scriptKb": 48,
         "fcp": 1310,
         "lcp": 1310,
         "cls": 0.02,
@@ -141,7 +141,7 @@
       "/about/": {
         "files": 48,
         "kb": 440,
-        "scriptKb": 40,
+        "scriptKb": 48,
         "fcp": 550,
         "lcp": 550,
         "cls": 0.02,

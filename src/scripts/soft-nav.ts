@@ -169,15 +169,29 @@ const ahead = (key: string, { doc }: Page) => {
 
 /** Pressed, and what moves first waits for the page: no pauses then. */
 let hurry = false;
+/** How long this change of page has stood waiting between its pieces, ms. */
+let stood = 0;
+let lately = 0;
+// Where one drawing takes half a second (3D without a graphics card), every
+// pause lets one in, and twenty of them were ten seconds (2026-12-26).
+const STOOD = 200;
 /** Lets the browser draw, and hear a press, between two pieces of work. Not by a
  *  timer: those stop with the page, and one page fetched while another was put
  *  in then never came. */
-const pause = () =>
-  new Promise((next) => {
+const pause = async () => {
+  const from = performance.now();
+  // A second without any: another change.
+  if (from - lately > 1000) stood = 0;
+  lately = from;
+  if (stood > STOOD) return;
+  await new Promise((next) => {
     const { port1, port2 } = new MessageChannel();
     port1.onmessage = () => (port1.close(), next(0));
     port2.postMessage(0);
   });
+  lately = performance.now();
+  stood += lately - from;
+};
 const breath = () => (hurry ? null : pause());
 
 const asked = new Map<string, Promise<string>>();
