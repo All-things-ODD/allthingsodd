@@ -190,3 +190,20 @@ test.describe("a page's own script that does not arrive", () => {
     expect(documents()).toBe(1);
   });
 });
+
+test('a plain link to a main page opens its picture through the mark', async ({ page }) => {
+  await page.goto('/about/');
+  await page.waitForLoadState('load');
+  // The site's own link, in the footer: words, no picture of its own.
+  const link = page.locator('footer a[href="/oddfest/"]').first();
+  await link.scrollIntoViewIfNeeded();
+  await link.click();
+  await expect(page.locator('.stage-jump')).toBeAttached();
+  await page.waitForURL('**/oddfest/');
+  await expect(page.locator('h1')).toBeAttached();
+  await expect(page.locator('.stage-jump')).toHaveCount(0);
+  // Back is one step, and the page left has nothing lying over it.
+  await page.goBack();
+  await page.waitForURL('**/about/');
+  await expect(page.locator('.stage-jump')).toHaveCount(0);
+});

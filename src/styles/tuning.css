@@ -135,6 +135,8 @@
   --tune-world-light: 0.3;
   /* From one page to another through the names: the picture opens. */
   --tune-jump-open: 1050ms;
+  /* The same from a button or a word in a sentence. */
+  --tune-jump-link: 720ms;
 
   /* ---- How far a page rolls (2026-12-25: the pages were twice as long as
      the same pages in production). In screens: one picture of a stack to the

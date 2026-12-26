@@ -172,14 +172,13 @@ let hurry = false;
 /** Lets the browser draw, and hear a press, between two pieces of work. Not by a
  *  timer: those stop with the page, and one page fetched while another was put
  *  in then never came. */
-const breath = () =>
-  hurry
-    ? null
-    : new Promise((next) => {
-        const { port1, port2 } = new MessageChannel();
-        port1.onmessage = () => (port1.close(), next(0));
-        port2.postMessage(0);
-      });
+const pause = () =>
+  new Promise((next) => {
+    const { port1, port2 } = new MessageChannel();
+    port1.onmessage = () => (port1.close(), next(0));
+    port2.postMessage(0);
+  });
+const breath = () => (hurry ? null : pause());
 
 const asked = new Map<string, Promise<string>>();
 /** Asks for a page's text and leaves it at that. */
@@ -426,6 +425,38 @@ const arrived = (title: string) => {
   if (hasConsent('marketing')) window.fbq?.('track', 'PageView');
 };
 
+/**
+ * What can be made ready while this page still stands, in pieces of its own:
+ * the next page's body, and each film's picture as it is now. Before the
+ * address changes, so that the address and the page change together.
+ */
+const make = async (page: Page) => {
+  const doc = page.copy ?? (page.doc.cloneNode(true) as Document);
+  page.copy = undefined;
+  await pause();
+  const body = document.adoptNode(doc.body);
+  // Every film that has started, the one on top first.
+  const films = [...document.querySelectorAll('video')].filter((v) => v.currentTime > 0).reverse();
+  const wanted = new Set(
+    [...body.querySelectorAll<HTMLVideoElement>('video[data-src]')].map((v) => v.dataset.src),
+  );
+  const stills = new Map<HTMLVideoElement, HTMLCanvasElement>();
+  for (const film of films) {
+    if (!wanted.has(film.dataset.src)) continue;
+    await pause();
+    const drawn = framesOf(film)?.canvas ?? film;
+    const still = document.createElement('canvas');
+    still.width = film.videoWidth || drawn.width;
+    still.height = film.videoHeight || drawn.height;
+    if (!still.width || !still.height) continue;
+    still.getContext('2d')?.drawImage(drawn, 0, 0, still.width, still.height);
+    stills.set(film, still);
+  }
+  await pause();
+  return { page, doc, body, films, stills };
+};
+let made: Awaited<ReturnType<typeof make>> | null = null;
+
 async function swap(url: URL, page: Page, back: number | null, shown?: () => Promise<unknown>) {
   const root = document.documentElement;
   const left = location.origin + slash(here);
@@ -437,30 +468,9 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
     document.body.classList.contains('menu-open') ||
     !!document.body.querySelector(':scope > .stage-jump');
   if (!calm()) nameLeft(covered ? null : nameOn(document.body));
-  const doc = page.copy ?? (page.doc.cloneNode(true) as Document);
-  page.copy = undefined;
-  // Every film that has started, the one on top first.
-  const films = [...document.querySelectorAll('video')].filter((v) => v.currentTime > 0).reverse();
+  const { doc, body, films, stills } = made?.page === page ? made : await make(page);
+  made = null;
   const boxes = new Map(films.map((f) => [f, boxOf(f)]));
-  // What can be made ready while this page still stands, in pieces of its own:
-  // the next page's body, and each film's picture as it is now (used below).
-  const body = document.adoptNode(doc.body);
-  const wanted = new Set(
-    [...body.querySelectorAll<HTMLVideoElement>('video[data-src]')].map((v) => v.dataset.src),
-  );
-  const stills = new Map<HTMLVideoElement, HTMLCanvasElement>();
-  for (const film of films) {
-    if (!wanted.has(film.dataset.src)) continue;
-    await breath();
-    const drawn = framesOf(film)?.canvas ?? film;
-    const still = document.createElement('canvas');
-    still.width = film.videoWidth || drawn.width;
-    still.height = film.videoHeight || drawn.height;
-    if (!still.width || !still.height) continue;
-    still.getContext('2d')?.drawImage(drawn, 0, 0, still.width, still.height);
-    stills.set(film, still);
-  }
-  await breath();
   let carried = false;
   const mine = ++runs;
   leaving = false;
@@ -798,7 +808,7 @@ async function change(url: URL, page: Page, back: number | null) {
   const name = () => !under && nameOn(document.body)?.setAttribute('data-soft-name', '');
   root.classList.add('soft-change');
   nameless(document.body);
-  if (page.copy) nameless(page.copy.body);
+  if (made?.page === page) nameless(made.body);
   name();
   const fade = document.startViewTransition(async () => {
     await swap(url, page, back, () => fade.finished);
@@ -859,6 +869,8 @@ export async function go(href: string, link?: Element) {
     clearTimeout(dim);
     // The visitor is on the way to the page pressed last, not to this one.
     if (overtaken || !page) return;
+    made = await make(page);
+    if (overtaken) return;
     history.scrollRestoration = 'manual';
     leave();
     scope!.address('replace', { ...history.state, odd: place }, location.href);
@@ -922,6 +934,7 @@ if (scope) {
         place = (e.state as { odd?: number } | null)?.odd ?? 0;
         scope!.referrer = from.get(place) ?? document.referrer;
         const next = await inTime(page);
+        if (next && !overtaken) made = await make(next);
         if (next && !overtaken) await change(url, next, scrolls.get(place) ?? 0);
       } catch {
         if (overtaken || !(await lineIsBack()) || overtaken) return;
