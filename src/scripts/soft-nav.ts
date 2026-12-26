@@ -133,7 +133,11 @@ const SHEETS = 'head link[rel="stylesheet"], head style';
 const known = (like: Element) =>
   [...document.querySelectorAll<Sheet>(SHEETS)].find((l) =>
     like.tagName === 'STYLE'
-      ? l.textContent === like.textContent && l.tagName === 'STYLE'
+      ? l.tagName === 'STYLE' &&
+        // A sheet that was a file says which (scripts/inline-styles.mjs).
+        (like.hasAttribute('data-from')
+          ? l.getAttribute('data-from') === like.getAttribute('data-from')
+          : l.textContent === like.textContent)
       : l.getAttribute('href') === like.getAttribute('href'),
   );
 
@@ -233,6 +237,8 @@ export function warm(href: string): Promise<Page> | null {
         el.textContent = like.textContent;
         document.head.append(el);
       }
+      // Not to be copied along with the page, and never read again.
+      if (like.hasAttribute('data-from')) like.textContent = '';
       const made = el;
       if (made.tagName === 'LINK' && !made.sheet)
         loaded.push(
@@ -415,7 +421,7 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
   const before = new Set([...root.classList]);
   const attrs = new Set(root.getAttributeNames());
   const headScripts = [...doc.head.querySelectorAll('script')].filter(
-    (s) => runnable(s) && !s.src.includes('page-scope'),
+    (s) => runnable(s) && !s.hasAttribute('data-scope'),
   );
   // School of ODD's stands in its body and is one of these too: run after the
   // page was in, it showed the page as it is without its script for a moment.
