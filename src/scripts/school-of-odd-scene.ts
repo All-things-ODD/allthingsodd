@@ -61,7 +61,7 @@ import type { lean as Lean } from './school-of-odd-lean';
 import { modest, watchPace } from './school-of-odd-pace';
 import { setLine } from './school-of-odd-type';
 import type { Answer, Ask, Model } from './school-of-odd-unpack';
-import { num } from './tuning';
+import { ms, num } from './tuning';
 
 const INK = 0x0e090b;
 const PAPER = 0xe2dfde;
@@ -202,16 +202,20 @@ function graded(shader: WebGLProgramParametersWithUniforms) {
     );
 }
 
-/** The two scans, unpacked in a worker (school-of-odd-unpack.ts), and where the door stands. */
-function unpack(worker: Worker, files: string[]) {
-  return new Promise<Exclude<Answer, { error: string }>>((done, fail) => {
-    worker.onmessage = ({ data }: MessageEvent<Answer>) =>
-      'error' in data ? fail(new Error(data.error)) : done(data);
+function hand<T>(worker: Worker, ask: Ask) {
+  return new Promise<T>((done, fail) => {
+    worker.onmessage = ({ data }: MessageEvent<T | { error: string }>) =>
+      data instanceof Object && 'error' in data ? fail(new Error(data.error)) : done(data as T);
     worker.onerror = (e) => fail(new Error(e.message || 'no worker'));
-    const ask: Ask = { files, near: DOOR_NEAR.toArray(), out: OUT.toArray() };
     worker.postMessage(ask);
   });
 }
+/** The two scans, unpacked in a worker (school-of-odd-unpack.ts), and where the door stands. */
+const unpack = (worker: Worker, files: string[]) =>
+  hand<Answer>(worker, { files, near: DOOR_NEAR.toArray(), out: OUT.toArray() });
+/** Their photographs alone, in the same order. */
+const repaint = (worker: Worker, files: string[]) =>
+  hand<ImageBitmap[]>(worker, { files, near: null });
 
 /** One unpacked scan as meshes: for each of its photographs, its cells. */
 function dress({ parts, move, scale }: Model) {
@@ -386,6 +390,7 @@ async function buildDoor(
     group.add(mesh);
   }
 
+  await turn();
   const dot = document.createElement('canvas');
   dot.width = dot.height = 128;
   const g = dot.getContext('2d');
@@ -424,7 +429,15 @@ export async function mountScene(
     touch,
     turn,
     light,
-  }: { lean: typeof Lean; touch: boolean; turn: () => Promise<void>; light: boolean },
+    lead,
+  }: {
+    lean: typeof Lean;
+    touch: boolean;
+    turn: () => Promise<void>;
+    light: boolean;
+    /** How many screens before it the building is made ready. */
+    lead: number;
+  },
 ) {
   const canvas = host.querySelector<HTMLCanvasElement>('canvas');
   const frameEl = canvas?.parentElement;
@@ -445,14 +458,20 @@ export async function mountScene(
 
   const small =
     light || modest || window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
-  const renderer = new WebGLRenderer({
-    canvas,
+  // The card first and three.js on a turn after it: together they were 0.07 s.
+  const context = canvas.getContext('webgl2', {
+    alpha: true,
     antialias: true,
     powerPreference: 'high-performance',
-    // Software WebGL (no GPU) throws here, and the caller keeps the poster.
+    // Software WebGL (no GPU) gives nothing here, and the caller keeps the poster.
     failIfMajorPerformanceCaveat: true,
   });
+  if (!context) throw new Error('no WebGL');
   canvas.dataset.gl = ''; // let go of in soft-nav.ts
+  await turn();
+  if (!host.isConnected) return;
+  if (context.isContextLost()) throw new Error('context lost');
+  const renderer = new WebGLRenderer({ canvas, context });
   // A lost context cannot be drawn to: the poster shows, and the loop stops.
   // Listened for from the start: the build below takes a while to finish.
   let lost = false;
@@ -489,6 +508,8 @@ export async function mountScene(
   // 1.5 is where the scan stops looking sharper and the frame rate still holds.
   let ratio = Math.min(window.devicePixelRatio, num('--tune-sod-sharp', 1.5));
   renderer.setPixelRatio(ratio);
+  await turn();
+  if (lost) return;
   // Asking for a shader's log makes the browser wait for that shader.
   renderer.debug.checkShaderErrors = false;
   renderer.setClearColor(INK);
@@ -500,16 +521,19 @@ export async function mountScene(
   host.setAttribute('data-scene-state', 'loading');
   const file = (part: string) => `/school-of-odd/3d/${part}${small ? '.m' : ''}.glb`;
   // The name of this file is in its security rule, see there.
-  worker = new Worker(new URL('./school-of-odd-unpack.ts', import.meta.url));
-  const { models, door: found } = await unpack(worker, [file('building'), file('context')]).catch(
-    (e) => {
-      worker?.terminate();
-      throw e;
-    },
-  );
+  const hire = () => (worker = new Worker(new URL('./school-of-odd-unpack.ts', import.meta.url)));
+  const files = [file('building'), file('context')];
+  const { models, door: found } = await unpack(hire(), files).catch((e) => {
+    worker?.terminate();
+    throw e;
+  });
   if (lost) return;
   const at = new Vector3(...found);
-  const looks = models.flatMap(dress);
+  const looks: ReturnType<typeof dress> = [];
+  for (const model of models) {
+    looks.push(...dress(model));
+    await turn();
+  }
   const all = looks.flat();
   scene.add(...all);
   // The nearest first: what stands behind it is then not coloured in at all.
@@ -523,6 +547,7 @@ export async function mountScene(
   const film = hero?.querySelector('video') ?? null;
   const door = await buildDoor(name, frameEl.clientWidth < frameEl.clientHeight * 0.9, film, turn);
   unhook = door.unhook;
+  await turn();
   if (lost) return free();
   door.group.position.copy(at);
   scene.add(door.group);
@@ -544,6 +569,7 @@ export async function mountScene(
   // How far right the lines at the foot reach.
   let lineRight = 0;
   const resize = () => {
+    const was = `${width} ${height}`;
     width = frameEl.clientWidth || 1;
     height = frameEl.clientHeight || 1;
     if (label && pill && buttons) {
@@ -559,7 +585,9 @@ export async function mountScene(
       line.top = box.top - slide - frameBox.top;
       lineRight = Math.max(lineRight, box.right - frameBox.left);
     }
-    renderer.setSize(width, height, false);
+    // Set, the canvas is made anew, also to the same size.
+    const other = was !== `${width} ${height}`;
+    if (other) renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     // Top-down start: as high as keeps the 350 m of mesh wider than the frame.
@@ -576,6 +604,7 @@ export async function mountScene(
       '--sod-door-s',
       ((Math.min(FILM_ASPECT, camera.aspect) * DOOR_H) / shown).toFixed(3),
     );
+    return other;
   };
   new ResizeObserver(resize).observe(frameEl);
   resize();
@@ -638,11 +667,13 @@ export async function mountScene(
   // on at this many frames a second, for half the work.
   const rest = num('--tune-sod-rest', 30);
   let gone = false;
+  // False while its photographs are off the card, see `keep`.
+  let painted = true;
   let pose = '';
   let posed = 0;
 
   const draw = (time: number) => {
-    if (lost || gone) return;
+    if (lost || gone || !painted) return;
     // One loop, also when a picture is asked for while it runs.
     cancelAnimationFrame(raf);
     raf = visible ? requestAnimationFrame(draw) : 0;
@@ -788,51 +819,115 @@ export async function mountScene(
     await turn();
     if (lost) return;
   }
+  /** Draws this alone, out of sight behind the still: what it needs goes to the card now. */
+  const warm = async (one: Mesh | Sprite) => {
+    for (const o of scene.children) o.visible = o === one || o === one.parent;
+    for (const o of door.group.children) o.visible = o === one;
+    one.frustumCulled = false;
+    renderer.render(scene, camera);
+    one.frustumCulled = true;
+    for (const o of [...scene.children, ...door.group.children]) o.visible = true;
+    await turn();
+  };
+  /** The photograph of each scan to the card, a strip at a time. */
+  const paint = async (map: Texture, wait: () => Promise<unknown> = turn) => {
+    await send(renderer, map, small ? 1 << 20 : 1 << 22, async () => {
+      await wait();
+      return lost || gone;
+    });
+    (map.image as ImageBitmap).close();
+    await wait();
+  };
   // Then each scan's triangles, by drawing one of them. Its cells share them.
   for (const [scan] of looks) {
     if (lost) return;
     if (!scan) continue;
-    const { map } = scan.material;
-    if (map) {
-      await send(renderer, map, small ? 1 << 20 : 1 << 22, async () => {
-        await turn();
-        return lost;
-      });
-      (map.image as ImageBitmap).close();
-      if (lost) return;
-      await turn();
-    }
+    if (scan.material.map) await paint(scan.material.map);
     if (lost) return;
     const { start, count } = scan.geometry.drawRange;
     scan.geometry.setDrawRange(start, 3);
-    scan.frustumCulled = false;
-    for (const o of scene.children) o.visible = o === scan;
-    renderer.render(scene, camera);
-    for (const o of scene.children) o.visible = true;
-    scan.frustumCulled = true;
+    await warm(scan);
     scan.geometry.setDrawRange(start, count);
-    await turn();
+  }
+  // And the door's parts, one shader after another: the first drawing with each
+  // has the driver finish it, and all of them in one frame held the page 0.3 s.
+  const drawn = new Set<unknown>();
+  for (const one of door.group.children as (Mesh | Sprite)[]) {
+    const look = [one.material].flat()[0];
+    if (drawn.has(look)) continue;
+    drawn.add(look);
+    await warm(one);
+    if (lost) return;
   }
   // Not before the pictures are on the graphics card: in Safari a picture made
   // in a worker goes black when the worker ends (WebKit, seen 2026-12-25).
-  worker.terminate();
+  worker?.terminate();
 
   new IntersectionObserver((entries) => {
     if (gone) return;
     visible = entries.some((e) => e.isIntersecting);
     // Flicks made while it was off screen are not kicks for when it returns.
     if (visible && !raf) seenS = lean.s;
-    if (visible && !raf) raf = requestAnimationFrame(draw);
+    if (visible && !raf && painted) raf = requestAnimationFrame(draw);
   }).observe(host);
 
   if (lost) return;
-  // The door's parts go to the card with a first picture nobody sees yet.
+  // The rest goes to the card with a first picture nobody sees yet.
   draw(0);
   await turn();
   if (lost) return;
   host.setAttribute('data-scene-state', 'ready');
-  // The loading row is gone now: the lines are measured again where they rest,
-  // and painted once more, since a resize clears the canvas.
-  resize();
-  draw(0);
+  // The loading row is gone now: the lines are measured again where they rest.
+  // Of another size the canvas is empty, and painted once more.
+  if (resize()) draw(0);
+
+  // Read past and left far behind, it gives back the memory of its photographs,
+  // nine tenths of all it has: 50 MB on a phone, 340 on a laptop. They are made
+  // again when somebody comes near, from farther off than the first time and on
+  // every frame: now it is known that they go there.
+  const keep = ms('--tune-sod-keep', 30_000);
+  const maps = looks.flatMap(([scan]) => scan?.material.map ?? []);
+  const frame = () => new Promise((done) => requestAnimationFrame(() => setTimeout(done)));
+  let away = 0;
+  let busy = false;
+  const drop = () => {
+    if (lost || gone || busy) return;
+    painted = false;
+    // As before it was first ready: whoever outruns it meets the still.
+    host.setAttribute('data-scene-state', 'loading');
+    for (const map of maps) map.dispose();
+  };
+  const bring = async () => {
+    if (painted || busy || lost || gone) return;
+    busy = true;
+    try {
+      const shots = await repaint(hire(), files);
+      for (const [i, map] of maps.entries()) {
+        if (lost) return;
+        map.source.data = shots[i];
+        map.needsUpdate = true;
+        await paint(map, frame);
+      }
+      if (lost) return;
+      painted = true;
+      draw(0);
+      await turn();
+      host.setAttribute('data-scene-state', 'ready');
+      if (visible && !raf) raf = requestAnimationFrame(draw);
+    } catch {
+      if (!lost) host.setAttribute('data-scene-state', 'poster');
+    } finally {
+      worker?.terminate();
+      busy = false;
+    }
+  };
+  if (keep)
+    new IntersectionObserver(
+      (entries) => {
+        clearTimeout(away);
+        if (entries.some((e) => e.isIntersecting)) void bring();
+        else away = window.setTimeout(drop, keep);
+      },
+      { rootMargin: `${Math.ceil(window.innerHeight * lead * 1.5)}px 0px` },
+    ).observe(host);
 }

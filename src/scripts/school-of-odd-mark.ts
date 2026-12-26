@@ -327,6 +327,7 @@ export async function mountMark(
   const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true });
   // Asking for a shader's log makes the browser wait for that shader.
   renderer.debug.checkShaderErrors = false;
+  await turn();
   let ratio = Math.min(window.devicePixelRatio, touch ? 1.5 : 2);
   renderer.setPixelRatio(ratio);
   const scene = new Scene();
@@ -460,26 +461,33 @@ export async function mountMark(
     clearcoat: 1e-5,
     iridescence: 1e-5,
     iridescenceIOR: 1.6,
+    // As the letters have it: set otherwise, the driver makes the shader twice.
+    polygonOffset: true,
+    polygonOffsetFactor: 1,
+    polygonOffsetUnits: 1,
   });
   const art = new Group();
   scene.add(art);
-  const things = [
-    { body: new Mesh(new TorusKnotGeometry(0.42, 0.13, 160, 20), chrome), rate: 0.19, phase: 0 },
-    {
-      body: new LineSegments(
-        new EdgesGeometry(new IcosahedronGeometry(0.75, 1)),
-        new LineBasicMaterial({ color: RED }),
-      ),
-      rate: -0.13,
-      phase: 2.1,
-    },
-    { body: new Mesh(new TorusGeometry(0.95, 0.018, 8, 120), chrome), rate: 0.09, phase: 4.2 },
-  ];
-  for (const thing of things) {
-    thing.body.geometry.computeBoundingSphere();
-    art.add(thing.body);
+  const things: { body: Mesh | LineSegments; rate: number; phase: number }[] = [];
+  for (const [make, rate, phase] of [
+    [() => new Mesh(new TorusKnotGeometry(0.42, 0.13, 160, 20), chrome), 0.19, 0],
+    [
+      () =>
+        new LineSegments(
+          new EdgesGeometry(new IcosahedronGeometry(0.75, 1)),
+          new LineBasicMaterial({ color: RED }),
+        ),
+      -0.13,
+      2.1,
+    ],
+    [() => new Mesh(new TorusGeometry(0.95, 0.018, 8, 120), chrome), 0.09, 4.2],
+  ] as const) {
+    const body = make();
+    body.geometry.computeBoundingSphere();
+    art.add(body);
+    things.push({ body, rate, phase });
+    if (await over()) return;
   }
-  if (await over()) return;
   // One line when there is room for it, a stack of words on a narrow screen.
   // The camera sees the whole window, so a point on the page has a place in
   // the scene: `dist` away, one pixel is `2 * dist * HALF_TAN / fullH` wide.

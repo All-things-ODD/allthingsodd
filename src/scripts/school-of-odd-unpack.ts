@@ -36,14 +36,13 @@ export interface Model {
   move: V3;
   scale: V3;
 }
-export interface Ask {
-  /** The scan with the door, then the rest. */
-  files: string[];
+/** `files`: the scan with the door, then the rest. */
+export type Ask =
   /** The point on the pavement the door is looked for from, and the way its facade faces. */
-  near: V3;
-  out: V3;
-}
-export type Answer = { models: Model[]; door: V3 } | { error: string };
+  | { files: string[]; near: V3; out: V3 }
+  /** The photographs alone, to put back on the card. */
+  | { files: string[]; near: null };
+export type Answer = { models: Model[]; door: V3 };
 
 interface View {
   buffer: number;
@@ -89,7 +88,7 @@ async function picture(blob: Blob) {
   }
 }
 
-async function open(url: string): Promise<Model> {
+async function read(url: string) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${url} ${res.status}`);
   const file = await res.arrayBuffer();
@@ -97,6 +96,19 @@ async function open(url: string): Promise<Model> {
   const g = JSON.parse(new TextDecoder().decode(new Uint8Array(file, 20, long))) as Gltf;
   // The binary chunk follows the JSON one, after a header of its own.
   const start = 20 + long + 8;
+  const shots = g.meshes[0]!.primitives.map((p) => {
+    const look = g.materials[p.material]!.pbrMetallicRoughness.baseColorTexture.index;
+    const image = g.images[g.textures[look]!.extensions.EXT_texture_webp.source]!;
+    const view = g.bufferViews[image.bufferView]!;
+    return new Blob([new Uint8Array(file, start + (view.byteOffset ?? 0), view.byteLength)], {
+      type: image.mimeType,
+    });
+  });
+  return { file, g, start, shots };
+}
+
+async function open(url: string): Promise<Model> {
+  const { file, g, start, shots } = await read(url);
   const node = g.nodes[0]!;
 
   const views = new Map<number, Promise<{ bytes: Uint8Array<ArrayBuffer>; stride: number }>>();
@@ -133,20 +145,13 @@ async function open(url: string): Promise<Model> {
   };
 
   const parts = await Promise.all(
-    g.meshes[0]!.primitives.map(async (p): Promise<Part> => {
+    g.meshes[0]!.primitives.map(async (p, i): Promise<Part> => {
       const list = g.accessors[p.indices]!;
-      const look = g.materials[p.material]!.pbrMetallicRoughness.baseColorTexture.index;
-      const image = g.images[g.textures[look]!.extensions.EXT_texture_webp.source]!;
-      const view = g.bufferViews[image.bufferView]!;
       const [{ bytes }, position, uv, shot] = await Promise.all([
         unpack(list.bufferView),
         stream(p.attributes.POSITION, 3),
         stream(p.attributes.TEXCOORD_0, 2),
-        picture(
-          new Blob([new Uint8Array(file, start + (view.byteOffset ?? 0), view.byteLength)], {
-            type: image.mimeType,
-          }),
-        ),
+        picture(shots[i]!),
       ]);
       return {
         index: new Uint32Array(bytes.buffer, list.byteOffset ?? 0, list.count).slice(),
@@ -225,11 +230,16 @@ function placeDoor(block: Model, near: V3, out: V3): V3 {
   return door;
 }
 
-const post = (answer: Answer, hand: Transferable[] = []) =>
-  (postMessage as (m: Answer, t: Transferable[]) => void)(answer, hand);
+const post = (answer: Answer | ImageBitmap[] | { error: string }, hand: Transferable[] = []) =>
+  (postMessage as (m: unknown, t: Transferable[]) => void)(answer, hand);
 
 addEventListener('message', async ({ data }: MessageEvent<Ask>) => {
   try {
+    if (!data.near) {
+      const shots = (await Promise.all(data.files.map(read))).flatMap((one) => one.shots);
+      const pictures = await Promise.all(shots.map(picture));
+      return post(pictures, pictures);
+    }
     const models = await Promise.all(data.files.map(open));
     const door = placeDoor(models[0]!, data.near, data.out);
     // Handed over, not copied.

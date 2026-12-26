@@ -385,17 +385,16 @@ function start() {
   later('clock', () => {
     const clock = document.querySelector<HTMLElement>('[data-sod-clock]');
     if (!clock) return;
-    const fmt = new Intl.DateTimeFormat('en-GB', {
-      timeZone: 'Europe/Helsinki',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-    });
-    const show = () => {
-      if (!document.hidden) say(clock, fmt.format(new Date()));
+    const asked = new Worker(new URL('./school-of-odd-clock.ts', import.meta.url));
+    asked.onerror = () => record('clock', 'no time zone');
+    asked.onmessage = ({ data }: MessageEvent<number>) => {
+      asked.terminate();
+      const show = () => {
+        if (!document.hidden) say(clock, new Date(Date.now() + data).toISOString().slice(11, 19));
+      };
+      show();
+      window.setInterval(show, 1000);
     };
-    show();
-    window.setInterval(show, 1000);
   });
 
   guard('mark', () => {
@@ -413,6 +412,9 @@ function start() {
       });
       if (!context) return plain();
       canvas!.dataset.gl = ''; // let go of in soft-nav.ts
+      // three.js starts with the letters' outlines, the rest on a turn of its own.
+      await import('./school-of-odd-type');
+      await turn();
       const m = await import('./school-of-odd-mark');
       await turn();
       // Left for another page meanwhile (soft-nav.ts).
@@ -461,6 +463,7 @@ function start() {
             // Somebody who is there already waits for it: no more holding back.
             turn: () => (sceneScrub.cur > 0 ? turn() : lull()),
             light,
+            lead,
           });
         })
         .catch(() => scene.setAttribute('data-scene-state', 'poster'));

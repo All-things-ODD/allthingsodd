@@ -222,4 +222,7 @@
   /* With all that given up, a mean wait in ms at which the still takes the
      building's place. 0: never. */
   --tune-sod-give-up: 150;
+  /* Left this long nine screens or more behind, the building lets go of its
+     photographs, and has them made again as somebody comes back. 0: never. */
+  --tune-sod-keep: 30s;
 }
