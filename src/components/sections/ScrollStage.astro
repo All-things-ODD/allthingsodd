@@ -677,12 +677,27 @@ const flat = await Promise.all(
     width: fit-content;
     max-width: min(52rem, calc(100% - 2 * var(--gutter-wide) - 10rem));
   }
+  /* Named one by one and not `> *`: a rule that ends in "anything" makes the
+     browser work out every element of the page again each time its class on
+     <html> comes or goes (264 of them on every press, 2026-12-26). */
   /* The words are gone by the time the mark is fully open, so the middle of
      every change is only pictures. The lines part as they travel (--j, and
      --sign: 1 leaving, -1 arriving), whichever way that is. The name too: it is
      another component's element, and without :global it stood whole while the
      rest went, and was then gone in one frame (2026-12-25). */
-  :global(html.stage-js) .stage-cap > :global(*) {
+  :global(html.stage-js)
+    .stage-cap
+    > :global(
+      :where(
+        .say,
+        [data-stage-logo],
+        .stage-kind,
+        .stage-statement,
+        .stage-eyebrow,
+        .stage-figures,
+        .stage-go
+      )
+    ) {
     --seen: inherit;
     --way: inherit;
     --sign: inherit;
@@ -755,7 +770,19 @@ const flat = await Promise.all(
   }
   /* On their way the words are layers of their own, so that nothing is drawn
      anew while they move; at rest they are part of the page again. */
-  :global(html.stage-js) .stage-cap.is-moving > :global(*) {
+  :global(html.stage-js)
+    .stage-cap.is-moving
+    > :global(
+      :where(
+        .say,
+        [data-stage-logo],
+        .stage-kind,
+        .stage-statement,
+        .stage-eyebrow,
+        .stage-figures,
+        .stage-go
+      )
+    ) {
     will-change: transform, opacity;
   }
 
@@ -882,7 +909,19 @@ const flat = await Promise.all(
     z-index: 3;
     will-change: transform, opacity;
   }
-  :global(html.stage-touch) .stage-cap > :global(*) {
+  :global(html.stage-touch)
+    .stage-cap
+    > :global(
+      :where(
+        .say,
+        [data-stage-logo],
+        .stage-kind,
+        .stage-statement,
+        .stage-eyebrow,
+        .stage-figures,
+        .stage-go
+      )
+    ) {
     opacity: 1;
     transform: none;
   }
@@ -975,7 +1014,11 @@ const flat = await Promise.all(
 
   /* ---- Leaving for a page: everything but the picture and the name steps
      aside. The name stays, so the page can pick it up (hero-logo). */
-  :global(html.is-leaving) .stage-cap > :not([data-stage-logo]),
+  :global(html.is-leaving) .stage-cap > .stage-kind,
+  :global(html.is-leaving) .stage-cap > .stage-statement,
+  :global(html.is-leaving) .stage-cap > .stage-eyebrow,
+  :global(html.is-leaving) .stage-cap > .stage-figures,
+  :global(html.is-leaving) .stage-cap > .stage-go,
   /* School of ODD sets its name anew, in the middle of the film. */
   :global(html.is-leaving #stage-school-of-odd [data-stage-logo]),
   :global(html.is-leaving) .stage-index,
@@ -985,8 +1028,13 @@ const flat = await Promise.all(
   }
   /* The Ink stays: the page opens with the same one (--film-scrim), so taking
      it away here made the picture bright for a moment and then dark at once. */
-  :global(html.is-leaving) .stage-sticky {
-    pointer-events: none;
+  /* Nothing more is pressed. A sheet over it all, and not "no pointer events",
+     which every element inside would take after and be worked out for. */
+  :global(html.is-leaving) .stage-sticky::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 9;
   }
 
   /* Under the hero's Ink (stage-cover.ts). The films run on. */

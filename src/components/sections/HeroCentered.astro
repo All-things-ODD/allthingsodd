@@ -78,7 +78,7 @@ const photos = images ?? (image ? [image] : []);
   {photos.length > 0 && <script is:inline set:html={stillScript} />}
   <div class="wrap">
     <div class="hero-centered-head reveal">
-      <span class="eyebrow">{eyebrow}</span>
+      <span class="eyebrow" data-hero-word>{eyebrow}</span>
       {stageName && <StageName {...stageName} />}
       {
         warpTitle ? (
@@ -90,13 +90,15 @@ const photos = images ?? (image ? [image] : []);
             align="center"
           />
         ) : (
-          <h1 style="view-transition-name: hero-title">{title}</h1>
+          <h1 data-hero-word style="view-transition-name: hero-title">
+            {title}
+          </h1>
         )
       }
-      <p>{intro}</p>
+      <p data-hero-word>{intro}</p>
       {
         primaryCta && (
-          <div class="hero-centered-cta">
+          <div class="hero-centered-cta" data-hero-word>
             <Pill href={primaryCta.href} variant="solid" magnetic>
               {primaryCta.label}
             </Pill>

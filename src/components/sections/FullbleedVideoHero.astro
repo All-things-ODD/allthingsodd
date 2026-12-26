@@ -165,13 +165,31 @@ const flat = await avifSet(poster, [800, 1200, poster.width]);
         )
       }
     </div>
-    {eyebrow && <span class="oddfest-hero-eyebrow eyebrow">{eyebrow}</span>}
-    <h1 class="oddfest-hero-sub" style="view-transition-name: hero-title">{sub}</h1>
-    {support && <p class="oddfest-hero-support">{support}</p>}
-    {meta && <p class="oddfest-hero-meta">{meta}</p>}
+    {
+      eyebrow && (
+        <span class="oddfest-hero-eyebrow eyebrow" data-hero-word>
+          {eyebrow}
+        </span>
+      )
+    }
+    <h1 class="oddfest-hero-sub" data-hero-word style="view-transition-name: hero-title">{sub}</h1>
+    {
+      support && (
+        <p class="oddfest-hero-support" data-hero-word>
+          {support}
+        </p>
+      )
+    }
+    {
+      meta && (
+        <p class="oddfest-hero-meta" data-hero-word>
+          {meta}
+        </p>
+      )
+    }
     {
       (primaryCta || secondaryCta) && (
-        <div class="oddfest-hero-cta">
+        <div class="oddfest-hero-cta" data-hero-word>
           {primaryCta && (
             <Pill href={primaryCta.href} variant="ticket" magnetic>
               {primaryCta.label}

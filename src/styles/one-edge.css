@@ -149,7 +149,9 @@ body.film-top.film-top.film-top .roll-hold .say {
     }
     &
       :is(.oddfest-hero-overlay, .space-hero-overlay, .hero-centered-head)
-      > :not(.oddfest-hero-logo, .space-hero-logo, .say) {
+      > :is([data-hero-word], .hero-centered-warping-title) {
+      /* Named, and not "all but the name": that made the browser work out the
+         whole page a second time as it opened (1,016 elements, 2026-12-26). */
       /* After the name has risen to its place, not across it. */
       animation: from-stage-in var(--tune-arrive) ease var(--tune-arrive-wait) both;
     }

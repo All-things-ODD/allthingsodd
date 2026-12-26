@@ -105,7 +105,7 @@ const {
         </div>
       )
     }
-    <h1 class="space-hero-title" style="view-transition-name: hero-title">
+    <h1 class="space-hero-title" data-hero-word style="view-transition-name: hero-title">
       {
         premise ? (
           <>
@@ -117,10 +117,16 @@ const {
         )
       }
     </h1>
-    {meta && <p class="space-hero-meta">{meta}</p>}
+    {
+      meta && (
+        <p class="space-hero-meta" data-hero-word>
+          {meta}
+        </p>
+      )
+    }
     {
       (primaryCta || secondaryCta) && (
-        <div class="space-hero-ctas">
+        <div class="space-hero-ctas" data-hero-word>
           {primaryCta && (
             <Pill href={primaryCta.href} variant="solid" magnetic class="space-hero-pill-solid">
               {primaryCta.label}

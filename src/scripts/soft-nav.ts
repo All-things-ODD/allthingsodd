@@ -302,21 +302,38 @@ const later = (body: HTMLElement) => {
     list = [...list.slice(0, at), ...own, ...list.slice(at + 1)];
   }
   const waits = list.slice(Math.max(FIRST, top() + 1)).flatMap(split);
-  const foot = body.querySelector('footer');
-  if (foot && !main?.contains(foot)) waits.push(foot);
-  return waits;
+  // The words under the picture, and what follows the page's own part: the list
+  // of pages and the footer. Asked for as "the first footer", ODDfest's was the
+  // one in its form, and its real one was worked out with the first screen.
+  waits.push(...body.querySelectorAll('.roll-film > .roll-hold ~ *'));
+  for (let el = main?.nextElementSibling; el; el = el.nextElementSibling)
+    if (el.matches('footer, .stage-index-list')) waits.push(el);
+  return [...new Set(waits)];
 };
 /** What a page has ready but not on screen: worked out along with the page, it
  *  was a third of the work of opening one. */
-const unseen = (body: HTMLElement) => [
-  ...body.querySelectorAll('#menuOverlay, #newsletterPopup, dialog:not([open])'),
-];
+const unseen = (body: HTMLElement, url: URL) => {
+  const out = [...body.querySelectorAll('#menuOverlay, #newsletterPopup, dialog:not([open])')];
+  // The homepage's scenes, but for the one it opens on.
+  const stage = body.querySelector<HTMLElement>('[data-stage]');
+  if (stage) {
+    const at = Math.max(0, (stage.dataset.ids ?? '').split(' ').indexOf(url.hash.slice(1)));
+    for (const row of ['[data-cap]', '[data-layer]'])
+      out.push(...[...stage.querySelectorAll(row)].filter((_, i) => i !== at));
+  }
+  return out;
+};
+/** As much at a time as fits in half a frame, then the browser may draw. */
+const SLICE = 8;
 const whole = async (waits: Element[]) => {
+  let from = performance.now();
   for (const el of waits) {
     el.removeAttribute('data-later');
     // Worked out here, so that two of them never add up to one long stop.
     void (el as HTMLElement).offsetHeight;
+    if (performance.now() - from < SLICE) continue;
     await new Promise((next) => setTimeout(next));
+    from = performance.now();
   }
 };
 
@@ -393,6 +410,22 @@ const waiting = (to: URL, link?: Element | null) => {
   );
 };
 
+/** The page is on screen: the focus goes to it, and it is counted. Both have it
+ *  worked out once more, so they wait until it has been drawn. */
+const arrived = (title: string) => {
+  const main = document.getElementById('main-content');
+  if (main) {
+    main.tabIndex = -1;
+    // What a screen reader says as the focus lands: which page this is now.
+    main.setAttribute('aria-label', title);
+    main.style.outline = 'none';
+    main.focus({ preventScroll: true });
+  }
+  // One page view each, as a full load sends. Both are silent without consent.
+  trackPageView();
+  if (hasConsent('marketing')) window.fbq?.('track', 'PageView');
+};
+
 async function swap(url: URL, page: Page, back: number | null, shown?: () => Promise<unknown>) {
   const root = document.documentElement;
   const left = location.origin + slash(here);
@@ -409,6 +442,25 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
   // Every film that has started, the one on top first.
   const films = [...document.querySelectorAll('video')].filter((v) => v.currentTime > 0).reverse();
   const boxes = new Map(films.map((f) => [f, boxOf(f)]));
+  // What can be made ready while this page still stands, in pieces of its own:
+  // the next page's body, and each film's picture as it is now (used below).
+  const body = document.adoptNode(doc.body);
+  const wanted = new Set(
+    [...body.querySelectorAll<HTMLVideoElement>('video[data-src]')].map((v) => v.dataset.src),
+  );
+  const stills = new Map<HTMLVideoElement, HTMLCanvasElement>();
+  for (const film of films) {
+    if (!wanted.has(film.dataset.src)) continue;
+    await breath();
+    const drawn = framesOf(film)?.canvas ?? film;
+    const still = document.createElement('canvas');
+    still.width = film.videoWidth || drawn.width;
+    still.height = film.videoHeight || drawn.height;
+    if (!still.width || !still.height) continue;
+    still.getContext('2d')?.drawImage(drawn, 0, 0, still.width, still.height);
+    stills.set(film, still);
+  }
+  await breath();
   let carried = false;
   const mine = ++runs;
   leaving = false;
@@ -425,7 +477,7 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
   );
   // School of ODD's stands in its body and is one of these too: run after the
   // page was in, it showed the page as it is without its script for a moment.
-  const plain = [...doc.body.querySelectorAll<HTMLScriptElement>('script[src]:not([type])')];
+  const plain = [...body.querySelectorAll<HTMLScriptElement>('script[src]:not([type])')];
   plain.forEach((s) => s.remove());
   const files = [...headScripts.filter((s) => s.src), ...plain];
   for (const old of files)
@@ -479,7 +531,6 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
   // To the top while there is nothing to lay out: asked for once the new page
   // was in, it had all of it worked out before its first scripts had run.
   scrollTo({ top: 0, behavior: 'instant' });
-  const body = document.adoptNode(doc.body);
   const scripts = [...body.querySelectorAll('script')].filter(runnable);
   // The cookie question stays up through the change. The new page's own is
   // down until its script has come back, a moment after the page: it went
@@ -495,7 +546,7 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
     const room = old.querySelector<HTMLElement>(ROOM)?.style.getPropertyValue('--consent');
     if (room) body.querySelector<HTMLElement>(ROOM)?.style.setProperty('--consent', room);
   }
-  const below = [...(back === null && !url.hash ? later(body) : []), ...unseen(body)];
+  const below = [...(back === null && !url.hash ? later(body) : []), ...unseen(body, url)];
   below.forEach((el) => el.setAttribute('data-later', ''));
   root.append(body);
   // Words too tall to pin take less room, which roll.ts finds out a moment
@@ -540,13 +591,9 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
     // some browsers draw another frame of it first. Its picture as it is now
     // lies over it meanwhile: not the page's poster and not the still left
     // when the words stepped aside. It goes once the film has moved on.
-    const drawn = framesOf(film)?.canvas ?? film;
     const waits = film.paused && !framesOf(film);
-    const still = document.createElement('canvas');
-    still.width = film.videoWidth || drawn.width;
-    still.height = film.videoHeight || drawn.height;
-    if (still.width && still.height) {
-      still.getContext('2d')?.drawImage(drawn, 0, 0, still.width, still.height);
+    const still = stills.get(film);
+    if (still) {
       still.setAttribute('aria-hidden', 'true');
       still.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
       // Asked for once the page's own first scripts have run (below): what they
@@ -604,6 +651,7 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
   // of a second, and taken at once it held the change itself back that long.
   // By then the whole page is there: they measure it.
   const rest = async () => {
+    if (mine === runs) arrived(doc.title);
     await whole(below);
     if (leaving || mine !== runs) return;
     started = Promise.all(
@@ -675,17 +723,6 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
   if (back) requestAnimationFrame(() => scrollTo({ top: back, behavior: 'instant' }));
   if (slash(here) !== '/') spot(url)?.scrollIntoView({ behavior: 'instant' });
 
-  const main = document.getElementById('main-content');
-  if (main) {
-    main.tabIndex = -1;
-    // What a screen reader says as the focus lands: which page this is now.
-    main.setAttribute('aria-label', doc.title);
-    main.style.outline = 'none';
-    main.focus({ preventScroll: true });
-  }
-  // One page view each, as a full load sends. Both are silent without consent.
-  trackPageView();
-  if (hasConsent('marketing')) window.fbq?.('track', 'PageView');
   // Back is the likeliest way on from here: the page just left is fetched
   // while this one is read, so going back does not wait for the line.
   if (!lean) setTimeout(() => void warm(left)?.catch(() => {}), 1200);
