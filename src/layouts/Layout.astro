@@ -349,6 +349,14 @@ const revealOptIn = `${legacyRedirect}(function(){var d=document.documentElement
       if (new URLSearchParams(location.search).has('films')) void import('../scripts/film-check');
       // ?tune: the knobs of src/styles/tuning.css in a panel, for trying values on the page.
       if (new URLSearchParams(location.search).has('tune')) void import('../scripts/tune-panel');
+      // ?meter: counts the stops on the phone it is opened on, for the whole visit.
+      let metered = new URLSearchParams(location.search).has('meter');
+      try {
+        metered ||= !!sessionStorage.getItem('odd-meter');
+      } catch {
+        /* storage is shut */
+      }
+      if (metered) void import('../scripts/phone-meter');
     </script>
     {film && <script src="../scripts/roll.ts" />}
     <script>

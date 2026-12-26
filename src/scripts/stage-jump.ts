@@ -80,11 +80,11 @@ document.querySelectorAll<HTMLAnchorElement>('[data-stage-go]').forEach((a) => {
     box.style.clipPath = markClip(innerWidth, innerHeight, 0);
     document.body.append(box);
     if (film) playFilm(film).catch(() => {});
-    const go = () => {
+    const go = async () => {
       const running = !!framesOf(film) || film?.classList.contains('is-playing');
       // Several photographs in one picture have no single place on the page.
       const joined = !film && !!a.dataset.posterMobile && img.naturalWidth > img.naturalHeight;
-      handOffPicture(running ? film! : img, running || joined ? -1 : 0);
+      await handOffPicture(running ? film! : img, running || joined ? -1 : 0);
       void goTo(a.href);
     };
     let t0 = 0;
@@ -97,7 +97,7 @@ document.querySelectorAll<HTMLAnchorElement>('[data-stage-go]').forEach((a) => {
       if (k < 1) requestAnimationFrame(step);
       else {
         box.style.clipPath = '';
-        go();
+        void go();
       }
     };
     // Not into the dark: the picture first, but never a long wait for it.
@@ -110,7 +110,8 @@ document.querySelectorAll<HTMLAnchorElement>('[data-stage-go]').forEach((a) => {
 document.querySelector('body.film-top > nav .mark')?.addEventListener('click', (e) => {
   const film = document.querySelector<HTMLVideoElement>('.roll-hold video');
   if (film && plainClick(e as MouseEvent) && !document.body.classList.contains('past-film'))
-    handOffPicture(film);
+    // The page may open the browser's own way, at once.
+    void handOffPicture(film, -1, 1, undefined, true);
 });
 
 // Back by the browser's own memory of the page. Not its first showing: that

@@ -25,16 +25,37 @@ export function holdFilm(film?: HTMLVideoElement | null) {
 }
 
 /**
+ * The canvas as a JPEG in an address, packed away from the page's own thread:
+ * packed on it, it held a slow phone for 50 ms right at the change (2026-12-26).
+ */
+const jpeg = (canvas: HTMLCanvasElement) =>
+  new Promise<string>((done) =>
+    canvas.toBlob(
+      (blob) => {
+        const plain = () => done(canvas.toDataURL('image/jpeg', 0.82));
+        if (!blob) return plain();
+        const reader = new FileReader();
+        reader.onload = () => done(reader.result as string);
+        reader.onerror = plain;
+        reader.readAsDataURL(blob);
+      },
+      'image/jpeg',
+      0.82,
+    ),
+  );
+
+/**
  * Leaves the picture on screen, and a film's time, for the next page. `of`:
  * the film a still stands for. Where that film does not start from its
  * beginning (film-file.ts), the page is told where, so the still it opens on
  * is the film's own frame.
  */
-export function handOffPicture(
+export async function handOffPicture(
   p: HTMLVideoElement | HTMLImageElement,
   still = -1,
   zoom = 1,
   of?: HTMLVideoElement,
+  atOnce = false,
 ) {
   const film = p instanceof HTMLVideoElement;
   const from = !film && of ? filmStart(of) : 0;
@@ -70,15 +91,11 @@ export function handOffPicture(
     canvas
       .getContext('2d')
       ?.drawImage(drawn?.canvas ?? p, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+    const t = drawn ? drawn.time : p.currentTime;
+    const frame = atOnce ? canvas.toDataURL('image/jpeg', 0.82) : await jpeg(canvas);
     sessionStorage.setItem(
       KEY,
-      JSON.stringify({
-        src: p.dataset.src,
-        still,
-        t: drawn ? drawn.time : p.currentTime,
-        at: Date.now(),
-        frame: canvas.toDataURL('image/jpeg', 0.82),
-      }),
+      JSON.stringify({ src: p.dataset.src, still, t, at: Date.now(), frame }),
     );
   } catch {
     /* storage full or blocked: the next page simply starts from its poster */

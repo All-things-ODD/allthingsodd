@@ -191,3 +191,27 @@ test('a finger that lands on a link and scrolls does not open its page up', asyn
   await expect.poll(parsed).toBe(1);
   await touch('touchEnd');
 });
+
+test('all of a page is there once it has come in, piece by piece or not', async ({ page }) => {
+  for (const [scene, path] of [
+    ['oddfest', '/oddfest/'],
+    ['oddference', '/oddference/'],
+    ['work-with-odd', '/work-with-odd/'],
+  ]) {
+    // How tall it is opened by itself, once its rolling parts have their room.
+    const tall = () => page.evaluate(() => document.querySelector('main')!.offsetHeight);
+    await page.goto(path);
+    await page.waitForTimeout(2500);
+    const own = await tall();
+    await page.goto(`/#${scene}`);
+    await page.waitForTimeout(1500);
+    await page.locator(`#stage-${scene} a[data-stage-link]`).first().waitFor();
+    const { width, height } = page.viewportSize()!;
+    await page.mouse.click(width * 0.4, height * 0.3);
+    await page.waitForURL(`**${path}`);
+    await expect
+      .poll(async () => Math.abs((await tall()) - own), { timeout: 15_000 })
+      .toBeLessThan(own * 0.02);
+    await expect(page.locator('[data-later]')).toHaveCount(0);
+  }
+});

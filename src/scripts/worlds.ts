@@ -256,7 +256,7 @@ export function worldsMenu(overlay: HTMLElement, toggle: HTMLElement, shut: () =
       overlay.classList.add('is-going');
       fill(i);
       window.setTimeout(
-        () => {
+        async () => {
           const v = films[i];
           const drawn = !!framesOf(v);
           const running = drawn || (!!v?.classList.contains('is-playing') && !v.paused);
@@ -264,7 +264,7 @@ export function worldsMenu(overlay: HTMLElement, toggle: HTMLElement, shut: () =
           if (v && running) v.dataset.src = v.dataset.film;
           const zoom = new DOMMatrix(getComputedStyle(pics[i]).transform).a || 1;
           const joined = 'joined' in pics[i].dataset && !TALL.matches;
-          handOffPicture(
+          await handOffPicture(
             v && running ? v : pics[i],
             running || joined ? -1 : 0,
             running ? 1 : zoom,

@@ -25,6 +25,8 @@ const ARRIVE_WAIT = ms('--tune-arrive-wait', 350);
 const ASIDE = ms('--tune-aside', 180);
 // The parts of a page that are there from the start: its hero and what follows it.
 const FIRST = 2;
+/** Parts with more in them than this come in as the parts they are made of. */
+const PIECE = 150;
 const SCHOOL = '/school-of-odd/';
 const PAGES = [
   '/',
@@ -268,22 +270,41 @@ const runnable = (s: HTMLScriptElement) => !s.type || s.type === 'module';
  * been drawn: worked out together with it, it held the change back for longer
  * than all the rest. Returns what waits.
  */
+const parts = (el?: Element | null) =>
+  [...(el?.children ?? [])].filter((e) => !/^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(e.tagName));
+/** What a big part is made of, where it is only a frame round other parts. */
+const split = (el: Element): Element[] => {
+  const own = parts(el);
+  const words = [...el.childNodes].some((n) => n.nodeType === 3 && n.nodeValue?.trim());
+  return own.length < 2 || words || el.getElementsByTagName('*').length < PIECE
+    ? [el]
+    : own.flatMap(split);
+};
 const later = (body: HTMLElement) => {
-  const parts = (el?: Element | null) =>
-    [...(el?.children ?? [])].filter((e) => !/^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(e.tagName));
   const main = body.querySelector('#main-content');
   let list = parts(main);
-  // One frame round the whole page: what is in it, then.
-  while (list.length === 1) list = parts(list[0]);
   // School of ODD's film comes after its bar and its canvas: left to wait, it
   // was gone for a frame and the screen was black (2026-12-25).
-  const hero = list.findIndex((el) => el.matches(':has(h1, video)'));
-  const waits = list.slice(Math.max(FIRST, hero + 1));
+  const top = () => list.findIndex((el) => el.matches(':has(h1, video)'));
+  // One frame round the whole page: what is in it, then. ODDference has a bar
+  // beside its frame, and all of the page came in at once (2026-12-26).
+  for (let at = top(); at >= 0; at = top()) {
+    const own = parts(list[at]);
+    if (list.length > 1 && (own.length < 2 || list[at].matches('.roll-film, [class*="hero"]')))
+      break;
+    if (!own.length || list[at].matches('h1, video')) break;
+    list = [...list.slice(0, at), ...own, ...list.slice(at + 1)];
+  }
+  const waits = list.slice(Math.max(FIRST, top() + 1)).flatMap(split);
   const foot = body.querySelector('footer');
   if (foot && !main?.contains(foot)) waits.push(foot);
-  waits.forEach((el) => el.setAttribute('data-later', ''));
   return waits;
 };
+/** What a page has ready but not on screen: worked out along with the page, it
+ *  was a third of the work of opening one. */
+const unseen = (body: HTMLElement) => [
+  ...body.querySelectorAll('#menuOverlay, #newsletterPopup, dialog:not([open])'),
+];
 const whole = async (waits: Element[]) => {
   for (const el of waits) {
     el.removeAttribute('data-later');
@@ -449,6 +470,9 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
   });
   const old = document.body;
   old.style.display = 'none';
+  // To the top while there is nothing to lay out: asked for once the new page
+  // was in, it had all of it worked out before its first scripts had run.
+  scrollTo({ top: 0, behavior: 'instant' });
   const body = document.adoptNode(doc.body);
   const scripts = [...body.querySelectorAll('script')].filter(runnable);
   // The cookie question stays up through the change. The new page's own is
@@ -465,7 +489,8 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
     const room = old.querySelector<HTMLElement>(ROOM)?.style.getPropertyValue('--consent');
     if (room) body.querySelector<HTMLElement>(ROOM)?.style.setProperty('--consent', room);
   }
-  const below = back === null && !url.hash ? later(body) : [];
+  const below = [...(back === null && !url.hash ? later(body) : []), ...unseen(body)];
+  below.forEach((el) => el.setAttribute('data-later', ''));
   root.append(body);
   // Words too tall to pin take less room, which roll.ts finds out a moment
   // later: a page gone back to then stood too far down (2026-12-26).
@@ -481,6 +506,7 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
   }
   // The film moves over while both pages are in the document, so it plays on.
   const slots = [...body.querySelectorAll<HTMLVideoElement>('video[data-src]')];
+  const dress: (() => void)[] = [];
   for (const film of films) {
     const slot = slots.find((v) => v.isConnected && v.dataset.src === film.dataset.src);
     if (!slot) continue;
@@ -515,13 +541,17 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
     still.height = film.videoHeight || drawn.height;
     if (still.width && still.height) {
       still.getContext('2d')?.drawImage(drawn, 0, 0, still.width, still.height);
-      const like = getComputedStyle(film);
       still.setAttribute('aria-hidden', 'true');
       still.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
-      still.style.objectFit = like.objectFit;
-      still.style.objectPosition = like.objectPosition;
-      still.style.filter = like.filter;
-      still.style.transform = like.transform;
+      // Asked for once the page's own first scripts have run (below): what they
+      // put on the page had it all worked out a second time.
+      dress.push(() => {
+        const like = getComputedStyle(film);
+        still.style.objectFit = like.objectFit;
+        still.style.objectPosition = like.objectPosition;
+        still.style.filter = like.filter;
+        still.style.transform = like.transform;
+      });
       // Over a film that stands on this very frame; under one that runs.
       if (waits) film.after(still);
       else film.before(still);
@@ -554,7 +584,7 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
   dropFrames();
 
   here = url.pathname;
-  scrollTo({ top: back ?? 0, behavior: 'instant' });
+  if (back) scrollTo({ top: back, behavior: 'instant' });
   scope!.enter();
   // The inline ones run here and now: the picture handed over
   // (stage-handoff.ts), the homepage panel the address names (ScrollStage).
@@ -562,6 +592,7 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
   const fresh = turn(key);
   turns.set(key, (turns.get(key) ?? 0) + 1);
   scripts.filter((s) => !s.src).forEach((s) => s.replaceWith(revive(s, fresh)));
+  dress.forEach((put) => put());
   // The files wait until the page has been drawn, or until the two pages have
   // faded into each other: setting the homepage up takes the browser a third
   // of a second, and taken at once it held the change itself back that long.
@@ -670,7 +701,7 @@ const layer = (stage: Element, at: number) => [
 ];
 
 /** True when nothing of this page's picture goes along to the next. */
-const parts = (url: URL, { doc }: Page) => {
+const strange = (url: URL, { doc }: Page) => {
   try {
     const h = JSON.parse(sessionStorage.getItem('odd-stage-handoff') ?? 'null');
     if (h && Date.now() - h.at < 15000) return false;
@@ -708,7 +739,7 @@ async function change(url: URL, page: Page, back: number | null) {
     }
   if (calm()) return swap(url, page, back);
   await aside(url);
-  if (!document.startViewTransition || !parts(url, page)) return swap(url, page, back);
+  if (!document.startViewTransition || !strange(url, page)) return swap(url, page, back);
   const root = document.documentElement;
   // The name is one thing that moves across, not one fading out as another
   // fades in a little further down. Under the open menu it is out of sight, and

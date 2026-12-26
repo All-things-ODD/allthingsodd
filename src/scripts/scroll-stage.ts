@@ -742,13 +742,13 @@ export function wheelStage(stage: HTMLElement) {
     const logo = caps[i].querySelector<HTMLElement>('[data-stage-logo]');
     if (logo) logo.style.viewTransitionName = 'hero-logo';
     const t0 = performance.now();
-    const leave = () => {
+    const leave = async () => {
       // Not before the change it was clicked in has finished. A scroll from
       // somewhere else since the click (a key, a script) is put back, or the
       // page would wait the whole time for a scene that never arrives.
       if (Math.abs(progress() - i) > 0.002 && performance.now() - t0 < 1600) {
         if (!flying) go(i, 500);
-        requestAnimationFrame(leave);
+        requestAnimationFrame(() => void leave());
         return;
       }
       held = holdFilm(videos[src(i)]);
@@ -758,7 +758,7 @@ export function wheelStage(stage: HTMLElement) {
         const top = shot.mix > 0.5 ? shot.to : shot.from;
         // A canvas is a film that is drawn: it is handed over by its film.
         const photo = top instanceof HTMLCanvasElement ? film! : top;
-        handOffPicture(
+        await handOffPicture(
           photo,
           layers[src(i)].hasAttribute('data-joined')
             ? -1
@@ -769,8 +769,8 @@ export function wheelStage(stage: HTMLElement) {
         // A film that has not started yet: the poster it still stands on, and
         // with it the place the film starts from, so its page starts it there.
         const poster = layers[src(i)].querySelector<HTMLImageElement>('.stage-poster');
-        if (film.classList.contains('is-playing') || !poster) handOffPicture(film);
-        else handOffPicture(poster, -1, 1, film);
+        if (film.classList.contains('is-playing') || !poster) await handOffPicture(film);
+        else await handOffPicture(poster, -1, 1, film);
       }
       nameLeft(logo);
       void goTo(to);

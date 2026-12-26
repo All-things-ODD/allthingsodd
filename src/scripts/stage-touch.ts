@@ -785,19 +785,20 @@ export function touchStage(stage: HTMLElement) {
     root.classList.add('is-leaving');
     holdFilm(films[i]);
     // A phone leaves a little sooner than the fades' full length, as before.
-    void whenLeft(stage, LEAVE_TOUCH_MS).then(() => {
+    void whenLeft(stage, LEAVE_TOUCH_MS).then(async () => {
       const film = films[i];
-      if (film && (framesOf(film) || film.classList.contains('is-playing'))) handOffPicture(film);
+      if (film && (framesOf(film) || film.classList.contains('is-playing')))
+        await handOffPicture(film);
       else if (film) {
         // A film that has not started yet: the poster it still stands on.
         const poster = film
           .closest('[data-layer]')
           ?.querySelector<HTMLImageElement>('.stage-poster');
-        if (poster) handOffPicture(poster, -1, 1, film);
+        if (poster) await handOffPicture(poster, -1, 1, film);
       } else {
         const photo = photos[i][turn[i]];
         const zoom = new DOMMatrix(getComputedStyle(photo).transform).a;
-        handOffPicture(photo, turn[i], zoom);
+        await handOffPicture(photo, turn[i], zoom);
       }
       nameLeft(caps[i].querySelector('[data-stage-logo]'));
       void goTo(to);

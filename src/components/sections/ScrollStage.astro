@@ -274,7 +274,7 @@ const flat = await Promise.all(
     </button>
     {
       /* Stops the films and the photographs (WCAG 2.2.2, as VideoToggle does
-         on the pages): in the corner, with the speaker beside it. */
+         on the pages): in the upper left corner, with the speaker beside it. */
     }
     <button
       type="button"
@@ -357,19 +357,21 @@ const flat = await Promise.all(
   .stage-next {
     display: none;
   }
-  /* Over the scene's link, in the corner under the index. */
+  /* Over the scene's link, in the upper left corner on Menu's line
+     (2026-12-26, Aki): pause at the words' own edge, where it stays on every
+     scene, and the speaker beside it on those that have a sound. */
   .stage-sound {
     position: absolute;
     z-index: 6;
-    right: var(--gutter-wide);
-    bottom: calc(var(--space-6) + 100lvh - 100svh);
+    left: var(--gutter-wide);
+    top: 0.875rem;
     /* Only the speaker (2026-12-25, Aki): no word, no pill. What it says is
        for a screen reader; the square around it is for a thumb. */
     display: grid;
     place-items: center;
     width: 44px;
     height: 44px;
-    margin-right: -0.75rem;
+    margin-left: -1.1rem;
     padding: 0;
     border: 0;
     background: none;
@@ -406,7 +408,7 @@ const flat = await Promise.all(
     display: none;
   }
   .stage-sound:has(+ .stage-still:not([hidden])) {
-    margin-right: 2rem;
+    margin-left: 1.65rem;
   }
   .stage-sound .stage-still-play {
     fill: currentColor;
@@ -423,26 +425,17 @@ const flat = await Promise.all(
   :global(html.is-leaving) .stage-sound {
     visibility: hidden;
   }
-  /* On a laptop the cookie question lies over its corner until answered. */
-  @media (min-width: 761px) {
-    .stage[style*='--consent'] .stage-sound {
-      visibility: hidden;
-    }
-  }
-  /* On a phone in the lower corner, over the scene's number and level with
-     nothing else: up by Menu it read as part of it (2026-12-25, Aki). */
   @media (max-width: 760px) {
     .stage-sound {
-      right: var(--gutter);
-      bottom: calc(var(--foot) + 4rem + 100lvh - 100svh);
+      left: var(--gutter);
     }
   }
-  /* On the same line as Menu, from the words' own edge. */
+  /* Under pause and the speaker, from the words' own edge. */
   .stage-hint {
     position: absolute;
     z-index: 4;
     left: var(--gutter-wide);
-    top: 0;
+    top: 2.4rem;
     margin: 0;
     padding-top: var(--hint-top, 1.75rem);
     font: var(--text-small);
@@ -1109,7 +1102,7 @@ const flat = await Promise.all(
       overflow: hidden;
       clip-path: inset(50%);
     }
-    .stage-index:has(:focus-visible) ~ :is(.stage-count, .stage-sound) {
+    .stage-index:has(:focus-visible) ~ .stage-count {
       opacity: 0;
     }
     :global(html.stage-js) .stage-count {
@@ -1180,12 +1173,6 @@ const flat = await Promise.all(
      in one row, and no line over the name, which would stand on it. The
      cookie box is most of that screen, so the words do not wait above it. */
   @media (max-height: 30rem) and (orientation: landscape) {
-    /* The names reach the foot here: sound and pause stand beside Menu. */
-    .stage-sound {
-      top: 0.85rem;
-      bottom: auto;
-      right: calc(var(--gutter-wide) + 4.75rem);
-    }
     .stage {
       --foot: var(--space-8);
     }
