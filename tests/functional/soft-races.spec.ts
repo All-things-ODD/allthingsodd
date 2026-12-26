@@ -149,3 +149,45 @@ test('without a line, back still goes to the page that is here', async ({ page, 
   await page.evaluate(() => history.back());
   await isIn(page, '/oddfest/');
 });
+
+test('a finger that lands on a link and scrolls does not open its page up', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'touch over CDP');
+  await page.goto('/work-with-odd/');
+  await page.waitForLoadState('load');
+  await page.evaluate(() => {
+    const own = DOMParser.prototype.parseFromString;
+    (window as unknown as { parsed: number }).parsed = 0;
+    DOMParser.prototype.parseFromString = function (...a) {
+      (window as unknown as { parsed: number }).parsed++;
+      return own.apply(this, a);
+    };
+  });
+  const parsed = () => page.evaluate(() => (window as unknown as { parsed: number }).parsed);
+  const card = page.locator('main a[href^="/oddference/"]').first();
+  await card.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(800);
+  const box = (await card.boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  const cdp = await context.newCDPSession(page);
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', at?: number) =>
+    cdp.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: at === undefined ? [] : [{ x, y: at }],
+    });
+  await touch('touchStart', y);
+  for (let i = 1; i <= 8; i++) await touch('touchMove', y - i * 25);
+  await page.waitForTimeout(500);
+  await touch('touchEnd');
+  expect(await parsed()).toBe(0);
+  // Held still it is a press on its way.
+  await page.waitForTimeout(500);
+  const now = (await card.boundingBox())!;
+  await touch('touchStart', now.y + now.height / 2);
+  await expect.poll(parsed).toBe(1);
+  await touch('touchEnd');
+});

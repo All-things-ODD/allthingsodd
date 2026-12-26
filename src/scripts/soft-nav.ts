@@ -175,6 +175,21 @@ const breath = () =>
         port2.postMessage(0);
       });
 
+const asked = new Map<string, Promise<string>>();
+/** Asks for a page's text and leaves it at that. */
+const ask = (key: string) => {
+  let text = asked.get(key);
+  if (!text) {
+    text = fetch(key, { credentials: 'same-origin' }).then((res) => {
+      if (!res.ok) throw new Error(`${key} ${res.status}`);
+      return res.text();
+    });
+    asked.set(key, text);
+    text.catch(() => asked.delete(key));
+  }
+  return text;
+};
+
 /** Fetches a page and its styles and scripts, once. Costs nothing on screen. */
 export function warm(href: string): Promise<Page> | null {
   const url = new URL(href, location.href);
@@ -192,9 +207,8 @@ export function warm(href: string): Promise<Page> | null {
     return page;
   }
   page = (async () => {
-    const res = await fetch(key, { credentials: 'same-origin' });
-    if (!res.ok) throw new Error(`${key} ${res.status}`);
-    const html = await res.text();
+    const html = await ask(key);
+    asked.delete(key);
     await breath();
     const doc = new DOMParser().parseFromString(html, 'text/html');
     // Parsed without scripts, what a page has for a browser without them is
@@ -844,15 +858,27 @@ if (scope) {
     e.preventDefault();
     void go(a.href, a);
   });
+  let touch = 0;
   scope.keep(
     document,
     'pointerdown',
     (e: PointerEvent) => {
       const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href]');
-      if (a) void warm(a.href)?.catch(() => {});
+      if (!a) return;
+      if (e.pointerType !== 'touch') return void warm(a.href)?.catch(() => {});
+      // A finger that lands on a link is as often on its way down the page, and
+      // to take a page apart under it held the picture for 0.1 s (2026-12-26).
+      // Only the text is asked for until it is clear which of the two it is.
+      const url = new URL(a.href);
+      const key = slash(url.pathname);
+      if (can(url) && !fetched.has(key)) ask(key).catch(() => {});
+      clearTimeout(touch);
+      touch = window.setTimeout(() => void warm(a.href)?.catch(() => {}), 70);
     },
     { passive: true },
   );
+  // The browser has taken the finger for a scroll.
+  scope.keep(document, 'pointercancel', () => clearTimeout(touch), { passive: true });
   // A mouse rests on a link before it presses it: by then the page is here. It
   // has to be moved there: a link that scrolls in under a still mouse, or that a
   // page opens under it, is not a wish to go.
