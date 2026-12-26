@@ -20,6 +20,11 @@
 // and once per device, the longest freeze while changing from the homepage
 // to a page, which is the thing people feel as a hitch.
 //
+// School of ODD has a 3D mark and a 3D building, drawn in software here, and
+// its freezes above are mostly waits for that. So the longest step the page
+// itself takes is measured on its own: script, style and layout in one go, from
+// the load until the building stands ready.
+//
 // What it cannot measure: whether motion is smooth. CI has no graphics card,
 // so 60 frames a second and 30 look the same here. The stage's own quality
 // ladder (scroll-stage.ts) guards that on the visitor's device.
@@ -86,9 +91,12 @@ const NO_TIMES = ['/school-of-odd/'];
 const line = (kind, v) =>
   kind === 'weight'
     ? Math.ceil(v * 1.1)
-    : kind === 'shift'
-      ? Math.max(0.02, Math.round(v * 1.5 * 1000) / 1000)
-      : Math.max(150, Math.ceil((v * 1.5) / 10) * 10);
+    : kind === 'step'
+      ? // A little over what was reached, and never under what counts as long.
+        Math.max(50, Math.ceil((v * 1.25) / 5) * 5)
+      : kind === 'shift'
+        ? Math.max(0.02, Math.round(v * 1.5 * 1000) / 1000)
+        : Math.max(150, Math.ceil((v * 1.5) / 10) * 10);
 
 const watch = () => {
   window.__long = [];
@@ -201,6 +209,41 @@ const change = async (browser, device) => {
   return longest;
 };
 
+// What the page does in one go, waits for the graphics process (Commit) left out.
+const STEP =
+  /^(FireAnimationFrame|FireIdleCallback|TimerFire|EvaluateScript|v8\.evaluateModule|FunctionCall|EventDispatch|UpdateLayoutTree|Layout)$/;
+const school = async (browser, device) => {
+  const { context, page } = await open(browser, device);
+  await browser.startTracing(page, { categories: ['devtools.timeline'] });
+  let events;
+  try {
+    // The building would give way to its still: no graphics card keeps up here.
+    await page.goto(`${BASE}/school-of-odd/?tune=sod-give-up:0`, { waitUntil: 'load' });
+    await page.waitForFunction(() => document.querySelector('.sod')?.dataset.markState, null, {
+      timeout: 60_000,
+    });
+    await page.evaluate(() => {
+      const s = document.querySelector('[data-sod-scene]');
+      scrollTo({ top: s.offsetTop - innerHeight * 4, behavior: 'instant' });
+    });
+    await page.waitForFunction(
+      () => /ready|poster/.test(document.querySelector('[data-sod-scene]').dataset.sceneState),
+      null,
+      { timeout: 60_000 },
+    );
+  } finally {
+    events = JSON.parse((await browser.stopTracing()).toString()).traceEvents;
+    await context.close();
+  }
+  // The page's own thread: the one that lays out.
+  const own = events.find((e) => e.name === 'Layout');
+  const steps = events.filter(
+    (e) => e.ph === 'X' && e.pid === own.pid && e.tid === own.tid && STEP.test(e.name),
+  );
+  // In processor time: a neighbour on the same machine does not lengthen it.
+  return Math.round(steps.reduce((most, e) => Math.max(most, e.tdur ?? e.dur), 0) / 1000);
+};
+
 const best = (a, b) => {
   const out = {};
   for (const k of Object.keys(a)) out[k] = METRICS[k][1] === 'weight' ? a[k] : Math.min(a[k], b[k]);
@@ -247,6 +290,10 @@ for (const device of FROM ? [] : Object.keys(DEVICES)) {
     }
   }
   if (got[device].change === Infinity) got[device].change = null;
+  got[device].school = Infinity;
+  const heavy = () => !UPDATE && got[device].school > (held?.[device]?.school ?? Infinity) * SLACK;
+  for (let i = 0; i < RUNS || (i < RUNS + AGAIN && heavy()); i++)
+    got[device].school = Math.min(got[device].school, await school(browser, device));
 }
 await browser?.close();
 if (!FROM) console.log(`measured: ${JSON.stringify(got)}`);
@@ -257,6 +304,7 @@ if (UPDATE) {
     budget[device] = {
       pages: {},
       change: got[device].change === null ? null : line('time', got[device].change),
+      school: line('step', got[device].school),
     };
     for (const [path, m] of Object.entries(got[device].pages)) {
       budget[device].pages[path] = Object.fromEntries(
@@ -289,6 +337,11 @@ for (const device of Object.keys(got)) {
   if (c !== null && max != null && c > max)
     over.push(`${device}: the longest freeze on a change of page is ${c} ms, the line is ${max}`);
   table += `\nLongest freeze on a change of page: ${c === null ? 'not measured' : `${c} ms`}${max != null ? ` of ${max}` : ''}\n`;
+  const step = got[device].school;
+  const most = budget?.[device]?.school == null ? null : Math.round(budget[device].school * SLACK);
+  if (most != null && step > most)
+    over.push(`${device}: School of ODD's longest step is ${step} ms, the line is ${most}`);
+  table += `\nSchool of ODD's longest step: ${step} ms${most != null ? ` of ${most}` : ''}\n`;
 }
 const verdict = !budget
   ? 'No perf-budget.json yet: nothing to compare with.'
