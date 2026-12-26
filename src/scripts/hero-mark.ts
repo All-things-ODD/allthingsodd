@@ -308,6 +308,8 @@ function world(picture: HTMLImageElement | null, wide: number, day: Daylight, wa
 export interface HeroMark {
   /** Over the flat mark, from its first frame; `covered` once the flat one can step back. */
   show: (covered: () => void) => void;
+  /** Drawn out by the speed of the hand (mark-stretch.ts): 1 and 1 is the mark. */
+  stretch: (wide: number, tall: number) => void;
   /** On screen, or about to be. */
   readonly shown: boolean;
   /** Comes to rest face on, where the flat mark stands. */
@@ -611,6 +613,7 @@ export function heroMark(
       };
       frame = requestAnimationFrame(draw);
     },
+    stretch: (wide, tall) => void group.scale.set(wide, tall, 1),
     get shown() {
       return showing && !ended;
     },

@@ -53,7 +53,8 @@ const BAR = 64; // the corner's mark and Menu
 
 /**
  * Runs the opening over `host`. Returns the way to cut it short, with `go` to
- * let a standing mark open and `flat` to say how much of it is drawn.
+ * let a standing mark open, `flat` to say how much of it is drawn and `stretch`
+ * to draw it out (mark-stretch.ts).
  */
 export function coverOpening(
   host: HTMLElement,
@@ -74,7 +75,11 @@ export function coverOpening(
   if (!g) {
     words();
     done();
-    return Object.assign(() => {}, { go: () => {}, flat: (_much: number) => {} });
+    return Object.assign(() => {}, {
+      go: () => {},
+      flat: (_much: number) => {},
+      stretch: (_wide: number, _tall: number) => {},
+    });
   }
   canvas.setAttribute('aria-hidden', 'true');
   canvas.style.cssText =
@@ -85,6 +90,7 @@ export function coverOpening(
   const INK = css.backgroundColor;
   const PAPER = css.color;
 
+  let parked = false; // the hero's whole mark stands, and nothing is drawn
   let vw = 0;
   let vh = 0;
   let s = 1;
@@ -112,6 +118,20 @@ export function coverOpening(
       oy = box.top + (box.height - H * s) / 2;
       low = vw < 821 ? floor - R * s * 0.62 - 10 : Infinity;
     }
+  };
+
+  // Drawn out by the speed of the hand. A mark that stands is not drawn again
+  // for it: the finished canvas is scaled about the mark's middle, over the same
+  // Ink, which its edges leave bare.
+  let wide = 1;
+  let tall = 1;
+  const pose = () => {
+    const by = parked && (wide !== 1 || tall !== 1);
+    if (!by && !canvas.style.transform) return;
+    canvas.style.transformOrigin = `${ox + (W * s) / 2}px ${oy + R * s}px`;
+    canvas.style.willChange = by ? 'transform' : '';
+    host.style.background = by ? INK : 'transparent';
+    canvas.style.transform = by ? `scale(${wide.toFixed(4)}, ${tall.toFixed(4)})` : '';
   };
 
   const lobe = (p: (typeof LOBES)[number], cx: number, cy: number, k: number, z: number) => {
@@ -145,6 +165,7 @@ export function coverOpening(
   };
 
   const draw = (t: number) => {
+    pose();
     g.globalCompositeOperation = 'source-over';
     g.globalAlpha = 1;
     g.fillStyle = INK;
@@ -207,10 +228,11 @@ export function coverOpening(
     const ax = 234.44;
     const cx = mix(ox + ax * s, vw / 2, e);
     const cy = mix(oy + R * s, vh / 2, e);
+    const own = (k: number) => g.scale(k * (parked ? 1 : wide), k * (parked ? 1 : tall));
     const put = () => {
       g.save();
       g.translate(cx, cy);
-      g.scale(z * dip, z * dip);
+      own(z * dip);
       g.translate(-ax, -R);
       g.fill(mark);
       g.restore();
@@ -234,7 +256,7 @@ export function coverOpening(
       g.lineWidth = 2 / (z * dip);
       g.save();
       g.translate(cx, cy);
-      g.scale(z * dip, z * dip);
+      own(z * dip);
       g.translate(-ax, -R);
       g.stroke(mark);
       g.restore();
@@ -260,7 +282,6 @@ export function coverOpening(
   let started = false;
   // The hero's whole mark stands, and nothing is drawn, until it is let go.
   let free = !stay;
-  let parked = false;
   const go = () => {
     free = true;
     if (!parked || over) return;
@@ -276,6 +297,11 @@ export function coverOpening(
   const flat = (much: number) => {
     paper = much;
     if (parked && !over) draw(t);
+  };
+  const stretch = (by: number, up: number) => {
+    wide = by;
+    tall = up;
+    if (parked && !over) pose();
   };
   const step = (now: number) => {
     if (over) return;
@@ -313,5 +339,5 @@ export function coverOpening(
   addEventListener('resize', fit);
   draw(0);
   requestAnimationFrame(step);
-  return Object.assign(finish, { go, flat });
+  return Object.assign(finish, { go, flat, stretch });
 }

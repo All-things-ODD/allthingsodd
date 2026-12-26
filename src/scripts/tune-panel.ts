@@ -75,7 +75,6 @@ const LABELS: Record<string, string> = {
   'leave-least-touch': 'Page opens no sooner, phone',
   'leave-over': 'Longest wait for the fades',
   arrive: 'Words come in',
-  count: 'A figure counts up in this long (0: never)',
   'mark-travel': 'The mark’s way to its corner on a page',
   'mark-from': 'How many times its size the mark sets off at',
   'arrive-wait': 'Wait before the words',
@@ -102,6 +101,7 @@ const LABELS: Record<string, string> = {
   'shade-menu': 'Menu, under a window’s words',
   settle: 'Words settle after the cookie answer',
   extras: 'All of them: 0 off, 1 where it keeps up, 2 always',
+  'extras-mark': 'The mark stretches with speed, at most this share (0: not)',
 };
 
 interface Knob {

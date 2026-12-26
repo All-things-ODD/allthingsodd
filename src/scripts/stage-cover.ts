@@ -31,6 +31,7 @@ import { playFilm } from './film-frames';
 import { openFilm } from './film-file';
 import { MARK_H, MARK_W, markClip } from './stage-mark';
 import type { HeroMark } from './hero-mark';
+import type { Rubber } from './mark-stretch';
 import { hardwareGL, pace } from './screen';
 import { ms, num } from './tuning';
 
@@ -68,6 +69,7 @@ export function stageCover() {
   const button = FILM ? cover.querySelector<HTMLButtonElement>('[data-cover-pause]') : null;
   let live = -1;
   let held = REDUCED || saveData; // the films stand still
+  let hand: Rubber | null = null; // the hero's mark draws out with the speed of the hand
   let skip: (() => void) | null = null; // an opening is running: what an early key, press or scroll does
   let cut: (() => void) | null = null; // ends the opening's drawing at once
   const filmOf = (i: number) => films[i]?.querySelector('video') ?? null;
@@ -167,6 +169,7 @@ export function stageCover() {
     // An opening that is still running ends here, before its end can start
     // the reel on a cover that has left.
     skip = null;
+    hand?.stop();
     cut?.();
     cover.style.transition = cover.style.opacity = cover.style.background = '';
     window.clearInterval(hop);
@@ -334,6 +337,7 @@ export function stageCover() {
       pushedAt = e.timeStamp;
       const by = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1;
       pushed += e.deltaY * by;
+      hand?.push(e.deltaY * by);
       if (pushed > HERO_PUSH) skip?.();
       else if (pushed < -HERO_PUSH) back();
       return;
@@ -343,7 +347,19 @@ export function stageCover() {
   };
   addEventListener('wheel', wheel, { capture: true, passive: false });
   let touchY = 0;
-  cover.addEventListener('touchstart', (e) => (touchY = e.touches[0].clientY), { passive: true });
+  cover.addEventListener('touchstart', (e) => ((touchY = e.touches[0].clientY), (lastY = 0)), {
+    passive: true,
+  });
+  let lastY = 0;
+  cover.addEventListener(
+    'touchmove',
+    (e) => {
+      const y = e.touches[0].clientY;
+      hand?.push(y - (lastY || touchY));
+      lastY = y;
+    },
+    { passive: true },
+  );
   cover.addEventListener(
     'touchend',
     (e) => {
@@ -452,6 +468,13 @@ export function stageCover() {
           // frame: four fifths of the work of a hero that stands (2026-12-25).
           if (!opening) stage.classList.add('is-unseen');
           alive();
+          void import('./mark-stretch').then((m) => {
+            if (left || !cover.isConnected) return;
+            hand = m.rubber((wide, tall) => {
+              drawn.stretch(wide, tall);
+              solid?.stretch(wide, tall);
+            });
+          });
           if (HERO_HOLD_MS) window.setTimeout(() => skip?.(), HERO_HOLD_MS);
         },
         opens: () => cover.classList.add('is-open'),
