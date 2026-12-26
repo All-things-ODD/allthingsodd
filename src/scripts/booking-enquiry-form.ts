@@ -66,6 +66,7 @@ import {
   startTaken,
   dayLines,
   outcome,
+  at,
   known,
   helsinkiDate,
   addDays as calendarAddDays,
@@ -506,7 +507,7 @@ if (form instanceof HTMLFormElement && dialog instanceof HTMLDialogElement) {
       if (!o.value) continue;
       const taken = live && startTaken(feed!, date, Number(o.value.slice(0, 2)), chosenRooms());
       o.disabled = taken;
-      o.textContent = taken ? `${o.value}, booked` : o.value;
+      o.textContent = taken ? `${o.value} · booked` : o.value;
     }
   };
 
@@ -1639,20 +1640,6 @@ if (form instanceof HTMLFormElement && dialog instanceof HTMLDialogElement) {
     applyConditionals();
   };
 
-  // ODDspace's room cards link here with ?room= (2026-12-25): somebody who
-  // pressed "Enquire about the auditorium" finds it ticked, not a list to pick
-  // it from again. Only a room we have, and only while none is chosen.
-  const carryRoom = (url: URL) => {
-    const room = url.searchParams.get('room');
-    if (!room || room === 'advise_me' || chosenRooms().length > 0) return;
-    const box = [...form.querySelectorAll<HTMLInputElement>('input[name="spaces"]')].find(
-      (b) => b.value === room,
-    );
-    if (!box) return;
-    box.checked = true;
-    box.dispatchEvent(new Event('change', { bubbles: true }));
-  };
-
   // Every link to this page's #booking-form opens the enquiry, whatever its
   // query string. One listener for the whole document, because the
   // calculator rewrites its link's href after the page has loaded.
@@ -1664,7 +1651,6 @@ if (form instanceof HTMLFormElement && dialog instanceof HTMLDialogElement) {
     if (url.origin !== window.location.origin || url.pathname !== window.location.pathname) return;
     ev.preventDefault();
     carryRateChoice(url);
-    carryRoom(url);
     openDialog(a === heroCta ? 'hero' : a.closest('.vrc') ? 'rate-card' : 'link');
   });
 
@@ -1697,9 +1683,7 @@ if (form instanceof HTMLFormElement && dialog instanceof HTMLDialogElement) {
       updateSticky();
     });
   };
-  // At once: a scroll is told of once a frame, before anything has been written.
-  // Put off to the frame, it had the page laid out again after roll.ts.
-  window.addEventListener('scroll', updateSticky, { passive: true });
+  window.addEventListener('scroll', queueSticky, { passive: true });
   window.addEventListener('resize', queueSticky);
   const bannerEl = document.querySelector('[data-consent-banner]');
   if (bannerEl) {
@@ -1711,10 +1695,7 @@ if (form instanceof HTMLFormElement && dialog instanceof HTMLDialogElement) {
   updateSticky();
 
   showStep(0, { focus: false });
-  if (window.location.hash === HASH) {
-    carryRoom(new URL(window.location.href));
-    openDialog('link');
-  }
+  if (window.location.hash === HASH) openDialog('link');
 
   // Readiness flag so a test can wait for the handler (same convention as
   // contact-form.ts and work-enquiry-form.ts).

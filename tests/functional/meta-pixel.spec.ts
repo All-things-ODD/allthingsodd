@@ -1,6 +1,5 @@
 import { test, expect } from '../base';
 import type { Page } from '@playwright/test';
-import { PLAIN_PAGE, openHome, pressStill } from '../home';
 
 // The Meta Pixel must not exist until the visitor accepts the `marketing`
 // category — no fbq, no fbevents.js, no request to facebook.com. Asserted on
@@ -8,12 +7,6 @@ import { PLAIN_PAGE, openHome, pressStill } from '../home';
 // still fires page.on('request')), same as consent.spec.ts does for Google.
 // Statistics consent, and any choice stored before the pixel existed, must not
 // count as marketing consent.
-//
-// concept/scroll-home: on the homepage the banner waits under the hero, so
-// openHome() sends the hero on; requests are recorded from the first byte, so
-// that time is inside the "no request" assertions. The tests that use the
-// footer's Cookie settings start from a page with a footer (PLAIN_PAGE);
-// consent.spec.ts covers the homepage's own, in the menu.
 
 const META = /connect\.facebook\.net|facebook\.com/;
 
@@ -36,7 +29,7 @@ async function settle(page: Page) {
 
 test('no Meta request before the visitor answers, or after rejecting', async ({ page }) => {
   const requests = trackRequests(page);
-  await openHome(page);
+  await page.goto('/');
   await expect(page.locator('#consentBanner')).toBeVisible();
   await settle(page);
   expect(requests.filter((url) => META.test(url))).toEqual([]);
@@ -68,7 +61,7 @@ test('an "Accept all" saved before the pixel existed is asked again, and loads n
     );
   });
   const requests = trackRequests(page);
-  await openHome(page);
+  await page.goto('/');
   await expect(page.locator('#consentBanner')).toBeVisible();
   await settle(page);
   expect(requests.filter((url) => META.test(url))).toEqual([]);
@@ -92,7 +85,7 @@ test('statistics consent alone loads no pixel', async ({ page, context }) => {
       }),
     );
   });
-  await page.goto(PLAIN_PAGE);
+  await page.goto('/');
   await settle(page);
   await expect(page.locator('#consentBanner')).not.toBeVisible();
   expect(requests.filter((url) => META.test(url))).toEqual([]);
@@ -100,8 +93,7 @@ test('statistics consent alone loads no pixel', async ({ page, context }) => {
 
   // Opening the settings clears the choice; ticking statistics only and
   // saving must still not start the pixel.
-  await pressStill(page.locator('#consentSettingsLink'));
-  await expect(page.locator('#consentBanner')).toHaveClass(/is-visible/);
+  await page.locator('#consentSettingsLink').click();
   await page.locator('.consent-check[data-category="statistics"]').check();
   await page.locator('#consentSave').click();
   await settle(page);
@@ -109,7 +101,7 @@ test('statistics consent alone loads no pixel', async ({ page, context }) => {
 });
 
 test('after "Cookie settings" and a reload nothing goes to Meta', async ({ page }) => {
-  await page.goto(PLAIN_PAGE);
+  await page.goto('/');
   await page.locator('#consentAccept').click();
   await expect.poll(() => page.evaluate(() => typeof window.fbq)).toBe('function');
 
@@ -126,7 +118,7 @@ test('after "Cookie settings" and a reload nothing goes to Meta', async ({ page 
 });
 
 test('withdrawing marketing consent deletes the pixel cookies', async ({ page }) => {
-  await page.goto(PLAIN_PAGE);
+  await page.goto('/');
   await page.locator('#consentAccept').click();
   await expect.poll(() => page.evaluate(() => typeof window.fbq)).toBe('function');
   // fbevents.js is aborted in tests, so stand in for the cookie it would set.
@@ -197,6 +189,7 @@ test('a page reached from an order-token address gets no pixel, even with consen
   expect(await page.evaluate(() => typeof window.fbq)).toBe('undefined');
 });
 
+
 test('a School of ODD resume link and the private application page never load Meta Pixel', async ({
   page,
   context,
@@ -233,7 +226,7 @@ test('a School of ODD resume link and the private application page never load Me
 
 test('accepting marketing loads the pixel and queues init + PageView', async ({ page }) => {
   const requests = trackRequests(page);
-  await openHome(page);
+  await page.goto('/');
   await page.locator('#consentAccept').click();
   await expect
     .poll(() => requests.filter((url) => /connect\.facebook\.net\/.*fbevents\.js/.test(url)).length)

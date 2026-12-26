@@ -4,9 +4,9 @@
 // consent-config.ts's `marketing` category.
 //
 // Only two things are ever sent: PageView on load, and `Lead` when an ODDspace
-// enquiry is successfully submitted (trackLead). A page put in without a new
-// document has its PageView from soft-nav.ts, once, and disablePushState keeps
-// that change and the dialogs' hash changes from sending another.
+// enquiry is successfully submitted (trackLead). The site has no client-side
+// navigation, so there is no per-navigation PageView to mirror, and
+// disablePushState keeps the dialogs' hash changes from sending one.
 import { META_PIXEL_ID } from './analytics-config';
 import { hasSecretFragment, SECRET_QUERY_PARAMS } from './analytics';
 import { hasConsent, onConsentChange } from './consent';

@@ -8,13 +8,11 @@ interface Milestone {
 }
 interface Props {
   items: Milestone[];
-  /** False inside a Fold: opening it is the entrance. */
-  entrance?: boolean;
 }
-const { items, entrance = true } = Astro.props;
+const { items } = Astro.props;
 ---
 
-<div class={entrance ? 'timeline reveal' : 'timeline in'}>
+<div class="timeline reveal">
   {
     items.map((m) => (
       <div class="timeline-row">

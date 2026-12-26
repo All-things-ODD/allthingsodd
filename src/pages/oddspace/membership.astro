@@ -24,8 +24,6 @@ import PhotoBreak from '../../components/sections/PhotoBreak.astro';
 import InstagramGallery from '../../components/sections/InstagramGallery.astro';
 import { ODDSPACE_INSTAGRAM_FEED_ID } from '../../scripts/oddspace-instagram-config';
 import MembershipForm from '../../components/sections/MembershipForm.astro';
-import '../../styles/plain-edge.css';
-import '../../styles/space-pages.css';
 
 const entry = await getEntry('pages', 'oddspace-membership');
 if (!entry || entry.data._template !== 'oddspace-membership')
@@ -43,7 +41,6 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
   description={page.seo.description}
   ogImage={page.seo.ogImage}
   theme="light"
-  edge
 >
   <SubpageFrame slug={page._slug} railLeft={page.railLeft} railRight={page.railRight}>
     <SpaceHero
@@ -78,18 +75,7 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
             </ul>
           </div>
           <div class="odsm-list-block odsm-list-block--out">
-            {
-              /* On a phone the two lines would say the same thing twice; side
-                 by side the small one keeps the two headings level. */
-            }
-            <span
-              class:list={[
-                'eyebrow',
-                page.notIncluded.eyebrow === page.notIncluded.headline && 'is-twice',
-              ]}
-            >
-              {page.notIncluded.eyebrow}
-            </span>
+            <span class="eyebrow">{page.notIncluded.eyebrow}</span>
             <h2>{page.notIncluded.headline}</h2>
             <ul class="odsm-list reveal">
               {page.notIncluded.items.map((item) => <li>{item}</li>)}
@@ -135,7 +121,7 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
           <span class="eyebrow">Joining</span>
           <h2>How it works.</h2>
         </div>
-        <FeatureGrid cards={page.howItWorks} steps />
+        <FeatureGrid cards={page.howItWorks} />
       </div>
     </section>
 
@@ -160,7 +146,7 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
           <span class="eyebrow">Practical</span>
           <h2>Questions people actually ask.</h2>
         </div>
-        <FAQList items={page.faq} lookup />
+        <FAQList items={page.faq} />
       </div>
     </section>
 
@@ -211,11 +197,6 @@ const structuredData = [oddspacePlace(siteUrl, page.seo.ogImage)];
     margin: var(--space-3) 0 0;
     font: var(--text-heading);
     letter-spacing: var(--tracking-heading);
-  }
-  @media (max-width: 860px) {
-    .is-twice {
-      display: none;
-    }
   }
   .odsm-list {
     margin: var(--space-6) 0 0;

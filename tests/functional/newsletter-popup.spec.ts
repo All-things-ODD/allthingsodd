@@ -1,6 +1,5 @@
 import { test, expect } from '../base';
 import type { BrowserContext, Page } from '@playwright/test';
-import { PLAIN_PAGE } from '../home';
 
 // Timed newsletter popup — see NewsletterPopup.astro, newsletter-popup.ts,
 // and the 2026-08-30 homepage revision brief, section 13. Each test gets a
@@ -11,12 +10,6 @@ import { PLAIN_PAGE } from '../home';
 // (finding F14), so the tests about the popup itself start with a consent
 // decision already stored, as for a returning visitor. The tests at the end
 // of the file are about when it must not appear.
-//
-// concept/scroll-home: the homepage is a stage of film with no footer, and the
-// timed popup stays away from it altogether; there the newsletter is in the
-// menu and opens the same popup on request (home-stage.spec.ts covers both).
-// So the tests of the timer and of the footer's form start from a page that
-// has them (PLAIN_PAGE).
 
 async function seedConsent(context: BrowserContext) {
   await context.addInitScript(() => {
@@ -59,7 +52,7 @@ test('newsletter popup appears ~15s after page load and can be closed via the cl
   page,
 }) => {
   test.setTimeout(35_000);
-  await page.goto(PLAIN_PAGE);
+  await page.goto('/');
   const popup = page.locator('#newsletterPopup');
   await expect(popup).toBeHidden();
 
@@ -73,7 +66,7 @@ test('newsletter popup appears ~15s after page load and can be closed via the cl
 
 test('newsletter popup closes on Escape and returns focus', async ({ page }) => {
   test.setTimeout(35_000);
-  await page.goto(PLAIN_PAGE);
+  await page.goto('/');
   const popup = page.locator('#newsletterPopup');
   await expect(popup).toBeVisible({ timeout: 20_000 });
 
@@ -88,7 +81,7 @@ test('newsletter popup does not reappear on a later navigation in the same sessi
   page,
 }) => {
   test.setTimeout(50_000);
-  await page.goto(PLAIN_PAGE);
+  await page.goto('/');
   const popup = page.locator('#newsletterPopup');
   await expect(popup).toBeVisible({ timeout: 20_000 });
   await page.locator('#newsletterPopupClose').click();
@@ -110,14 +103,14 @@ test('newsletter popup does not reappear in a new tab or a later visit', async (
   context,
 }) => {
   await page.clock.install();
-  await page.goto(PLAIN_PAGE);
+  await page.goto('/');
   await theDelayPasses(page);
   await expect(page.locator('#newsletterPopup')).toBeVisible();
   await page.locator('#newsletterPopupClose').click();
 
   const later = await context.newPage();
   // page.clock is the context's clock, already installed for this tab too.
-  await later.goto('/invoicing/');
+  await later.goto('/about/');
   await pastTheDelay(later);
 });
 
@@ -130,7 +123,7 @@ test('newsletter popup never appears after a signup in the footer', async ({ pag
     }),
   );
   await page.clock.install();
-  await page.goto(PLAIN_PAGE);
+  await page.goto('/');
   const footerForm = page.locator('#newsletterForm');
   await footerForm.locator('input[name="email"]').fill('test@example.com');
   await footerForm.locator('button[type="submit"]').click();
@@ -142,7 +135,7 @@ test('newsletter popup never appears after a signup in the footer', async ({ pag
   // …and not on the next visit either.
   const later = await context.newPage();
   // page.clock is the context's clock, already installed for this tab too.
-  await later.goto('/invoicing/');
+  await later.goto('/about/');
   await pastTheDelay(later);
 });
 
@@ -156,13 +149,13 @@ test('newsletter popup never appears to someone arriving from the newsletter', a
     '/oddspace/?utm_source=allthingsodd.beehiiv.com&utm_medium=newsletter&utm_campaign=issue',
   );
   const later = await context.newPage();
-  await later.goto('/invoicing/');
+  await later.goto('/about/');
   await pastTheDelay(later);
 });
 
 test("someone else's newsletter does not count as ODD's", async ({ page }) => {
   await page.clock.install();
-  await page.goto(`${PLAIN_PAGE}/?utm_source=www.therundown.ai&utm_medium=newsletter`);
+  await page.goto('/?utm_source=www.therundown.ai&utm_medium=newsletter');
   await theDelayPasses(page);
   await expect(page.locator('#newsletterPopup')).toBeVisible();
 });
@@ -170,7 +163,7 @@ test("someone else's newsletter does not count as ODD's", async ({ page }) => {
 test('footer newsletter form still works and is the only persistent newsletter UI', async ({
   page,
 }) => {
-  await page.goto(PLAIN_PAGE);
+  await page.goto('/');
 
   // Not in the header.
   await expect(page.locator('nav .nav-buttons').getByText('Newsletter')).toHaveCount(0);
@@ -225,7 +218,7 @@ async function pastTheDelay(page: Page) {
 
 test('stays away while the cookie banner is waiting for an answer', async ({ page }) => {
   await page.clock.install();
-  await page.goto(PLAIN_PAGE);
+  await page.goto('/');
   const banner = page.locator('[data-consent-banner]');
   await expect(banner).toHaveClass(/is-visible/);
   await pastTheDelay(page);
@@ -233,7 +226,7 @@ test('stays away while the cookie banner is waiting for an answer', async ({ pag
   await page.getByRole('button', { name: 'Reject all' }).click();
   await expect(banner).not.toHaveClass(/is-visible/);
   // Nothing was marked as seen: the next page can still show it.
-  await page.goto('/privacy/');
+  await page.goto('/about/');
   await theDelayPasses(page);
   await expect(page.locator('#newsletterPopup')).toBeVisible();
 });
@@ -241,7 +234,7 @@ test('stays away while the cookie banner is waiting for an answer', async ({ pag
 test('stays away while someone is typing in a field', async ({ page, context }) => {
   await seedConsent(context);
   await page.clock.install();
-  await page.goto(PLAIN_PAGE);
+  await page.goto('/');
   await page.locator('#newsletterForm input[name="email"]').focus();
   await pastTheDelay(page);
 });
@@ -260,7 +253,7 @@ test('stays away while the mobile menu is open', async ({ page, context }) => {
   await seedConsent(context);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.clock.install();
-  await page.goto(PLAIN_PAGE);
+  await page.goto('/');
   await page.locator('#menuToggle').click();
   await expect(page.locator('#menuOverlay')).toHaveClass(/is-open/);
   await pastTheDelay(page);

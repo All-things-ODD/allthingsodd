@@ -8,7 +8,7 @@ import { CONTACT_TOPICS, type ContactTopicValue } from './contact-topics';
 import { API_BASE } from './api-base';
 import { captureSubmitSource } from './utm';
 import { trackEvent } from './analytics';
-import { postJson, failureText, keepInView } from './post-json';
+import { postJson, failureText } from './post-json';
 import { turnstileHeaders } from './turnstile';
 
 const FALLBACK_EMAIL = 'hello@oddfest.co';
@@ -56,7 +56,6 @@ if (form instanceof HTMLFormElement) {
     sending = true;
     submitBtn?.setAttribute('disabled', 'true');
     status.textContent = 'Sending…';
-    const inView = keepInView(status);
 
     // Same submit-source data the newsletter and enquiry forms send, so a
     // campaign that produced a message is visible in the inbox.
@@ -89,7 +88,6 @@ if (form instanceof HTMLFormElement) {
               : 'network',
       });
     }
-    inView();
     sending = false;
     submitBtn?.removeAttribute('disabled');
   });
