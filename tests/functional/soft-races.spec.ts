@@ -159,9 +159,9 @@ test('a finger that lands on a link and scrolls does not open its page up', asyn
   await page.goto('/work-with-odd/');
   await page.waitForLoadState('load');
   await page.evaluate(() => {
-    const own = DOMParser.prototype.parseFromString;
+    const own = DOMImplementation.prototype.createHTMLDocument;
     (window as unknown as { parsed: number }).parsed = 0;
-    DOMParser.prototype.parseFromString = function (...a) {
+    DOMImplementation.prototype.createHTMLDocument = function (...a) {
       (window as unknown as { parsed: number }).parsed++;
       return own.apply(this, a);
     };

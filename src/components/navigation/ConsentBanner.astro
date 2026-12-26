@@ -120,16 +120,16 @@ const categories = togglableCategories(buildDeclaration(GA_MEASUREMENT_ID, META_
     // its hero's words (one-edge.css). Told to them and not to the root, where
     // it restyled every element on the page as it opened (2026-12-25).
     const hero = document.querySelector<HTMLElement>(ROOM);
-    const room = () => {
+    const tall = () => Math.ceil(banner.offsetHeight + parseFloat(getComputedStyle(banner).bottom));
+    const room = (px = tall()) => {
       if (!detail.hidden) return;
-      const px = Math.ceil(banner.offsetHeight + parseFloat(getComputedStyle(banner).bottom));
       // What the Tab key reaches scrolls to above the question, not under it.
       // Not inherited, so on the root it restyles nothing else.
       document.documentElement.style.scrollPaddingBottom = `${px + 16}px`;
       hero?.style.setProperty('--consent', `${px}px`);
     };
-    const show = () => {
-      room();
+    const show = (px?: number) => {
+      room(px);
       banner.classList.add('is-visible');
     };
     window.addEventListener('resize', () => {
@@ -151,7 +151,21 @@ const categories = togglableCategories(buildDeclaration(GA_MEASUREMENT_ID, META_
     // one migrated from the pre-2026-09-03 single-flag format — is honoured
     // silently, and is reopened only on request via the footer's "Cookie
     // settings" link (CONSENT_OPEN_EVENT).
-    if (!getConsent()) show();
+    if (!getConsent()) {
+      // The homepage's stage is put together in a moment: with it then, and not
+      // now, or all of it is worked out twice (2026-12-26).
+      const stage = document.querySelector('[data-stage]:not([data-on])');
+      if (stage) {
+        const px = tall();
+        const now = () => {
+          clearTimeout(late);
+          stage.removeEventListener('stage:scene', now);
+          if (!getConsent()) show(px);
+        };
+        const late = setTimeout(now, 3000);
+        stage.addEventListener('stage:scene', now);
+      } else show();
+    }
 
     window.addEventListener(CONSENT_OPEN_EVENT, () => {
       // Asked for, so it does not wait for the homepage's hero to go

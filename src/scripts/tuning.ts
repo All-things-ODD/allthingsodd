@@ -3,13 +3,14 @@
  *
  * src/styles/tuning.css holds every time, pace and strength that shapes how
  * the hero, the scenes, the menu and the changes between pages feel. The
- * styles use them as var(); a script asks here. Each call names the value it
- * falls back on, which is the one in the file: a stylesheet that has not
- * arrived must not leave a time at nothing.
+ * styles use them as var(); a script asks here. Each call names the value in
+ * the file, and that is what it gets, unless a link or the panel gave another.
+ * The page's own styles are not asked: to answer, the browser works out every
+ * element that waits to be worked out, there and then, which was 30 ms of a
+ * phone's start and of every press (2026-12-26). That the two are the same is
+ * seen to by scripts/tuning.test.mjs.
  */
 import { onPage } from './page-scope';
-
-const style = getComputedStyle(document.documentElement);
 
 /**
  * A link can carry values of its own, for trying them out without touching the
@@ -22,6 +23,8 @@ const NAME = /^[a-z][a-z-]{1,40}$/;
 const VALUE = /^\d{1,6}(\.\d{1,3})?(ms|s)?$/;
 const asked = new URLSearchParams(location.search);
 const given = new Map<string, string>();
+/** What stands over the file's values now: the link's, then the panel's. */
+let over: ReadonlyMap<string, string> = given;
 for (const pair of (asked.get('tune') ?? '').split(',')) {
   const [k, v] = pair.split(':');
   if (k && v && NAME.test(k) && VALUE.test(v)) given.set(k, v);
@@ -46,6 +49,7 @@ export function tunedLink(values: ReadonlyMap<string, string>) {
  * next page in place of this one. One sheet however often this runs.
  */
 export function tune(values: ReadonlyMap<string, string>) {
+  over = values;
   const doc = document as Document & { oddTune?: CSSStyleSheet };
   try {
     if (!doc.oddTune) {
@@ -66,16 +70,18 @@ if (asked.has('tune'))
       history.replaceState(history.state, '', tunedLink(given));
   });
 
-/** A time in ms: written `380ms` or `0.38s` in the styles. */
+const value = (name: string) => over.get(name.slice('--tune-'.length))?.trim() ?? '';
+
+/** A time in ms: written `380ms` or `0.38s`. */
 export const ms = (name: string, or: number) => {
-  const v = style.getPropertyValue(name).trim();
+  const v = value(name);
   const n = parseFloat(v);
-  if (!v || Number.isNaN(n)) return or;
+  if (Number.isNaN(n)) return or;
   return v.endsWith('ms') ? n : v.endsWith('s') ? n * 1000 : n;
 };
 
 /** A plain number: a pace, a share, a strength. */
 export const num = (name: string, or: number) => {
-  const n = parseFloat(style.getPropertyValue(name));
+  const n = parseFloat(value(name));
   return Number.isNaN(n) ? or : n;
 };

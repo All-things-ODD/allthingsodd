@@ -195,6 +195,26 @@ const ask = (key: string) => {
   return text;
 };
 
+/**
+ * A page's text to a document, a piece at a time: in one go a phone stood still
+ * for it for 60 ms, as often as not just as it was pressed (2026-12-26). Like
+ * DOMParser's, the document runs no scripts and fetches nothing.
+ */
+const CHUNK = 24_000;
+const parse = async (html: string) => {
+  const doc = document.implementation.createHTMLDocument('');
+  doc.open();
+  for (let at = 0; at < html.length;) {
+    // After a tag, so that no letter is cut in two.
+    const end = html.indexOf('>', at + CHUNK) + 1 || html.length;
+    doc.write(html.slice(at, end));
+    at = end;
+    await breath();
+  }
+  doc.close();
+  return doc;
+};
+
 /** Fetches a page and its styles and scripts, once. Costs nothing on screen. */
 export function warm(href: string): Promise<Page> | null {
   const url = new URL(href, location.href);
@@ -215,7 +235,7 @@ export function warm(href: string): Promise<Page> | null {
     const html = await ask(key);
     asked.delete(key);
     await breath();
-    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const doc = await parse(html);
     // Parsed without scripts, what a page has for a browser without them is
     // real here: its styles hid Menu, its pictures would all be fetched.
     doc.querySelectorAll('noscript').forEach((n) => n.remove());

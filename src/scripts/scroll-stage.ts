@@ -49,6 +49,7 @@ import { scope } from './page-scope';
 export function wheelStage(stage: HTMLElement) {
   const root = document.documentElement;
   root.classList.add('stage-js');
+  stage.toggleAttribute('data-on', true);
 
   const layers = [...stage.querySelectorAll<HTMLElement>('[data-layer]')];
   const caps = [...stage.querySelectorAll<HTMLElement>('[data-cap]')];

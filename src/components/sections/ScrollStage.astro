@@ -44,7 +44,13 @@ const shown = loop ? [...panels, panels[0]] : panels;
 // /#oddspace, before the script has run: the stack stands on that panel and
 // not on the first one. On a phone the first one showed for a moment whenever
 // you came back from another's page.
-const placeScript = `(function(){try{var c=location.hash&&document.getElementById('stage-'+location.hash.slice(1));if(c&&!document.documentElement.classList.contains('stage-js'))scrollTo({top:c.getBoundingClientRect().top+scrollY,behavior:'instant'})}catch(e){}})();`;
+// Under a finger the scenes lie on one another (touchScript): the one asked for
+// is the one to be seen, as stage-touch.ts will have it a moment later.
+const placeScript = `(function(){try{var r=document.documentElement,h=location.hash.slice(1),c=h&&document.getElementById('stage-'+h);if(r.classList.contains('stage-touch')){var s=document.querySelector('[data-stage]'),at=Math.max(0,s.dataset.ids.split(' ').indexOf(h));['[data-layer]','[data-cap]'].forEach(function(q){s.querySelectorAll(q).forEach(function(e,i){e.style.visibility=i===at?'visible':'hidden'})})}else if(c&&!r.classList.contains('stage-js'))scrollTo({top:c.getBoundingClientRect().top+scrollY,behavior:'instant'})}catch(e){}})();`;
+// A phone's stage has its own shape (stage-touch.ts; the question is screen.ts's TOUCH). Told before anything is
+// drawn, the page is worked out once and not again when the script comes
+// (2026-12-26). Should it never come, the plain stack is back.
+const touchScript = `(function(){var r=document.documentElement,q=matchMedia('(hover: none) and (pointer: coarse)');if(!q.matches)return;r.classList.add('stage-js','stage-touch');var s=document.currentScript.nextElementSibling;function off(){if(!s.isConnected||s.hasAttribute('data-on'))return;r.classList.remove('stage-js','stage-touch');s.querySelectorAll('[data-layer],[data-cap]').forEach(function(e){e.style.visibility=''})}addEventListener('load',function(){setTimeout(off,8000)})})();`;
 // With a cover (StageCover.astro) an arrival starts under it, and the cover's
 // opening is then the only one. An arrival is this document loading at the
 // bare address from outside the site, or being loaded again; coming back from
@@ -78,7 +84,8 @@ const flat = await Promise.all(
 );
 ---
 
-<script is:inline set:html={introScript} />
+{/* One tag for the two: each has its hash in the headers' one long line. */}
+<script is:inline set:html={introScript + touchScript} />
 <section
   class="stage"
   data-stage

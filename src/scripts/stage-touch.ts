@@ -95,7 +95,12 @@ export function touchStage(stage: HTMLElement) {
   // First visit in this tab: it opens through the mark, as on a desktop.
   const first = root.classList.contains('stage-intro');
   root.classList.remove('stage-intro');
+  // There since before the first paint (ScrollStage.astro), unless this came late.
   root.classList.add('stage-js', 'stage-touch');
+  stage.toggleAttribute('data-on', true);
+  // Asked before anything below is changed: it is known then, and a moment later
+  // all of the page would have to be worked out for it.
+  const at0 = { width: stage.offsetWidth, height: stage.offsetHeight };
 
   const ids = (stage.dataset.ids ?? '').split(' ');
   const n = ids.length;
@@ -137,8 +142,8 @@ export function touchStage(stage: HTMLElement) {
   const panel = (k: number) => mod(via && k >= via.at ? via.to + k - via.at : k);
   const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 
-  let height = stage.offsetHeight || innerHeight;
-  let width = stage.offsetWidth || innerWidth;
+  let height = at0.height || innerHeight;
+  let width = at0.width || innerWidth;
   // Cutting a film to a shape is more work than moving it. A phone that cannot
   // keep up with it gets the plain slide from then on.
   let through = true;
