@@ -25,14 +25,36 @@
 
   Copy lives in src/content/pages/school-of-odd.json. Public landing page; application and internal subpages remain noindex.
 */
+import { placeholder } from '../lib/placeholder';
 import { STAGE_HANDOFF_SCRIPT } from '../scripts/stage-handoff';
-import { Image } from 'astro:assets';
+import { getImage, Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import Photo from '../components/media/Photo.astro';
 import Logo from '../components/primitives/Logo.astro';
+import buildingAbove from '../assets/school-of-odd/building-from-above.jpg';
 import buildingPoster from '../assets/school-of-odd/building-poster.jpg';
 import oddspaceWordmark from '../assets/logos/oddspace-wordmark.svg';
+
+// The building before it is a solid one. Where the page moves it is the view the
+// flight starts from, so the change to the 3D is no change to look at: drawn by
+// school-of-odd-scene.ts itself at 3:2, the shape where the ground it shows goes
+// from as wide to as tall in every window. Where the page stands still it is the
+// view that tells the most.
+const views = await Promise.all(
+  [
+    { src: buildingAbove, media: '(prefers-reduced-motion: no-preference)', wide: 150 },
+    { src: buildingPoster, media: undefined, wide: 178 },
+  ].flatMap(({ src, media, wide }) =>
+    (['avif', 'webp'] as const).map(async (format) => ({
+      media,
+      type: `image/${format}`,
+      sizes: `max(100vw, ${wide}vh)`,
+      srcset: (await getImage({ src, format, widths: [800, 1200, 1600] })).srcSet.attribute,
+    })),
+  ),
+);
+const viewColours = await placeholder(buildingAbove);
 
 const entry = await getEntry('pages', 'school-of-odd');
 if (!entry || entry.data._template !== 'school-of-odd')
@@ -658,12 +680,16 @@ const drops = Array.from({ length: 10 }, () => {
     >
       <div class="sod-space-pin">
         <div class="sod-scene">
-          <Photo
-            src={buildingPoster}
-            alt={space.scene.alt}
-            widths={[800, 1200, 1600]}
-            sizes="max(100vw, 178vh)"
-          />
+          <picture class="photo-file">
+            {views.map((view) => <source {...view} />)}
+            <Image
+              src={buildingPoster}
+              alt={space.scene.alt}
+              widths={[800, 1200, 1600]}
+              sizes="max(100vw, 178vh)"
+              style={viewColours}
+            />
+          </picture>
           <canvas aria-hidden="true"></canvas>
           <div class="sod-pinlabel sod-mono" data-sod-label aria-hidden="true">
             <span>{space.scene.address}</span>
