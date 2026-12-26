@@ -53,6 +53,14 @@ let beside: Shown | null = null;
 let busy = false;
 let pushed = false;
 let closing = false;
+/** The browser's back was pressed meanwhile: it closes once that is done. Left
+ *  open, its own Close button then went back a page too far (2026-12-26). */
+let backed = false;
+const free = () => {
+  busy = false;
+  if (backed) void close();
+  return !backed;
+};
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const grow = (a: number, b: number, t: number) => a * (b / a) ** t;
@@ -181,7 +189,9 @@ const opened = () => {
   now!.el.style.clipPath = '';
   field.cover(true);
   view.classList.add('is-open');
-  // The next ones are on their way before they are asked for.
+  // The next ones are on their way before they are asked for. Not on Data Saver.
+  if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData)
+    return;
   for (const d of [1, -1]) {
     const pic = neighbour(d);
     new Image().src = best(pic, roomFor(pic).w);
@@ -192,7 +202,7 @@ const neighbour = (d: number) => list[(list.indexOf(now!.pic) + d + list.length)
 export async function openView(all: Pic[], pic: Pic, push: boolean, f: Field) {
   list = all;
   field = f;
-  closing = false;
+  closing = backed = false;
   pushed = push;
   if (push) address('push', { ...history.state, picture: pic.id }, `#${pic.id}`);
   const from = f.rectOf(pic);
@@ -226,8 +236,7 @@ export async function openView(all: Pic[], pic: Pic, push: boolean, f: Field) {
       }
     });
   }
-  busy = false;
-  if (!closing) opened();
+  if (free()) opened();
 }
 
 const small = (r: Rect): Rect => ({
@@ -312,8 +321,7 @@ async function turn(d: number, dx = 0, v = 0) {
   s.el.remove();
   field.follow(next.pic);
   field.blank(next.pic);
-  busy = false;
-  opened();
+  if (free()) opened();
 }
 
 /* ---- the hand */
@@ -406,7 +414,7 @@ export function setView() {
       });
       b?.el.remove();
       beside = null;
-      busy = false;
+      free();
     } else if (!gone && lies && (dy > innerHeight * 0.16 || (vy > 0.5 && dy > 20))) shut(lies);
     else if (lies) {
       const from = lies;
@@ -417,7 +425,7 @@ export function setView() {
         place(s, between(from, s.at, out(k)));
         ink.style.opacity = String(mix(dark, 1, k));
       });
-      busy = false;
+      if (!free()) return;
       field.cover(true);
       view.classList.add('is-open');
     }
@@ -443,7 +451,9 @@ export function setView() {
     .querySelectorAll<HTMLElement>('[data-view-go]')
     .forEach((b) => b.addEventListener('click', () => void turn(Number(b.dataset.viewGo))));
   addEventListener('popstate', () => {
-    if (view.open && !closing) void close();
+    if (!view.open || closing) return;
+    if (busy) backed = true;
+    else void close();
   });
   addEventListener('resize', () => {
     if (!now || busy) return;

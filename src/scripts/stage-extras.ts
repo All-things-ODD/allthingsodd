@@ -228,7 +228,8 @@ export function stageExtras(stage: HTMLElement) {
     }
     if (sound.paused) say('loading');
     void sound.play().then(
-      () => ramp(SOUND_VOLUME),
+      // Pressed off, or on to a silent scene, while it was still loading.
+      () => (soundOn && SOUND[ids[at]] === src ? ramp(SOUND_VOLUME) : hush()),
       () => {
         soundOn = false;
         say('off');
