@@ -2879,7 +2879,10 @@ const drops = Array.from({ length: 10 }, () => {
   .sod-scene > canvas {
     visibility: hidden;
     opacity: 0;
-    transition: opacity 1.2s ease;
+    /* Both ways: a device that cannot keep up gets the still back. */
+    transition:
+      opacity 1.2s ease,
+      visibility 1.2s;
   }
   .sod-space[data-scene-state='ready'] .sod-scene > canvas {
     visibility: visible;

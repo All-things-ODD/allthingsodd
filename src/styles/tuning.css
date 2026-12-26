@@ -198,4 +198,18 @@
   /* ---- The cookie question
      Answered, the words and the names settle back down in this time. */
   --tune-settle: 600ms;
+
+  /* ---- School of ODD's 3D (school-of-odd-scene.ts, -pace.ts) */
+  /* The building: the most pixels drawn to one of the page's, a side. Less is
+     lighter and softer. */
+  --tune-sod-sharp: 1.5;
+  /* The mean wait between frames, in ms, that counts as falling behind: the
+     building, and the name over the film, then give up pixels first and every
+     second frame after that, for good. */
+  --tune-sod-late: 24;
+  /* Frames a second while nobody scrolls and nothing leans it. 0: all. */
+  --tune-sod-rest: 30;
+  /* With all that given up, a mean wait in ms at which the still takes the
+     building's place. 0: never. */
+  --tune-sod-give-up: 150;
 }

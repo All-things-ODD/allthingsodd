@@ -27,7 +27,10 @@ export interface Part {
   position: Stream;
   uv: Stream;
   picture: ImageBitmap;
+  /** Its cells (scripts/bake-school-building.mjs): where each begins in the list, how long it is, and the ball round it. */
+  cells: Cell[];
 }
+export type Cell = [from: number, count: number, x: number, y: number, z: number, reach: number];
 export interface Model {
   parts: Part[];
   move: V3;
@@ -68,6 +71,7 @@ interface Gltf {
       indices: number;
       material: number;
       attributes: { POSITION: number; TEXCOORD_0: number };
+      extras: { cells: Cell[] };
     }[];
   }[];
   nodes: { translation: V3; scale: V3 }[];
@@ -149,6 +153,7 @@ async function open(url: string): Promise<Model> {
         position,
         uv,
         picture: shot,
+        cells: p.extras.cells,
       };
     }),
   );

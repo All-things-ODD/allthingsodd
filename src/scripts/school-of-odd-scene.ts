@@ -61,6 +61,7 @@ import type { lean as Lean } from './school-of-odd-lean';
 import { modest, watchPace } from './school-of-odd-pace';
 import { setLine } from './school-of-odd-type';
 import type { Answer, Ask, Model } from './school-of-odd-unpack';
+import { num } from './tuning';
 
 const INK = 0x0e090b;
 const PAPER = 0xe2dfde;
@@ -164,18 +165,26 @@ const grade = {
   uPing: { value: new Vector3(0, 0, 1) },
 };
 const GRADE = /* glsl */ `
-  vec3 sodBase = gl_FragColor.rgb;
-  float sodPool = 1.0 - smoothstep(uSpot.z * 0.55, uSpot.z, distance(vAt.xz, uSpot.xy));
-  float sodLum = dot(sodBase, vec3(0.2126, 0.7152, 0.0722));
-  vec3 sodNight = mix(vec3(sodLum), sodBase, 0.35) * vec3(0.16, 0.19, 0.3);
-  gl_FragColor.rgb = mix(sodBase, sodNight, uSpot.w * (1.0 - sodPool * uPing.z));
-  // Pale surfaces take less of the lamp, or they bleach to white beside the door.
-  float sodLamp = uDoor.w * (1.0 - smoothstep(0.5, 0.9, sodLum));
-  gl_FragColor.rgb += sodBase * vec3(1.0, 0.82, 0.62) * sodLamp * exp(-distance(vAt, uDoor.xyz) * 0.16);
-  float sodR = distance(vAt.xz, uDoor.xz);
-  float sodRing = smoothstep(uPing.x - 2.5, uPing.x, sodR) * (1.0 - smoothstep(uPing.x, uPing.x + 0.4, sodR));
-  float sodLow = 1.0 - smoothstep(0.3, 1.4, vAt.y - uDoor.y + 2.0);
-  gl_FragColor.rgb += vec3(0.78, 0.034, 0.011) * sodRing * sodLow * uPing.y;
+  // Each part only where the flight has come to it: all of it is worked out for
+  // every pixel, and from above none of it shows.
+  if (uSpot.w > 0.0 || uDoor.w > 0.0) {
+    vec3 sodBase = gl_FragColor.rgb;
+    float sodPool = 1.0 - smoothstep(uSpot.z * 0.55, uSpot.z, distance(vAt.xz, uSpot.xy));
+    float sodLum = dot(sodBase, vec3(0.2126, 0.7152, 0.0722));
+    vec3 sodNight = mix(vec3(sodLum), sodBase, 0.35) * vec3(0.16, 0.19, 0.3);
+    gl_FragColor.rgb = mix(sodBase, sodNight, uSpot.w * (1.0 - sodPool * uPing.z));
+    if (uDoor.w > 0.0) {
+      // Pale surfaces take less of the lamp, or they bleach to white beside the door.
+      float sodLamp = uDoor.w * (1.0 - smoothstep(0.5, 0.9, sodLum));
+      gl_FragColor.rgb += sodBase * vec3(1.0, 0.82, 0.62) * sodLamp * exp(-distance(vAt, uDoor.xyz) * 0.16);
+    }
+  }
+  if (uPing.y > 0.0) {
+    float sodR = distance(vAt.xz, uDoor.xz);
+    float sodRing = smoothstep(uPing.x - 2.5, uPing.x, sodR) * (1.0 - smoothstep(uPing.x, uPing.x + 0.4, sodR));
+    float sodLow = 1.0 - smoothstep(0.3, 1.4, vAt.y - uDoor.y + 2.0);
+    gl_FragColor.rgb += vec3(0.78, 0.034, 0.011) * sodRing * sodLow * uPing.y;
+  }
 `;
 function graded(shader: WebGLProgramParametersWithUniforms) {
   Object.assign(shader.uniforms, grade);
@@ -204,27 +213,25 @@ function unpack(worker: Worker, files: string[]) {
   });
 }
 
-/** One unpacked scan as meshes, one for each of its photographs. */
+/** One unpacked scan as meshes: for each of its photographs, its cells. */
 function dress({ parts, move, scale }: Model) {
-  return parts.map(({ index, position, uv, picture }) => {
-    const geometry = new BufferGeometry();
+  return parts.map(({ index, position, uv, picture, cells }) => {
+    const lists = new BufferGeometry();
     // Each list is let go of once the graphics card has it: megabytes, on a phone.
     const spent = function (this: { array: unknown }) {
       this.array = null;
     };
     const list = new BufferAttribute(index, 1);
     list.onUpload(spent);
-    geometry.setIndex(list);
+    lists.setIndex(list);
     for (const [name, { array, size, stride }] of [
       ['position', position],
       ['uv', uv],
     ] as const) {
       const buffer = new InterleavedBuffer(array, stride);
       buffer.onUpload(spent);
-      geometry.setAttribute(name, new InterleavedBufferAttribute(buffer, size, 0, true));
+      lists.setAttribute(name, new InterleavedBufferAttribute(buffer, size, 0, true));
     }
-    // The scan's numbers run from -1 to 1 on every axis.
-    geometry.boundingSphere = new Sphere(new Vector3(), Math.sqrt(3));
     const map = new Texture(
       picture,
       undefined,
@@ -238,10 +245,23 @@ function dress({ parts, move, scale }: Model) {
     map.needsUpdate = true;
     const material = new MeshBasicMaterial({ map });
     material.onBeforeCompile = graded;
-    const mesh = new Mesh(geometry, material);
-    mesh.position.fromArray(move);
-    mesh.scale.fromArray(scale);
-    return mesh;
+    // One mesh for each cell, all on the same lists: what is out of the picture
+    // is left out of the drawing. Drawn whole it was half a million triangles on
+    // every frame of a phone's, a million of a laptop's (2026-12-26).
+    return cells.map(([from, count, x, y, z, reach]) => {
+      const cell = new BufferGeometry();
+      cell.index = lists.index;
+      cell.attributes = lists.attributes;
+      cell.setDrawRange(from, count);
+      cell.boundingSphere = new Sphere(new Vector3(x, y, z), reach);
+      const mesh = new Mesh(cell, material);
+      mesh.position.fromArray(move);
+      mesh.scale.fromArray(scale);
+      mesh.updateMatrix();
+      mesh.matrixAutoUpdate = false;
+      mesh.userData.at = new Vector3(x, y, z).applyMatrix4(mesh.matrix);
+      return mesh;
+    });
   });
 }
 
@@ -467,7 +487,7 @@ export async function mountScene(
     host.setAttribute('data-scene-state', 'poster');
   });
   // 1.5 is where the scan stops looking sharper and the frame rate still holds.
-  let ratio = Math.min(window.devicePixelRatio, 1.5);
+  let ratio = Math.min(window.devicePixelRatio, num('--tune-sod-sharp', 1.5));
   renderer.setPixelRatio(ratio);
   // Asking for a shader's log makes the browser wait for that shader.
   renderer.debug.checkShaderErrors = false;
@@ -489,8 +509,13 @@ export async function mountScene(
   );
   if (lost) return;
   const at = new Vector3(...found);
-  const scans = models.flatMap(dress);
-  scene.add(...scans);
+  const looks = models.flatMap(dress);
+  const all = looks.flat();
+  scene.add(...all);
+  // The nearest first: what stands behind it is then not coloured in at all.
+  renderer.setOpaqueSort(
+    (a, b) => (a.object.userData.far ?? 0) - (b.object.userData.far ?? 0) || a.id - b.id,
+  );
   await turn();
   // The hero's own film. It has a frame to show once it has been on screen,
   // which it has by the time anyone is down here.
@@ -580,27 +605,54 @@ export async function mountScene(
   let shownLabel = '';
   let rolling = false;
 
-  // Where the device cannot keep up: fewer pixels, then every second frame.
+  // Where the device cannot keep up: fewer pixels, then every second frame, and
+  // where that is a slideshow still, the picture that stood here before.
   let half = false;
   const sharp = (most: number) => () => {
     ratio = Math.min(ratio, most);
     renderer.setPixelRatio(ratio);
   };
+  const still = (late: number, times = 1) => {
+    const most = num('--tune-sod-give-up', 150) * times;
+    if (!most || late < most) return false;
+    visible = false;
+    cancelAnimationFrame(raf);
+    raf = 0;
+    gone = true;
+    if (film && rolling && film.getBoundingClientRect().bottom <= 0) film.pause();
+    host.setAttribute('data-scene-state', 'poster');
+    // Its memory goes back once the picture has dissolved (the page's CSS).
+    setTimeout(() => renderer.forceContextLoss(), 1500);
+    return true;
+  };
   const pace = watchPace([
-    sharp(1.2),
+    // Twice as slow as that, and no fewer pixels would save it: at once.
+    (late) => still(late, 2) || sharp(1.2)(),
     sharp(0.9),
     () => {
       half = true;
     },
+    still,
   ]);
+  // Nobody scrolls and nothing leans it: the sway and the ring on the ground go
+  // on at this many frames a second, for half the work.
+  const rest = num('--tune-sod-rest', 30);
+  let gone = false;
+  let pose = '';
+  let posed = 0;
 
   const draw = (time: number) => {
-    if (lost) return;
+    if (lost || gone) return;
     // One loop, also when a picture is asked for while it runs.
     cancelAnimationFrame(raf);
     raf = visible ? requestAnimationFrame(draw) : 0;
     if (time) pace(time);
-    if (half && time && time - prev < 1000 / 30 - 4) return;
+    const now = `${progress()} ${lean.x} ${lean.y} ${lean.s} ${lean.v}`;
+    if (now !== pose || orbitV * orbitV > 0.01) posed = time;
+    pose = now;
+    const most = half ? 30 : Infinity;
+    const few = rest && time - posed > 1000 ? Math.min(most, rest) : most;
+    if (time > prev && time - prev < 1000 / few - 4) return;
     const dt = Math.max(0, Math.min(0.033, (time - prev) / 1000 || 0.016));
     prev = time;
     orbitV += (lean.s - seenS) * ORBIT_KICK - (orbit * ORBIT_STIFF + orbitV * ORBIT_DAMP) * dt;
@@ -675,6 +727,8 @@ export async function mountScene(
     grade.uPing.value.set(beat * 40, (1 - beat) ** 1.5 * ring, 1 - walk * 0.72);
     door.glow.opacity = (0.2 + lit * 0.5 + Math.sin(time / 900) * 0.06) * (1 - walk);
 
+    for (const { userData } of all)
+      userData.far = camera.position.distanceToSquared(userData.at as Vector3);
     renderer.render(scene, camera);
 
     const alt = String(Math.max(0, Math.round(camera.position.y - at.y)));
@@ -720,20 +774,24 @@ export async function mountScene(
   // the scan's pictures go to the graphics card one at a time, all before the
   // first frame is drawn: drawn cold, that one frame did the lot at once.
   const written = new Set<string>();
-  for (const one of [...scans.slice(0, 1), ...door.group.children]) {
+  for (const one of [
+    ...looks.slice(0, 1).flatMap((cells) => cells.slice(0, 1)),
+    ...door.group.children,
+  ]) {
     const { material } = one as Mesh | Sprite;
     const look = [material].flat()[0] as MeshBasicMaterial | SpriteMaterial;
     // The scans differ in their picture alone, the door's parts in their colour.
-    const kind = `${look.type} ${!!look.map} ${one === scans[0]}`;
+    const kind = `${look.type} ${!!look.map} ${one === looks[0]?.[0]}`;
     if (written.has(kind)) continue;
     written.add(kind);
     await renderer.compileAsync(one, camera, scene);
     await turn();
     if (lost) return;
   }
-  // Then each scan's triangles, by drawing one of them.
-  for (const scan of scans) {
+  // Then each scan's triangles, by drawing one of them. Its cells share them.
+  for (const [scan] of looks) {
     if (lost) return;
+    if (!scan) continue;
     const { map } = scan.material;
     if (map) {
       await send(renderer, map, small ? 1 << 20 : 1 << 22, async () => {
@@ -745,14 +803,14 @@ export async function mountScene(
       await turn();
     }
     if (lost) return;
-    const all = scan.geometry.drawRange.count;
-    scan.geometry.setDrawRange(0, 3);
+    const { start, count } = scan.geometry.drawRange;
+    scan.geometry.setDrawRange(start, 3);
     scan.frustumCulled = false;
     for (const o of scene.children) o.visible = o === scan;
     renderer.render(scene, camera);
     for (const o of scene.children) o.visible = true;
     scan.frustumCulled = true;
-    scan.geometry.setDrawRange(0, all);
+    scan.geometry.setDrawRange(start, count);
     await turn();
   }
   // Not before the pictures are on the graphics card: in Safari a picture made
@@ -760,6 +818,7 @@ export async function mountScene(
   worker.terminate();
 
   new IntersectionObserver((entries) => {
+    if (gone) return;
     visible = entries.some((e) => e.isIntersecting);
     // Flicks made while it was off screen are not kicks for when it returns.
     if (visible && !raf) seenS = lean.s;
