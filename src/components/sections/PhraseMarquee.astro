@@ -82,12 +82,8 @@ const { items, paper = false } = Astro.props;
     .phrase-track {
       animation: phrase-run 48s linear infinite;
     }
-    /* Only for a pointer that can leave again: on a phone one tap stopped the
-       row until the next tap somewhere else. */
-    @media (hover: hover) {
-      .phrase-band:hover .phrase-track {
-        animation-play-state: paused;
-      }
+    .phrase-band:hover .phrase-track {
+      animation-play-state: paused;
     }
     @keyframes phrase-run {
       to {

@@ -106,8 +106,6 @@ if (player && toggle) {
         }
         pause();
       });
-      // Left for another page without a new document (soft-nav.ts).
-      audio.addEventListener('timeupdate', () => player.isConnected || pause());
       // Duration usually arrives after the first frames; re-spread the roll
       // across the real length as soon as it does.
       audio.addEventListener('loadedmetadata', () => {

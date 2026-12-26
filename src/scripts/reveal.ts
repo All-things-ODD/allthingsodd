@@ -39,8 +39,6 @@
     circumstance.
 */
 
-import './rows';
-
 const REVEAL_CLASS = 'in';
 
 function revealNow(el: Element) {

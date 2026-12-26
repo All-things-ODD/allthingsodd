@@ -6,7 +6,6 @@ import { getEntry } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import PageIntro from '../components/sections/PageIntro.astro';
 import LegalDocument from '../components/sections/LegalDocument.astro';
-import '../styles/plain-edge.css';
 
 const entry = await getEntry('pages', 'invoicing');
 if (!entry || entry.data._template !== 'legal')
@@ -19,7 +18,7 @@ const sections = page.sections.map((section) => ({
 }));
 ---
 
-<Layout title={page.seo.title} description={page.seo.description} ogImage={page.seo.ogImage} edge>
+<Layout title={page.seo.title} description={page.seo.description} ogImage={page.seo.ogImage}>
   <PageIntro eyebrow={page.eyebrow} title={page.title} intro={page.intro} />
   <LegalDocument lastUpdated={page.lastUpdated} sections={sections} contact={page.contact} />
 </Layout>
