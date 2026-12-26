@@ -535,15 +535,15 @@ const rows = await Promise.all(
     :global(html.cover-hero:not(.cover-seen)) .arrive-what {
       opacity: 1;
       transition: none;
-      animation: arrive-says 0.8s var(--ease-out-expo) 0.15s backwards;
+      animation: arrive-says 0.8s var(--ease-out-expo) backwards;
     }
     .arrive-cue::after {
       animation: arrive-on 2.4s var(--ease-out-expo) infinite;
     }
   }
+  /* It rises, and does not fade in: there to be read from the first paint. */
   @keyframes arrive-says {
     from {
-      opacity: 0;
       transform: translateY(12px);
     }
   }
