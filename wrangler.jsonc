@@ -24,7 +24,12 @@
     "binding": "ASSETS",
     // Every other path is served straight from the asset store; the script
     // never sees it, and _headers applies there.
-    "run_worker_first": ["/video/*", "/audio/*", "/oddspace/availability.json"],
+    "run_worker_first": [
+      "/video/*",
+      "/audio/*",
+      "/oddspace/availability.json",
+      "/speculation-rules.json",
+    ],
     // /contact → /contact/, as Surge did, so every existing link still lands.
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",

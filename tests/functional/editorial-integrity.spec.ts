@@ -22,7 +22,8 @@ test('home tells the story in the order the copy master specifies', async ({ pag
   // exactly what a visual snapshot cannot tell apart once a section moves.
   const order = await page.evaluate(
     (copy) => {
-      const html = document.documentElement.innerHTML;
+      // The body: the head has the page's styles in it, which spell every name.
+    const html = document.body.innerHTML;
       return {
         whyOdd: html.indexOf(copy.whyOdd),
         whatWeDo: html.indexOf('What we do'),
@@ -110,7 +111,8 @@ test('ODDfest tells its story in the order Ronny asked for', async ({ page }) =>
   // (RollSteps), found by the attribute its steps carry, which no stylesheet
   // spells this way. The order asked for is the same.
   const order = await page.evaluate(() => {
-    const html = document.documentElement.innerHTML;
+    // The body: the head has the page's styles in it, which spell every name.
+    const html = document.body.innerHTML;
     return {
       hero: html.indexOf('oddfest-hero'),
       howItWorks: html.indexOf('data-roll="step"'),

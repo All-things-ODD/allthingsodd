@@ -148,7 +148,7 @@ jobs:
         continue-on-error: ${{ github.event_name != 'pull_request' }}
       # Cloudflare hosting: the CSP and film-size header writer, and the
       # Worker that answers video Range requests (docs/deployment.md).
-      - run: node --test scripts/security-headers.test.mjs scripts/helsinki-sun.test.mjs scripts/school-solid.test.mjs worker/video-range.test.mjs worker/availability.test.mjs
+      - run: node --test scripts/security-headers.test.mjs scripts/helsinki-sun.test.mjs scripts/inline-styles.test.mjs scripts/school-solid.test.mjs worker/index.test.mjs worker/video-range.test.mjs worker/availability.test.mjs
       # Ready-made picture sizes, some 2,000 of them: unchanged pictures are not
       # made again on every build.
       - uses: actions/cache@v5

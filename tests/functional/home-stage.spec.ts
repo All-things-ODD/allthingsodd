@@ -254,17 +254,20 @@ test('back from the hero is the last scene, and on from it the first', async ({ 
   await sceneIs(page, SCENES[0][0]);
 });
 
-// A stylesheet that applies to nothing yet is the last thing a browser
-// fetches. On a slow line the one for a scene's page stood behind every
-// picture the stage was still loading: the press waited its whole four
-// seconds for it and the page then opened as a new document (measured at
-// 1.5 Mbit/s, 2026-12-24; on CI the School's link failed the same way).
-test('a scene’s page is fetched ahead with its stylesheets first in line', async ({ page }) => {
+// On a slow line the styles of a scene's page stood behind every picture the
+// stage was still loading: the press waited its whole four seconds for them
+// and the page then opened as a new document (measured at 1.5 Mbit/s,
+// 2026-12-24). They come in the page itself now (scripts/inline-styles.mjs),
+// and one that both pages have is there only once.
+test('a scene’s page is fetched ahead with its styles in it', async ({ page }) => {
   await page.goto(`/#${SCENES[0][0]}`);
-  const ahead = page.locator('head link[rel="stylesheet"][media="not all"]');
+  const ahead = page.locator('head style[data-from][media="not all"]');
   await expect.poll(() => ahead.count()).toBeGreaterThan(0);
-  for (const sheet of await ahead.all())
-    await expect(sheet).toHaveAttribute('fetchpriority', 'high');
+  await expect(page.locator('head link[rel="stylesheet"]')).toHaveCount(0);
+  const from = await page
+    .locator('head style[data-from]')
+    .evaluateAll((all) => all.map((s) => s.getAttribute('data-from')));
+  expect(new Set(from).size).toBe(from.length);
 });
 
 test('one push of the wheel is one scene', async ({ page }) => {

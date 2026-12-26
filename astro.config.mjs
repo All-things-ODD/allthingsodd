@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 
 import sitemap from '@astrojs/sitemap';
+import inlineStyles from './scripts/inline-styles.mjs';
 import modulePreload from './scripts/module-preload.mjs';
 import releasePages from './scripts/release-pages.mjs';
 import securityHeaders from './scripts/security-headers.mjs';
@@ -60,6 +61,8 @@ export default defineConfig({
     modulePreload(),
     // A page's scripts hold nothing of it once it has been left.
     releasePages(),
+    // Its styles stand in the page: no round trip before the first words.
+    inlineStyles(),
     // dist/_headers for Cloudflare: HSTS, CSP with inline-script hashes, etc.
     securityHeaders(),
     sitemap({

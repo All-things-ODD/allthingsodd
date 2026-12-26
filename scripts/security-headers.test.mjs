@@ -53,7 +53,11 @@ test('refuses a policy longer than Cloudflare accepts', () => {
 
 test('no page that is changed without a new document has a policy of its own', () => {
   // soft-nav.ts: the next page keeps the policy of the one it was opened from.
-  const patterns = headersFile([]).match(/^\/.*$/gm);
+  // How long a film is kept is no policy: only the blocks that set one count.
+  const patterns = headersFile([])
+    .split(/\n(?=\/)/)
+    .filter((block) => /-Policy:/.test(block))
+    .map((block) => block.split('\n')[0]);
   assert.deepEqual(
     patterns.filter((p) => p.startsWith('/school-of-odd')),
     ['/school-of-odd/apply/*'],
