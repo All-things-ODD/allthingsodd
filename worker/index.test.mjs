@@ -17,5 +17,7 @@ test('the rules for fetching ahead go out under the type browsers read', async (
 test('the asset store lets the script answer for them, and they are JSON', async () => {
   const at = (path) => readFile(new URL(path, import.meta.url), 'utf8');
   assert.match(await at('../wrangler.jsonc'), /"\/speculation-rules\.json"/);
+  // Every film goes by the script, or an iPhone shows none of it.
+  assert.match(await at('../wrangler.jsonc'), /"\/school-of-odd\/intro\*"/);
   assert.equal(JSON.parse(await at('../public/speculation-rules.json')).prefetch.length, 1);
 });

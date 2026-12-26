@@ -70,10 +70,14 @@ test("stamps each film and sound with its size for the video Worker's ranges", a
   await writeFile(join(dir, 'video', 'a.mp4'), Buffer.alloc(1234));
   await mkdir(join(dir, 'audio'));
   await writeFile(join(dir, 'audio', 'a.m4a'), Buffer.alloc(56));
+  await mkdir(join(dir, 'school-of-odd'));
+  await writeFile(join(dir, 'school-of-odd', 'intro-v3.mp4'), Buffer.alloc(78));
+  await writeFile(join(dir, 'school-of-odd', 'boot.js'), 'x');
   const videos = await videoSizes(dir);
   assert.deepEqual(videos, [
     ['/video/a.mp4', 1234],
     ['/audio/a.m4a', 56],
+    ['/school-of-odd/intro-v3.mp4', 78],
   ]);
   assert.match(headersFile([], videos), /\n\/video\/a\.mp4\n {2}X-Asset-Size: 1234\n/);
 });

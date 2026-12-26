@@ -147,10 +147,10 @@ export async function inlineScriptHashes(dir) {
 /** [url path, bytes] for every file under dist/video and dist/audio. */
 export async function videoSizes(dir) {
   const found = [];
-  for (const kind of ['video', 'audio']) {
+  for (const kind of ['video', 'audio', 'school-of-odd']) {
     const entries = await readdir(join(dir, kind), { withFileTypes: true }).catch(() => []);
     for (const e of entries)
-      if (e.isFile())
+      if (e.isFile() && (kind !== 'school-of-odd' || /^intro.*\.mp4$/.test(e.name)))
         found.push([`/${kind}/${e.name}`, (await stat(join(dir, kind, e.name))).size]);
   }
   return found;
