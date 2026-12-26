@@ -4,8 +4,9 @@
 // longer V2 subpages. Deliberately no caption/text overlay: the site's
 // design is minimal specifically so a real photo can be the whole moment,
 // not a graphic with copy on it. See docs/architecture.md#v2.
-import { Image } from 'astro:assets';
+import Photo from '../media/Photo.astro';
 import type { ImageMetadata } from 'astro';
+import markSvg from '../../assets/logos/odd-mark.svg';
 
 interface Props {
   // Optional — About's closing section (2026 launch photo) uses this
@@ -16,11 +17,16 @@ interface Props {
   image?: ImageMetadata;
   alt?: string;
   tall?: boolean;
+  /** Seen through the ODD mark, at the text's width (the pages' one rule, 2026-12-24). */
+  mark?: boolean;
 }
-const { image, alt, tall = false } = Astro.props;
+const { image, alt, tall = false, mark = false } = Astro.props;
 ---
 
-<div class={`photo-break bleed reveal ${tall ? 'is-tall' : ''}`}>
+<div
+  class:list={['photo-break reveal', mark ? 'is-mark wrap' : 'bleed', tall && 'is-tall']}
+  style={mark ? `--mark: url(${markSvg.src})` : undefined}
+>
   {
     image ? (
       // width 2200, not the site's usual ~900-1600 — .bleed escapes the
@@ -40,7 +46,7 @@ const { image, alt, tall = false } = Astro.props;
       // The source's own width is always a step (2026-09-25): astro:assets
       // drops steps wider than the source and does not add the source, so
       // an 1800px photo topped out at 1440 on a retina desktop.
-      <Image
+      <Photo
         src={image}
         alt={alt ?? ''}
         width={2200}
@@ -74,6 +80,13 @@ const { image, alt, tall = false } = Astro.props;
     object-fit: cover;
     display: block;
     filter: contrast(1.05) saturate(1.15) brightness(0.9);
+  }
+  /* The window keeps the mark's own shape, so its height follows its width. */
+  .photo-break.is-mark {
+    height: auto;
+    aspect-ratio: 434.41 / 137.89;
+    -webkit-mask: var(--mark) center / contain no-repeat;
+    mask: var(--mark) center / contain no-repeat;
   }
   .photo-break-empty {
     width: 100%;

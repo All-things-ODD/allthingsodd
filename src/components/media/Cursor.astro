@@ -2,7 +2,8 @@
 // The hand-drawn cursor: a wooden pointer that flips through 8 material
 // frames. Rebuilt 2026-09-19 — see src/scripts/cursor.ts for the behaviour.
 //
-// All eight frames are in the DOM from first paint, stacked, one visible.
+// All eight frames are in the DOM from first paint, stacked, one visible
+// (fetched only where there is a pointer to draw).
 // The old version swapped a single <img>'s src on a timer, which was a new
 // image request + decode every 160ms for the life of every page; a flip is
 // now an opacity toggle on two already-decoded layers. Frames are optimized
@@ -32,6 +33,7 @@ const frames = await Promise.all(
           width={f.attributes.width}
           height={f.attributes.height}
           alt=""
+          loading="lazy"
           decoding="async"
           fetchpriority="low"
           class:list={[i === 0 && 'on']}
@@ -83,6 +85,14 @@ const frames = await Promise.all(
   }
   .cursor-arrow img.on {
     opacity: 1;
+  }
+  /* No pointer, no frames: a phone fetched all eight with every page, ahead of
+     the page's own pictures (2026-12-25). Lazy, so that this holds them back;
+     a mouse plugged in brings them. */
+  @media (any-hover: none) {
+    .cursor-arrow {
+      display: none;
+    }
   }
   /* Heat, light not paint: a soft ember under the tip, only over things you
      can act on, tighter and brighter while pressing. */

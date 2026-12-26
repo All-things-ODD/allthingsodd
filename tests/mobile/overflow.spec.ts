@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { SCENES, menuOutside, menuUnder, openMenu, stands } from '../home';
 import { MOBILE_WIDTHS, ROUTES, suppressInterruptions } from './helpers';
 
 /*
@@ -135,6 +136,84 @@ test.describe('landscape and short viewports', () => {
           `${route} hero is ${Math.round(heroHeight)}px tall on a ${h}px viewport — taller than the screen`,
         ).toBeLessThanOrEqual(h + 1);
       }
+    });
+  }
+});
+
+/*
+  The homepage is the stage, with the menu as its only navigation, and both
+  are laid out for the screen's height as well as its width. On a 320px phone
+  and on a phone held on its side the words of a scene used to run off the top
+  of the screen and under the hint, and the menu's windows covered each
+  other's names (2026-12-24, a sweep of eleven screen sizes).
+*/
+test.describe('the homepage on a small or a low screen', () => {
+  for (const [w, h] of [
+    [320, 568],
+    [360, 640],
+    [844, 390],
+  ] as const) {
+    test(`${w}x${h}: every scene's words and the whole menu are on the screen`, async ({
+      page,
+    }) => {
+      // Six scenes, each loaded afresh with its menu opened: more than the
+      // usual half minute on CI's WebKit, where it ran out on the fourth.
+      test.setTimeout(90_000);
+      await page.setViewportSize({ width: w, height: h });
+      await suppressInterruptions(page);
+      for (const [id] of SCENES) {
+        // Loaded at the scene, not brought to it from the one before: a
+        // change of the hash alone is a change of scene, with its own motion.
+        // The query is nothing to the page and makes the address a new one.
+        await page.goto(`/?at=${id}#${id}`);
+        const cap = page.locator(`#stage-${id}:not([inert])`);
+        await expect(cap).toHaveCount(1);
+        await page.evaluate(() => document.fonts.ready);
+        // The words come in over a moment, the button last.
+        await expect(cap.locator('[data-stage-logo]')).toHaveCSS('opacity', '1');
+        await stands(cap.locator('.stage-cta'));
+        const wrong = await cap.evaluate((el) => {
+          // The hint shows itself once, some seconds in: here it is simply on.
+          const hint = document.querySelector<HTMLElement>('[data-stage-hint]');
+          hint?.classList.add('is-on');
+          const shown = (e: Element | null): e is HTMLElement =>
+            !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+          const box = (e: Element) => e.getBoundingClientRect();
+          const out: string[] = [];
+          const words = ['[data-stage-logo]', '.stage-statement', '.stage-cta']
+            .map((sel) => el.querySelector(sel))
+            .filter(shown);
+          for (const part of words) {
+            const r = box(part);
+            if (r.top < -1 || r.left < -1 || r.bottom > innerHeight + 1 || r.right > innerWidth + 1)
+              out.push(`${part.className} leaves the screen at ${Math.round(r.top)}`);
+          }
+          const menu = document.querySelector('#menuToggle');
+          const edges = [menu, hint].filter(shown);
+          const meet = (a: DOMRect, b: DOMRect) =>
+            Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
+            Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+          // The name is the first thing in a scene: nothing at the top stands on it.
+          for (const edge of edges)
+            if (words[0] && meet(box(words[0]), box(edge)))
+              out.push(`the name stands under ${edge.id || edge.className}`);
+          if (shown(hint) && shown(menu) && meet(box(hint), box(menu)))
+            out.push('the hint runs into Menu');
+          // A finger needs 44px both ways.
+          const small = [menu, ...document.querySelectorAll('.stage-index button')]
+            .filter(shown)
+            .filter((e) => box(e).width > 2 && (box(e).width < 43.5 || box(e).height < 43.5))
+            .map(
+              (e) =>
+                `${e.id || e.className} is ${Math.round(box(e).width)}x${Math.round(box(e).height)}`,
+            );
+          return [...out, ...small];
+        });
+        expect(wrong, `/#${id} at ${w}x${h}`).toEqual([]);
+      }
+      await openMenu(page);
+      expect(await menuOutside(page), `the menu at ${w}x${h}`).toEqual([]);
+      expect(await menuUnder(page), `the menu at ${w}x${h}`).toEqual([]);
     });
   }
 });

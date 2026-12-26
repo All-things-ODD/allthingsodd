@@ -1,0 +1,180 @@
+---
+/*
+  StageIndex — the way on from a page (concept/scroll-home, 2026-12-22). The
+  homepage's five names are set large before the footer. Choosing one
+  opens its film through the mark (stage-jump.ts).
+*/
+import { getImage } from 'astro:assets';
+import { stagePanels } from '../../lib/stage-panels';
+
+interface Props {
+  /** The panel this page is. */
+  current: string;
+}
+const { current } = Astro.props;
+const links = await Promise.all(
+  (await stagePanels()).map(async (p) => ({
+    id: p.id,
+    name: p.name,
+    statement: p.statement,
+    attrs: {
+      href: p.href,
+      'aria-current': p.id === current ? ('page' as const) : undefined,
+      'data-stage-go': '',
+      'data-poster':
+        typeof p.poster === 'string'
+          ? p.poster
+          : (await getImage({ src: p.poster, width: Math.min(1600, p.poster.width) })).src,
+      'data-poster-mobile': p.posterMobile
+        ? (await getImage({ src: p.posterMobile, width: Math.min(1000, p.posterMobile.width) })).src
+        : undefined,
+      // Not `data-film`: film-player.ts opens any link with that in the dialog.
+      'data-stage-film': p.video,
+      'data-stage-film-mobile': p.videoMobile,
+      'data-stage-from': p.videoFrom,
+    },
+  })),
+);
+---
+
+<section class="stage-index-list" aria-label="What ODD does">
+  <ul class="wrap">
+    {
+      links.map((l) => (
+        <li data-world={l.id}>
+          <a {...l.attrs}>
+            <span class="name">
+              <span>{l.name}</span>
+            </span>
+            <span class="statement">{l.statement}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<script src="../../scripts/stage-jump.ts"></script>
+
+<style>
+  /* The strike: where you are, and where you are about to go. */
+  .name > span::after {
+    content: '';
+    position: absolute;
+    inset: calc(50% - 1.25px) -0.15em auto;
+    height: 2.5px;
+    background: var(--world, var(--color-paper));
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform var(--duration-base) ease;
+  }
+  /* Pressed: struck at once, while its picture is on its way (stage-jump.ts). */
+  .stage-index-list a[data-going] .name > span::after,
+  .stage-index-list a[aria-current] .name > span::after {
+    transform: none;
+  }
+  .stage-index-list a[aria-current] .name > span::after {
+    inset-block-start: calc(var(--tune-here-line) * 1% - 2%);
+  }
+  a:focus-visible {
+    outline: 2px solid var(--color-paper);
+    outline-offset: 4px;
+  }
+
+  .stage-index-list {
+    padding-block: var(--space-section);
+  }
+  /* Clear of the side rails, as the page above and the footer are. */
+  @media (min-width: 821px) {
+    :global(body:has(.oddf-frame)) .stage-index-list ul {
+      padding-inline: max(
+        var(--gutter),
+        calc(88px + var(--gutter) - max(0px, (100% - var(--width-contained)) / 2))
+      );
+    }
+  }
+  ul {
+    list-style: none;
+    margin-block: 0;
+  }
+  .stage-index-list a {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 24ch);
+    align-items: center;
+    gap: var(--space-6);
+    padding-block: var(--space-3);
+    color: var(--color-paper);
+    text-decoration: none;
+  }
+  .name {
+    font: var(--text-hero);
+    letter-spacing: var(--tracking-hero);
+    transition: transform var(--duration-slow) var(--ease-out, ease);
+  }
+  .name > span {
+    position: relative;
+    display: inline-block;
+  }
+  .name > span::after {
+    height: 0.07em;
+    inset-block-start: 48%;
+  }
+  .statement {
+    font: var(--text-body);
+    color: var(--color-paper-60);
+  }
+  /* The words step back, the strike in its world's light does not. */
+  .stage-index-list a[aria-current] :is(.name, .statement) {
+    color: color-mix(in srgb, var(--color-paper) 40%, transparent);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .stage-index-list a:not([aria-current]):hover .name {
+      transform: translateX(var(--space-6));
+    }
+  }
+  @media (max-width: 760px) {
+    .stage-index-list a {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .name {
+      font: var(--text-display);
+      letter-spacing: var(--tracking-display);
+    }
+  }
+
+  :global(.stage-jump) {
+    position: fixed;
+    inset: 0;
+    /* Over the page and what floats on it (ODDfest's bar at the foot, 150);
+       under the menu (200) and the cookie question (300). */
+    z-index: 160;
+    background: var(--swatch-ink);
+  }
+  :global(.stage-jump > :is(img, video)) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: contrast(1.05) saturate(1.15) brightness(0.95);
+    transform: scale(calc(1.22 - 0.22 * var(--t, 0)));
+  }
+  :global(.stage-jump > video) {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  :global(.stage-jump > video.is-playing) {
+    opacity: 1;
+  }
+  /* The Ink comes on as it opens: the page it becomes stands under the same
+     one (--film-scrim and --film-band), so the picture does not darken at the
+     change. */
+  :global(.stage-jump::after) {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--film-band), var(--film-scrim);
+    opacity: var(--t, 0);
+  }
+</style>

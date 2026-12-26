@@ -1,4 +1,5 @@
 import { test, expect } from '../base';
+import { pressStill } from '../home';
 import type { Page, Route } from '@playwright/test';
 
 // The ODDfest 2027 Creative Week submission on /oddfest/ (2026-10-04). The
@@ -37,7 +38,7 @@ async function load(page: Page, { keepConsentBanner = false, url = PAGE } = {}) 
 
 async function openForm(page: Page) {
   await load(page);
-  await page.locator(`.oddfest-hero-cta ${ASK}`).click();
+  await pressStill(page.locator(`.oddfest-hero-cta ${ASK}`));
   await expect(page.locator(DIALOG)).toBeVisible();
 }
 
@@ -121,7 +122,7 @@ test('every "Submit an event idea" on the page opens the dialog', async ({ page 
   const asks = page.locator(ASK);
   await expect(asks).toHaveCount(3);
   for (const where of ['.oddfest-hero-cta', '#join', '.oddf-bring']) {
-    await page.locator(`${where} ${ASK}`).click();
+    await pressStill(page.locator(`${where} ${ASK}`));
     await expect(page.locator(DIALOG)).toBeVisible();
     await expect(page).toHaveURL(/#creative-week-form$/);
     await page.keyboard.press('Escape');
@@ -207,18 +208,31 @@ test('no timed popup opens it, and the newsletter popup stays away while it is o
   await expect(page.locator(DIALOG)).toHaveAttribute('data-suppress-newsletter-popup', '');
 });
 
+// A place past the hero with no ask of its own on screen. It was the
+// "how it works" layer until concept/scroll-home rebuilt the page; it is the
+// pair of statements that follows the hero (2026-12-24). The hero holds for two screens
+// before it and the bar stays hidden for those (global.css), so the statement
+// goes to the very top of the screen, where the hero has gone, and the first
+// test also asks whether the bar can be seen.
+const betweenAsks = (page: Page) =>
+  page
+    .locator('.roll-pair')
+    .first()
+    .evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY));
+
 test('the sticky bar shows only while no other way in is on screen', async ({ page }) => {
   await load(page);
   const sticky = page.locator('#cw-sticky');
   await expect(sticky).not.toHaveClass(/is-shown/);
   // Past the hero, between asks.
-  await page.locator('.oddf-layer').scrollIntoViewIfNeeded();
+  await betweenAsks(page);
   await expect(sticky).toHaveClass(/is-shown/);
+  await expect(sticky).toBeVisible();
   // How to join has its own button.
   await page.locator(`#join ${ASK}`).scrollIntoViewIfNeeded();
   await expect(sticky).not.toHaveClass(/is-shown/);
   // Back between asks, then the bar opens the dialog.
-  await page.locator('.oddf-layer').scrollIntoViewIfNeeded();
+  await betweenAsks(page);
   await expect(sticky).toHaveClass(/is-shown/);
   await page.click('.cw-sticky-cta');
   await expect(page.locator(DIALOG)).toBeVisible();
@@ -227,7 +241,9 @@ test('the sticky bar shows only while no other way in is on screen', async ({ pa
 
 test('the sticky bar stays down while the cookie banner is up', async ({ page }) => {
   await load(page, { keepConsentBanner: true });
-  await page.locator('.oddf-layer').scrollIntoViewIfNeeded();
+  await betweenAsks(page);
+  // The page is where the bar would show: nothing else keeps it down.
+  await expect(page.locator('body')).toHaveClass(/past-film/);
   await expect(page.locator('#cw-sticky')).not.toHaveClass(/is-shown/);
 });
 

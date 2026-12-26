@@ -94,6 +94,8 @@
   "blue-light-performer": "@flyingwhalefv",
   "blue-silhouette-guitar": "Julius Töyrylä",
   "blue-silhouette-smoke": "Julius Töyrylä",
+  "building-from-above": null,
+  "building-poster": null,
   "cloud-stage-row": "Julius Töyrylä",
   "costumed-crowd-phones": "Julius Töyrylä",
   "coworking-desks": null,
@@ -140,6 +142,8 @@
   "oddference-elisabet-lahti-stage": "@flyingwhalefv",
   "oddference-pathway": "@ilmarimedia",
   "oddfest-2025-aftermovie-still": null,
+  "oddfest-2026-poster-mobile": null,
+  "oddference-2026-poster-mobile": null,
   "oddfest-2025-bajamyart-knit": "Remu Shemeikka",
   "oddfest-2025-lasipalatsi-yard": "Ida Henriksson",
   "oddfest-2025-love-stage-dancing": "Sebastian Hiemann",
@@ -268,5 +272,10 @@
   "coworking-desk-curtain": null,
   "shared-table-food": null,
   "ronny-eriksson": null,
-  "peter-vesterbacka": "Mikko Saari"
+  "peter-vesterbacka": "Mikko Saari",
+  "amber-silhouette": "@flyingwhalefv",
+  "lamp-post-climber": "@flyingwhalefv",
+  "oddference-jussi-venalainen": "@flyingwhalefv",
+  "staircase-dancer": "@flyingwhalefv",
+  "valerie-june": "@flyingwhalefv"
 }

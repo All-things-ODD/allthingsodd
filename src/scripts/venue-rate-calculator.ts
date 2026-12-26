@@ -59,8 +59,7 @@ if (root) {
 
     figure.textContent =
       total === 0 ? '€0 upfront' : isUpfrontOnly ? `${euro(total)} upfront` : euro(total);
-    vatLine.textContent =
-      total === 0 ? '' : `+ VAT ${vatRate}% · ${euro(withVat(total))} incl. VAT`;
+    vatLine.textContent = total === 0 ? '' : `+ VAT ${vatRate}%, ${euro(withVat(total))} incl. VAT`;
     estimate.hidden = false;
 
     // Land in the enquiry form with the choice already made, so the first

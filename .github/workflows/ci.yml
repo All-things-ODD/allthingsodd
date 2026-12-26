@@ -148,7 +148,14 @@ jobs:
         continue-on-error: ${{ github.event_name != 'pull_request' }}
       # Cloudflare hosting: the CSP and film-size header writer, and the
       # Worker that answers video Range requests (docs/deployment.md).
-      - run: node --test scripts/security-headers.test.mjs worker/video-range.test.mjs worker/availability.test.mjs
+      - run: node --test scripts/security-headers.test.mjs scripts/helsinki-sun.test.mjs scripts/school-solid.test.mjs worker/video-range.test.mjs worker/availability.test.mjs
+      # Ready-made picture sizes, some 2,000 of them: unchanged pictures are not
+      # made again on every build.
+      - uses: actions/cache@v5
+        with:
+          path: node_modules/.astro
+          key: pictures-${{ runner.os }}-${{ hashFiles('src/assets/**', 'package-lock.json') }}
+          restore-keys: pictures-${{ runner.os }}-
       - run: npm run build
 
   functional:
@@ -188,6 +195,13 @@ jobs:
           cache: npm
       - run: npm install -g npm@11
       - run: npm ci
+      # Ready-made picture sizes, some 2,000 of them: unchanged pictures are not
+      # made again on every build.
+      - uses: actions/cache@v5
+        with:
+          path: node_modules/.astro
+          key: pictures-${{ runner.os }}-${{ hashFiles('src/assets/**', 'package-lock.json') }}
+          restore-keys: pictures-${{ runner.os }}-
       - run: npm run build
       - name: Start preview server
         run: npx astro preview --host &
@@ -219,6 +233,47 @@ jobs:
           path: playwright-report/
           retention-days: 14
 
+  # The performance budget (concept/scroll-home, 2026-12-24): the built site
+  # measured as a slow phone and as a laptop, against perf-budget.json. Red
+  # when a page got heavier or slower than its line. See
+  # scripts/perf-budget.mjs for what it measures and what it cannot.
+  perf:
+    name: Performance budget
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: scope
+    if: github.event_name == 'pull_request' && needs.scope.outputs.mode != 'docs'
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.scope.outputs.playwright }}-noble
+      options: --user 1001
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install -g npm@11
+      - run: npm ci
+      # Ready-made picture sizes, some 2,000 of them: unchanged pictures are not
+      # made again on every build.
+      - uses: actions/cache@v5
+        with:
+          path: node_modules/.astro
+          key: pictures-${{ runner.os }}-${{ hashFiles('src/assets/**', 'package-lock.json') }}
+          restore-keys: pictures-${{ runner.os }}-
+      - run: npm run build
+      - name: Start preview server
+        run: npx astro preview --host &
+      - name: Wait for preview server
+        run: |
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:4321 > /dev/null && exit 0
+            sleep 1
+          done
+          echo "Preview server did not come up in time" >&2
+          exit 1
+      - run: node scripts/perf-budget.mjs
+
   # Pull-request preview (2026-09-23). Publishes the PR's build to ONE fixed
   # preview host so a person can click through a change before it is merged.
   # It never touches production:
@@ -242,7 +297,9 @@ jobs:
       github.event_name == 'pull_request'
       && github.event.pull_request.head.repo.full_name == github.repository
     env:
-      PREVIEW_DOMAIN: allthingsodd-preview.surge.sh
+      # The rolling concept (PR #305) has a host of its own, so it and the other
+      # PRs' previews can be looked at side by side.
+      PREVIEW_DOMAIN: ${{ github.head_ref == 'concept/scroll-home' && 'allthingsodd-scroll.surge.sh' || 'allthingsodd-preview.surge.sh' }}
       # Repo variable override, so a renamed staging Worker needs no code change.
       PUBLIC_API_BASE: ${{ vars.PREVIEW_API_BASE || 'https://odd-growth-os-staging.ronny-507.workers.dev' }}
     steps:
@@ -253,6 +310,13 @@ jobs:
           cache: npm
       - run: npm install -g npm@11
       - run: npm ci
+      # Ready-made picture sizes, some 2,000 of them: unchanged pictures are not
+      # made again on every build.
+      - uses: actions/cache@v5
+        with:
+          path: node_modules/.astro
+          key: pictures-${{ runner.os }}-${{ hashFiles('src/assets/**', 'package-lock.json') }}
+          restore-keys: pictures-${{ runner.os }}-
       - run: npm run build
       # The preview is static (no Worker), so /oddspace/availability.json is
       # the placeholder that says the calendar is not answering. Copy in the
@@ -371,6 +435,13 @@ jobs:
           cache: npm
       - run: npm install -g npm@11
       - run: npm ci
+      # Ready-made picture sizes, some 2,000 of them: unchanged pictures are not
+      # made again on every build.
+      - uses: actions/cache@v5
+        with:
+          path: node_modules/.astro
+          key: pictures-${{ runner.os }}-${{ hashFiles('src/assets/**', 'package-lock.json') }}
+          restore-keys: pictures-${{ runner.os }}-
       - run: npm run build
       # A public, secret-free fingerprint of exactly which commit this dist/
       # was built from — see docs/deployment.md#deploy-verification for why

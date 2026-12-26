@@ -1,0 +1,277 @@
+---
+/*
+  StageName — a name on the homepage stage, arriving in its own way
+  (concept/scroll-home, 2026-12-22, Aki).
+
+    ODDfest        the letters turn up like a crowd, each in its own time
+    ODDference     two halves from two directions find one line
+    School of ODD  built a storey at a time, from the ground up
+    ODDspace       the letters are put down like furniture, then nudged into place
+    Work with ODD  the wrong way round first, and then the words trade places
+
+  It always ends as the official lockup, and it IS that lockup without the
+  `is-said` class (stage-names.ts), without JS and with Reduce Motion. The mark
+  itself is never cut or bent. Only `translate` and `opacity` move, each part
+  on a layer of its own.
+*/
+interface Props {
+  id: string;
+  name: string;
+  /** The wordmark's SVG source. Without one the name is set in type. */
+  svg?: string;
+  /** A heading with the name as real text: the homepage's scenes, which had
+      no headings for a search engine or a screen reader to go by. */
+  heading?: boolean;
+}
+const { id, name, svg, heading = false } = Astro.props;
+// Storeys repeat the name four times, so there only the first is the heading.
+const stacked = !svg && id === 'school-of-odd';
+const Tag = heading && !stacked ? 'h2' : 'span';
+const box = svg?.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
+const [mark, ...letters] = svg ? [...svg.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1]) : [];
+if (svg && (!box || !mark)) throw new Error(`StageName: unexpected wordmark for ${id}`);
+// ODDference moves as two, the others letter by letter.
+const parts = !svg
+  ? []
+  : id === 'oddference'
+    ? [[mark], letters]
+    : [mark, ...letters].map((d) => [d]);
+const ratio = box ? Number(box[1]) / Number(box[2]) : 1;
+const storeys = [0, 1, 2, 3];
+---
+
+<Tag
+  class:list={['say', `say--${id}`]}
+  role={heading ? undefined : 'img'}
+  aria-label={heading ? undefined : name}
+  data-stage-logo
+>
+  {heading && svg && <span class="sr-only">{name}</span>}
+  {
+    svg ? (
+      <span class="say-lockup" style={`--r: ${ratio.toFixed(4)}`} aria-hidden="true">
+        {parts.map((paths, k) => (
+          <svg viewBox={`0 0 ${box![1]} ${box![2]}`} class="say-bit" style={`--k: ${k}`}>
+            {paths.map((d) => (
+              <path d={d} />
+            ))}
+          </svg>
+        ))}
+      </span>
+    ) : stacked ? (
+      <span class="say-type" aria-hidden={heading ? undefined : 'true'}>
+        {storeys.map((k) => {
+          const Storey = heading && k === 0 ? 'h2' : 'span';
+          return (
+            <Storey class="say-storey" style={`--k: ${k}`} aria-hidden={k > 0 ? 'true' : undefined}>
+              School <span class="say-of">of</span> ODD
+            </Storey>
+          );
+        })}
+      </span>
+    ) : (
+      <span class="say-type" aria-hidden={heading ? undefined : 'true'}>
+        {name.split(' ').map((w, k) => (
+          <>
+            <span class="say-word" data-word style={`--k: ${k}`}>
+              {w}
+            </span>{' '}
+          </>
+        ))}
+      </span>
+    )
+  }
+</Tag>
+
+<style>
+  .say {
+    display: block;
+    margin: 0;
+    font-weight: inherit;
+    text-wrap: inherit;
+    max-width: 100%;
+    /* The lockup's height; the movements are measured in it. */
+    --h: clamp(2.75rem, 7vw, 5.5rem);
+  }
+  .say-lockup {
+    position: relative;
+    display: block;
+    /* ODDference is wider than a 320 px screen has room for. */
+    width: min(var(--h) * var(--r), 100vw - 2 * var(--gutter));
+    max-width: 100%;
+    aspect-ratio: var(--r);
+  }
+  .say-bit {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: var(--color-paper);
+  }
+  .say-type {
+    display: block;
+    position: relative;
+    font-family: var(--font-display);
+    font-size: var(--font-size-hero);
+    line-height: var(--line-height-hero);
+    letter-spacing: var(--tracking-hero);
+  }
+  /* The one colour on the way round, the School's own (school-of-odd.astro). */
+  .say-of {
+    color: #e5341b;
+  }
+  .say-word {
+    display: inline-block;
+  }
+  /* The same word four times, a quarter of each showing. They overlap by a
+     hair so that no seam shows between them. */
+  .say-storey {
+    display: block;
+    margin: 0;
+    font: inherit;
+    text-wrap: inherit;
+    --top: calc((3 - var(--k)) * 25%);
+    clip-path: inset(calc(var(--top) - 0.6%) -5% calc(75% - var(--top) - 0.6%) -5%);
+  }
+  .say-storey + .say-storey {
+    position: absolute;
+    inset: 0;
+  }
+  .say-storey:first-child {
+    clip-path: inset(74.4% -5% -10% -5%);
+  }
+  .say-storey:last-child {
+    clip-path: inset(-10% -5% 74.4% -5%);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Under the opening's Ink nobody would see it: it waits. */
+    :global(html.stage-intro) .is-said * {
+      animation-play-state: paused !important;
+    }
+
+    /* Every letter is there from the first frame, near its place, and home in
+       well under a second: a name is read, not waited for. */
+
+    /* ---- ODDfest: a crowd */
+    .is-said.say--oddfest .say-bit {
+      animation: say-crowd 0.55s var(--s, 0s) cubic-bezier(0.3, 0, 0.3, 1) both;
+    }
+    .say--oddfest .say-bit:nth-child(1) {
+      --dy: 0.12;
+    }
+    .say--oddfest .say-bit:nth-child(2) {
+      --s: 0.12s;
+      --dy: 0.34;
+    }
+    .say--oddfest .say-bit:nth-child(3) {
+      --s: 0.04s;
+      --dy: -0.3;
+    }
+    .say--oddfest .say-bit:nth-child(4) {
+      --s: 0.18s;
+      --dy: 0.26;
+    }
+    /* Always one who is late. */
+    .say--oddfest .say-bit:nth-child(5) {
+      --s: 0.3s;
+      --dx: 0.7;
+    }
+    @keyframes say-crowd {
+      0% {
+        translate: calc(var(--dx, 0) * var(--h)) calc(var(--dy, 0) * var(--h));
+      }
+      62% {
+        translate: 0 calc(var(--h) * -0.09);
+      }
+      100% {
+        translate: 0 0;
+      }
+    }
+
+    /* ---- ODDference: two sides, one line */
+    .is-said.say--oddference .say-bit {
+      animation: say-meet 0.75s cubic-bezier(0.3, 0, 0.1, 1) both;
+      --dy: -0.3;
+    }
+    .is-said.say--oddference .say-bit + .say-bit {
+      --dy: 0.3;
+    }
+    @keyframes say-meet {
+      0% {
+        translate: 0 calc(var(--dy) * var(--h));
+      }
+      100% {
+        translate: 0 0;
+      }
+    }
+
+    /* ---- School of ODD: a storey at a time */
+    .is-said.say--school-of-odd .say-storey {
+      animation: say-storey 0.4s calc(var(--k) * 0.09s) cubic-bezier(0.5, 0, 0.9, 0.6) both;
+    }
+    @keyframes say-storey {
+      0% {
+        translate: 0 calc(var(--k) * -0.1em);
+      }
+      72% {
+        translate: 0 0;
+        animation-timing-function: ease-out;
+      }
+      84% {
+        translate: 0 -0.03em;
+        animation-timing-function: ease-in;
+      }
+      100% {
+        translate: 0 0;
+      }
+    }
+
+    /* ---- ODDspace: put down wide, nudged into place */
+    .is-said.say--oddspace .say-bit {
+      animation: say-settle 0.75s calc(var(--k) * 0.04s) cubic-bezier(0.7, 0, 0.15, 1) both;
+      --dx: calc(var(--k) * 0.1);
+    }
+    @keyframes say-settle {
+      0% {
+        translate: calc(var(--dx) * var(--h)) 0;
+      }
+      100% {
+        translate: 0 0;
+      }
+    }
+
+    /* ---- Work with ODD: the wrong way round, then right (stage-names.ts) */
+    .is-said.say--work-with-odd .say-word {
+      animation: say-trade 0.85s cubic-bezier(0.5, 0, 0.1, 1) both;
+      --mx: 0em;
+      --my: 0em;
+    }
+    /* On two lines they pass beside each other; on one line one steps over and
+       the other under. */
+    .is-said.say--work-with-odd .say-word:first-child {
+      --mx: 1.7em;
+    }
+    .is-said.say--work-with-odd[data-one-line] .say-word:first-child {
+      --mx: 0em;
+      --my: -0.92em;
+    }
+    .is-said.say--work-with-odd[data-one-line] .say-word:last-child {
+      --my: 0.86em;
+    }
+    @keyframes say-trade {
+      0% {
+        translate: var(--x, 0) var(--y, 0);
+        animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.7);
+      }
+      45% {
+        translate: calc(var(--x, 0px) / 2 + var(--mx)) calc(var(--y, 0px) / 2 + var(--my));
+        animation-timing-function: cubic-bezier(0.1, 0.4, 0.2, 1);
+      }
+      100% {
+        translate: 0 0;
+      }
+    }
+  }
+</style>

@@ -1,0 +1,133 @@
+{
+  "note": "Written by scripts/perf-budget.mjs --update. See that file.",
+  "phone": {
+    "pages": {
+      "/": {
+        "files": 76,
+        "kb": 918,
+        "scriptKb": 85,
+        "fcp": 890,
+        "lcp": 5520,
+        "cls": 0.02,
+        "longest": 150,
+        "frozen": 150
+      },
+      "/oddfest/": {
+        "files": 60,
+        "kb": 445,
+        "scriptKb": 58,
+        "fcp": 950,
+        "lcp": 1090,
+        "cls": 0.02,
+        "longest": 150,
+        "frozen": 150
+      },
+      "/oddference/": {
+        "files": 59,
+        "kb": 419,
+        "scriptKb": 49,
+        "fcp": 980,
+        "lcp": 1120,
+        "cls": 0.02,
+        "longest": 180,
+        "frozen": 150
+      },
+      "/school-of-odd/": {
+        "files": 44,
+        "kb": 674,
+        "scriptKb": 223,
+        "fcp": 780,
+        "lcp": 1070,
+        "cls": 0.02,
+        "longest": 6680,
+        "frozen": 7790
+      },
+      "/oddspace/": {
+        "files": 63,
+        "kb": 857,
+        "scriptKb": 42,
+        "fcp": 1230,
+        "lcp": 2230,
+        "cls": 0.02,
+        "longest": 190,
+        "frozen": 150
+      },
+      "/work-with-odd/": {
+        "files": 57,
+        "kb": 643,
+        "scriptKb": 46,
+        "fcp": 860,
+        "lcp": 1200,
+        "cls": 0.02,
+        "longest": 150,
+        "frozen": 150
+      }
+    },
+    "change": 310
+  },
+  "laptop": {
+    "pages": {
+      "/": {
+        "files": 76,
+        "kb": 1194,
+        "scriptKb": 85,
+        "fcp": 270,
+        "lcp": 270,
+        "cls": 0.02,
+        "longest": 150,
+        "frozen": 150
+      },
+      "/oddfest/": {
+        "files": 60,
+        "kb": 460,
+        "scriptKb": 58,
+        "fcp": 390,
+        "lcp": 440,
+        "cls": 0.02,
+        "longest": 150,
+        "frozen": 150
+      },
+      "/oddference/": {
+        "files": 59,
+        "kb": 724,
+        "scriptKb": 49,
+        "fcp": 360,
+        "lcp": 360,
+        "cls": 0.02,
+        "longest": 150,
+        "frozen": 150
+      },
+      "/school-of-odd/": {
+        "files": 44,
+        "kb": 674,
+        "scriptKb": 223,
+        "fcp": 240,
+        "lcp": 350,
+        "cls": 0.024,
+        "longest": 5980,
+        "frozen": 6330
+      },
+      "/oddspace/": {
+        "files": 64,
+        "kb": 1350,
+        "scriptKb": 42,
+        "fcp": 380,
+        "lcp": 400,
+        "cls": 0.02,
+        "longest": 150,
+        "frozen": 150
+      },
+      "/work-with-odd/": {
+        "files": 57,
+        "kb": 643,
+        "scriptKb": 46,
+        "fcp": 270,
+        "lcp": 360,
+        "cls": 0.02,
+        "longest": 150,
+        "frozen": 150
+      }
+    },
+    "change": 150
+  }
+}

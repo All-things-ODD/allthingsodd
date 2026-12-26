@@ -1,0 +1,91 @@
+---
+/*
+  RollSteps — numbered steps read one at a time (concept/scroll-home,
+  2026-12-22): the one in the middle of the screen is lit, the others wait.
+*/
+interface Props {
+  label?: string;
+  items: { number: string; title: string; body: string }[];
+}
+const { label, items } = Astro.props;
+---
+
+<div class="roll-steps">
+  {label && <span class="eyebrow">{label}</span>}
+  <ol>
+    {
+      items.map((s) => (
+        <li data-roll="step">
+          <span class="number" aria-hidden="true">
+            {s.number}
+          </span>
+          <div>
+            <h3>{s.title}</h3>
+            <p>{s.body}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<style>
+  .roll-steps {
+    max-width: 60rem;
+    margin-inline: auto;
+    padding: calc(var(--space-section) / 2) var(--gutter);
+  }
+  .eyebrow {
+    display: block;
+    color: var(--color-paper-60);
+  }
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    display: grid;
+    grid-template-columns: minmax(5rem, 9rem) 1fr;
+    gap: var(--space-6);
+    padding-block: clamp(1.25rem, 3.5svh, 2.5rem);
+  }
+  .number {
+    font: var(--text-hero);
+    letter-spacing: var(--tracking-hero);
+    color: var(--color-paper);
+  }
+  h3 {
+    margin: 0;
+    font: var(--text-display);
+    letter-spacing: var(--tracking-display);
+    color: var(--color-paper);
+    text-wrap: balance;
+  }
+  p {
+    margin: var(--space-4) 0 0;
+    max-width: var(--measure-prose);
+    font: var(--text-body);
+    color: var(--color-paper-80);
+  }
+  :global(html.roll-js) li {
+    opacity: calc(0.6 + 0.4 * var(--on, 0));
+  }
+  :global(html.roll-js) .number {
+    transform: translate3d(calc((1 - var(--on, 0)) * -1.5rem), 0, 0);
+  }
+  @media (max-width: 640px) {
+    li {
+      grid-template-columns: 1fr;
+      gap: var(--space-2);
+    }
+    :global(html.roll-js) .number {
+      transform: none;
+    }
+    .number,
+    h3 {
+      font: var(--text-heading);
+      letter-spacing: var(--tracking-heading);
+    }
+  }
+</style>

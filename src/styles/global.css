@@ -1,7 +1,11 @@
 @import './tokens.css';
+@import './tuning.css';
+@import './world.css';
 @import './typography.css';
 @import './layout.css';
 @import './motion.css';
+@import './one-edge.css';
+@import './large-text.css';
 
 /* Metric-matched fallbacks (2026-09-11). These are not new typefaces — each
    is the visitor's local Arial, rescaled so it occupies the same space as
@@ -23,12 +27,13 @@
    font file is ever replaced or re-subset.
 
    `local()` only — nothing is downloaded. Arial and Helvetica share metrics
-   closely enough to be interchangeable here; a platform with neither
-   (most Android) simply falls through to the plain stack in tokens.css,
-   which is the pre-2026-09-11 behaviour and no worse than it was. */
+   closely enough to be interchangeable here. Android has neither, and its
+   Roboto stands in for them (2026-12-25): near Arial in width, and the
+   heights above are the real font's whatever is drawn, so the lines stay
+   where they are when it comes. */
 @font-face {
   font-family: 'Forta Fallback';
-  src: local('Arial'), local('Helvetica');
+  src: local('Arial'), local('Helvetica'), local('Roboto'), local('Roboto-Regular');
   size-adjust: 128.66%;
   ascent-override: 69.95%;
   descent-override: 19.43%;
@@ -36,7 +41,7 @@
 }
 @font-face {
   font-family: 'Gabarito Fallback';
-  src: local('Arial'), local('Helvetica');
+  src: local('Arial'), local('Helvetica'), local('Roboto'), local('Roboto-Regular');
   font-weight: 400;
   size-adjust: 98.13%;
   ascent-override: 95.79%;
@@ -45,7 +50,9 @@
 }
 @font-face {
   font-family: 'Gabarito Fallback';
-  src: local('Arial Bold'), local('Arial'), local('Helvetica');
+  src:
+    local('Arial Bold'), local('Arial'), local('Helvetica'), local('Roboto Bold'),
+    local('Roboto-Bold'), local('Roboto');
   font-weight: 600 700;
   size-adjust: 92.58%;
   ascent-override: 101.53%;
@@ -55,7 +62,7 @@
 
 /* The real faces. Both are subset and built by scripts/subset-fonts.py from
    src/assets/fonts/source/ — see that file for the full reasoning; the short
-   version is that these are 67KB over two requests where they used to be
+   version is that these are 43KB over two requests where they used to be
    114KB over four, because Forta is subset and unhinted and Gabarito is now
    the upstream VARIABLE font instead of three separate static weights.
 
@@ -92,6 +99,22 @@
     url('../assets/fonts/forta-regular.ttf') format('truetype');
   font-weight: 400;
   font-display: swap;
+  unicode-range:
+    U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+20AC,
+    U+2122, U+2190-2193, U+2197, U+2212;
+}
+/* The rest of the letters (š, ž, ā ...), fetched only by a page that has one.
+   The ranges are BASIC and EXTENDED in scripts/subset-fonts.py. */
+@font-face {
+  font-family: 'Forta';
+  src:
+    url('../assets/fonts/forta-regular-ext.woff2') format('woff2'),
+    url('../assets/fonts/forta-regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range:
+    U+0100-017F, U+0192, U+02C6-02C7, U+02D8-02DD, U+2030, U+2039-203A, U+2044, U+2202, U+2206,
+    U+220F, U+2211, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+FB01-FB02;
 }
 
 /* One variable file for every Gabarito weight the site uses. The range must
@@ -106,12 +129,36 @@
     url('../assets/fonts/gabarito-variable.ttf') format('truetype');
   font-weight: 400 700;
   font-display: swap;
+  unicode-range:
+    U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+20AC,
+    U+2122, U+2190-2193, U+2197, U+2212;
+}
+@font-face {
+  font-family: 'Gabarito';
+  src:
+    url('../assets/fonts/gabarito-variable-ext.woff2') format('woff2'),
+    url('../assets/fonts/gabarito-variable.ttf') format('truetype');
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range:
+    U+0100-017F, U+0192, U+02C6-02C7, U+02D8-02DD, U+2030, U+2039-203A, U+2044, U+2202, U+2206,
+    U+220F, U+2211, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+FB01-FB02;
 }
 
 * {
   box-sizing: border-box;
 }
+@media (prefers-reduced-motion: reduce) {
+  html:root {
+    scroll-behavior: auto;
+  }
+}
 html {
+  /* The colours are the page's own: Chrome's and Samsung's "dark websites"
+     turned ODDspace's Paper grey and its mark black on it. */
+  color-scheme: only light;
+  /* The mark of a finger on a link: Android's own is a bright blue box. */
+  -webkit-tap-highlight-color: rgb(128 122 124 / 28%);
   scroll-behavior: smooth;
   /* In-page anchors (#newsletter, #enquiry-form, #archive …) and scrollIntoView
      land below the sticky nav. Half a --space-section of section padding no
@@ -144,6 +191,10 @@ body {
   font: var(--text-body);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  /* Clipped and never a scroller of its own: when a page is put in place of
+     another (soft-nav.ts) Firefox could take the new body for one, and the
+     stage then stayed a screen or two above the window (2026-12-25). */
+  overflow-x: clip;
   position: relative;
   margin: 0;
 }
@@ -155,9 +206,7 @@ a {
 /* film grain, ambient texture over the whole page */
 .grain {
   position: fixed;
-  inset: -60%;
-  width: 220%;
-  height: 220%;
+  inset: -70px;
   z-index: 200;
   pointer-events: none;
   opacity: 0.045;
@@ -169,17 +218,13 @@ a {
     animation: grain 0.5s steps(1) infinite;
   }
 }
-/* The grain surface is deliberately oversized (220% of the viewport, so its
-   jitter never exposes an edge) and repaints on a 0.5s step for the whole
-   life of every page. On a phone that is a full-screen composited layer being
-   invalidated twice a second, forever, behind everything else — the most
-   expensive purely-decorative thing on the site per pixel of value.
+/* The surface is the screen and half a tile more on each side, so that its
+   jitter never shows an edge. It was 220% of the screen both ways, close to
+   five screens of it kept by a phone's graphics chip and laid over everything
+   in every frame (2026-12-25). It looks the same: the pattern repeats.
 
-   Kept, not deleted: the texture is a real part of the ODD surface. Slowed to
-   a 1.2s step below the tablet breakpoint instead. The jitter is what sells
-   "film grain" rather than "a noise PNG", and it still reads as alive at this
-   rate; it just stops asking a phone GPU for 120 full-screen invalidations a
-   minute. Desktop is untouched. */
+   Slowed to a 1.2s step below the tablet breakpoint: the jitter still reads as
+   film grain, and a phone is asked for less. */
 @media (prefers-reduced-motion: no-preference) and (max-width: 820px) {
   .grain {
     animation-duration: 1.2s;
@@ -195,24 +240,26 @@ html.sod-moved .grain {
     animation-duration: 1.2s;
   }
 }
+/* Never further than half a tile, 70px, which is all the surface has to spare:
+   the pattern is the same again after 140px. */
 @keyframes grain {
   0% {
     transform: translate(0, 0);
   }
   20% {
-    transform: translate(-6%, -4%);
+    transform: translate(-51px, 66px);
   }
   40% {
-    transform: translate(5%, 6%);
+    transform: translate(43px, -29px);
   }
   60% {
-    transform: translate(-4%, 5%);
+    transform: translate(-34px, -47px);
   }
   80% {
-    transform: translate(6%, -3%);
+    transform: translate(51px, 56px);
   }
   100% {
-    transform: translate(-3%, 4%);
+    transform: translate(-26px, 66px);
   }
 }
 
@@ -246,12 +293,40 @@ body.cursor-ready :is(:disabled, [aria-disabled='true']) {
   cursor: not-allowed !important;
 }
 
+/* One colour for an example in a field, on both grounds. Left to the browser
+   Safari's was a light grey (1.75:1 on Paper) and Firefox's a faded one. */
+::placeholder {
+  color: var(--color-paper-40);
+  opacity: 1;
+}
+/* An iPhone centres a date in its field; everything else in a form starts at
+   the left edge. */
+::-webkit-date-and-time-value {
+  text-align: left;
+}
+/* On a phone the page behind an open dialog stays where it is. */
+@media (pointer: coarse) {
+  html:has(dialog:modal) {
+    overflow: hidden;
+  }
+}
+
+/* The narrowest phones: the longest words (UNDERSTANDING, ORGANISATIONS) fit
+   inside the gutters. */
+@media (max-width: 359px) {
+  :root {
+    --font-size-display: 1.9375rem;
+  }
+}
+
 /* keyboard focus */
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
-select:focus-visible {
+select:focus-visible,
+summary:focus-visible,
+[tabindex='0']:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }
@@ -272,10 +347,15 @@ select:focus-visible {
   font-weight: 600;
   text-decoration: none;
   border-radius: 0 0 var(--radius-panel) var(--radius-panel);
-  transition: top var(--duration-fast) ease;
+}
+/* It slides in when asked for, and is never seen otherwise: with the slide on
+   the link itself it showed for a moment while a page arrived on a bad line. */
+.skip-link:not(:focus-visible) {
+  clip-path: inset(50%);
 }
 .skip-link:focus-visible {
   top: 0;
+  transition: top var(--duration-fast) ease;
   outline: 2px solid var(--color-ink);
   outline-offset: -2px;
 }
@@ -300,4 +380,599 @@ select:focus-visible {
   height: 56px;
   background: linear-gradient(to bottom, transparent, var(--color-paper-20), transparent);
   margin: 0 auto;
+}
+
+/* concept/scroll-home (2026-12-21): page-to-page navigation crossfades, and a
+   homepage stage panel carries its film into the hero of the page it opens
+   (ScrollStage.astro names the clicked layer `hero-media`;
+   FullbleedVideoHero.astro names its header the same). Same-origin only;
+   browsers without cross-document view transitions simply navigate. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-group(hero-media) {
+    animation-duration: 0.8s;
+    animation-timing-function: var(--ease-out-expo);
+  }
+  ::view-transition-old(hero-media),
+  ::view-transition-new(hero-media) {
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+/* A page put in place of another without a new document (soft-nav.ts), with
+   no picture to carry over: the whole screen fades from one to the other. The
+   heroes' own names above are for a new document and stay out of this one
+   (soft-nav.ts takes them off: a rule for every element had both pages worked
+   out again, a quarter of a second on a slow laptop). */
+html.soft-change [data-soft-name] {
+  view-transition-name: soft-name !important;
+}
+html.soft-change::view-transition-group(soft-name),
+html.soft-change::view-transition-old(soft-name),
+html.soft-change::view-transition-new(soft-name),
+html.soft-change::view-transition-old(root),
+html.soft-change::view-transition-new(root) {
+  animation-duration: var(--tune-page-fade);
+}
+
+/* concept/scroll-home (2026-12-21): the homepage has no site nav, only the
+   Menu pill in the top corner (Layout.astro `menu`). Under the open menu. */
+/* In the very place the pages' own Menu has (Nav.astro's row: 0.9rem from the
+   top), so it does not move when a page opens. */
+.bare-menu {
+  position: fixed;
+  top: 0.9rem;
+  right: var(--gutter-wide);
+  z-index: 150;
+}
+@media (max-width: 760px) {
+  .bare-menu {
+    right: var(--gutter);
+  }
+}
+
+/* concept/scroll-home (2026-12-22): the pages behind the homepage stage. The
+   hero is the whole screen, exactly as the film was on the homepage, and the
+   nav lies on it until you are past it. */
+body.film-top > nav {
+  margin-block-end: calc(-1 * var(--nav-h));
+  border-bottom-color: transparent;
+  transition: background-color var(--duration-base) ease;
+}
+body.film-top:not(.past-film) > nav {
+  background-color: transparent;
+}
+/* Over a film the bar is laid out as the homepage is: edge to edge, with the
+   homepage's own margins, so the mark and Menu stand where they stood there. */
+body.film-top > nav .nav-wrap {
+  max-width: none;
+}
+@media (max-width: 760px) {
+  body.film-top > nav .nav-wrap {
+    padding-inline: var(--gutter);
+  }
+}
+/* Further down a page the bar lies on pictures that come and go under it, some
+   of them bright to their very edge: Menu was at 1.8:1 there (2026-12-25).
+   Only over those (Layout.astro): the hero has a shade of its own. */
+body.film-top > nav::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 7rem;
+  background: linear-gradient(180deg, rgb(14 9 11 / 68%) 3.25rem, rgb(14 9 11 / 0%));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-base) ease;
+}
+body.film-top.on-picture > nav::before {
+  opacity: 1;
+}
+/* A film is a dark ground also on ODDspace's light page: what lies on one
+   takes the dark theme's ramp back. */
+body.film-top:not(.past-film) > nav {
+  --color-ink: var(--swatch-ink);
+  --color-paper: var(--swatch-paper);
+  --color-paper-80: rgb(226 223 222 / 80%);
+  --color-paper-60: rgb(226 223 222 / 60%);
+  --color-paper-35: rgb(226 223 222 / 35%);
+  --color-paper-12: rgb(226 223 222 / 12%);
+}
+/* The side rails belong to the page, not to the film. */
+body.film-top .oddf-rail {
+  transition: opacity var(--duration-base) ease;
+}
+body.film-top:not(.past-film) .oddf-rail,
+body:has(.roll-hold.is-closing) .oddf-rail {
+  opacity: 0;
+}
+@media (min-height: 621px) {
+  body.film-top :is(.oddfest-hero, .space-hero) {
+    height: 100lvh;
+  }
+}
+/* A low screen sizes it by its words, and it still begins under the nav: the
+   whole screen, or the words end 74px above where they are lifted from. */
+@media (max-height: 620px) {
+  body.film-top :is(.oddfest-hero, .space-hero) {
+    min-height: 100svh;
+  }
+}
+body.film-top .hero-centered {
+  min-height: 100lvh;
+}
+/* The picture runs under a phone's address bar; the words and the pause
+   button stay clear of it, and nothing moves when the bar does. */
+body.film-top :is(.oddfest-hero-overlay, .space-hero-overlay) {
+  bottom: calc(100lvh - 100svh);
+}
+body.film-top .roll-hold [data-video-toggle] {
+  translate: 0 calc(100svh - 100lvh);
+}
+
+/* Arriving with the picture already on screen (stage-handoff.ts puts
+   `from-stage` on <html>): the page's words come in over it, and School of
+   ODD goes straight to its film instead of opening from the dark. */
+.stage-arrival {
+  position: absolute;
+  z-index: 0;
+  overflow: hidden;
+  filter: contrast(1.05) saturate(1.15) brightness(0.95);
+}
+.stage-arrival > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Menu was already there on the homepage, in this very place: only the mark
+     beside it is new. */
+  /* The mark comes along (2026-12-24): it sets off big, in the middle of the
+     picture, and lands in its corner as the way back, which then says where
+     it leads. One movement says that this is a page of its own. */
+  /* Six times its size the mark's box is wider than a phone. The browser then
+     made room for it: the page zoomed out and the cookie question sank below
+     the screen for a quarter of a second. */
+  html.from-stage body.film-top > nav {
+    overflow-x: clip;
+  }
+  html.from-stage body.film-top > nav .mark {
+    /* Its own place from the left, taken off so that it sets off in the very
+       middle: on a phone it was cut by the edge of the screen on its way. */
+    --mark-edge: calc(var(--gutter-wide) - 4px);
+    transform-origin: 0 50%;
+    animation: mark-comes-along var(--tune-mark-travel) var(--ease-out-expo) 0.1s both;
+  }
+  @media (max-width: 760px) {
+    html.from-stage body.film-top > nav .mark {
+      --mark-edge: calc(var(--gutter) - 8px);
+    }
+  }
+  html.from-stage body.film-top > nav .nav-back {
+    animation: from-stage-in 0.6s ease calc(var(--tune-mark-travel) * 0.8) both;
+  }
+  html.from-stage body.film-top .roll-hold [data-video-toggle] {
+    animation: from-stage-in 0.6s ease var(--tune-arrive-wait) backwards;
+  }
+  html.from-stage :is(.oddfest-hero-scrim, .space-hero-scrim) {
+    animation: from-stage-in 0.8s ease backwards;
+  }
+  html.from-stage .oddfest-hero-logo {
+    animation: none;
+  }
+  html.from-stage :is(.space-hero-overlay, .hero-centered-head) {
+    animation: from-stage-in 0.9s ease 0.9s backwards;
+  }
+}
+/* School of ODD's film stands in a lighter shade than the scene that opened it:
+   the scene's goes slowly, or the picture turned bright in one frame. */
+@media (prefers-reduced-motion: no-preference) {
+  html.from-stage .sod-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--film-band), var(--film-scrim);
+    pointer-events: none;
+    animation: from-stage-out 0.9s ease both;
+  }
+}
+@keyframes from-stage-out {
+  to {
+    opacity: 0;
+  }
+}
+html.from-stage .sod-loader {
+  display: none !important;
+}
+html.from-stage .sod-hero > :is(img, video) {
+  animation: none !important;
+}
+@keyframes mark-comes-along {
+  from {
+    opacity: 0;
+    transform: translate(calc(50vw - var(--mark-edge) - var(--tune-mark-from) * 50%), 38vh)
+      scale(var(--tune-mark-from));
+  }
+  25% {
+    opacity: 1;
+  }
+}
+@keyframes from-stage-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* What roll.ts writes in every frame of a scroll. Each is told to the element
+   it is for and is not handed down: handed down, one number on the hero had
+   everything in it worked out again, for every frame (2026-12-25). Where a
+   browser does not know @property they are handed down and look the same. */
+@property --hero {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+@property --dim {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --out {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --cap-a {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --cap-d {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --hold-h {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --hold-top {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* The hero's picture holds still while the page's first statement rolls over
+   it, and leaves together with it (roll.ts, RollStatement.astro `over`). */
+.roll-film {
+  position: relative;
+  background: var(--swatch-ink);
+}
+body.film-top main {
+  overflow-x: clip;
+}
+html.roll-js .roll-film:has([data-roll-over]) .roll-hold {
+  position: sticky;
+  top: var(--hold-top, 0px);
+  z-index: 0;
+}
+/* The end of the page is its beginning: the hero opens over it through the
+   mark, and its place at the top is kept (roll.ts). */
+html.roll-js .roll-film:has(.roll-hold.is-closing) {
+  padding-top: var(--hold-h);
+}
+html.roll-js .roll-film .roll-hold.roll-hold.is-closing {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 45;
+}
+.roll-end {
+  display: none;
+}
+html.roll-js .roll-end {
+  display: block;
+  padding: 0;
+  height: 230svh;
+  background: var(--color-ink);
+}
+/* A finger's scroll runs out exactly where the hero is fully open (roll.ts). */
+@media (hover: none) and (pointer: coarse) {
+  html.roll-js .roll-end {
+    height: calc(165lvh + 4px);
+  }
+}
+/* The index is the way on, as on the homepage: the bar keeps only the mark
+   and the menu. */
+body.film-top > nav :is(.nav-links, .nav-info) {
+  display: none;
+}
+.roll-film > [data-roll-over] {
+  position: relative;
+  z-index: 1;
+}
+html.roll-js .roll-hold::after {
+  --dim: inherit;
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--swatch-ink);
+  opacity: var(--dim, 0);
+  pointer-events: none;
+}
+html.roll-js .roll-hold :is(.oddfest-hero-overlay, .space-hero-overlay, .hero-centered > .wrap) {
+  opacity: var(--hero, 1);
+}
+/* The film goes on behind the words that roll over it, and what moves beside
+   something being read has to be stoppable (WCAG 2.2.2): its pause button
+   stays through the hold, and the words' layer lets a press through to it.
+   The words too: on a phone they pass over the button, and they are only
+   words (RollStatement.astro). The hero's own buttons are gone by then, and
+   what cannot be seen takes no press (roll.ts sets `is-under`). */
+html.roll-js .roll-film > [data-roll-over] {
+  pointer-events: none;
+}
+html.roll-js
+  .roll-hold.is-under
+  :is(.oddfest-hero-overlay, .space-hero-overlay, .hero-centered > .wrap) {
+  pointer-events: none;
+}
+/* Named after <body> so that it holds against the hero's own rule: left standing,
+   the page moved by it (40px, 24px on a phone) as the hero opened over its end. */
+body.film-top .roll-hold .hero-centered {
+  margin-block-end: 0;
+}
+
+/* A film's still opens from a smaller window to its full width. */
+html.roll-js .af-still {
+  clip-path: inset(calc((1 - var(--p, 1)) * 16%) calc((1 - var(--p, 1)) * 22%));
+}
+
+/* Full-screen pictures carry their own words where the reminder bar sits. */
+body:has(.roll-hold.is-closing) .cw-sticky {
+  visibility: hidden;
+}
+@media (max-width: 719px) {
+  body.film-top:not(.past-film) .cw-sticky {
+    visibility: hidden;
+  }
+}
+
+/* No dividers on the stage pages: space separates (Aki, 2 Dec 2026). The
+   lines keep their width so nothing moves. */
+body.film-top
+  :is(
+    .section-head,
+    .oddf-rail,
+    .oddf-ticker,
+    .faq-item,
+    .ev-rows,
+    .ev-row,
+    .pathway-rows,
+    .pathway-row,
+    .proof-item,
+    .logo-strip-section,
+    .odds-rate-row,
+    .odds-studio-callout,
+    .wwo-press-list li,
+    .odds-events-past summary,
+    footer,
+    footer .foot-mid,
+    footer .foot-supported,
+    footer .foot-bottom
+  ):is(*, #_) {
+  border-color: transparent;
+}
+
+/* Ink and Paper only for now, no product accents (Aki, 22 Dec 2026). The brand
+   book still shows its own swatches. The tokens are pointed at the figure
+   colour of whichever ground they are on, so the pages need no changes. */
+body:not(:has(.bb)) {
+  --color-amber: var(--color-paper);
+  --color-amber-bright: var(--color-paper);
+  --color-signal: var(--color-paper);
+  --color-signal-bright: var(--color-paper);
+  --color-heat: var(--color-paper);
+  --color-ultraviolet: transparent;
+}
+
+/* The way into the menu is a word, set like the index: no pill. */
+#menuToggle#menuToggle {
+  min-height: 44px;
+  /* A finger needs the width as well; the word stays at the edge. */
+  min-width: 44px;
+  text-align: right;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--color-paper);
+  font-family: var(--font-display);
+  font-weight: 400;
+  opacity: 1;
+}
+#menuToggle > span {
+  position: relative;
+  display: inline-block;
+}
+#menuToggle > span::after {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 1.25px) -0.15em auto;
+  height: 2.5px;
+  background: currentcolor;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform var(--duration-base) ease;
+}
+@media (hover: hover) {
+  #menuToggle:hover > span::after {
+    transform: none;
+  }
+}
+
+/* No filter on a phone's films: the picture is the same one before and after
+   the change of page, and Safari would repaint it every frame. */
+@media (hover: none) and (pointer: coarse) {
+  .oddfest-hero.oddfest-hero :is(video, img[data-video-poster]),
+  .stage-arrival,
+  .stage-jump.stage-jump > :is(img, video) {
+    filter: none;
+  }
+}
+
+/* The pointer is a drawn one in Ember: the same drawing, in greys. */
+body:not(:has(.bb)) .cursor {
+  filter: grayscale(1) brightness(2);
+}
+
+/* Safari lays a play button of its own over a film it will not start by itself.
+   Ours start as soon as they may, and are drawn until then (film-frames.ts). */
+video:not([controls])::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  appearance: none;
+}
+
+/* A film drawn by film-frames.ts, where the phone will not play it. */
+.film-frames {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The Ink under words on a film, one and the same on the homepage and on the
+   pages it opens. 66 % is what small Paper text needs to be read on a pure
+   white picture (4.5:1), so it holds from the top line of the words down, and behind Menu. */
+:root {
+  --film-scrim: linear-gradient(
+    180deg,
+    rgb(14 9 11 / calc(76% * var(--tune-shade-page))) 0,
+    rgb(14 9 11 / calc(69% * var(--tune-shade-page))) max(6.5%, 3.25rem),
+    rgb(14 9 11 / calc(6% * var(--tune-shade-page))) max(18%, 8rem),
+    rgb(14 9 11 / calc(6% * var(--tune-shade-page))) 30%,
+    rgb(14 9 11 / calc(66% * var(--tune-shade-page))) 54%,
+    rgb(14 9 11 / calc(74% * var(--tune-shade-page))) 76%,
+    rgb(14 9 11 / calc(88% * var(--tune-shade-page))) 100%
+  );
+  /* A page says more over its picture than the homepage did, so there the
+     dark reaches higher: this band across the middle, over --film-scrim. It
+     is one token because the picture that leaves for a page takes it on
+     before it goes (ScrollStage.astro, StageIndex.astro), and the page then
+     opens with it in place: when the page faded it in itself, every change
+     went lighter for half a second and dark again. */
+  --film-band: linear-gradient(
+    0deg,
+    transparent 20%,
+    rgb(14 9 11 / calc(50% * var(--tune-shade-band))) 52%,
+    transparent 82%
+  );
+  /* The homepage's stage: a band behind Menu, and one shade that comes out of
+     the corner the words stand in and thins away with no edge (2026-12-23,
+     Aki: a ground with sides showed as a box on a bright film). The rest of
+     the picture is itself. */
+  --stage-scrim:
+    radial-gradient(
+      ellipse 115% 135% at 0% 100%,
+      rgb(14 9 11 / calc(78% * var(--tune-shade-stage))) 0,
+      rgb(14 9 11 / calc(72% * var(--tune-shade-stage))) 35%,
+      rgb(14 9 11 / calc(60% * var(--tune-shade-stage))) 52%,
+      rgb(14 9 11 / calc(36% * var(--tune-shade-stage))) 68%,
+      rgb(14 9 11 / calc(14% * var(--tune-shade-stage))) 84%,
+      rgb(14 9 11 / calc(0% * var(--tune-shade-stage))) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgb(14 9 11 / calc(78% * var(--tune-shade-stage))) 0,
+      rgb(14 9 11 / calc(69% * var(--tune-shade-stage))) max(6.5%, 3.25rem),
+      rgb(14 9 11 / calc(10% * var(--tune-shade-stage))) max(18%, 8rem),
+      rgb(14 9 11 / calc(10% * var(--tune-shade-stage))) 100%
+    );
+}
+/* Under a thumb the words are the whole width of the screen: the shade rises
+   from the foot of it instead. */
+@media (max-width: 760px) {
+  :root {
+    --stage-scrim: linear-gradient(
+      180deg,
+      rgb(14 9 11 / calc(78% * var(--tune-shade-stage))) 0,
+      rgb(14 9 11 / calc(69% * var(--tune-shade-stage))) max(6.5%, 3.25rem),
+      rgb(14 9 11 / calc(10% * var(--tune-shade-stage))) max(18%, 8rem),
+      rgb(14 9 11 / calc(10% * var(--tune-shade-stage))) 24%,
+      rgb(14 9 11 / calc(50% * var(--tune-shade-stage))) 38%,
+      rgb(14 9 11 / calc(68% * var(--tune-shade-stage))) 54%,
+      rgb(14 9 11 / calc(78% * var(--tune-shade-stage))) 76%,
+      rgb(14 9 11 / calc(86% * var(--tune-shade-stage))) 100%
+    );
+  }
+}
+
+/* Selected text is the page's own two colours, turned round. */
+::selection {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+/* Photo.astro: only there to choose the file. The <img> stands in the layout
+   as if the <picture> were not. */
+.photo-file {
+  display: contents;
+}
+/* Else it takes a place of its own in a grid. */
+.photo-file > source {
+  display: none;
+}
+
+/* Below the first screen of a page that is just being put in (soft-nav.ts). */
+[data-later] {
+  display: none !important;
+}
+
+/* While a rolling page opens, what is under its first screens takes a screen's
+   room and no work (Layout.astro sets this, roll.ts opens it piece by piece).
+   One scrolled to before its turn is drawn all the same. */
+html[data-folded]
+  :is(.oddf-center > *, main > .roll-film ~ *, main ~ footer):not(script, [data-open]) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 100vh;
+}
+
+/* The line is down and a page was asked for (line-down.ts). */
+.line-note {
+  position: fixed;
+  z-index: 310;
+  inset: auto var(--space-4) max(var(--space-4), env(safe-area-inset-bottom, 0px));
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-panel);
+  background: var(--swatch-paper);
+  color: var(--swatch-ink);
+  font: var(--text-small);
+  text-align: center;
+  box-shadow: var(--shadow-panel);
+}
+/* A row that runs by itself, out of sight (rows.ts): it stands still there. */
+[data-unseen] {
+  animation-play-state: paused !important;
+}
+
+/* The homepage's way to every page when no script runs (Layout.astro). */
+.no-script-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-6);
+  padding-block: var(--space-8);
+}
+.no-script-pages a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-paper);
 }

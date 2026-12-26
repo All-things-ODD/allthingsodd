@@ -768,6 +768,8 @@ if (form instanceof HTMLFormElement && dialog instanceof HTMLDialogElement) {
   // screen), and after an idea is sent.
   const sticky = document.getElementById('cw-sticky');
   const bannerUp = () => document.querySelector('[data-consent-banner].is-visible') !== null;
+  // The list of other pages and the footer: the page has been read by then.
+  const ends = [...document.querySelectorAll('.stage-index-list, body > footer')];
   const modal: HTMLDialogElement = dialog;
   function updateSticky() {
     if (!sticky) return;
@@ -777,7 +779,11 @@ if (form instanceof HTMLFormElement && dialog instanceof HTMLDialogElement) {
       return r.bottom > 0 && r.top < window.innerHeight && r.width > 0;
     });
     const pastFirst = links[0] ? links[0].getBoundingClientRect().bottom < 0 : window.scrollY > 0;
-    const show = pastFirst && !onScreen && !modal.open && !bannerUp() && !sent;
+    const over = ends.some((el) => {
+      const r = el.getBoundingClientRect();
+      return r.bottom > window.innerHeight * 0.2 && r.top < window.innerHeight * 0.88;
+    });
+    const show = pastFirst && !onScreen && !over && !modal.open && !bannerUp() && !sent;
     sticky.classList.toggle('is-shown', show);
   }
   let frame = 0;
@@ -788,7 +794,9 @@ if (form instanceof HTMLFormElement && dialog instanceof HTMLDialogElement) {
       updateSticky();
     });
   };
-  window.addEventListener('scroll', queueSticky, { passive: true });
+  // At once: a scroll is told of once a frame, before anything has been written.
+  // Put off to the frame, it had the page laid out again after roll.ts.
+  window.addEventListener('scroll', updateSticky, { passive: true });
   window.addEventListener('resize', queueSticky);
   const bannerEl = document.querySelector('[data-consent-banner]');
   if (bannerEl) {

@@ -8,7 +8,12 @@
 // a phone network) would hide it from everyone behind one person's click,
 // and this is a static site with no server to ask. See NewsletterPopup.astro and the 2026-08-30 homepage revision brief,
 // section 13.
+//
+// It also opens on request (concept/scroll-home, 2026-12-24): anything with
+// `data-newsletter-open` opens it at once, on any page and however often. The
+// homepage has no footer, so the menu's Newsletter entry is its way to sign up.
 import { trackEvent } from './analytics';
+import { backCloses, backIsFree } from './back-closes';
 
 const SEEN_KEY = 'oddNewsletterPopupSeen';
 const DELAY_MS = 15000;
@@ -31,6 +36,13 @@ const SUPPRESSED_PATHS = [
   // is exact, so '/oddspace' above does not cover these.
   '/oddspace/event-info-pack',
   '/oddspace/code-of-conduct',
+  // And the two with the prices: it lay over them (2026-12-26, Aki).
+  '/oddspace/venue',
+  '/oddspace/membership',
+  // concept/scroll-home (2026-12-24): the homepage is film from its first
+  // frame to its last, and this popup never goes over an opening film (ask()
+  // below). There it is opened from the menu, on request.
+  '/',
 ];
 // Ticket buying (2026-10-05): /tickets and everything under it — the
 // storefront, the embedded Stripe checkout and the confirmation page are one
@@ -65,7 +77,7 @@ const backdrop = document.getElementById('newsletterPopupBackdrop');
 const popup = document.getElementById('newsletterPopup');
 const closeBtn = document.getElementById('newsletterPopupClose');
 
-if (!isSuppressed && backdrop && popup && closeBtn) {
+if (backdrop && popup && closeBtn) {
   const seen = () => {
     try {
       return localStorage.getItem(SEEN_KEY) === '1';
@@ -78,94 +90,115 @@ if (!isSuppressed && backdrop && popup && closeBtn) {
     }
   };
 
-  if (!seen()) {
-    let previouslyFocused: HTMLElement | null = null;
+  let previouslyFocused: HTMLElement | null = null;
+  let closing = 0;
 
-    function getFocusable(): HTMLElement[] {
-      if (!popup) return [];
-      return Array.from(
-        popup.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
-        ),
-      );
-    }
+  function getFocusable(): HTMLElement[] {
+    if (!popup) return [];
+    return Array.from(
+      popup.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    );
+  }
 
-    function open() {
-      if (!backdrop || !popup) return;
-      previouslyFocused = document.activeElement as HTMLElement | null;
-      backdrop.hidden = false;
-      popup.hidden = false;
-      // Two rAFs, not one — hidden -> visible needs a committed frame with
-      // the starting (closed) transform/opacity painted before the .is-open
-      // class change can actually transition, same reasoning as
-      // NewsletterForm's decode-before-reveal pattern elsewhere on this
-      // site: toggling both in the same frame the element leaves `hidden`
-      // skips the transition outright in some browsers.
-      //
-      // Focus moves in only once `.is-open` actually lands, not before —
-      // the popup's base (closed) CSS state is `visibility: hidden`, and a
-      // `visibility: hidden` element cannot receive focus at all (a
-      // real bug caught by an actual devtools check, not assumed: calling
-      // closeBtn.focus() synchronously here left focus on <body>, silently
-      // failing, every time).
+  function open(asked = false) {
+    if (!backdrop || !popup || popup.classList.contains('is-open')) return;
+    // Asked for again while it was still fading out.
+    clearTimeout(closing);
+    previouslyFocused = document.activeElement as HTMLElement | null;
+    backdrop.hidden = false;
+    popup.hidden = false;
+    // Two rAFs, not one — hidden -> visible needs a committed frame with
+    // the starting (closed) transform/opacity painted before the .is-open
+    // class change can actually transition, same reasoning as
+    // NewsletterForm's decode-before-reveal pattern elsewhere on this
+    // site: toggling both in the same frame the element leaves `hidden`
+    // skips the transition outright in some browsers.
+    //
+    // Focus moves in only once `.is-open` actually lands, not before —
+    // the popup's base (closed) CSS state is `visibility: hidden`, and a
+    // `visibility: hidden` element cannot receive focus at all (a
+    // real bug caught by an actual devtools check, not assumed: calling
+    // closeBtn.focus() synchronously here left focus on <body>, silently
+    // failing, every time).
+    requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          backdrop.classList.add('is-open');
-          popup.classList.add('is-open');
-          closeBtn?.focus();
-        });
+        backdrop.classList.add('is-open');
+        popup.classList.add('is-open');
+        closeBtn?.focus();
       });
-      document.addEventListener('keydown', onKeydown);
-      markSeen();
-      // Shown vs. newsletter_signup with signup_source popup_newsletter is
-      // the popup's whole report card.
-      trackEvent('newsletter_popup_shown');
-    }
+    });
+    document.addEventListener('keydown', onKeydown);
+    backCloses(close);
+    markSeen();
+    // Shown vs. newsletter_signup with signup_source popup_newsletter is
+    // the popup's whole report card, so one that was asked for is counted
+    // under a name of its own.
+    trackEvent(asked ? 'newsletter_popup_requested' : 'newsletter_popup_shown');
+  }
 
-    function close() {
-      if (!backdrop || !popup) return;
-      backdrop.classList.remove('is-open');
-      popup.classList.remove('is-open');
-      document.removeEventListener('keydown', onKeydown);
-      trackEvent('newsletter_popup_closed');
-      const finish = () => {
-        backdrop.hidden = true;
-        popup.hidden = true;
-      };
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) finish();
-      else setTimeout(finish, 300); // matches --duration-base
-      // Return focus to wherever it was before the popup opened — never
-      // left stranded on a now-hidden close button.
-      (previouslyFocused ?? document.body).focus?.();
-    }
+  function close() {
+    if (!backdrop || !popup) return;
+    backdrop.classList.remove('is-open');
+    popup.classList.remove('is-open');
+    document.removeEventListener('keydown', onKeydown);
+    backIsFree();
+    trackEvent('newsletter_popup_closed');
+    const finish = () => {
+      backdrop.hidden = true;
+      popup.hidden = true;
+    };
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) finish();
+    else closing = window.setTimeout(finish, 300); // matches --duration-base
+    // Return focus to wherever it was before the popup opened — never
+    // left stranded on a now-hidden close button.
+    (previouslyFocused ?? document.body).focus?.();
+  }
 
-    function onKeydown(e: KeyboardEvent) {
-      if (e.key === 'Escape') {
-        close();
-        return;
+  function onKeydown(e: KeyboardEvent) {
+    if (e.key === 'Escape') {
+      close();
+      return;
+    }
+    // Minimal focus trap — Tab/Shift+Tab wrap within the popup's own
+    // focusable elements instead of escaping into the page behind it,
+    // consistent with aria-modal="true" actually behaving modally for
+    // keyboard users.
+    if (e.key === 'Tab') {
+      const focusable = getFocusable();
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
       }
-      // Minimal focus trap — Tab/Shift+Tab wrap within the popup's own
-      // focusable elements instead of escaping into the page behind it,
-      // consistent with aria-modal="true" actually behaving modally for
-      // keyboard users.
-      if (e.key === 'Tab') {
-        const focusable = getFocusable();
-        if (!focusable.length) return;
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
     }
+  }
 
-    closeBtn.addEventListener('click', close);
-    backdrop.addEventListener('click', close);
+  closeBtn.addEventListener('click', close);
+  backdrop.addEventListener('click', close);
 
+  // On request. Two frames on: the menu this is asked from puts itself away
+  // first and hands the focus back to its button (MobileMenu.astro), which is
+  // then where the focus returns when the popup closes.
+  document
+    .querySelectorAll('[data-newsletter-open]')
+    .forEach((el) =>
+      el.addEventListener('click', () =>
+        requestAnimationFrame(() => requestAnimationFrame(() => open(true))),
+      ),
+    );
+
+  // /#newsletter is the footer's form on every page but the homepage, which had
+  // it too: a link or a bookmark to it opens the popup there.
+  if (location.hash === '#newsletter' && !document.getElementById('newsletter')) open(true);
+
+  if (!isSuppressed && !seen()) {
     // A page can hold the popup off while something more important is on
     // screen (2026-09-24): any visible element with
     // `data-suppress-newsletter-popup`. The ODDspace booking and event idea
@@ -203,9 +236,14 @@ if (!isSuppressed && backdrop && popup && closeBtn) {
       Array.from(document.querySelectorAll<HTMLElement>('[data-suppress-newsletter-popup]')).some(
         shown,
       );
-    setTimeout(() => {
-      if (!seen() && !suppressedNow()) open();
-    }, DELAY_MS);
+    const ask = () => {
+      if (seen() || suppressedNow()) return;
+      // Never over an opening film: once somebody has read on from it.
+      const film = document.body.classList.contains('film-top');
+      if (film && scrollY < innerHeight * 2) setTimeout(ask, 3000);
+      else open();
+    };
+    setTimeout(ask, DELAY_MS);
   }
 }
 

@@ -4,15 +4,19 @@ import Layout from '../layouts/Layout.astro';
 import SubpageFrame from '../components/sections/SubpageFrame.astro';
 import AftermovieFeature from '../components/sections/AftermovieFeature.astro';
 import FullbleedVideoHero from '../components/sections/FullbleedVideoHero.astro';
-import SectionIntro from '../components/sections/SectionIntro.astro';
-import FeatureGrid from '../components/sections/FeatureGrid.astro';
+import RollStatement from '../components/sections/RollStatement.astro';
+import RollWindow from '../components/sections/RollWindow.astro';
+import RollPair from '../components/sections/RollPair.astro';
+import RollFigures from '../components/sections/RollFigures.astro';
+import RollSteps from '../components/sections/RollSteps.astro';
+import RollStack from '../components/sections/RollStack.astro';
+import RollNames from '../components/sections/RollNames.astro';
 import ProgrammeList from '../components/sections/ProgrammeList.astro';
-import OddfestExamples from '../components/sections/OddfestExamples.astro';
-import AudienceList from '../components/sections/AudienceList.astro';
 import FAQList from '../components/sections/FAQList.astro';
 import CreativeWeekForm from '../components/sections/CreativeWeekForm.astro';
 import Pill from '../components/primitives/Pill.astro';
 import oddfestWordmark from '../assets/logos/oddfest-wordmark.svg';
+import oddfestSvg from '../assets/logos/oddfest-wordmark.svg?raw';
 
 const entry = await getEntry('pages', 'oddfest');
 if (!entry || entry.data._template !== 'oddfest')
@@ -21,16 +25,43 @@ const page = entry.data;
 if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
   throw new Error('oddfest.json is missing required fullbleed-video hero fields');
 }
+
+// Who may join and what it costs: asked before anyone sends an idea, so the
+// FAQ's own answers also stand beside the ask, and the cost in the form.
+const answerTo = (question: string) => {
+  const found = page.faq.find((f) => f.question === question);
+  if (!found) throw new Error(`oddfest.json has no FAQ entry "${question}"`);
+  return found;
+};
+const who = answerTo('Who can host an event at ODDfest?');
+const cost = answerTo('Does it cost something to take part?');
+
+// Someone who only wants to come has no programme to read yet: the thank-you
+// page's own newsletter line is their next step.
+const lastYear = await getEntry('pages', 'oddfest-2026');
+const hearFirst =
+  lastYear?.data._template === 'oddfest2026'
+    ? lastYear.data.participate.find((p) => p.href === '#newsletter')
+    : undefined;
+if (!hearFirst) throw new Error('oddfest-2026.json has no newsletter entry in "participate"');
 ---
 
-<Layout title={page.seo.title} description={page.seo.description} ogImage={page.seo.ogImage}>
+<Layout
+  title={page.seo.title}
+  description={page.seo.description}
+  ogImage={page.seo.ogImage}
+  stagePage="oddfest"
+>
   <SubpageFrame slug={page._slug} railLeft={page.railLeft} railRight={page.railRight}>
     <FullbleedVideoHero
       slot="hero"
       video={page.heroMedia.video}
+      videoMobile={page.heroMedia.videoMobile}
+      posterMobile={page.heroMedia.posterMobile}
       poster={page.heroMedia.poster}
       sub={page.heroMedia.sub}
       meta={page.meta}
+      stageName={{ id: 'oddfest', name: 'ODDfest', svg: oddfestSvg }}
       logo={oddfestWordmark}
       logoAlt="ODDfest"
       primaryCta={page.primaryCta}
@@ -38,39 +69,49 @@ if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
       frame="space"
     />
 
-    <!-- Keep the current model explanation compact: proposition first, then who does what. -->
-    <SectionIntro
+    <RollStatement
+      slot="over"
       eyebrow={page.whatItIs.eyebrow}
       headline={page.whatItIs.headline}
       body={page.whatItIs.body}
+      over
     />
 
-    <section class="oddf-sub oddf-layer">
-      <div class="wrap flow">
-        <div class="oddf-layer-grid reveal">
-          <div class="oddf-layer-col">
-            <h3>{page.ownership.host.title}</h3>
-            <p>{page.ownership.host.body}</p>
-          </div>
-          <div class="oddf-layer-col">
-            <h3>{page.ownership.odd.title}</h3>
-            <p>{page.ownership.odd.body}</p>
-          </div>
-        </div>
-
-        <!-- The step-by-step explanation intentionally stays unchanged. -->
-        <div class="oddf-steps flow">
-          <span class="oddf-steps-label">{page.ownership.stepsLabel}</span>
-          <FeatureGrid cards={page.howItWorks} />
-        </div>
-      </div>
-    </section>
+    {/* The host's line is the window, and its sentence answers ODD's below. */}
+    <RollWindow
+      headline={page.ownership.host.title}
+      image={page.examples[7].image!}
+      alt={page.examples[7].title}
+      phoneAt="22%"
+    />
+    <RollPair
+      halves={[
+        {
+          title: page.ownership.host.body,
+          image: page.examples[0].image!,
+          alt: page.examples[0].title,
+        },
+        { ...page.ownership.odd, image: page.examples[4].image!, alt: page.examples[4].title },
+      ]}
+    />
+    {page.figures && <RollFigures items={page.figures} />}
+    <RollSteps label={page.ownership.stepsLabel} items={page.howItWorks} />
 
     <section id="join" class="oddf-sub oddf-join">
       <div class="wrap">
         <span class="eyebrow">{page.join.eyebrow}</span>
         <h2>{page.join.headline}</h2>
         <p>{page.join.body}</p>
+        <dl class="oddf-join-answers">
+          {
+            [who, cost].map((f) => (
+              <div>
+                <dt>{f.question}</dt>
+                <dd>{f.answer}</dd>
+              </div>
+            ))
+          }
+        </dl>
         <div class="oddf-join-actions">
           <Pill href={page.join.cta.href} variant="ticket" magnetic class="oddf-join-cta">
             {page.join.cta.label}
@@ -80,7 +121,7 @@ if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
           </Pill>
         </div>
         <p class="oddf-join-reassurance">{page.join.reassurance}</p>
-        <CreativeWeekForm />
+        <CreativeWeekForm cost={cost.answer} />
       </div>
     </section>
 
@@ -120,8 +161,39 @@ if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
                 </Pill>
               </div>
             </div>
-            <OddfestExamples items={page.examples} />
-            <p class="oddf-examples-closing reveal">{page.examplesIntro.closing}</p>
+          </div>
+        </section>
+      )
+    }
+    {
+      page.examples.length > 0 && (
+        <RollStack
+          label={page.examplesIntro.headline}
+          items={page.examples.map((e) => ({
+            eyebrow: e.category,
+            title: e.title,
+            note: e.host,
+            body: e.body,
+            image: e.image,
+            href: e.href,
+            external: e.external,
+          }))}
+        />
+      )
+    }
+    {
+      page.examples.length > 0 && (
+        <section class="oddf-sub oddf-still">
+          <div class="wrap">
+            <p class="oddf-examples-closing">{page.examplesIntro.closing}</p>
+
+            <div class="oddf-hear">
+              <span class="eyebrow">{hearFirst.eyebrow}</span>
+              <p>{hearFirst.title}</p>
+              <Pill href={hearFirst.href} variant="outline" magnetic>
+                {hearFirst.linkLabel}
+              </Pill>
+            </div>
           </div>
         </section>
       )
@@ -136,13 +208,13 @@ if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
               <h2>{page.programmeHighlights.headline}</h2>
             </div>
             <p class="oddf-names-lede reveal">{page.programmeHighlights.body}</p>
-            <AudienceList items={page.programmeHighlights.groups} />
+            <RollNames groups={page.programmeHighlights.groups} credits />
           </div>
         </section>
       )
     }
 
-    {page.aftermovie && <AftermovieFeature {...page.aftermovie} />}
+    {page.aftermovie && <AftermovieFeature {...page.aftermovie} mark />}
 
     <section class="oddf-sub oddf-bring">
       <div class="wrap">
@@ -170,7 +242,7 @@ if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
       </div>
     </section>
 
-    <section class="oddf-sub">
+    <section class="oddf-sub oddf-faq">
       <div class="wrap flow">
         <div class="section-head">
           <h2>Practical / FAQ</h2>
@@ -182,10 +254,45 @@ if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
 </Layout>
 
 <style>
+  /* How far this page rolls (2026-12-25: 25 screens of a phone, 16 in
+     production). The knobs are in tuning.css. */
+  :global(.oddf-frame) {
+    --tune-roll-picture: var(--tune-fest-picture);
+    --tune-roll-read: var(--tune-fest-read);
+  }
+  @media (max-width: 760px) {
+    :global(.oddf-frame) {
+      --tune-roll-picture: var(--tune-fest-picture-touch);
+    }
+  }
+  /* A phone: every word stays, the air between them is less. */
+  @media (max-width: 640px) {
+    /* The step's number stands beside it instead of on a line of its own. */
+    :global(.oddf-frame .roll-steps li) {
+      grid-template-columns: 2.75rem 1fr;
+      padding-block: var(--space-4);
+    }
+    :global(.oddf-frame .roll-steps p) {
+      margin-top: var(--space-2);
+    }
+    /* The credits as wide as the column, so more names share a line. */
+    .oddf-names :global(.roll-names.is-credits) {
+      padding-inline: 0;
+      gap: var(--space-6);
+    }
+    .oddf-names :global(.roll-names.is-credits p) {
+      margin-top: var(--space-2);
+      font-size: 1.05rem;
+    }
+    .oddf-faq :global(.faq-list .faq-item summary) {
+      padding-block: var(--space-3);
+    }
+  }
+
   .oddf-partner-inner {
     max-width: 46rem;
-    padding: var(--space-10);
-    border: 1px solid var(--color-paper-12);
+    margin-inline: auto;
+    text-align: center;
   }
   .oddf-partner-inner h2 {
     font: var(--text-heading);
@@ -194,7 +301,7 @@ if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
     margin: var(--space-3) 0 0;
   }
   .oddf-partner-inner p {
-    margin: var(--space-4) 0 0;
+    margin: var(--space-4) auto 0;
     max-width: var(--measure-prose);
   }
   .oddf-partner-inner :global(.pill) {
@@ -202,7 +309,7 @@ if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
   }
   @media (max-width: 640px) {
     .oddf-partner-inner {
-      padding: var(--space-6);
+      padding-inline: var(--space-6);
     }
   }
 
@@ -241,46 +348,6 @@ if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
     }
   }
 
-  .oddf-layer-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: 3rem;
-    row-gap: var(--space-content);
-    max-width: 56rem;
-    margin-inline: auto;
-  }
-  .oddf-layer-col h3 {
-    font: var(--text-heading);
-    letter-spacing: var(--tracking-heading);
-    color: var(--color-paper);
-    margin: 0;
-  }
-  .oddf-layer-col p {
-    margin: var(--space-3) 0 0;
-    font: var(--text-body);
-    color: var(--color-paper-60);
-  }
-  @media (max-width: 700px) {
-    .oddf-layer-grid {
-      grid-template-columns: 1fr;
-      text-align: center;
-    }
-  }
-  .oddf-steps {
-    margin-block-start: var(--space-group);
-    padding-top: var(--space-content);
-    border-top: 1px solid var(--color-paper-12);
-  }
-  .oddf-steps-label {
-    display: block;
-    text-align: center;
-    font: var(--text-small);
-    font-weight: 600;
-    letter-spacing: var(--tracking-eyebrow);
-    text-transform: uppercase;
-    color: var(--color-paper-40);
-  }
-
   .oddf-join {
     text-align: center;
     background: var(--color-backstage);
@@ -305,6 +372,27 @@ if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
     color: var(--color-paper-60);
     max-width: var(--measure-prose);
     margin: var(--space-4) auto 0;
+  }
+  .oddf-join-answers {
+    display: grid;
+    gap: var(--space-5) var(--space-8);
+    margin: var(--space-6) 0 0;
+    text-align: left;
+  }
+  @media (min-width: 761px) {
+    .oddf-join-answers {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .oddf-join-answers dt {
+    font: var(--text-body);
+    font-weight: 600;
+    color: var(--color-paper);
+  }
+  .oddf-join-answers dd {
+    margin: var(--space-1) 0 0;
+    font: var(--text-body);
+    color: var(--color-paper-60);
   }
   .oddf-join-actions {
     margin-top: var(--space-6);
@@ -345,13 +433,33 @@ if (!page.heroMedia.video || !page.heroMedia.poster || !page.heroMedia.sub) {
     font: var(--text-body);
     color: var(--color-paper-60);
   }
+  /* The still moment (2026-12-24): most of a screen of Ink, one sentence, and
+     nothing that moves. After eight pictures in a row the page stops once. */
+  .oddf-still {
+    display: grid;
+    align-items: center;
+    min-height: 70svh;
+  }
   .oddf-examples-closing {
-    max-width: var(--measure-prose);
-    margin-inline: auto;
-    margin-block-end: 0;
-    text-align: center;
+    max-width: 22ch;
+    margin: 0;
+    font: var(--text-display);
+    letter-spacing: var(--tracking-display);
+    color: var(--color-paper);
+    text-wrap: balance;
+  }
+  .oddf-hear {
+    margin-top: var(--space-8);
+  }
+  .oddf-hear p {
+    margin: var(--space-2) 0 var(--space-4);
     font: var(--text-body);
-    color: var(--color-paper-40);
+    color: var(--color-paper);
+  }
+  @media (max-width: 640px) {
+    .oddf-still {
+      min-height: 50svh;
+    }
   }
 
   .oddf-names-lede {

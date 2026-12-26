@@ -535,6 +535,14 @@ test('a network failure says so, keeps the answers and lets the person try again
   await expect(page.locator('[data-soa-submit-status]')).toContainText(
     fillTokens(client.submit.network, { contactEmail: copy.facts.contactEmail }),
   );
+  // It was Paper on Paper once the red had gone (2026-12-25).
+  const [ink, ground] = await page
+    .locator('[data-soa-submit-status]')
+    .evaluate((el) => [
+      getComputedStyle(el).color,
+      getComputedStyle(el.closest('[data-soa]')!).backgroundColor,
+    ]);
+  expect(ink).not.toBe(ground);
   await expect(page.locator('[data-soa-action="submit"]')).toBeEnabled();
   expect((await stored(page)).app.personal.fullName).toBe(a.personal.fullName);
 });
@@ -1049,4 +1057,22 @@ test('on a phone the contents button says Close while the list is open, and a ta
   await page.locator(`${step('05')} [data-soa-action="submit"]`).dispatchEvent('pointerdown');
   await expect(rail).not.toHaveClass(/is-open/);
   await expect(button).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('the first steps can be continued while the cookie question is still open', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${URL}#step-start`);
+  await expect(page.locator('[data-consent-banner]')).toHaveClass(/is-visible/);
+  const next = page.locator(`${step('start')} [data-soa-action="next"]`);
+  if (!(await next.isVisible())) await page.locator('a[href$="#step-start"]:visible').first().click();
+  await settled(page);
+  // The banner lay over Back and Continue, on a page with nothing left to scroll (2026-12-25).
+  await expect(async () => {
+    expect(
+      await next.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+      }),
+    ).toBe(true);
+  }).toPass({ timeout: 5000 });
 });

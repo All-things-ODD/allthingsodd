@@ -128,7 +128,7 @@
     {
       "category": "Public art",
       "title": "BajaMyArt",
-      "partner": "Humak · Lassila & Tikanoja",
+      "partner": "Humak, Lassila & Tikanoja",
       "summary": "At ODDfest 2025 the festival's portable toilets became artworks. Humak's cultural-production students produced it, Lassila & Tikanoja provided the units, and an open call brought in artists, a collective and a community workshop — including a gold-draped shrine people queued for.",
       "image": "../../assets/cases/bajamyart-golden-blessing.jpg",
       "href": "https://www.flickr.com/photos/oddfest/albums/72177720328472563",
@@ -138,7 +138,7 @@
     {
       "category": "Interactive outdoor campaign",
       "title": "Just Give a F*ck",
-      "partner": "RFSU · Outshine · Adventure Club",
+      "partner": "RFSU, Outshine, Adventure Club",
       "summary": "Before ODDfest 2025, RFSU, Outshine, Adventure Club and ODD turned a digital outdoor screen in Kamppi into a game you played with your body. Passers-by waved their arms to win festival tickets and merch, and RFSU’s message got its own street corner: using a condom is caring.",
       "image": "../../assets/cases/rfsu-just-give-a-fck-kamppi.jpg",
       "href": "https://outshine.fi/fi/ajankohtaista/caset/oddfest-x-rfsu",
@@ -148,9 +148,10 @@
     {
       "category": "Keynote",
       "title": "Arthur C. Brooks at ODDfest",
-      "partner": "Humak · Hjelt Foundation",
+      "partner": "Humak, Hjelt Foundation",
       "summary": "We brought Harvard professor and happiness researcher Arthur C. Brooks to Finland for ODDfest 2025: a keynote on the main stage and a smaller conversation with Humak on happiness, meaning and entrepreneurship. Humak and the Hjelt Foundation made the visit possible with us.",
       "image": "../../assets/mosaic/45-54584304159.jpg",
+      "phoneAt": "30%",
       "href": "https://www.youtube.com/watch?v=63KjNztyxJc",
       "linkLabel": "Watch the Humak video →",
       "external": true
@@ -168,7 +169,7 @@
     {
       "category": "Guest programme",
       "title": "ODD100",
-      "partner": "KULTA ry · City of Helsinki",
+      "partner": "KULTA ry, City of Helsinki",
       "summary": "A hundred leading voices from Finnish culture in the same room: organisation leaders, decision-makers, journalists, artists and curators. KULTA ry, the central organisation for Finnish culture and arts associations, curated the guest list with us. The City of Helsinki sponsored the tickets in 2025, and ODD100 came back in 2026.",
       "image": "../../assets/about/oddfest-2025-shared-table.jpg",
       "href": "https://issuu.com/oddfest/docs/oddfest_2025_impact_report?fr=xKAE9_zU1NQ",
@@ -178,7 +179,7 @@
     {
       "category": "Award",
       "title": "LUO(V)UUS award 2025",
-      "partner": "City of Tampere · Music x Media",
+      "partner": "City of Tampere, Music x Media",
       "summary": "The City of Tampere named ODDfest its 2025 creative-economy innovator at the Music x Media Industry Awards Gala. The jury picked us for an open-minded way of building cooperation between creative industries and for having the courage to try a different model for that cooperation.",
       "image": "../../assets/about/oddfest-2025-main-stage-crowd.jpg",
       "href": "https://www.tampere.fi/en/current/2025/09/29/2025-tampere-music-award-lars-karlsson-and-luovuus-award-oddfest-were",
@@ -188,7 +189,7 @@
     {
       "category": "Night at ODDspace",
       "title": "Ambient Bird’s Nest, first edition",
-      "partner": "Lintukoto · ODD",
+      "partner": "Lintukoto, ODD",
       "summary": "A night of ambient music in the ODDspace Gallery, 21.11.2026. Lintukoto with ODD and a flock of partners.",
       "image": "../../assets/cases/birds-nest-oddspace-gallery-overview.jpg",
       "href": "https://birdsnest.world/first-edition",

@@ -1,0 +1,1182 @@
+{
+  "_template": "pictures",
+  "seo": {
+    "title": "Pictures | All Things ODD",
+    "description": "ODD’s photographs from ODDfest, ODDference and ODDspace in one endless field. Throw it in any direction."
+  },
+  "title": "Pictures",
+  "hint": "One endless field. Give it a shove.",
+  "entrance": "Two years of pictures, one endless field",
+  "gather": "Gather",
+  "scatter": "Let go",
+  "uncredited": "Photographer not on record",
+  "groups": [
+    {
+      "id": "oddfest-2025",
+      "name": "ODDfest 2025"
+    },
+    {
+      "id": "oddfest-2026",
+      "name": "ODDfest 2026"
+    },
+    {
+      "id": "creative-week-2026",
+      "name": "Creative Week 2026"
+    },
+    {
+      "id": "oddference",
+      "name": "ODDference"
+    },
+    {
+      "id": "oddspace",
+      "name": "ODDspace"
+    },
+    {
+      "id": "oddstudio",
+      "name": "ODDstudio"
+    }
+  ],
+  "pictures": [
+    {
+      "image": "../../assets/mosaic/16-54581936383.jpg",
+      "alt": "A performer in dark glasses and a hood, arms out, white confetti falling against a red curtain",
+      "group": "oddfest-2025",
+      "where": "ODDfest 2025",
+      "near": true
+    },
+    {
+      "image": "../../assets/cases/oddfest-2025-lasipalatsi-yard.jpg",
+      "alt": "A crowd sitting on the sunlit steps of the Lasipalatsi yard",
+      "group": "oddfest-2025",
+      "where": "ODDfest 2025, Lasipalatsi yard"
+    },
+    {
+      "image": "../../assets/mosaic/04-54766098237.jpg",
+      "alt": "A crowd filling a cinema foyer beside a glowing red bar",
+      "group": "oddfest-2025",
+      "where": "ODDfest 2025"
+    },
+    {
+      "image": "../../assets/mosaic/33-54584356408.jpg",
+      "alt": "A singer in a colourful crocheted cap, doubled and blurred by the camera",
+      "group": "oddfest-2025",
+      "where": "ODDfest 2025",
+      "near": true
+    },
+    {
+      "image": "../../assets/mosaic/05-54622447617.jpg",
+      "alt": "A cinema screen reading MXM Hack-AI-Thon above people at work in the front row",
+      "group": "oddfest-2025",
+      "where": "ODDfest 2025"
+    },
+    {
+      "image": "../../assets/about/oddfest-2025-shared-table.jpg",
+      "alt": "People reaching for pizza across a long shared table",
+      "group": "oddfest-2025",
+      "where": "ODDfest 2025",
+      "near": true
+    },
+    {
+      "image": "../../assets/mosaic/07-54584147091.jpg",
+      "alt": "A singer in white holding a microphone with both hands, smeared with violet and turquoise light",
+      "group": "oddfest-2025",
+      "where": "ODDfest 2025",
+      "near": true
+    },
+    {
+      "image": "../../assets/mosaic/08-54612949268.jpg",
+      "alt": "A small seated audience watching a screen between long black curtains",
+      "group": "oddfest-2025",
+      "where": "ODDfest 2025"
+    },
+    {
+      "image": "../../assets/about/oddfest-2025-main-stage-crowd.jpg",
+      "alt": "A crowd with hands in the air in front of the ODDfest 2025 main stage",
+      "group": "oddfest-2025",
+      "where": "ODDfest 2025, the main stage"
+    },
+    {
+      "image": "../../assets/mosaic/47-54765117038.jpg",
+      "alt": "People dancing on a sunny wooden deck, hair flying",
+      "group": "oddfest-2025",
+      "where": "ODDfest 2025",
+      "near": true
+    },
+    {
+      "image": "../../assets/mosaic/19-54611857002.jpg",
+      "alt": "People sitting in a wide circle on rugs under a white tent",
+      "group": "oddfest-2025",
+      "where": "ODDfest 2025"
+    },
+    {
+      "image": "../../assets/about/oddfest-2025-bajamyart-knit.jpg",
+      "alt": "A knitted octopus draped over a portable toilet, one of the BajaMyArt artworks at ODDfest 2025",
+      "group": "oddfest-2025",
+      "where": "BajaMyArt, ODDfest 2025",
+      "near": true
+    },
+    {
+      "image": "../../assets/mosaic/45-54584304159.jpg",
+      "alt": "Arthur C. Brooks speaking on stage in front of a blue screen with his name on it",
+      "group": "oddfest-2025",
+      "where": "ODDfest 2025, Arthur C. Brooks"
+    },
+    {
+      "image": "../../assets/mosaic/63-54764053942.jpg",
+      "alt": "Three people leaning together over DJ decks, bent by a fisheye lens",
+      "group": "oddfest-2025",
+      "where": "ODDfest 2025",
+      "near": true
+    },
+    {
+      "image": "../../assets/mosaic/58-54748062965.jpg",
+      "alt": "A packed dance floor in amber light, seen from high above",
+      "group": "oddfest-2025",
+      "where": "ODDfest 2025"
+    },
+    {
+      "image": "../../assets/mosaic/46-54584504120.jpg",
+      "alt": "A flute player in red and mirrored glasses inside a burst of pink light",
+      "group": "oddfest-2025",
+      "where": "ODDfest 2025",
+      "near": true
+    },
+    {
+      "image": "../../assets/about/oddfest-2025-love-stage-dancing.jpg",
+      "alt": "People dancing under the white tent of the Love Stage at ODDfest 2025",
+      "group": "oddfest-2025",
+      "where": "ODDfest 2025, the Love Stage"
+    },
+    {
+      "image": "../../assets/cases/bajamyart-golden-blessing.jpg",
+      "alt": "Children looking into a portable toilet wrapped in gold fabric",
+      "group": "oddfest-2025",
+      "where": "BajaMyArt, ODDfest 2025",
+      "near": true
+    },
+    {
+      "image": "../../assets/mosaic/61-54612738051.jpg",
+      "alt": "The words Debate in the dark lit on a black stage",
+      "group": "oddfest-2025",
+      "where": "Debate in the Dark, ODDfest 2025"
+    },
+    {
+      "image": "../../assets/mosaic/22-54747717061.jpg",
+      "alt": "A group of people behind DJ decks looking up at the camera",
+      "group": "oddfest-2025",
+      "where": "ODDfest 2025"
+    },
+    {
+      "image": "../../assets/about/oddfest-2025-terrace-crowd.jpg",
+      "alt": "People eating and talking on a sunny café terrace",
+      "group": "oddfest-2025",
+      "where": "ODDfest 2025"
+    },
+    {
+      "image": "../../assets/mosaic/28-54611854992.jpg",
+      "alt": "A ring of people under a white tent around one dancer in a hood",
+      "group": "oddfest-2025",
+      "where": "ODDfest 2025"
+    },
+    {
+      "image": "../../assets/work-with-odd/holvi-love-stage.jpg",
+      "alt": "A DJ playing under an arch of green lights behind a Holvi desk",
+      "group": "oddfest-2025",
+      "where": "ODDfest 2025, the Love Stage"
+    },
+    {
+      "image": "../../assets/work-with-odd/bajamyart-knitted-toilet.jpg",
+      "alt": "A blue portable toilet hung with long knitted stripes, seen from below",
+      "group": "oddfest-2025",
+      "where": "BajaMyArt, ODDfest 2025"
+    },
+    {
+      "image": "../../assets/mosaic/72-54767167244.jpg",
+      "alt": "A speaker on the floor of a dark cinema, the words Power Play on the screen",
+      "group": "oddfest-2025",
+      "where": "ODDfest 2025"
+    },
+    {
+      "image": "../../assets/work-with-odd/bajamyart-painted-door.jpg",
+      "alt": "A portable toilet door painted with faces and eyes, a stepladder in front of it",
+      "group": "oddfest-2025",
+      "where": "BajaMyArt, ODDfest 2025"
+    },
+    {
+      "image": "../../assets/work-with-odd/oddlygood-booth.jpg",
+      "alt": "Someone behind a green Oddlygood counter under pink and green signs",
+      "group": "oddfest-2025",
+      "where": "Oddlygood, ODDfest 2025"
+    },
+    {
+      "image": "../../assets/cases/rfsu-just-give-a-fck-kamppi.jpg",
+      "alt": "A passer-by stretching an arm up to a digital screen on the street",
+      "group": "oddfest-2025",
+      "where": "RFSU campaign in Kamppi, before ODDfest 2025"
+    },
+    {
+      "image": "../../assets/mosaic/50-54612737526.jpg",
+      "alt": "A cinema in near darkness, two portraits lit on the screen far away",
+      "group": "oddfest-2025",
+      "where": "ODDfest 2025"
+    },
+    {
+      "image": "../../assets/oddfest-2026/amber-silhouette.jpg",
+      "alt": "A figure holding flowers walks across an orange floor, trailing a long shadow",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026",
+      "near": true
+    },
+    {
+      "image": "../../assets/oddfest-2026/2026/costumed-crowd-phones.jpg",
+      "alt": "A crowd in patterned costume filming a performance on their phones",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026"
+    },
+    {
+      "image": "../../assets/oddtheatre/oddtheatre-pianist-in-beam.jpg",
+      "alt": "A pianist plays in a single beam of light, the rest of the room dark",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026",
+      "near": true
+    },
+    {
+      "image": "../../assets/oddfest-2026/2026/street-dancer-audience.jpg",
+      "alt": "A dancer in a tulle skirt performing to passers-by on the street",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026",
+      "near": true
+    },
+    {
+      "image": "../../assets/oddtheatre/oddtheatre-blindfold-conversation.jpg",
+      "alt": "Two people talk quietly in a wood-panelled hall in warm light, one of them wearing a blindfold",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026, Vanha Ylioppilastalo"
+    },
+    {
+      "image": "../../assets/mosaic/15-55345154789.jpg",
+      "alt": "A band and singers crowding the stage under a glowing ODD sign",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026"
+    },
+    {
+      "image": "../../assets/oddfest-2026/lamp-post-climber.jpg",
+      "alt": "An aerial performer in a black dress and striped tights hanging from a lamppost outside a white building",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026",
+      "near": true
+    },
+    {
+      "image": "../../assets/mosaic/13-55344942531.jpg",
+      "alt": "People standing in small groups around tall clay sculptures, seen from above",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026 photo bank"
+    },
+    {
+      "image": "../../assets/oddfest-2026/2026/ballroom-runway-crowd.jpg",
+      "alt": "A performer walking a runway banked with pink cloud while the audience films from both sides",
+      "group": "oddfest-2026",
+      "where": "Ballroom, ODDfest 2026",
+      "near": true
+    },
+    {
+      "image": "../../assets/mosaic/37-55345151654.jpg",
+      "alt": "A harpist’s hands on the strings, edged with gold light",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026 photo bank",
+      "near": true
+    },
+    {
+      "image": "../../assets/about/oddfest-2026-tavastia-band.jpg",
+      "alt": "A band playing under red stage lights at Tavastia",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026, Tavastia",
+      "near": true
+    },
+    {
+      "image": "../../assets/mosaic/06-55325260584.jpg",
+      "alt": "Rows of people listening in a dark gallery under a round skylight",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026 photo bank"
+    },
+    {
+      "image": "../../assets/mosaic/43-55327119189.jpg",
+      "alt": "A dancer in white with headphones, seen through a gap in pale fabric",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026 photo bank",
+      "near": true
+    },
+    {
+      "image": "../../assets/oddfest-2026/2026/blue-silhouette-smoke.jpg",
+      "alt": "A performer in silhouette in blue smoke and beams",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026"
+    },
+    {
+      "image": "../../assets/examples/smell-the-art-bio-rex.jpg",
+      "alt": "People in a pale room, seen low across a table top",
+      "group": "oddfest-2026",
+      "where": "Smell the Art, Bio Rex, ODDfest 2026"
+    },
+    {
+      "image": "../../assets/mosaic/18-55345347930.jpg",
+      "alt": "A drummer in motion, sticks and cymbals smeared into gold",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026 photo bank",
+      "near": true
+    },
+    {
+      "image": "../../assets/mosaic/14-55331111877.jpg",
+      "alt": "A DJ in a black wrestling mask with both arms raised behind the decks",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026"
+    },
+    {
+      "image": "../../assets/oddfest-2026/2026/embrace-gold-close.jpg",
+      "alt": "Two people embracing, lit from behind in gold",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026",
+      "near": true
+    },
+    {
+      "image": "../../assets/oddtheatre/oddtheatre-runway-purple-stage.jpg",
+      "alt": "A performer walks a lit runway in purple stage light while the audience’s silhouettes fill the foreground",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026, Vanha Ylioppilastalo"
+    },
+    {
+      "image": "../../assets/oddfest-2026/aerial-duo.jpg",
+      "alt": "Two performers in white holding one pole beneath a lit cloud",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026",
+      "near": true
+    },
+    {
+      "image": "../../assets/mosaic/23-55337406802.jpg",
+      "alt": "Two people in black T-shirts posing in front of a giant boombox cut-out",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026"
+    },
+    {
+      "image": "../../assets/oddfest-2026/2026/crowd-and-stage-wide.jpg",
+      "alt": "The crowd at Tavastia filling the floor in front of a red and orange stage",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026, Tavastia"
+    },
+    {
+      "image": "../../assets/mosaic/24-55330108532.jpg",
+      "alt": "A trumpet player in a cap, black and white but for the red",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026 photo bank",
+      "near": true
+    },
+    {
+      "image": "../../assets/examples/odd-deep-space-kamppi-chapel.jpg",
+      "alt": "People moving quickly across a dark floor in a round wooden room",
+      "group": "oddfest-2026",
+      "where": "ODD Deep Space, Kamppi Chapel, ODDfest 2026"
+    },
+    {
+      "image": "../../assets/mosaic/11-55343422977.jpg",
+      "alt": "A screen above the stage reading ODDfest and 13. 6. 2026",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026, 13 June"
+    },
+    {
+      "image": "../../assets/oddfest-2026/staircase-dancer.jpg",
+      "alt": "A performer in a black dress and striped tights coming down a curved stairwell",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026",
+      "near": true
+    },
+    {
+      "image": "../../assets/mosaic/17-55344001367.jpg",
+      "alt": "Hands reaching up towards singers on a stage in pink and green light",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026 photo bank"
+    },
+    {
+      "image": "../../assets/oddfest-2026/2026/three-performers-gold.jpg",
+      "alt": "Three performers in gold and cream costume at the microphone",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026",
+      "near": true
+    },
+    {
+      "image": "../../assets/mosaic/49-55325200328.jpg",
+      "alt": "Two people in front of glowing screens, streaked by a slow shutter",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026 photo bank"
+    },
+    {
+      "image": "../../assets/oddfest-2026/blue-light-performer.jpg",
+      "alt": "A performer in white lifting a glowing cloud against deep blue",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026",
+      "near": true
+    },
+    {
+      "image": "../../assets/mosaic/20-55344407061.jpg",
+      "alt": "Three performers on a stage banked with pink cloud, beside a fringed umbrella",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026"
+    },
+    {
+      "image": "../../assets/oddtheatre/oddtheatre-staircase-fabric.jpg",
+      "alt": "A figure in draped golden fabric rests a hand on the rail of a stone staircase",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026, Vanha Ylioppilastalo",
+      "near": true
+    },
+    {
+      "image": "../../assets/about/oddfest-2026-talk.jpg",
+      "alt": "A speaker in a dark suit addressing a seated audience beside a projected slide",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026"
+    },
+    {
+      "image": "../../assets/mosaic/35-55344704188.jpg",
+      "alt": "A guitarist in silhouette against blue beams",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026 photo bank",
+      "near": true
+    },
+    {
+      "image": "../../assets/oddfest-2026/2026/ballroom-duo-screen.jpg",
+      "alt": "Two performers in front of a screen reading Finland Ballroom Scene",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026"
+    },
+    {
+      "image": "../../assets/mosaic/67-55338542944.jpg",
+      "alt": "Dancers in silhouette against an orange haze",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026",
+      "near": true
+    },
+    {
+      "image": "../../assets/oddfest-2026/dance-worlds-crowd.jpg",
+      "alt": "Dancers in wide skirts moving through a crowd outside Vanha, in black and white",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026",
+      "near": true
+    },
+    {
+      "image": "../../assets/mosaic/40-55328381298.jpg",
+      "alt": "A cinema audience facing a slide that says always be yourself, unless you can be Batman",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026 photo bank"
+    },
+    {
+      "image": "../../assets/oddfest-2026/2026/street-dancers-vanha.jpg",
+      "alt": "Dancers in costume performing on the steps outside Vanha Ylioppilastalo",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026, Vanha Ylioppilastalo"
+    },
+    {
+      "image": "../../assets/mosaic/26-55337401657.jpg",
+      "alt": "Two DJs talking behind a wall of purple flowers",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026 photo bank"
+    },
+    {
+      "image": "../../assets/oddtheatre/oddtheatre-red-hair-performer.jpg",
+      "alt": "A performer with bright red hair lifts one arm towards the stage light, a crowd’s dark silhouettes in the foreground",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026, Vanha Ylioppilastalo",
+      "near": true
+    },
+    {
+      "image": "../../assets/mosaic/53-55343534137.jpg",
+      "alt": "A DJ in sunglasses playing under a canopy of purple and green flowers",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026"
+    },
+    {
+      "image": "../../assets/oddfest-2026/2026/jellyfish-umbrella-blue.jpg",
+      "alt": "A performer under a glowing jellyfish umbrella in deep blue light",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026",
+      "near": true
+    },
+    {
+      "image": "../../assets/examples/oddgames-tavastia.jpg",
+      "alt": "People leaning over screens and paper cups at a crowded table",
+      "group": "oddfest-2026",
+      "where": "ODDgames, Tavastia, ODDfest 2026"
+    },
+    {
+      "image": "../../assets/mosaic/21-55345146699.jpg",
+      "alt": "An acrobat standing on another’s shoulders in pink stage light",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026 photo bank",
+      "near": true
+    },
+    {
+      "image": "../../assets/mosaic/60-55344931051.jpg",
+      "alt": "Three people in costume posing in a graffiti-covered backstage room",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026"
+    },
+    {
+      "image": "../../assets/oddtheatre/oddtheatre-spotlight-silhouette.jpg",
+      "alt": "A performer in profile is lit by a soft spotlight, their silhouette glowing against the haze",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026, Vanha Ylioppilastalo",
+      "near": true
+    },
+    {
+      "image": "../../assets/oddfest-2026/2026/gold-stage-silhouette.jpg",
+      "alt": "A singer on a gold-lit stage seen past a silhouetted audience",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026"
+    },
+    {
+      "image": "../../assets/mosaic/39-55345158094.jpg",
+      "alt": "Someone in an ODD T-shirt raising an arm to the band in orange light",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026 photo bank"
+    },
+    {
+      "image": "../../assets/oddfest-2026/valerie-june.jpg",
+      "alt": "Valerie June playing guitar in a pool of light, a dark head in the foreground",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026, Valerie June",
+      "near": true
+    },
+    {
+      "image": "../../assets/mosaic/41-55338479218.jpg",
+      "alt": "People around laptops and a many-coloured soft toy on a dark table",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026 photo bank"
+    },
+    {
+      "image": "../../assets/mosaic/69-55326902991.jpg",
+      "alt": "A dancer in white kneeling by a tall window, both arms raised",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026",
+      "near": true
+    },
+    {
+      "image": "../../assets/oddfest-2026/2026/ensemble-full-stage.jpg",
+      "alt": "Singers, dancers and brass players filling the stage under a round light",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026"
+    },
+    {
+      "image": "../../assets/about/oddfest-2026-confetti.jpg",
+      "alt": "People dancing under falling confetti, one in an ODD T-shirt",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026",
+      "near": true
+    },
+    {
+      "image": "../../assets/mosaic/48-55345349345.jpg",
+      "alt": "A figure behind a curtain of blue light",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026 photo bank"
+    },
+    {
+      "image": "../../assets/oddfest-2026/2026/crowd-silhouettes-red.jpg",
+      "alt": "Silhouetted heads and raised arms against a red stage",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026"
+    },
+    {
+      "image": "../../assets/oddfest-2026/2026/two-performers-green.jpg",
+      "alt": "Two singers in green and white with braids tied high, one microphone each",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026",
+      "near": true
+    },
+    {
+      "image": "../../assets/mosaic/54-55345175594.jpg",
+      "alt": "A talk on stage seen from the balcony, people around small tables in violet light",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026 photo bank"
+    },
+    {
+      "image": "../../assets/hero/archive-20.jpg",
+      "alt": "A performer lifting an electric guitar into blue smoke",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026",
+      "near": true
+    },
+    {
+      "image": "../../assets/mosaic/34-55327323515.jpg",
+      "alt": "A guest with a yellow bow among a crowd, seen past blurred yellow and red",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026 photo bank"
+    },
+    {
+      "image": "../../assets/oddtheatre/oddtheatre-runway-crowd-arches.jpg",
+      "alt": "A performer on the runway in front of tall stone arches, the audience packed close on both sides",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026, Vanha Ylioppilastalo"
+    },
+    {
+      "image": "../../assets/oddfest-2026/valiobeats-live-painting.jpg",
+      "alt": "A hooded artist painting at an easel beside a row of drum machines",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026"
+    },
+    {
+      "image": "../../assets/mosaic/55-55345350160.jpg",
+      "alt": "Two singers in front of a full band in violet haze",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026 photo bank"
+    },
+    {
+      "image": "../../assets/about/oddfest-2026-performer.jpg",
+      "alt": "A performer on a smoke-covered stage under purple light",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026",
+      "near": true
+    },
+    {
+      "image": "../../assets/mosaic/64-55338541284.jpg",
+      "alt": "A speaker in a red and white embroidered shirt, sitting on a panel",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026 photo bank"
+    },
+    {
+      "image": "../../assets/oddfest-2026/2026/silhouette-arm-lights.jpg",
+      "alt": "A performer in silhouette with one arm raised, strings of lights behind",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026",
+      "near": true
+    },
+    {
+      "image": "../../assets/mosaic/52-55327326795.jpg",
+      "alt": "Three people talking behind a banner of thin printed fabric",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026 photo bank"
+    },
+    {
+      "image": "../../assets/oddtheatre/oddtheatre-crowd-hands-up.jpg",
+      "alt": "A dancer in a dark dress, arms wide, lit from behind while hands in the crowd reach up around her",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026, Vanha Ylioppilastalo"
+    },
+    {
+      "image": "../../assets/examples/oddtheatre-vanha-ylioppilastalo.jpg",
+      "alt": "A hall of people dancing, washed in violet and white light",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026, Vanha Ylioppilastalo",
+      "near": true
+    },
+    {
+      "image": "../../assets/mosaic/62-55340141821.jpg",
+      "alt": "Someone standing on a balcony above a crowd, glass lamps hanging by tall windows",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026 photo bank"
+    },
+    {
+      "image": "../../assets/oddfest-2026/2026/blue-crowd-hands.jpg",
+      "alt": "Hands in the air in blue and white stage light",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026"
+    },
+    {
+      "image": "../../assets/mosaic/65-55344616245.jpg",
+      "alt": "Valerie June playing alone on a blue stage, guitars on both sides",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026, Valerie June"
+    },
+    {
+      "image": "../../assets/oddtheatre/oddtheatre-night-school-circle.jpg",
+      "alt": "A group of people sit in a loose circle of chairs in conversation, a projector screen behind them",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026, Vanha Ylioppilastalo"
+    },
+    {
+      "image": "../../assets/oddfest-2026/2026/cloud-stage-row.jpg",
+      "alt": "A row of people sitting along the edge of a stage banked with cloud",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026",
+      "near": true
+    },
+    {
+      "image": "../../assets/mosaic/66-55345152554.jpg",
+      "alt": "Two brass players seen through a dark gap in the stage",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026 photo bank"
+    },
+    {
+      "image": "../../assets/about/oddfest-2026-tavastia-crowd.jpg",
+      "alt": "A packed crowd with hands in the air at Tavastia",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026, Tavastia"
+    },
+    {
+      "image": "../../assets/mosaic/73-55329201414.jpg",
+      "alt": "A speaker leaning on a table under a slide reading Festival Location",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026 photo bank"
+    },
+    {
+      "image": "../../assets/oddtheatre/oddtheatre-blue-light-guitarist.jpg",
+      "alt": "A guitarist covered in flowers sits in deep blue light, head bowed over the instrument",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026",
+      "near": true
+    },
+    {
+      "image": "../../assets/mosaic/68-55338543639.jpg",
+      "alt": "People scattered across the dark seats of a cinema",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026 photo bank"
+    },
+    {
+      "image": "../../assets/oddtheatre/oddtheatre-green-light-stage.jpg",
+      "alt": "A lone figure stands on a stage lit by a row of green lamps, the crowd watching from below",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026, Vanha Ylioppilastalo"
+    },
+    {
+      "image": "../../assets/oddfest-2026/2026/stage-full-crowd-front.jpg",
+      "alt": "A full band on stage seen over the heads of the crowd",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026"
+    },
+    {
+      "image": "../../assets/cases/oddfest-2026-valerie-june.jpg",
+      "alt": "Valerie June playing guitar on a stage dressed with flowers",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026, Valerie June",
+      "near": true
+    },
+    {
+      "image": "../../assets/mosaic/51-55344585230.jpg",
+      "alt": "A three-person panel on a cinema stage, their names and portraits on the screen above",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026 photo bank"
+    },
+    {
+      "image": "../../assets/oddtheatre/oddtheatre-dj-in-panelled-room.jpg",
+      "alt": "A DJ in a cap works the decks and speaks into a microphone in a wood-panelled room",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026, Vanha Ylioppilastalo"
+    },
+    {
+      "image": "../../assets/mosaic/03-55344171966.jpg",
+      "alt": "A speaker under a cinema screen reading the Odd, and the Monstrous",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026 photo bank"
+    },
+    {
+      "image": "../../assets/examples/hanaholmen-oodi-panel.jpg",
+      "alt": "A panel in armchairs by the tall windows and bookshelves of Oodi",
+      "group": "oddfest-2026",
+      "where": "Decoration, product or societal structure?, Oodi, ODDfest 2026"
+    },
+    {
+      "image": "../../assets/mosaic/59-55338330171.jpg",
+      "alt": "A speaker in a blue T-shirt with both fists raised under a slide",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026 photo bank"
+    },
+    {
+      "image": "../../assets/about/oddfest-2026-workshop.jpg",
+      "alt": "Two hosts leading a session for a small seated group in a bright room",
+      "group": "oddfest-2026",
+      "where": "ODDfest 2026"
+    },
+    {
+      "image": "../../assets/about/oddfest-2026-launch-group.jpg",
+      "alt": "A large group of people gathered on a theatre stage under a screen reading ODDfest 2026 Launch",
+      "group": "oddfest-2026",
+      "where": "The ODDfest 2026 launch"
+    },
+    {
+      "image": "../../assets/mosaic/29-55324211489.jpg",
+      "alt": "Two speakers on stage in front of a screen reading Creative x Tech: Ecosystem Convergence, Junction, Maria 01, 8 June",
+      "group": "creative-week-2026",
+      "where": "Creative x Tech, Maria 01, 8 June 2026",
+      "near": true
+    },
+    {
+      "image": "../../assets/examples/soiree-of-serendipity.jpg",
+      "alt": "A standing crowd listening in a white-walled hall",
+      "group": "creative-week-2026",
+      "where": "Soirée of Serendipity, Taidehalli, Creative Week 2026",
+      "near": true
+    },
+    {
+      "image": "../../assets/mosaic/42-55325199853.jpg",
+      "alt": "A speaker beside a screen reading Creative Capital Gathering",
+      "group": "creative-week-2026",
+      "where": "Creative Capital Gathering, Amos Rex, Creative Week 2026",
+      "near": true
+    },
+    {
+      "image": "../../assets/examples/creative-x-tech-maria01.jpg",
+      "alt": "Four people presenting beside a big screen at the Creative x Tech evening at Maria 01",
+      "group": "creative-week-2026",
+      "where": "Creative x Tech, Maria 01, 8 June 2026"
+    },
+    {
+      "image": "../../assets/mosaic/56-55324404435.jpg",
+      "alt": "Five people on a panel in front of a screen reading Fireside chat: Art meets Tech",
+      "group": "creative-week-2026",
+      "where": "Creative x Tech, Maria 01, 8 June 2026",
+      "near": true
+    },
+    {
+      "image": "../../assets/examples/creative-capital-gathering.jpg",
+      "alt": "A speaker with a microphone beside a bright screen, the audience in the dark",
+      "group": "creative-week-2026",
+      "where": "Creative Capital Gathering, Amos Rex, Creative Week 2026"
+    },
+    {
+      "image": "../../assets/oddfest-2026/oddference-jussi-venalainen.jpg",
+      "alt": "Jussi Venäläinen speaking with one hand raised, in a shirt of large leaves",
+      "group": "oddference",
+      "where": "ODDference 2026, Jussi Venäläinen",
+      "near": true
+    },
+    {
+      "image": "../../assets/mosaic/36-55331407300.jpg",
+      "alt": "Screens reading ODDference 2026 behind bare branches on the stage",
+      "group": "oddference",
+      "where": "ODDference 2026",
+      "near": true
+    },
+    {
+      "image": "../../assets/oddfest-2026/oddference-elisabet-lahti-stage.jpg",
+      "alt": "Elisabet Lahti in a white martial arts jacket, fists up, under a slide reading Zanshin",
+      "group": "oddference",
+      "where": "ODDference 2026, Elisabet Lahti",
+      "near": true
+    },
+    {
+      "image": "../../assets/programs/oddference-pathway.jpg",
+      "alt": "A speaker in a cinema beside a row of large printed cubes",
+      "group": "oddference",
+      "where": "ODDference 2026",
+      "near": true
+    },
+    {
+      "image": "../../assets/mosaic/38-55330058112.jpg",
+      "alt": "Perttu Pölönen on stage below a slide with his name",
+      "group": "oddference",
+      "where": "ODDference 2026, Perttu Pölönen",
+      "near": true
+    },
+    {
+      "image": "../../assets/oddfest-2026/oddference-alf-rehn.jpg",
+      "alt": "A cinema screen reading Hello, my name is Alf Rehn, above a seated audience",
+      "group": "oddference",
+      "where": "ODDference 2026, Alf Rehn"
+    },
+    {
+      "image": "../../assets/programs/oddference-card.jpg",
+      "alt": "A speaker in black with one hand raised on a dark cinema stage",
+      "group": "oddference",
+      "where": "ODDference 2026"
+    },
+    {
+      "image": "../../assets/oddspace/opening-live-electronics.jpg",
+      "alt": "A musician bent over glowing electronics in blue light",
+      "group": "oddspace",
+      "where": "The ODDspace opening, April 2026",
+      "near": true
+    },
+    {
+      "image": "../../assets/oddspace/opening-painting-floor.jpg",
+      "alt": "People painting together on paper spread across the floor",
+      "group": "oddspace",
+      "where": "The ODDspace opening, April 2026",
+      "near": true
+    },
+    {
+      "image": "../../assets/oddspace/gallery-night-crowd.jpg",
+      "alt": "A crowd standing in the Gallery after dark under blue light",
+      "group": "oddspace",
+      "where": "The Gallery, ODDspace"
+    },
+    {
+      "image": "../../assets/oddspace/opening-mural-painting.jpg",
+      "alt": "An artist in a hooded top painting a black-ink mural on a white wall",
+      "group": "oddspace",
+      "where": "The ODDspace opening, April 2026",
+      "near": true
+    },
+    {
+      "image": "../../assets/oddspace/opening-full-house.jpg",
+      "alt": "A full room at the ODDspace opening, one guest in an ODDfest 2025 T-shirt",
+      "group": "oddspace",
+      "where": "The ODDspace opening, April 2026"
+    },
+    {
+      "image": "../../assets/oddspace/imagine-cables-candles.jpg",
+      "alt": "A plant, candles and blue-lit cables on the Gallery floor in front of empty chairs",
+      "group": "oddspace",
+      "where": "Imagine, Night of the Arts, August 2026",
+      "near": true
+    },
+    {
+      "image": "../../assets/oddspace/opening-mic-duo.jpg",
+      "alt": "One person speaking into a microphone while another listens, arms crossed",
+      "group": "oddspace",
+      "where": "The ODDspace opening, April 2026"
+    },
+    {
+      "image": "../../assets/oddspace/meeting-room.jpg",
+      "alt": "A wall of round metal discs, two of them red",
+      "group": "oddspace",
+      "where": "ODDspace",
+      "near": true
+    },
+    {
+      "image": "../../assets/oddspace/opening-performer-gold.jpg",
+      "alt": "A performer in a gold jacket speaking into a microphone",
+      "group": "oddspace",
+      "where": "The ODDspace opening, April 2026",
+      "near": true
+    },
+    {
+      "image": "../../assets/oddspace/opening-audience-laughing.jpg",
+      "alt": "An audience laughing during a talk at the ODDspace opening",
+      "group": "oddspace",
+      "where": "The ODDspace opening, April 2026"
+    },
+    {
+      "image": "../../assets/oddspace/opening-ambient-set.jpg",
+      "alt": "A musician performing in front of a projected forest, the audience in silhouette",
+      "group": "oddspace",
+      "where": "The ODDspace opening, April 2026",
+      "near": true
+    },
+    {
+      "image": "../../assets/oddspace/gallery-floor.jpg",
+      "alt": "An open concrete-floored hall with white columns and daylight from tall windows",
+      "group": "oddspace",
+      "where": "The Gallery, ODDspace"
+    },
+    {
+      "image": "../../assets/oddspace/mona-reckless-shoot-crew.jpg",
+      "alt": "A film crew with a camera and lights shooting a dancer in the Gallery",
+      "group": "oddspace",
+      "where": "mona.’s “Reckless” video shoot, September 2026"
+    },
+    {
+      "image": "../../assets/oddspace/imagine-listening-chairs.jpg",
+      "alt": "Visitors resting in low lounge chairs in the Gallery, in black and white",
+      "group": "oddspace",
+      "where": "Imagine, Night of the Arts, August 2026"
+    },
+    {
+      "image": "../../assets/oddspace/opening-djs.jpg",
+      "alt": "Two DJs playing at a wooden booth by the windows",
+      "group": "oddspace",
+      "where": "The ODDspace opening, April 2026",
+      "near": true
+    },
+    {
+      "image": "../../assets/oddspace/shared-table-food.jpg",
+      "alt": "A shared table of small bowls of food, hands reaching in",
+      "group": "oddspace",
+      "where": "ODDspace",
+      "near": true
+    },
+    {
+      "image": "../../assets/oddspace/opening-crowd-dj.jpg",
+      "alt": "A long bright room full of people, a DJ booth in the corner",
+      "group": "oddspace",
+      "where": "The ODDspace opening, April 2026"
+    },
+    {
+      "image": "../../assets/oddspace/opening-bar.jpg",
+      "alt": "A guest in a checked shirt at the bar in a shaft of sun",
+      "group": "oddspace",
+      "where": "The ODDspace opening, April 2026"
+    },
+    {
+      "image": "../../assets/oddspace/toivon-illat-talk.jpg",
+      "alt": "A speaker presenting to an audience on sofas and chairs, a camera on a tripod recording",
+      "group": "oddspace",
+      "where": "Toivon ja tulevaisuuden illat, May 2026"
+    },
+    {
+      "image": "../../assets/oddspace/opening-mural-finished.jpg",
+      "alt": "A finished black-ink Valio Beats mural on a white wall",
+      "group": "oddspace",
+      "where": "The ODDspace opening, April 2026"
+    },
+    {
+      "image": "../../assets/cases/birds-nest-oddspace-gallery-overview.jpg",
+      "alt": "People lying and sitting among draped fabric in violet and yellow light",
+      "group": "oddspace",
+      "where": "Ambient Bird’s Nest, 21 November 2026",
+      "near": true
+    },
+    {
+      "image": "../../assets/oddspace/opening-presenters.jpg",
+      "alt": "Two people presenting from behind a desk fronted with metal discs",
+      "group": "oddspace",
+      "where": "The ODDspace opening, April 2026"
+    },
+    {
+      "image": "../../assets/oddspace/imagine-visitors-table.jpg",
+      "alt": "Three visitors looking at objects on a long table in front of a large print, in black and white",
+      "group": "oddspace",
+      "where": "Imagine, Night of the Arts, August 2026"
+    },
+    {
+      "image": "../../assets/oddspace/gallery-circle.jpg",
+      "alt": "A large circle of people seated on sofas and chairs in the Gallery",
+      "group": "oddspace",
+      "where": "The Gallery, ODDspace"
+    },
+    {
+      "image": "../../assets/oddspace/coworking-laptop-sofa.jpg",
+      "alt": "Someone in a patchwork cardigan working on a laptop on a sofa",
+      "group": "oddspace",
+      "where": "ODDspace"
+    },
+    {
+      "image": "../../assets/oddspace/opening-audience-close.jpg",
+      "alt": "An audience listening, glasses in hand, at the ODDspace opening",
+      "group": "oddspace",
+      "where": "The ODDspace opening, April 2026"
+    },
+    {
+      "image": "../../assets/oddspace/opening-speaker.jpg",
+      "alt": "A speaker with a microphone standing by the window",
+      "group": "oddspace",
+      "where": "The ODDspace opening, April 2026"
+    },
+    {
+      "image": "../../assets/oddspace/toivon-illat-tables.jpg",
+      "alt": "People in conversation around low tables and sofas",
+      "group": "oddspace",
+      "where": "Toivon ja tulevaisuuden illat, May 2026"
+    },
+    {
+      "image": "../../assets/oddspace/everyday-lunch.jpg",
+      "alt": "People having lunch together around a table at ODDspace",
+      "group": "oddspace",
+      "where": "ODDspace"
+    },
+    {
+      "image": "../../assets/oddspace/auditorium-tiered.jpg",
+      "alt": "Curved rows of dark desks with blue seats, empty",
+      "group": "oddspace",
+      "where": "The Auditorium, ODDspace"
+    },
+    {
+      "image": "../../assets/oddspace/opening-panel.jpg",
+      "alt": "Six people in a row, one of them speaking to the audience in front",
+      "group": "oddspace",
+      "where": "The ODDspace opening, April 2026"
+    },
+    {
+      "image": "../../assets/oddspace/mona-reckless-shoot-gallery.jpg",
+      "alt": "Crew and performers between takes on a film set in the Gallery",
+      "group": "oddspace",
+      "where": "mona.’s “Reckless” video shoot, September 2026"
+    },
+    {
+      "image": "../../assets/oddspace/opening-table-conversation.jpg",
+      "alt": "People talking by a table with glasses on it, a woven lamp close to the camera",
+      "group": "oddspace",
+      "where": "The ODDspace opening, April 2026"
+    },
+    {
+      "image": "../../assets/oddspace/aula.jpg",
+      "alt": "Leather sofas around a low green table, a coat rack and a wall of patterned discs",
+      "group": "oddspace",
+      "where": "The Aula, ODDspace"
+    },
+    {
+      "image": "../../assets/oddspace/everyday-desk-work.jpg",
+      "alt": "Someone working on a laptop at a desk by the window at ODDspace",
+      "group": "oddspace",
+      "where": "ODDspace"
+    },
+    {
+      "image": "../../assets/oddspace/opening-talk-stage.jpg",
+      "alt": "Two people on their feet speaking to a full floor between tall loudspeakers",
+      "group": "oddspace",
+      "where": "The ODDspace opening, April 2026"
+    },
+    {
+      "image": "../../assets/oddspace/opening-mingling.jpg",
+      "alt": "People standing and talking in a bright room, long shadows on the floor",
+      "group": "oddspace",
+      "where": "The ODDspace opening, April 2026"
+    },
+    {
+      "image": "../../assets/school-of-odd/building-poster.jpg",
+      "alt": "A red-brick block around a courtyard with white sawtooth roofs, seen from the air",
+      "group": "oddspace",
+      "where": "Teollisuuskatu 9D, Vallila, Helsinki"
+    },
+    {
+      "image": "../../assets/oddstudio/resonator-guitar.jpg",
+      "alt": "A metal resonator guitar in black and white",
+      "group": "oddstudio",
+      "where": "ODDstudio",
+      "near": true
+    },
+    {
+      "image": "../../assets/oddstudio/electronic-drums.jpg",
+      "alt": "An electronic drum kit in front of blue curtains",
+      "group": "oddstudio",
+      "where": "ODDstudio",
+      "near": true
+    },
+    {
+      "image": "../../assets/oddstudio/jarkko-vilska.jpg",
+      "alt": "Jarkko Vilska working at the ODDstudio production desk",
+      "group": "oddstudio",
+      "where": "ODDstudio, Jarkko Vilska",
+      "near": true
+    },
+    {
+      "image": "../../assets/oddstudio/microphone-detail.jpg",
+      "alt": "A microphone with a round pop filter and looped cable",
+      "group": "oddstudio",
+      "where": "ODDstudio",
+      "near": true
+    },
+    {
+      "image": "../../assets/oddstudio/instruments-lineup.jpg",
+      "alt": "Guitars, congas and a keyboard in a row by blue curtains",
+      "group": "oddstudio",
+      "where": "ODDstudio"
+    },
+    {
+      "image": "../../assets/oddstudio/studio-room-sofa.jpg",
+      "alt": "The back of a dark sofa facing the desk, drums and lamps",
+      "group": "oddstudio",
+      "where": "ODDstudio"
+    },
+    {
+      "image": "../../assets/oddstudio/percussion-keys.jpg",
+      "alt": "Red congas behind a keyboard and a red stool",
+      "group": "oddstudio",
+      "where": "ODDstudio",
+      "near": true
+    },
+    {
+      "image": "../../assets/oddstudio/lounge-corner.jpg",
+      "alt": "A pale corner sofa and a black leather chair under a dark ceiling",
+      "group": "oddstudio",
+      "where": "ODDstudio"
+    },
+    {
+      "image": "../../assets/oddstudio/desk-monitors.jpg",
+      "alt": "A production desk with a laptop, screens and a drum kit beside it",
+      "group": "oddstudio",
+      "where": "ODDstudio"
+    },
+    {
+      "image": "../../assets/oddstudio/studio-room-wide.jpg",
+      "alt": "The full ODDstudio room at ODDspace: blue acoustic curtains, a production desk and a sofa",
+      "group": "oddstudio",
+      "where": "ODDstudio"
+    }
+  ]
+}

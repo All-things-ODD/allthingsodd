@@ -1,0 +1,201 @@
+/*
+ * The knobs (concept/scroll-home, 2026-12-23, Aki: everything should be
+ * adjustable as parameters).
+ *
+ * Every time, pace and strength that shapes how the hero, the scenes, the
+ * menu and the changes between pages feel is here and nowhere else. The
+ * styles use them as var(). The scripts read the same values through
+ * src/scripts/tuning.ts, so the two cannot drift apart.
+ *
+ * A time is in ms (or s where it runs to many seconds). A strength is a
+ * multiplier: 1 is as designed, 0 is none, more than 1 is stronger.
+ */
+:root {
+  /* ---- The hero: the mark and the line, before the scenes */
+  /* The opening's pace. Bigger is faster: at 1.3 the mark forms and opens in
+     under five seconds, and the hold below comes on top of that. */
+  --tune-hero-pace: 1.3;
+  /* The hero stays until it is sent on. A time here makes it open by itself
+     after the mark has stood that long; 0 is never. */
+  --tune-hero-hold: 0ms;
+  /* How far a scroll must go, in px, before it sends the hero on. One notch
+     of a mouse wheel is about 100. */
+  --tune-hero-push: 80;
+  /* The mark as a solid thing (hero-mark.ts). 0: the flat mark only. 1: the
+     solid, where the machine draws 3D with its own hardware and keeps up.
+     2: the solid, always. */
+  --tune-hero-solid: 1;
+  /* The pace of its loop of looks: bigger is faster. */
+  --tune-hero-looks: 1;
+  /* How far a mouse leans it: 0 is not at all. */
+  --tune-hero-lean: 1;
+  /* The light on it is Helsinki's own, by where the sun stands over the city
+     right now (helsinki-sun.ts). 0: studio light at every hour. */
+  --tune-hero-sun: 1;
+  /* To see another hour of today, by Helsinki's clock: 0 to 23.9. 24: now. */
+  --tune-hero-hour: 24;
+
+  /* ---- The scenes */
+  /* The scenes' pictures drawn by WebGL (stage-gl.ts): the mark as the window
+     from one scene to the next, the lens and the light. 0: never, the page's
+     own layers and a plain wipe. 1: where the machine draws with its own
+     graphics hardware and keeps up. 2: always. Laptop only. */
+  --tune-stage-gl: 1;
+  /* A photograph's turn on a scene without a film: laptop, phone. */
+  --tune-photo-turn: 2600ms;
+  --tune-photo-turn-touch: 2800ms;
+  /* One photograph over the next. */
+  --tune-photo-fade: 900ms;
+  /* A still picture's slow drift, there and back. */
+  --tune-drift: 22s;
+  /* Left alone, the scenes run on by themselves: the wait before the first
+     change, each scene's turn, and how long a mouse must have been still. */
+  --tune-trailer-first: 8500ms;
+  --tune-trailer-each: 6500ms;
+  --tune-trailer-still: 6500ms;
+  /* How each scene arrives (stage-story.ts, BLOCKS): 0 as the story says,
+     1 the mark as a window, 2 wipe, 3 dissolve, 4 zoom. Desktop stage. */
+  --tune-enter-oddfest: 0;
+  --tune-enter-oddference: 0;
+  --tune-enter-school-of-odd: 0;
+  --tune-enter-oddspace: 0;
+  --tune-enter-work-with-odd: 0;
+  --tune-enter-odd: 0;
+  /* How far the words come and go with their scene: 1 is about half a screen,
+     less is sooner in place and sooner read. */
+  --tune-words-travel: 0.6;
+  /* The mark is made lobe by lobe as it opens: 1 as designed, 0 all at once. */
+  --tune-mark-lobes: 1;
+  /* The change is in the hand. Laptop: the next world shows from the first
+     pixels of a push and closes again if the hand stops there (hand-give: how
+     much of it, 0 none), and a push the other way turns a change round while
+     it is still going (hand-turn: 0 it lands first, 1 it turns). */
+  --tune-hand-give: 1;
+  --tune-hand-turn: 1;
+  /* The speed of a flick or a push shapes the opening: hard, the mark comes
+     whole, flies the way it was thrown and lands sooner; soft, it is made lobe
+     by lobe as before. 0: every change alike. */
+  --tune-flick: 1;
+  /* A scene's name answers the mouse or the finger, each in its own way
+     (stage-answer.ts). 0: it stands still. More is further. */
+  --tune-name-answers: 1;
+  /* The stage's canvas: never more pixels than this many millions, and each
+     step down in sharpness when frames come late (1: never steps down). */
+  --tune-stage-pixels: 2.1;
+  --tune-stage-lighter: 0.8;
+  /* How loud a scene's own sound is once it is asked for (0 to 1). */
+  --tune-sound: 0.7;
+  /* How long a scene's sound takes to come up or go down. */
+  --tune-sound-fade: 500ms;
+  /* The wheel: one push is one scene. A push while a scene is arriving is
+     dropped (queue 0) or kept for when it has landed (1). */
+  --tune-wheel-queue: 0;
+  /* How much of its way a scene has come when the next push counts: at 0.97
+     picture and words are whole and only the soft end is left (1: landed). */
+  --tune-wheel-ready: 0.97;
+  --tune-wheel-pause: 160ms;
+  --tune-wheel-seen: 1250ms;
+  --tune-wheel-enough: 24;
+  /* The line that says the picture can be held comes after this long. */
+  --tune-hint-wait: 4500ms;
+  /* Holding the picture: a mouse press this long is a hold, and one that
+     ends sooner is a click; a finger must rest still for the last value.
+     Held, the film slows to this share of its speed. */
+  --tune-hold-wait: 260ms;
+  --tune-hold-slowest: 0.1;
+  --tune-hold-rest: 260ms;
+
+  /* ---- Leaving a scene for its page */
+  /* 1: the film stands still while its page opens, so it cannot cut to another
+     shot in the middle of the change. 0: it runs on. */
+  --tune-change-hold: 1;
+  /* The words, the names and the shade step aside in this time. */
+  --tune-leave: 380ms;
+  /* The page opens no sooner than this after the press: laptop, phone. */
+  --tune-leave-least: 420ms;
+  --tune-leave-least-touch: 300ms;
+  /* ...and waits for the fades themselves, but never longer than this over. */
+  --tune-leave-over: 500ms;
+
+  /* ---- Arriving on a page */
+  /* The words come in on the page, after the name has risen to its place. */
+  /* The mark's way from the picture to its corner on a page opened from a
+     scene: how long it takes and how many times its size it sets off at. */
+  --tune-mark-travel: 1100ms;
+  --tune-mark-from: 6;
+  --tune-arrive: 450ms;
+  --tune-arrive-wait: 350ms;
+  /* The name rises from where it stood on the scene to its place on the page. */
+  --tune-name-rise: 700ms;
+  /* On the way back what stands round the name steps aside in this time. */
+  --tune-aside: 180ms;
+  /* A change with no picture to carry over: one page fades into the other. */
+  --tune-page-fade: 400ms;
+  /* Each world's own light at the foot of its scene (world.css): how long one
+     gives way to the next, and how strong it is (0: none). */
+  --tune-world: 900ms;
+  --tune-world-light: 0.3;
+  /* From one page to another through the names: the picture opens. */
+  --tune-jump-open: 1050ms;
+
+  /* ---- How far a page rolls (2026-12-25: the pages were twice as long as
+     the same pages in production). In screens: one picture of a stack to the
+     next, and how long the first words stay over the hero's film. */
+  --tune-roll-picture: 1;
+  --tune-roll-read: 1.7;
+  /* ODDfest has eight pictures in its stack and the longest page, so both are
+     shorter there: a phone's picture, a laptop's, and the first words. */
+  --tune-fest-picture-touch: 0.5;
+  --tune-fest-picture: 0.6;
+  --tune-fest-read: 1.4;
+  /* A flick of a finger is one picture: 0 lets the stack run freely. */
+  --tune-roll-snap: 1;
+
+  /* ---- A line the picture is seen through (RollWindow) */
+  /* Where in the section's scroll it starts to open, and how much of the
+     scroll that takes. Both are shares: 0.5 is as the line comes to rest. */
+  --tune-window-start: 0.5;
+  --tune-window-open: 0.35;
+  /* How long the section is, in screens: one to stand on, the rest to open. */
+  --tune-window-long: 1.6;
+
+  /* ---- The menu */
+
+  /* The line that marks the page or scene you are on, in percent down the
+     name: 50 strikes it through, as the brand book has it, 100 underlines. */
+  --tune-here-line: 50;
+
+  /* The windows' way to their places and back, and the curve they take. */
+  --tune-menu-move: 850ms;
+  /* The window under a mouse takes this many shares of the screen (1: still). */
+  --tune-menu-wide: 2.4;
+  --tune-menu-ease: cubic-bezier(0.65, 0, 0.12, 1);
+  /* The menu comes over the page, and goes, as a dissolve. */
+  --tune-menu-dissolve: 250ms;
+  /* The windows' words: in once the windows have set off, and out. */
+  --tune-menu-words: 400ms;
+  --tune-menu-words-wait: 300ms;
+  --tune-menu-words-out: 250ms;
+  /* A chosen window takes on its page's shade on the way there. */
+  --tune-menu-go: 600ms;
+  /* A window's film comes up over its picture; its turn on a phone. */
+  --tune-menu-film-fade: 500ms;
+  --tune-menu-film-turn: 3400ms;
+  /* The pictures in the windows come slowly closer, there and back. */
+  --tune-menu-drift: 14s;
+
+  /* ---- The shades over the pictures
+     Below 1 the words can fall under 4.5:1 on a white picture. */
+  /* The homepage's scenes: the corner the words stand in, and behind Menu. */
+  --tune-shade-stage: 1;
+  /* A page's hero: under its words, and behind Menu. */
+  --tune-shade-page: 1;
+  /* A page's band across the middle, where it says more than a scene did. */
+  --tune-shade-band: 1;
+  /* The ground under a window's words in the menu. */
+  --tune-shade-menu: 1;
+
+  /* ---- The cookie question
+     Answered, the words and the names settle back down in this time. */
+  --tune-settle: 600ms;
+}

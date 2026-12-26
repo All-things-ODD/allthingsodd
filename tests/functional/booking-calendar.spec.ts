@@ -221,7 +221,7 @@ test('hours inside a booking cannot be picked, and the hour between events is ke
   await expect(page.locator('#bk-cal-day')).toContainText('the hour we keep free');
   for (const t of ['11:00', '14:00', '17:00']) {
     await expect(page.locator(`#bk-from option[value="${t}"]`)).toBeDisabled();
-    await expect(page.locator(`#bk-from option[value="${t}"]`)).toHaveText(`${t} · booked`);
+    await expect(page.locator(`#bk-from option[value="${t}"]`)).toHaveText(`${t}, booked`);
   }
   await expect(page.locator('#bk-from option[value="10:00"]')).toBeEnabled();
   await expect(page.locator('#bk-from option[value="18:00"]')).toBeEnabled();

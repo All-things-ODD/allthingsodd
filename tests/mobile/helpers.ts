@@ -69,6 +69,9 @@ export async function scrollToEnd(page: Page) {
       await new Promise((r) => setTimeout(r, 400));
       const max = document.documentElement.scrollHeight - window.innerHeight;
       if (window.scrollY >= max - 2) break;
+      // A page that goes round (roll.ts) is back at its top once its end has
+      // been reached: all of it has been walked, and not to be walked again.
+      if (y >= max && window.scrollY < window.innerHeight) break;
     }
     await new Promise((r) => setTimeout(r, 500));
   });
@@ -129,6 +132,30 @@ const INVISIBLE_BY_DESIGN = [
   'html.sod-js .sod-space-foot',
   'html.sod-arriving .sod-hero-in',
   'html.sod-js .sod-brief .sod-w',
+  // A page's picture stack (RollStack.astro): every picture's words stand in
+  // the same place, and roll.ts lights the ones whose picture is up, by scroll
+  // position. A stack that has been scrolled past has let all of them go.
+  // Without that script, or with Reduce Motion, the class is absent and each
+  // picture simply has its own words under it.
+  // reveal.spec.ts proves the excuse: each is lit when its picture is up.
+  'html.roll-js .roll-cap',
+  // The homepage stage (ScrollStage.astro). Its film layer before the film
+  // plays: the still under it is what is on screen, as with
+  // [data-video-stage] above. The light that passes over a change of scene is
+  // a decoration with nothing in it.
+  '.stage .stage-video',
+  '.stage .stage-light',
+  // One wash of colour for each world, crossfading at the foot of the stage
+  // (world.css): only the one for the scene on screen shows, none has content.
+  '.stage-world[aria-hidden] > i',
+  // RollWindow: two flat grounds with nothing in them. One lightens the
+  // photograph while it is seen through the words, the other opens the sheet
+  // over it, so each is clear at one end of the scroll. The line itself and
+  // the photograph never change opacity and are still checked.
+  '.roll-window .lift[aria-hidden]',
+  '.roll-window .open[aria-hidden]',
+  // WhyOdd: the dark the photograph comes out of. A flat ground, nothing in it.
+  '.why-dark',
 ];
 
 /**

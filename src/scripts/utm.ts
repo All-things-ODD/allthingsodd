@@ -9,6 +9,8 @@
 // the same tab reports the same one. True first-touch capture would mean
 // storing on arrival, which needs its own consent decision first. The
 // payload field names stay as the Worker expects them.
+import type {} from './page-scope';
+
 const STORAGE_KEY = 'odd_submit_source_v1';
 
 const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'] as const;
@@ -35,7 +37,8 @@ export function captureSubmitSource(): SubmitSource {
   const params = new URLSearchParams(window.location.search);
   const touch: SubmitSource = {
     landing_page: window.location.pathname,
-    referrer: document.referrer || undefined,
+    // A page put in by soft-nav.ts: where it was opened from, as after a full load.
+    referrer: (window.oddScope?.referrer ?? document.referrer) || undefined,
   };
   for (const key of UTM_KEYS) {
     const value = params.get(key);

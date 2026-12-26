@@ -3,26 +3,69 @@ import { getEntry } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import HeroCentered from '../components/sections/HeroCentered.astro';
 import PathwayList from '../components/sections/PathwayList.astro';
-import CaseGrid from '../components/sections/CaseGrid.astro';
+import RollStatement from '../components/sections/RollStatement.astro';
+import RollSteps from '../components/sections/RollSteps.astro';
+import RollStack from '../components/sections/RollStack.astro';
 import ProofGrid from '../components/sections/ProofGrid.astro';
 import LogoStrip from '../components/sections/LogoStrip.astro';
+import talentPhoto from '../assets/hero/archive-20.jpg';
+import WhyOdd from '../components/sections/WhyOdd.astro';
+import CaseRow from '../components/sections/CaseRow.astro';
+import InterestBar from '../components/sections/InterestBar.astro';
+import Pill from '../components/primitives/Pill.astro';
 import WorkEnquiryForm from '../components/sections/WorkEnquiryForm.astro';
 
 const entry = await getEntry('pages', 'work-with-odd');
 if (!entry || entry.data._template !== 'work-with-odd')
   throw new Error('work-with-odd.json content entry missing or malformed');
 const page = entry.data;
+
+// "Why ODD" as production's homepage tells it, from the same content, with the
+// same photograph.
+const home = await getEntry('pages', 'index');
+if (home?.data._template !== 'home') throw new Error('index.json content entry missing');
+const why = home.data.whatOddIs;
+
+const cases = page.cases.map((c) => ({
+  eyebrow: c.category,
+  title: c.title,
+  note: c.partner,
+  body: c.summary,
+  image: c.image,
+  phoneAt: c.phoneAt,
+  href: c.href,
+  cta: c.linkLabel,
+  external: c.external,
+}));
+// The first three fill the screen; the rest are seen side by side. Seven full
+// screens stood between a phone and the form (2026-12-25).
+const FULL = 3;
 ---
 
-<Layout title={page.seo.title} description={page.seo.description} ogImage={page.seo.ogImage}>
-  <HeroCentered
-    eyebrow={page.eyebrow}
-    title={page.title}
-    intro={page.intro}
-    primaryCta={page.primaryCta}
-    images={page.heroImages}
-    warpTitle
-  />
+<Layout
+  title={page.seo.title}
+  description={page.seo.description}
+  ogImage={page.seo.ogImage}
+  stagePage="work-with-odd"
+>
+  <div class="roll-film">
+    <div class="roll-hold">
+      <HeroCentered
+        eyebrow={page.eyebrow}
+        title={page.title}
+        intro={page.intro}
+        primaryCta={page.primaryCta}
+        images={page.heroImages}
+        warpTitle={false}
+        stageName={{ id: 'work-with-odd', name: 'Work with ODD' }}
+      />
+    </div>
+    <RollStatement
+      eyebrow={page.whenOddIsUseful.eyebrow}
+      headline={page.whenOddIsUseful.headline}
+      over
+    />
+  </div>
 
   {
     /* "When ODD is useful" — NEW SECTION (2026-09-02 copywriting pass),
@@ -32,46 +75,9 @@ const page = entry.data;
        About's "Ways of working" uses), not a sales-card grid, per the
        doc's own implementation note. */
   }
-  <section class="wwo-sub">
-    <div class="wrap flow">
-      <div class="section-head">
-        <span class="eyebrow">{page.whenOddIsUseful.eyebrow}</span>
-        <h2>{page.whenOddIsUseful.headline}</h2>
-      </div>
-      <ul class="wwo-useful-list reveal">
-        {
-          page.whenOddIsUseful.items.map((item) => (
-            <li>
-              <span class="wwo-useful-number">{item.number}</span>
-              <div>
-                <h3>{item.title}</h3>
-                <p>{item.body}</p>
-              </div>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
+  <RollSteps items={page.whenOddIsUseful.items} />
 
   <PathwayList title="Ways to work with us" cards={page.pathways} />
-
-  {
-    /* "Why ODD" — the merged single-paragraph explanation (2026-09-02
-       copywriting pass folded the old three-card whyOdd grid into
-       `whatWeDo`), still positioned after the pathways: a visitor should
-       reach the actual ways to work with ODD before the supporting
-       reasoning for why. */
-  }
-  <section class="wwo-sub">
-    <div class="wrap flow">
-      <div class="section-head">
-        <span class="eyebrow">{page.whatWeDo.eyebrow}</span>
-        <h2>{page.whatWeDo.headline}</h2>
-      </div>
-      <p class="wwo-lede reveal">{page.whatWeDo.body}</p>
-    </div>
-  </section>
 
   {
     /* "Two years of ODD, in numbers" (2026-10-05) — the cumulative figures
@@ -79,17 +85,18 @@ const page = entry.data;
        aftermovies as its buttons, before the partner references: the scale
        first, the individual collaborations second. */
   }
-  <ProofGrid
-    eyebrow={page.impact.eyebrow}
-    title={page.impact.title}
-    items={page.impact.items}
-    ctas={page.impact.ctas}
-  />
+  <div class="wwo-figures">
+    <ProofGrid
+      eyebrow={page.impact.eyebrow}
+      title={page.impact.title}
+      items={page.impact.items}
+      ctas={page.impact.ctas}
+    />
+  </div>
 
   {
     /* "What we've built with our partners" (2026-09-14) — real references
-       from ODDfest 2025/2026, after "Why ODD" so the claim ("we work in the
-       overlap") is followed straight away by the proof. The heading moved
+       from ODDfest 2025/2026. The heading moved
        out of this markup into `casesIntro`: it is editorial copy, and was the
        one section on the page an editor couldn't retitle. */
   }
@@ -102,8 +109,15 @@ const page = entry.data;
             <h2>{page.casesIntro.headline}</h2>
           </div>
           {page.casesIntro.body && <p class="wwo-cases-lede reveal">{page.casesIntro.body}</p>}
-          <CaseGrid items={page.cases} maxColumns={2} />
         </div>
+      </section>
+    )
+  }
+  {cases.length > 0 && <RollStack label={page.casesIntro.headline} items={cases.slice(0, FULL)} />}
+  {
+    cases.length > FULL && (
+      <section class="wwo-more">
+        <CaseRow label={page.casesIntro.headline} items={cases.slice(FULL)} />
       </section>
     )
   }
@@ -122,7 +136,7 @@ const page = entry.data;
                 <a href={p.href} target="_blank" rel="noreferrer">
                   <span class="wwo-press-outlet">
                     {p.outlet}
-                    {p.date && ` · ${p.date}`}
+                    {p.date && `, ${p.date}`}
                   </span>
                   <span class="wwo-press-title">{p.title}</span>
                 </a>
@@ -140,71 +154,115 @@ const page = entry.data;
     )
   }
 
-  <section class="wwo-sub" id="enquiry-form">
-    <div class="wrap flow">
-      <div class="section-head">
-        <span class="eyebrow">{page.contact.eyebrow}</span>
-        <h2>{page.contact.title}</h2>
+  {
+    /* The people, last before the form: what production's homepage says under
+       "Why ODD", and then this page's own answer to it. */
+  }
+  <WhyOdd
+    eyebrow={why.eyebrow}
+    headline={why.headline}
+    pieces={why.missingPieces ?? []}
+    image={talentPhoto}
+  />
+  <section class="wwo-sub">
+    <div class="wrap wwo-why">
+      <div>
+        <h2>{page.whatWeDo.headline}</h2>
+        <p>{page.whatWeDo.body}</p>
       </div>
-      <p class="wwo-contact-body reveal">{page.contact.body}</p>
+      <div class="wwo-why-more">
+        {why.body?.split(/\n\s*\n/).map((p) => <p>{p}</p>)}
+        {
+          why.cta && (
+            <Pill href={why.cta.href} variant="outline">
+              {why.cta.label}
+            </Pill>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="wwo-sub" id="enquiry-form">
+    <div class="wrap wwo-ask">
+      <div>
+        <div class="section-head">
+          <span class="eyebrow">{page.contact.eyebrow}</span>
+          <h2>{page.contact.title}</h2>
+        </div>
+        <p class="wwo-contact-body">{page.contact.body}</p>
+      </div>
       <WorkEnquiryForm />
     </div>
   </section>
+
+  <InterestBar
+    name="Work with ODD"
+    meta={page.eyebrow}
+    cta={page.primaryCta}
+    until="#enquiry-form"
+  />
 </Layout>
 
 <style>
-  /* "When ODD is useful" — plain numbered list, same treatment as About's
-     "Ways of working" (.about-principles-list) — reused here rather than
-     forked, since it's the exact same shape (number + title + body, no
-     photo, no card chrome). */
-  .wwo-useful-list {
-    list-style: none;
-    margin-inline: auto;
-    margin-block-end: 0;
-    padding: 0;
-    max-width: 46rem;
-    display: flex;
-    flex-direction: column;
+  /* The figures two and two on a phone: one look instead of a screen. */
+  .wwo-figures :global(.proof-value) {
+    white-space: nowrap;
   }
-  .wwo-useful-list li {
+  @media (max-width: 700px) {
+    .wwo-figures :global(.proof-grid) {
+      grid-template-columns: 1fr 1fr;
+      column-gap: var(--space-4);
+    }
+    :global(body.film-top.film-top.film-top main) .wwo-figures :global(.proof-item) {
+      padding-inline: 0;
+    }
+  }
+  .wwo-more {
+    padding-block: calc(var(--space-section) / 2);
+  }
+
+  .wwo-why {
     display: grid;
-    grid-template-columns: 2.5rem 1fr;
-    gap: 1rem;
-    padding: 1.4rem 0;
-    border-top: 1px solid var(--color-paper-12);
+    gap: var(--space-10) var(--space-16);
   }
-  .wwo-useful-list li:last-child {
-    border-bottom: 1px solid var(--color-paper-12);
-  }
-  .wwo-useful-number {
-    font: var(--text-small);
-    font-weight: 600;
-    letter-spacing: var(--tracking-eyebrow);
-    color: var(--color-paper-40);
-  }
-  /* Gabarito 600 at the Body size — a run-in title for the paragraph under
-     it, same as About's "Ways of working" list. */
-  .wwo-useful-list h3 {
-    max-width: var(--measure-prose);
-    font: var(--text-body);
-    font-weight: 600;
-    color: var(--color-paper);
+  .wwo-why h2 {
     margin: 0;
+    max-width: 18ch;
+    font: var(--text-display);
+    letter-spacing: var(--tracking-display);
+    color: var(--color-paper);
+    text-wrap: balance;
   }
-  .wwo-useful-list p {
+  .wwo-why p {
+    margin: var(--space-4) 0 0;
     max-width: var(--measure-prose);
-    margin: var(--space-2) 0 0;
     font: var(--text-body);
-    color: var(--color-paper-60);
+    color: var(--color-paper-80);
   }
-  @media (max-width: 640px) {
-    .wwo-useful-list li {
-      grid-template-columns: 1fr;
-      gap: var(--space-2);
+  .wwo-why-more > p:first-child {
+    margin-top: 0;
+  }
+  .wwo-why-more :global(.pill) {
+    margin-top: var(--space-6);
+  }
+  .wwo-ask {
+    display: grid;
+    gap: var(--space-8) var(--space-16);
+  }
+  @media (min-width: 1000px) {
+    .wwo-why,
+    .wwo-ask {
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+    }
+    .wwo-ask > :global(form) {
+      margin: 0;
+      max-width: none;
     }
   }
 
-  /* "In the press" — the same ruled list as "When to call us", one row per
+  /* "In the press" — one row per
      article, outlet and date over the headline. */
   .wwo-press-list {
     list-style: none;
@@ -245,10 +303,8 @@ const page = entry.data;
     }
   }
 
-  /* The three ledes each sit directly under their section-head, so each
-     replaces the wrap's flow step with the tighter lede step (layout.css,
-     flow). */
-  .wwo-lede,
+  /* The ledes sit directly under their section-head, so each replaces the
+     wrap's flow step with the tighter lede step (layout.css). */
   .wwo-cases-lede,
   .wwo-contact-body {
     max-width: var(--measure-prose);

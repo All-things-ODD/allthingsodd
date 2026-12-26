@@ -8,7 +8,7 @@ import { lanePhrase } from './venue-lanes';
 import { captureSubmitSource } from './utm';
 import { API_BASE } from './api-base';
 import { trackEvent } from './analytics';
-import { postJson, failureText } from './post-json';
+import { postJson, failureText, keepInView } from './post-json';
 import { turnstileHeaders } from './turnstile';
 
 // The Worker copies every enquiry to this inbox (CLAUDE.md, Growth OS).
@@ -29,6 +29,21 @@ if (form instanceof HTMLFormElement) {
     const match = Array.from(interestSelect.options).find((o) => o.value === requestedInterest);
     if (match) interestSelect.value = requestedInterest;
   }
+
+  // "Explore partnerships" leads to this page's own form with the choice made.
+  // From here that needs no new page: choose it and go down.
+  document
+    .querySelectorAll<HTMLAnchorElement>('main a[href^="/work-with-odd/?interest="]')
+    .forEach((a) =>
+      a.addEventListener('click', (e) => {
+        if (!interestSelect || e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        interestSelect.value = new URL(a.href).searchParams.get('interest') ?? '';
+        interestSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        history.pushState(null, '', '#enquiry-form');
+        document.getElementById('enquiry-form')?.scrollIntoView();
+      }),
+    );
 
   // ODDspace's two CTAs ("Become a member" / "Organise an event") both share
   // the single `oddspace` interest value (the Worker's products.yml enum
@@ -108,6 +123,7 @@ if (form instanceof HTMLFormElement) {
     sending = true;
     submitBtn?.setAttribute('disabled', 'true');
     status.textContent = 'Sending…';
+    const inView = keepInView(status);
 
     const fields = Object.fromEntries(new FormData(form));
     const studio = isStudio();
@@ -147,6 +163,7 @@ if (form instanceof HTMLFormElement) {
               : 'network',
       });
     }
+    inView();
     sending = false;
     submitBtn?.removeAttribute('disabled');
   });

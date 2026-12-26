@@ -19,6 +19,8 @@ import FAQList from '../components/sections/FAQList.astro';
 import PhotoBreak from '../components/sections/PhotoBreak.astro';
 import Pill from '../components/primitives/Pill.astro';
 import { Image } from 'astro:assets';
+import '../styles/plain-edge.css';
+import '../styles/space-pages.css';
 
 const entry = await getEntry('pages', 'oddstudio');
 if (!entry || entry.data._template !== 'oddstudio')
@@ -31,6 +33,7 @@ const page = entry.data;
   description={page.seo.description}
   ogImage={page.seo.ogImage}
   theme="light"
+  edge
 >
   <SubpageFrame slug={page._slug} railLeft={page.railLeft} railRight={page.railRight}>
     <SpaceHero
@@ -58,7 +61,7 @@ const page = entry.data;
           <span class="eyebrow">What's in the room</span>
           <h2>Everything's already in the room.</h2>
         </div>
-        <SpaceShowcase spaces={page.kit} />
+        <SpaceShowcase spaces={page.kit} compact />
       </div>
     </section>
 
@@ -142,7 +145,7 @@ const page = entry.data;
           <span class="eyebrow">Booking</span>
           <h2>How it works.</h2>
         </div>
-        <FeatureGrid cards={page.howItWorks} />
+        <FeatureGrid cards={page.howItWorks} steps />
       </div>
     </section>
 
@@ -235,7 +238,7 @@ const page = entry.data;
           <span class="eyebrow">The small print</span>
           <h2>Individual booking terms.</h2>
         </div>
-        <FAQList items={page.terms} />
+        <FAQList items={page.terms} lookup />
         {
           page.operator.privacyPolicy && (
             <p class="odst-terms-note reveal">

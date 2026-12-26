@@ -1,22 +1,29 @@
 ---
-// Rebuilt 2026-08-30, corrected 2026-08-31 to actually follow work-with-odd
-// .astro's newer layout language (HeroCentered, editorial section rhythm)
-// instead of the older PageIntro/ParticipateBand shape work-with-odd.astro
-// itself has since moved on from — see HeroCentered.astro's Props comment
-// and docs/architecture.md#v2-about-rebuild. About stays more reflective
-// than Work with ODD (no primaryCta pill, no photo behind the hero title),
-// but shares its hero head layout/typography, its section rhythm, and a
-// light closing set of links instead of ParticipateBand's sales-wall card
-// treatment.
+// About (rebuilt 2026-12-25, concept/scroll-home): who ODD is, shown the way
+// the other pages behind the homepage's stage are. What ODD builds, the people,
+// the figures, why, the three forms it takes, how it got here, the films, how
+// it works, the pictures, who wrote and who paid, and the ways to take part.
+// Every word is about.json's or index.json's.
 import { getEntry } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import HeroCentered from '../components/sections/HeroCentered.astro';
 import Timeline from '../components/sections/Timeline.astro';
-import FeatureGrid from '../components/sections/FeatureGrid.astro';
+import RollStatement from '../components/sections/RollStatement.astro';
+import RollStack from '../components/sections/RollStack.astro';
+import RollSteps from '../components/sections/RollSteps.astro';
 import ProofGrid from '../components/sections/ProofGrid.astro';
 import PhotoBreak from '../components/sections/PhotoBreak.astro';
 import PhotoWall from '../components/sections/PhotoWall.astro';
+import PicturesLink from '../components/sections/PicturesLink.astro';
 import LogoStrip from '../components/sections/LogoStrip.astro';
+import Converge from '../components/sections/Converge.astro';
+import VideoAndPictures from '../components/sections/VideoAndPictures.astro';
+import oddMarkSvg from '../assets/logos/odd-mark.svg?raw';
+import photoHero from '../assets/oddfest-2026/2026/crowd-and-stage-wide.jpg';
+import photoEvents from '../assets/about/oddfest-2026-tavastia-crowd.jpg';
+import photoSpaces from '../assets/oddspace/opening-painting-floor.jpg';
+import photoProjects from '../assets/about/oddfest-2025-shared-table.jpg';
+import '../styles/plain-edge.css';
 
 const entry = await getEntry('pages', 'about');
 if (!entry || entry.data._template !== 'about')
@@ -24,44 +31,79 @@ if (!entry || entry.data._template !== 'about')
 const page = entry.data;
 const site = await getEntry('site', 'global');
 const supportedBy = site?.data.supportedBy ?? [];
+// concept/scroll-home (2026-12-25): the homepage is the stage, and its last
+// scene leads here. What the homepage says in production and the stage has no
+// room for is said on this page, in the same words and from the same file.
+const homeEntry = await getEntry('pages', 'index');
+if (!homeEntry || homeEntry.data._template !== 'home')
+  throw new Error('index.json content entry missing or malformed');
+const home = homeEntry.data;
+const press = (site?.data.featuredIn ?? []).filter((item) => item.pressCoverage).slice(0, 12);
+
+// The page's own argument, cut into two statements where its sentences end:
+// what ODD builds (the last paragraph) over the hero, and why (the first two)
+// after the people and the figures. No word is added or left out.
+const cut = (s: string) => {
+  const [first] = s.split(/(?<=\.)\s/);
+  return [first, s.slice(first.length).trim()];
+};
+const [need, ...more] = page.argument.slice(0, -1);
+const [what, whatMore] = cut(page.argument[page.argument.length - 1]);
+const [why, whyMore] = cut(need);
+
+const pillarPhotos = [photoEvents, photoSpaces, photoProjects];
+// Already seen full screen further up.
+const wall = (page.gallery?.photos ?? []).filter(
+  (p) => !pillarPhotos.some((seen) => seen.src === p.image.src),
+);
+
+// One way out: the homepage's two audiences, each with the homepage's own
+// "Ways to take part." as its buttons.
+const ways = (audience: string) =>
+  home.participate
+    .filter((p) => p.audience === audience)
+    .map((p) => ({ label: p.title, href: p.href }));
 ---
 
-<Layout title={page.seo.title} description={page.seo.description} ogImage={page.seo.ogImage}>
-  <HeroCentered eyebrow={page.eyebrow} title={page.title} intro={page.intro} warpTitle />
-
-  {
-    /* "Why now" is deliberately gone (2026-09-11 editorial pass). Its
-       headline — "When execution gets easier, judgment matters more" — was
-       strategy thinking that read well in a deck and told a visitor nothing
-       about what ODD is. Its one load-bearing fact (Finland's own
-       creative-economy goals already assume this expertise matters more)
-       survives, inside the argument below, where it supports a point the
-       page was already making instead of restating it as a section. */
-  }
-  <section class="about-argument">
-    <div class="wrap">
-      {page.argument.map((paragraph) => <p class="reveal">{paragraph}</p>)}
+<Layout
+  title={page.seo.title}
+  description={page.seo.description}
+  ogImage={page.seo.ogImage}
+  stagePage="odd"
+  edge
+>
+  {/* The picture the homepage's last scene stands on, so it carries over. */}
+  <div class="roll-film">
+    <div class="roll-hold">
+      <HeroCentered
+        eyebrow={page.eyebrow}
+        title={page.title}
+        intro={page.intro}
+        image={photoHero}
+        warpTitle={false}
+        stageName={{ id: 'odd', name: 'ODD', svg: oddMarkSvg }}
+      />
     </div>
-  </section>
+    <RollStatement headline={what} body={whatMore} over />
+  </div>
 
   {
-    /* The ODDfest 2026 launch group photo (2026-09-14). It sits straight
-       after the argument, not at the foot of the page where `closingImage`
-       used to wait for it: a stage full of the people behind ODD is the
-       case the argument has just made. */
+    /* The ODDfest 2026 launch group photo: the people behind ODD, before
+       anything is claimed about them. */
     page.launchPhoto && (
       <PhotoBreak image={page.launchPhoto.image} alt={page.launchPhoto.alt} tall />
     )
   }
 
-  {
-    /* "What we build" (howWeMakeItHappen's pillars only) — "Ways of working"
-       (its `principles`) moved down below the timeline, per the 2026-09-02
-       copywriting pass's recommended flow: What we build → Our story → Ways
-       of working → Impact. Both still live in
-       the same `howWeMakeItHappen` content field (repo mapping unchanged),
-       just rendered in two places. */
-  }
+  <ProofGrid
+    eyebrow={page.impact.eyebrow}
+    title={page.impact.title}
+    items={page.impact.items}
+    ctas={page.impact.ctas}
+  />
+
+  <RollStatement headline={why} body={[whyMore, ...more].join('\n\n')} />
+
   <section class="about-sub">
     <div class="wrap flow">
       <div class="section-head">
@@ -69,16 +111,18 @@ const supportedBy = site?.data.supportedBy ?? [];
         <h2>{page.howWeMakeItHappen.title}</h2>
       </div>
       <p class="about-lede reveal">{page.howWeMakeItHappen.intro}</p>
-      <FeatureGrid cards={page.howWeMakeItHappen.pillars} />
     </div>
   </section>
+  <RollStack
+    label={page.howWeMakeItHappen.eyebrow}
+    items={page.howWeMakeItHappen.pillars.map((p, i) => ({
+      title: p.title,
+      body: p.body,
+      image: pillarPhotos[i],
+    }))}
+  />
 
-  {
-    /* "What we have learned" (numbered lessons from 2025–2026) was deleted
-       on 2026-09-14 at Ronny's request, field and all. */
-  }
-
-  <section class="about-sub">
+  <section class="about-sub about-story">
     <div class="wrap flow">
       <div class="section-head">
         <span class="eyebrow">{page.story.eyebrow}</span>
@@ -89,59 +133,20 @@ const supportedBy = site?.data.supportedBy ?? [];
     </div>
   </section>
 
-  {
-    /* "Ways of working" — now its own standalone section (moved down from
-       being a sub-part of "What we build" — see the comment above). Same
-       markup as before, just relocated. */
-  }
+  <VideoAndPictures {...home.videoAndPictures} />
+
   <section class="about-sub">
     <div class="wrap flow">
       <div class="section-head">
         <span class="eyebrow">{page.howWeMakeItHappen.principlesEyebrow}</span>
         <h2>{page.howWeMakeItHappen.principlesTitle}</h2>
       </div>
-      <ul class="about-principles-list reveal">
-        {
-          page.howWeMakeItHappen.principles.map((item) => (
-            <li>
-              <span class="about-principles-number">{item.number}</span>
-              <div>
-                <h3>{item.title}</h3>
-                <p>{item.body}</p>
-              </div>
-            </li>
-          ))
-        }
-      </ul>
+      <RollSteps items={page.howWeMakeItHappen.principles} />
     </div>
   </section>
 
   {
-    /* 2025–2026 in numbers: Home's cumulative figures, with the 2025 Impact
-       Report and the ODDfest 2026 thank-you page as the two buttons under
-       them (2026-09-14). It replaced two year snapshots — ODDfest 2025's own
-       figures, and an empty 2026 one waiting on its report. */
-  }
-  <ProofGrid
-    eyebrow={page.impact.eyebrow}
-    title={page.impact.title}
-    items={page.impact.items}
-    ctas={page.impact.ctas}
-  />
-
-  {
-    /* The foundations behind those figures — site/global.json's
-       `supportedBy`, the same list as Home, the Info menu and the footer. */
-    supportedBy.length > 0 && (
-      <LogoStrip eyebrow="Foundations" title="Supported by" items={supportedBy} size="large" />
-    )
-  }
-
-  {
-    /* The photo wall under the figures (2026-09-14): ODDfest 2025 and 2026
-       from their Flickr photobanks, events hosted across Helsinki, and
-       ODDspace — what those numbers looked like. */
-    page.gallery && page.gallery.photos.length > 0 && (
+    page.gallery && wall.length > 0 && (
       <section class="about-sub">
         <div class="wrap flow">
           <div class="section-head">
@@ -149,182 +154,56 @@ const supportedBy = site?.data.supportedBy ?? [];
             <h2>{page.gallery.title}</h2>
           </div>
           {page.gallery.note && <p class="about-lede reveal">{page.gallery.note}</p>}
-          <div class="about-gallery-wall">
-            <PhotoWall photos={page.gallery.photos} />
-          </div>
+          <PhotoWall photos={wall} strip />
+          <PicturesLink />
         </div>
       </section>
     )
   }
 
-  <section class="about-sub about-continue">
-    <div class="wrap flow">
-      <div class="section-head">
-        <h2>Keep exploring</h2>
-      </div>
-      <ul class="about-continue-list reveal">
-        {
-          page.participate.map((item) => (
-            <li>
-              <a href={item.href}>
-                <span class="about-continue-title">{item.title}</span>
-                <span class="about-continue-go">{item.linkLabel}</span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
+  {
+    press.length > 0 && (
+      <LogoStrip eyebrow="Press" title="Featured in" items={press} size="large" scroll />
+    )
+  }
+  {
+    supportedBy.length > 0 && (
+      <LogoStrip eyebrow="Foundations" title="Supported by" items={supportedBy} size="large" />
+    )
+  }
+
+  <Converge
+    audienceEyebrow={home.participateTitle}
+    intro={home.twoWaysIn.intro}
+    business={{ ...home.twoWaysIn.business, tracks: ways('For business') }}
+    creative={{ ...home.twoWaysIn.creative, tracks: ways('For creatives') }}
+    creativeFirst
+  />
 </Layout>
 
 <style>
-  /* Section rhythm (.about-sub, .about-argument) is layout.css's — the
-     hero's half below plus the argument's half above make the one full gap
-     a hero → first content transition takes. Inside each .about-sub the
-     `.flow` wrap spaces head, lede, grid/list and closing note. */
-  .about-argument p {
-    max-width: var(--measure-prose);
-    margin: 0 auto;
-    text-align: center;
-    font: var(--text-body);
-    color: var(--color-paper-60);
-  }
-  .about-argument p + p {
-    margin-top: var(--space-4);
-  }
-  /* A lede belongs to the heading above it: the one sanctioned flow
-     override, a tighter replacement step. */
+  /* A lede belongs to the heading above it: a tighter step than the flow's. */
   .about-lede {
     max-width: var(--measure-prose);
-    margin-inline: auto;
     margin-block: var(--space-4) 0;
-    text-align: center;
     font: var(--text-body);
-    color: var(--color-paper-60);
+    color: var(--color-paper-80);
   }
   .about-legal-note {
-    margin-inline: auto;
     margin-block-end: 0;
-    max-width: 40rem;
-    text-align: center;
-    font: var(--text-small);
-    color: var(--color-paper-40);
-  }
-
-  /* Ways of working — now its own standalone section (2026-09-02
-     copywriting pass moved it below the timeline), still a concise list
-     rather than a second FeatureGrid card row (five principles as full
-     cards would be another giant grid chapter, the opposite of the simpler
-     shape this rebuild is after). Its section-head is now the sitewide
-     shared `.section-head` (see layout.css), same as every other
-     `.about-sub` section-head on this page. */
-  .about-principles-list {
-    list-style: none;
-    margin-inline: auto;
-    margin-block-end: 0;
-    padding: 0;
-    max-width: 46rem;
-    display: flex;
-    flex-direction: column;
-  }
-  /* row-gap only shows once the columns stack on phones (number over title). */
-  .about-principles-list li {
-    display: grid;
-    grid-template-columns: 2.5rem 1fr;
-    gap: var(--space-2) 1rem;
-    padding: 1.4rem 0;
-    border-top: 1px solid var(--color-paper-12);
-  }
-  .about-principles-list li:last-child {
-    border-bottom: 1px solid var(--color-paper-12);
-  }
-  .about-principles-number {
-    font: var(--text-small);
-    font-weight: 600;
-    letter-spacing: var(--tracking-eyebrow);
-    color: var(--color-paper-40);
-  }
-  /* h3, not h4: these sit directly under the section's own h2, and an
-     h2 -> h4 jump is a real heading-order break for anyone navigating by
-     headings. The type role below (Gabarito 600 at the Body size, a run-in
-     title for the paragraph under it) is independent of the level — the
-     level is semantic, the role is a design choice. Found in the 2026-09-03
-     a11y sweep. */
-  .about-principles-list h3 {
     max-width: var(--measure-prose);
-    font: var(--text-body);
-    font-weight: 600;
-    color: var(--color-paper);
-    margin: 0;
-  }
-  .about-principles-list p {
-    max-width: var(--measure-prose);
-    margin: var(--space-2) 0 0;
-    font: var(--text-body);
+    font: var(--text-small);
     color: var(--color-paper-60);
   }
-  @media (max-width: 640px) {
-    .about-principles-list li {
-      grid-template-columns: 1fr;
+  /* The group photograph: everybody in it, on a phone too. The crop takes the
+     screen above their heads, never the people. */
+  :global(.photo-break.is-tall img) {
+    object-position: 50% 82%;
+  }
+  @media (max-width: 700px) {
+    :global(.photo-break.is-tall) {
+      height: auto;
+      aspect-ratio: 4 / 3;
     }
-    .about-continue-list a {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-  }
-
-  /* Get involved, replaced 2026-08-31 — ParticipateBand's card-wall
-     treatment read as a sales CTA block; the brief asked for a light
-     continuation instead, so this is a plain underlined-link list, the
-     same weight as SectionIntro's own link treatment. */
-  .about-continue-list {
-    list-style: none;
-    margin-inline: auto;
-    margin-block-end: 0;
-    padding: 0;
-    max-width: 42rem;
-    display: flex;
-    flex-direction: column;
-  }
-  .about-continue-list li {
-    border-top: 1px solid var(--color-paper-12);
-  }
-  .about-continue-list li:last-child {
-    border-bottom: 1px solid var(--color-paper-12);
-  }
-  .about-continue-list a {
-    display: flex;
-    /* Wraps, so a long title pushes the link onto its own line rather than
-       past the screen edge; on phones every row stacks (below), so rows
-       don't alternate between the two arrangements. */
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-2) 1rem;
-    padding: 1.3rem 0;
-    text-decoration: none;
-    color: inherit;
-  }
-  .about-continue-title {
-    font: var(--text-heading);
-    letter-spacing: var(--tracking-heading);
-    color: var(--color-paper);
-    text-wrap: balance;
-  }
-  .about-continue-go {
-    flex-shrink: 0;
-    font: var(--text-small);
-    font-weight: 600;
-    color: var(--color-paper-60);
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 4px;
-    text-decoration-color: var(--color-paper-20);
-    transition: color var(--duration-fast) ease;
-  }
-  .about-continue-list a:hover .about-continue-go {
-    color: var(--color-heat);
-    text-decoration-color: var(--color-heat);
   }
 </style>

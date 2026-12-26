@@ -1,0 +1,328 @@
+/* concept/scroll-home (2026-12-22, Aki): one edge.
+
+   Every word on the homepage stands bottom left, on the same line as the mark.
+   The pages behind it used to centre some things and not others, from three or
+   four different margins. Here they open in the homepage's own composition (the
+   name does not move when you click it) and everything after it starts from
+   that same edge, on a phone and on a wide screen.
+
+   The class is repeated because the sections' own styles are scoped, and this
+   has to outrank them without !important. */
+body.film-top {
+  --edge: var(--gutter-wide);
+  --foot: clamp(2.5rem, 8svh, 5.5rem);
+}
+/* Above the cookie question for as long as it is there. The words are
+   moved, not given more padding (2026-12-24, the performance budget):
+   padding animated was a layout of the hero on every frame, and counted as
+   the page jumping under the reader on every page that opens with a film.
+   The hero alone knows of it (ROOM in consent.ts). */
+body.film-top .roll-hold {
+  --lift: max(0px, calc(var(--consent, 0px) + var(--space-4) - var(--foot)));
+}
+@media (max-width: 760px) {
+  body.film-top {
+    --edge: var(--gutter);
+    --foot: var(--space-10);
+  }
+}
+/* The cookie question answered, a hero's words settle back down to the edge
+   instead of dropping there. */
+@media (prefers-reduced-motion: no-preference) {
+  body.film-top.film-top.film-top :is(.oddfest-hero-overlay, .space-hero-overlay),
+  body.film-top.film-top.film-top .roll-hold .hero-centered .hero-centered-head {
+    transition: transform var(--tune-settle) var(--ease-out-expo);
+  }
+}
+/* ---- the opening screen, as on the stage (ScrollStage.astro) */
+body.film-top.film-top.film-top :is(.oddfest-hero-overlay, .space-hero-overlay) {
+  align-items: flex-start;
+  justify-content: flex-end;
+  text-align: left;
+  gap: var(--space-4);
+  padding: var(--nav-h) var(--edge) var(--foot);
+  transform: translateY(calc(-1 * var(--lift)));
+}
+body.film-top.film-top.film-top .roll-hold .hero-centered {
+  align-items: flex-end;
+}
+body.film-top.film-top.film-top .roll-hold .hero-centered > .wrap {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0 var(--edge);
+}
+body.film-top.film-top.film-top .roll-hold .hero-centered .hero-centered-head {
+  max-width: none;
+  margin-inline: 0;
+  align-items: flex-start;
+  text-align: left;
+  gap: var(--space-4);
+  padding-block: var(--nav-h) calc(var(--foot) + 100lvh - 100svh);
+  opacity: 1;
+  transform: translateY(calc(-1 * var(--lift)));
+}
+body.film-top.film-top.film-top
+  .roll-hold
+  :is(.oddfest-hero-logo, .space-hero-logo, .hero-centered-head .say) {
+  width: auto;
+  max-width: 100%;
+  filter: none;
+  animation: none;
+}
+body.film-top.film-top.film-top .roll-hold :is(.oddfest-hero-meta, .space-hero-meta) {
+  order: -1;
+  margin: 0;
+  letter-spacing: var(--tracking-eyebrow);
+  color: rgb(226 223 222 / 80%);
+  text-shadow: none;
+}
+body.film-top.film-top.film-top .roll-hold h1 {
+  margin: 0;
+  max-width: 26ch;
+  font-family: var(--font-display);
+  font-size: var(--font-size-heading);
+  line-height: var(--line-height-heading);
+  letter-spacing: var(--tracking-heading);
+  text-align: left;
+  text-shadow: none;
+  text-wrap: wrap;
+}
+body.film-top.film-top.film-top .roll-hold :is(.oddfest-hero-support, .hero-centered-head p) {
+  margin: 0;
+  max-width: 46ch;
+  text-align: left;
+  text-shadow: none;
+}
+body.film-top.film-top.film-top
+  .roll-hold
+  :is(.oddfest-hero-cta, .space-hero-ctas, .hero-centered-cta) {
+  justify-content: flex-start;
+  gap: var(--space-3);
+  margin: var(--space-2) 0 0;
+}
+body.film-top.film-top.film-top .roll-hold .pill {
+  padding: 0.85rem 1.4rem;
+}
+body.film-top.film-top.film-top
+  .roll-hold
+  :is(.oddfest-hero-scrim, .space-hero-scrim, .hero-centered-scrim) {
+  background: var(--film-scrim);
+}
+/* The page says more than the homepage did, so the dark reaches higher. */
+body.film-top.film-top.film-top
+  .roll-hold
+  :is(.oddfest-hero-scrim, .space-hero-scrim, .hero-centered-scrim)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--film-band);
+}
+/* A short phone (375 x 667): lifted over the cookie question, the longest hero
+   reaches the menu bar. Its small line steps back until that is answered
+   instead of lying under the menu. Opacity, so that nothing moves. */
+@media (max-width: 760px) and (max-height: 700px) {
+  body.film-top.film-top.film-top .roll-hold[style*='--consent'] .hero-centered-head > .eyebrow {
+    opacity: 0;
+  }
+}
+/* ODDspace's words are the shorter ones: only the smallest phone (320 x 568). */
+@media (max-width: 760px) and (max-height: 620px) {
+  body.film-top.film-top.film-top .roll-hold[style*='--consent'] .space-hero-meta {
+    animation: none;
+    opacity: 0;
+  }
+  /* Lifted this far, they stand on the light half of the picture. */
+  body.film-top.film-top.film-top .roll-hold[style*='--consent'] .space-hero-scrim {
+    background-color: rgb(14 9 11 / 35%);
+  }
+}
+/* A film or a photograph is a dark ground, on ODDspace's light page too. */
+body.film-top.film-top.film-top .roll-hold .say {
+  --color-paper: var(--swatch-paper);
+}
+/* From the homepage: the picture and the name are already here. */
+@media (prefers-reduced-motion: no-preference) {
+  html.from-stage body.film-top.film-top.film-top .roll-hold {
+    & :is(.oddfest-hero-scrim, .space-hero-scrim, .space-hero-overlay, .hero-centered-head) {
+      animation: none;
+    }
+    &
+      :is(.oddfest-hero-overlay, .space-hero-overlay, .hero-centered-head)
+      > :not(.oddfest-hero-logo, .space-hero-logo, .say) {
+      /* After the name has risen to its place, not across it. */
+      animation: from-stage-in var(--tune-arrive) ease var(--tune-arrive-wait) both;
+    }
+  }
+}
+
+/* A phone on its side is a low room: the same words closer together and on
+   longer lines, so the opening screen is still one screen. The cookie box is
+   most of that screen, so the words do not wait above it there. */
+@media (max-height: 620px) and (orientation: landscape) {
+  body.film-top {
+    --foot: var(--space-8);
+  }
+  body.film-top .roll-hold {
+    --lift: 0px;
+  }
+  body.film-top.film-top.film-top :is(.oddfest-hero-overlay, .space-hero-overlay),
+  body.film-top.film-top.film-top .roll-hold .hero-centered .hero-centered-head {
+    gap: var(--space-2);
+  }
+  body.film-top.film-top.film-top .roll-hold h1,
+  body.film-top.film-top.film-top .roll-hold :is(.oddfest-hero-support, .hero-centered-head p) {
+    max-width: none;
+  }
+}
+
+/* ---- everything after it */
+body.film-top.film-top.film-top main .oddf-center {
+  padding-inline: 0;
+}
+body.film-top.film-top.film-top main .wrap,
+body.film-top.film-top.film-top main :is(.roll-statement-in, .roll-steps, .roll-names),
+body.film-top.film-top.film-top :is(footer > .wrap, .stage-index-list ul) {
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: var(--edge);
+}
+body.film-top.film-top.film-top main .wrap :is(.roll-steps, .roll-names, .wrap) {
+  padding-inline: 0;
+}
+body.film-top.film-top.film-top main .roll-names p,
+body.film-top.film-top.film-top main .roll-statement-in .body {
+  max-width: 60rem;
+}
+body.film-top.film-top.film-top
+  main
+  .oddf-center
+  :is(
+    .oddf-join,
+    .oddf-join p,
+    .oddf-partner-inner,
+    .oddf-partner-inner p,
+    .oddf-bring-inner,
+    .oddf-bring-inner p,
+    .oddf-lookback,
+    .oddf-lookback-label,
+    .oddf-examples-lede,
+    .oddf-examples-closing,
+    .oddf-names-lede,
+    .oddc-experience-heading,
+    .oddc-experience-heading > p,
+    .oddc-interest,
+    .odds-events-note,
+    .odds-gallery-note,
+    .avail-section p
+  ),
+body.film-top.film-top.film-top
+  main
+  :is(.section-head, .wwo-cases-lede, .wwo-contact-body, .proof-item, .proof-follow) {
+  margin-inline: 0;
+  text-align: left;
+}
+body.film-top.film-top.film-top
+  main
+  :is(.section-head, .oddf-lookback, .oddc-experience-heading, .proof-follow) {
+  align-items: flex-start;
+  padding-inline: 0;
+}
+body.film-top.film-top.film-top main :is(.oddf-partner-inner, .oddf-lookback) {
+  padding-inline: 0;
+}
+body.film-top.film-top.film-top
+  main
+  :is(
+    .oddf-join-actions,
+    .oddf-lookback-actions,
+    .odds-events-cta,
+    .proof-follow-actions,
+    .oddc-interest .nl-optin,
+    .oddc-partners
+  ) {
+  justify-content: flex-start;
+}
+body.film-top.film-top.film-top
+  main
+  :is(.oddc-interest .nl-form, .oddc-interest .ic, .faq-list, .wwo-press-list) {
+  margin-inline: 0;
+}
+body.film-top.film-top.film-top main .proof-item {
+  padding-inline: 0 var(--space-6);
+  border: 0;
+}
+/* A chapter's title is a title: the same step everywhere, not a caption. */
+body.film-top.film-top.film-top
+  main
+  :is(
+    .section-head h2,
+    .oddf-join h2,
+    .oddf-partner-inner h2,
+    .oddf-bring-inner h2,
+    .oddc-experience-heading h2
+  ) {
+  max-width: 22ch;
+  font: var(--text-display);
+  letter-spacing: var(--tracking-display);
+  text-align: left;
+  text-wrap: balance;
+}
+
+body.film-top.film-top.film-top main .avail-section .pill {
+  margin-inline: 0;
+}
+/* Pictures open from the same edge. */
+html.roll-js body.film-top .af-still {
+  clip-path: inset(
+    calc((1 - var(--p, 1)) * 16%) calc((1 - var(--p, 1)) * 40%) calc((1 - var(--p, 1)) * 16%) 0
+  );
+}
+
+/* ---- the full stop hops (full-stop.ts) */
+/* It stays inline and is moved by its offset, not by a transform. As an
+   inline-block it stood apart from its word in the accessibility tree, and
+   every headline was read out as "…in mind ." (2026-12-24). */
+.full-stop {
+  position: relative;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .is-read .full-stop,
+  .say.is-said ~ .stage-statement .full-stop {
+    animation: full-stop 0.85s 0.35s both;
+  }
+  @keyframes full-stop {
+    0% {
+      top: 0;
+      animation-timing-function: cubic-bezier(0.1, 0.6, 0.4, 1);
+    }
+    32% {
+      top: -0.62em;
+      animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4);
+    }
+    60% {
+      top: 0;
+      animation-timing-function: cubic-bezier(0.1, 0.6, 0.4, 1);
+    }
+    78% {
+      top: -0.14em;
+      animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4);
+    }
+    100% {
+      top: 0;
+    }
+  }
+}
+
+/* The page runs to the very edges of the screen (Layout.astro, viewport-fit),
+   so on a phone on its side the edge moves clear of the notch. */
+@media (orientation: landscape) and (max-height: 30rem) {
+  :root {
+    --gutter: max(1.75rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    --gutter-wide: max(
+      clamp(2.5rem, 8vw, 7.5rem),
+      env(safe-area-inset-left, 0px),
+      env(safe-area-inset-right, 0px)
+    );
+  }
+}

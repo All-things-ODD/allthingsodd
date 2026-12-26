@@ -1,7 +1,11 @@
 ---
+import { STAGE_HANDOFF_SCRIPT as handoffScript } from '../../scripts/stage-handoff';
 import { Image } from 'astro:assets';
+import { placeholder } from '../../lib/placeholder';
+import { avifSet, tallPoster } from '../../lib/posters';
 import type { ImageMetadata } from 'astro';
 import Logo from '../primitives/Logo.astro';
+import StageName from './StageName.astro';
 import Pill from '../primitives/Pill.astro';
 import VideoToggle from '../primitives/VideoToggle.astro';
 
@@ -20,6 +24,9 @@ interface Props {
   // SubpageFrame's named `hero` slot by each page, not as a plain first
   // child (see SubpageFrame.astro's 2026-08-31 hero-frame comment).
   sub: string;
+  // The same film cut for an upright phone, and its first frame.
+  videoMobile?: string;
+  posterMobile?: ImageMetadata;
   // Optional supporting paragraph under the h1 (2026-09-02 copywriting
   // pass). Neither caller passes one any more — ODDference's line moved into
   // its premise section on 2026-09-11 and ODDfest's was cut on 2026-09-14 —
@@ -31,6 +38,9 @@ interface Props {
   // takes priority over the generic ODD mark below — pass it whenever one
   // exists rather than showing the brand's generic mark on a page that has
   // its own real logo asset.
+  /** The name exactly as the homepage sets it (StageName.astro), so it does
+      not move when its page opens. Replaces the logo. */
+  stageName?: { id: string; name: string; svg?: string };
   logo?: ImageMetadata;
   logoAlt?: string;
   // Optional in-hero CTA pair. Both callers pass both (Get your ticket /
@@ -62,11 +72,14 @@ interface Props {
 }
 const {
   video,
+  videoMobile,
   poster,
+  posterMobile,
   eyebrow,
   sub,
   support,
   meta,
+  stageName,
   logo,
   logoAlt = '',
   primaryCta,
@@ -85,6 +98,9 @@ const {
 // scale is exactly 1, so its hero is unchanged.
 const SPACE_FRAME_LOGO_RATIO = 1080 / 167;
 const logoScale = logo ? logo.width / logo.height / SPACE_FRAME_LOGO_RATIO : 1;
+
+const tall = await tallPoster(posterMobile);
+const flat = await avifSet(poster, [800, 1200, poster.width]);
 ---
 
 {
@@ -97,8 +113,8 @@ const logoScale = logo ? logo.width / logo.height / SPACE_FRAME_LOGO_RATIO : 1;
 }
 <header
   class={`oddfest-hero oddfest-hero--${accent} oddfest-hero--frame-${frame}`}
-  style={`--logo-scale: ${logoScale}`}
   data-video-stage
+  style={`--logo-scale: ${logoScale}; view-transition-name: hero-media`}
 >
   {
     /* Real <img>, not the <video poster> attribute. The poster attribute is
@@ -112,23 +128,45 @@ const logoScale = logo ? logo.width / logo.height / SPACE_FRAME_LOGO_RATIO : 1;
        The 2026 posters are 1920px wide (2026-10-04), so a phone gets a
        smaller one from the srcset rather than the full-size file. */
   }
-  <Image
-    src={poster}
-    alt=""
-    widths={[800, 1200, poster.width]}
-    sizes="100vw"
-    data-video-poster
-    loading="eager"
-    fetchpriority="high"
-  />
-  <video data-autoplay-video muted loop playsinline preload="none" data-src={video}></video>
+  <picture>
+    {tall && <source media="(max-aspect-ratio: 4/5)" type="image/avif" srcset={tall} />}
+    {posterMobile && <source media="(max-aspect-ratio: 4/5)" srcset={posterMobile.src} />}
+    <source type="image/avif" srcset={flat} sizes="100vw" />
+    <Image
+      src={poster}
+      alt=""
+      widths={[800, 1200, poster.width]}
+      sizes="100vw"
+      data-video-poster
+      style={await placeholder(posterMobile ?? poster)}
+      loading="eager"
+      fetchpriority="high"
+    />
+  </picture>
+  <video
+    data-autoplay-video
+    muted
+    loop
+    playsinline
+    preload="none"
+    data-src={video}
+    data-mobile-src={videoMobile}></video>
+  <script is:inline set:html={handoffScript} />
   <div class="oddfest-hero-scrim"></div>
   <div class="oddfest-hero-overlay">
-    <div class="oddfest-hero-logo">
-      {logo ? <Image src={logo} alt={logoAlt} width={960} /> : <Logo ariaHidden />}
+    <div class="oddfest-hero-logo" style="view-transition-name: hero-logo">
+      {
+        stageName ? (
+          <StageName {...stageName} />
+        ) : logo ? (
+          <Image src={logo} alt={logoAlt} width={960} />
+        ) : (
+          <Logo ariaHidden />
+        )
+      }
     </div>
     {eyebrow && <span class="oddfest-hero-eyebrow eyebrow">{eyebrow}</span>}
-    <h1 class="oddfest-hero-sub">{sub}</h1>
+    <h1 class="oddfest-hero-sub" style="view-transition-name: hero-title">{sub}</h1>
     {support && <p class="oddfest-hero-support">{support}</p>}
     {meta && <p class="oddfest-hero-meta">{meta}</p>}
     {

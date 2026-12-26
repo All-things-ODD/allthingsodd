@@ -8,11 +8,14 @@ interface FaqItem {
 }
 interface Props {
   items: FaqItem[];
+  /** A long list of short questions, looked up and not read through: the
+   * Body size, and two columns where there is room (the ODDspace pages). */
+  lookup?: boolean;
 }
-const { items } = Astro.props;
+const { items, lookup = false } = Astro.props;
 ---
 
-<div class="faq-list reveal">
+<div class:list={['faq-list', 'reveal', lookup && 'is-lookup']}>
   {
     items.map((item) => (
       <details class="faq-item">
@@ -73,7 +76,7 @@ const { items } = Astro.props;
   .faq-icon::after {
     content: '';
     position: absolute;
-    background: var(--color-paper-60);
+    background: var(--world, var(--color-paper-60));
     transition: transform var(--duration-fast) ease;
   }
   .faq-icon::before {
@@ -109,6 +112,27 @@ const { items } = Astro.props;
     transition: color var(--duration-fast) ease;
   }
   .faq-item summary:hover span:first-child {
-    color: var(--color-heat);
+    color: var(--world, var(--color-heat));
+  }
+  .faq-list.is-lookup {
+    max-width: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-12);
+    align-items: start;
+  }
+  .is-lookup .faq-item summary {
+    padding-block: var(--space-3);
+    font: var(--text-body);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  @media (max-width: 860px) {
+    .faq-list.is-lookup {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .is-lookup .faq-item summary {
+      padding-block: 0.65rem;
+    }
   }
 </style>

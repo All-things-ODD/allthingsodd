@@ -1,0 +1,525 @@
+---
+// Pictures (/pictures/, 2026-12-25): every photograph ODD has shown and can
+// name the source of, as one endless field to be thrown about. A proposal:
+// `noindex`, out of the sitemap, linked quietly from About and ODDfest 2026.
+//
+// Underneath is a plain list of the pictures, group by group: it is the page
+// without JavaScript, and with it what a keyboard and a screen reader walk
+// through while the field follows (src/scripts/pictures.ts). The field holds
+// at most forty pictures; the list then loads none of its own.
+import { getEntry } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Pill from '../components/primitives/Pill.astro';
+import { photographer } from '../components/sections/photo-credits';
+import { facts, pictureFiles } from '../lib/pictures';
+
+const entry = await getEntry('pages', 'pictures');
+if (!entry || entry.data._template !== 'pictures')
+  throw new Error('pictures.json content entry missing or malformed');
+const page = entry.data;
+
+const pictures = await Promise.all(
+  page.pictures.map(async (p) => {
+    const files = await pictureFiles(p.image);
+    const own = facts(p.image);
+    const who = photographer(own.src);
+    return {
+      ...p,
+      files,
+      own,
+      id: own.src.split('/').pop()!.split('?')[0].split('.')[0],
+      credit: who ? `Photo: ${who}` : page.uncredited,
+    };
+  }),
+);
+const groups = page.groups.map((g) => ({
+  ...g,
+  pictures: pictures.filter((p) => p.group === g.id),
+}));
+// What the script needs of each picture, in the list's own order.
+const field = groups.flatMap((g, i) =>
+  g.pictures.map((p) => [
+    p.id,
+    i,
+    p.own.width,
+    p.own.height,
+    p.near ? 1 : 0,
+    p.files.base,
+    p.files.avif,
+    p.files.webp,
+  ]),
+);
+---
+
+<Layout title={page.seo.title} description={page.seo.description} homeScene="odd" noindex>
+  <div class="pictures" data-pictures data-suppress-newsletter-popup>
+    <div class="field" data-field aria-hidden="true"></div>
+    <div class="field-shade" aria-hidden="true"></div>
+    <div class="field-foot" aria-hidden="true"></div>
+
+    <div class="field-words" data-words>
+      <h1>{page.title}</h1>
+      <p>{page.hint}</p>
+    </div>
+    <p class="field-group" data-group aria-live="polite"></p>
+    <div class="field-gather">
+      <Pill type="button" variant="outline" data-gather={page.gather} data-scatter={page.scatter}>
+        {page.gather}
+      </Pill>
+    </div>
+    <div class="field-names" data-names hidden>
+      {
+        groups.map((g, i) => (
+          <button type="button" data-name={i}>
+            {g.name}
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="list" data-list>
+      {
+        groups.map((g) => (
+          <section data-list-group>
+            <h2>{g.name}</h2>
+            <ul role="list">
+              {g.pictures.map((p) => (
+                <li id={p.id}>
+                  <a href={p.files.file}>
+                    <noscript>
+                      <img
+                        src={p.files.file}
+                        width={p.own.width}
+                        height={p.own.height}
+                        alt=""
+                        loading="lazy"
+                      />
+                    </noscript>
+                    <span class="list-alt">{p.alt}</span>
+                    <span class="list-where">{p.where}</span>
+                    <span class="list-who">{p.credit}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+    <script is:inline type="application/json" data-field-of set:html={JSON.stringify(field)} />
+  </div>
+
+  <dialog class="view" data-view tabindex="-1" aria-label={page.title}>
+    <div class="view-ink" data-view-ink></div>
+    <div class="view-hold" data-view-hold></div>
+    <div class="view-words" data-view-words>
+      <p data-view-said aria-live="polite">
+        <span class="view-where" data-view-where></span>
+        <span class="view-who" data-view-who></span>
+      </p>
+      <div class="view-turn">
+        <button type="button" data-view-go="-1" aria-label="Previous picture">
+          <svg viewBox="0 0 24 24" aria-hidden="true"
+            ><path d="M20 12H4M10.5 5.5 4 12l6.5 6.5"></path></svg
+          >
+        </button>
+        <button type="button" data-view-go="1" aria-label="Next picture">
+          <svg viewBox="0 0 24 24" aria-hidden="true"
+            ><path d="M4 12h16M13.5 5.5 20 12l-6.5 6.5"></path></svg
+          >
+        </button>
+      </div>
+    </div>
+    <div class="view-close"><Pill type="button" variant="outline" data-view-close>Close</Pill></div>
+  </dialog>
+
+  <noscript>
+    <style is:inline>
+      html,
+      body {
+        height: auto !important;
+        overflow: auto !important;
+      }
+      .pictures {
+        position: static !important;
+        padding: 2rem clamp(1rem, 5vw, 5rem) 4rem;
+      }
+      .pictures .list {
+        position: static !important;
+        width: auto !important;
+        height: auto !important;
+        clip-path: none !important;
+        overflow: visible !important;
+      }
+      .field-words {
+        position: static !important;
+      }
+      .field,
+      .field-shade,
+      .field-foot,
+      .field-gather,
+      .field-words p {
+        display: none !important;
+      }
+      .list-alt {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      body > footer {
+        display: block !important;
+      }
+    </style>
+  </noscript>
+</Layout>
+
+<script src="../scripts/pictures.ts"></script>
+
+<style is:global>
+  /* The page is the field: it does not scroll, and the menu row lies on it. */
+  html:has(.pictures),
+  html:has(.pictures) body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  body:has(.pictures) > nav {
+    background: none;
+    border-color: transparent;
+  }
+  /* The film pages' row over a picture: the mark, the way back and Menu. */
+  body:has(.pictures) > nav :is(.nav-links, .nav-info) {
+    display: none;
+  }
+  @media (max-width: 760px) {
+    body:has(.pictures) > nav .nav-wrap.nav-wrap {
+      padding-inline: var(--gutter);
+    }
+  }
+  /* Grain is for flat colour. Over a screen of photographs it cannot be seen, and
+     it is five screens of pixels laid over every frame. */
+  body:has(.pictures) > .grain {
+    display: none;
+  }
+  body:has(.pictures) > footer {
+    display: none;
+  }
+</style>
+
+<style>
+  .pictures {
+    --edge: clamp(1.25rem, 4vw, 3.5rem);
+    --foot: calc(max(var(--edge), env(safe-area-inset-bottom)) + var(--lift));
+    /* Above the cookie question while it is there (ROOM in consent.ts). */
+    --lift: var(--consent, 0px);
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--color-bg);
+  }
+  .field {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    touch-action: none;
+    /* The planes are stacked in here, under the shade and the words. */
+    isolation: isolate;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .field :global(img) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    max-width: none;
+    transform-origin: 50% 50%;
+    will-change: transform, opacity;
+    -webkit-user-drag: none;
+  }
+  .field :global(img.is-chosen) {
+    outline: 2px solid var(--color-paper);
+    outline-offset: 5px;
+  }
+  /* Shade only where words lie, and at the foot only while they do: over the
+     whole screen it was drawn anew under every frame. The dark towards the
+     edges is on the pictures themselves (pictures.ts, spotAt). */
+  .field-shade,
+  .field-foot {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 7.5rem;
+    pointer-events: none;
+    background: linear-gradient(to bottom, rgb(14 9 11 / 82%), rgb(14 9 11 / 0%));
+  }
+  .field-foot {
+    inset: auto 0 0;
+    height: calc(var(--lift) + 15rem);
+    background: linear-gradient(to top, rgb(14 9 11 / 85%) var(--lift), rgb(14 9 11 / 0%));
+    transition:
+      opacity var(--duration-slow) ease,
+      visibility var(--duration-slow);
+  }
+  .is-greeted:not(.has-name) .field-foot {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .field-words,
+  .field-group {
+    position: absolute;
+    left: var(--edge);
+    bottom: var(--foot);
+    margin: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-slow) ease;
+  }
+  .field-words h1,
+  .field-group {
+    margin: 0;
+    font: var(--text-display);
+    letter-spacing: var(--tracking-display);
+    color: var(--color-paper);
+  }
+  .field-words p {
+    margin: var(--space-2) 0 0;
+    max-width: 14rem;
+    font: var(--text-body);
+    color: var(--color-paper-80);
+  }
+  .field-group {
+    max-width: 60vw;
+    opacity: 0;
+  }
+  .field-words.is-gone {
+    opacity: 0;
+  }
+  .field-group.is-here {
+    opacity: 1;
+  }
+  .field-gather {
+    position: absolute;
+    right: var(--edge);
+    bottom: var(--foot);
+  }
+  .field-gather :global(.pill) {
+    background: rgb(14 9 11 / 55%);
+  }
+
+  .field-names button {
+    position: absolute;
+    left: 0;
+    top: 0;
+    padding: 0.7rem 0.4rem;
+    border: 0;
+    background: none;
+    font: var(--text-heading);
+    letter-spacing: var(--tracking-heading, 0);
+    color: var(--color-paper);
+    white-space: nowrap;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity var(--duration-base) ease;
+  }
+  .field-names.is-here button {
+    opacity: 1;
+    transition-delay: 0.8s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .field-names.is-here button {
+      transition-delay: 0s;
+    }
+  }
+  @media (max-width: 700px) {
+    .field-names button {
+      font: var(--text-body);
+      font-family: var(--font-display);
+    }
+  }
+  @media (hover: hover) {
+    .field-names button:hover {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  /* The list lies under the field for a keyboard and a screen reader. */
+  .list {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .list ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(42%, 15rem), 1fr));
+    align-items: end;
+    gap: var(--space-8) var(--space-6);
+    margin: var(--space-6) 0 var(--space-16);
+    padding: 0;
+    list-style: none;
+  }
+  .list h2 {
+    margin: 0;
+    font: var(--text-heading);
+  }
+  .list a {
+    display: block;
+    color: var(--color-paper);
+    font: var(--text-small);
+    text-decoration: none;
+  }
+  .list :is(.list-where, .list-who) {
+    display: block;
+  }
+  .list .list-who {
+    color: var(--color-paper-60);
+  }
+  .list :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-bottom: var(--space-3);
+  }
+  /* The script never came: the list is the page after all. */
+  .pictures:not([data-ready]) .list {
+    animation: list-instead 0s 6s forwards;
+  }
+  @keyframes list-instead {
+    to {
+      inset: 6rem 0 0;
+      width: auto;
+      height: auto;
+      padding: 0 1.25rem;
+      overflow: auto;
+      clip-path: none;
+      background: var(--color-bg);
+    }
+  }
+
+  .view {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-paper);
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .view:focus {
+    outline: none;
+  }
+  .view::backdrop {
+    background: none;
+  }
+  .view-ink,
+  .view-hold {
+    position: absolute;
+    inset: 0;
+  }
+  .view-ink {
+    background: var(--color-bg);
+  }
+  .view-hold :global(.view-picture) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+  .view-hold :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    -webkit-user-drag: none;
+  }
+  .view-words {
+    position: absolute;
+    left: clamp(1.25rem, 4vw, 3.5rem);
+    right: clamp(1.25rem, 4vw, 3.5rem);
+    bottom: max(clamp(1.25rem, 4vw, 2rem), env(safe-area-inset-bottom));
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-6);
+  }
+  .view-words,
+  .view-close {
+    transition: opacity var(--duration-base) ease;
+  }
+  .view:not(.is-open) :is(.view-words, .view-close) {
+    opacity: 0;
+  }
+  .view-words p {
+    margin: 0;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .view.is-turning .view-words p {
+    opacity: 0;
+    transition: none;
+  }
+  @media (min-width: 700px) {
+    .view-words p {
+      position: fixed;
+      max-width: min(28rem, 60vw);
+      transition: opacity var(--duration-base) ease;
+    }
+    .view-words {
+      justify-content: flex-end;
+    }
+  }
+  .view-where,
+  .view-who {
+    display: block;
+    font: var(--text-body);
+  }
+  .view-who {
+    color: var(--color-paper-60);
+  }
+  .view-turn {
+    display: flex;
+    flex: none;
+  }
+  .view-turn button {
+    width: 44px;
+    height: 44px;
+    padding: 10px;
+    border: 0;
+    background: none;
+    color: var(--color-paper);
+    cursor: pointer;
+  }
+  .view-turn button:last-child {
+    margin-right: -10px;
+  }
+  .view-turn svg {
+    display: block;
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+  }
+  .view-close {
+    position: absolute;
+    top: max(0.9rem, env(safe-area-inset-top));
+    right: clamp(1.25rem, 4vw, 3.5rem);
+  }
+</style>

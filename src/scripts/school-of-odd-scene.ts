@@ -29,31 +29,38 @@
 import {
   AdditiveBlending,
   BoxGeometry,
+  BufferAttribute,
+  BufferGeometry,
   CanvasTexture,
   Fog,
   Group,
+  InterleavedBuffer,
+  InterleavedBufferAttribute,
+  LinearFilter,
+  LinearMipmapLinearFilter,
   MathUtils,
   Mesh,
   MeshBasicMaterial,
   PerspectiveCamera,
   PlaneGeometry,
-  Raycaster,
+  RepeatWrapping,
   SRGBColorSpace,
   Scene,
+  Sphere,
   Sprite,
   SpriteMaterial,
+  Texture,
   Vector3,
   Vector4,
   VideoTexture,
   WebGLRenderer,
-  type Object3D,
-  type Texture,
   type WebGLProgramParametersWithUniforms,
 } from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { lean, touch } from './school-of-odd-lean';
+import { say } from './say';
+import type { lean as Lean } from './school-of-odd-lean';
+import { modest, watchPace } from './school-of-odd-pace';
 import { setLine } from './school-of-odd-type';
+import type { Answer, Ask, Model } from './school-of-odd-unpack';
 
 const INK = 0x0e090b;
 const PAPER = 0xe2dfde;
@@ -186,54 +193,136 @@ function graded(shader: WebGLProgramParametersWithUniforms) {
     );
 }
 
-// The build is done in steps with a breath between them: in one piece it held
-// the page still for most of a second, in the middle of somebody's scroll.
-const breath = () => new Promise<void>((done) => setTimeout(done));
+/** The two scans, unpacked in a worker (school-of-odd-unpack.ts), and where the door stands. */
+function unpack(worker: Worker, files: string[]) {
+  return new Promise<Exclude<Answer, { error: string }>>((done, fail) => {
+    worker.onmessage = ({ data }: MessageEvent<Answer>) =>
+      'error' in data ? fail(new Error(data.error)) : done(data);
+    worker.onerror = (e) => fail(new Error(e.message || 'no worker'));
+    const ask: Ask = { files, near: DOOR_NEAR.toArray(), out: OUT.toArray() };
+    worker.postMessage(ask);
+  });
+}
 
-// Where the door stands: on the scan's own facade, at the scan's own
-// pavement height, found by looking at it from the street.
-// ponytail: each ray tests every triangle of the block; a BVH if six rays ever cost a visible pause.
-async function placeDoor(block: Object3D) {
-  block.updateMatrixWorld(true);
-  const ray = new Raycaster();
-  const from = new Vector3();
-  const reach: number[] = [];
-  for (const h of [2.2, 5, 9]) {
-    ray.set(from.copy(DOOR_NEAR).addScaledVector(OUT, 25).setY(h), OUT.clone().negate());
-    const d = ray.intersectObject(block, true)[0]?.distance ?? 0;
-    // A tree or a car in the way is not the facade.
-    if (d > 12 && d < 38) reach.push(d);
-    await breath();
-  }
-  reach.sort((a, b) => a - b);
-  const door = DOOR_NEAR.clone();
-  const hit = reach[reach.length >> 1];
-  if (hit) door.addScaledVector(OUT, 25 - hit);
-  // Clear of the scan's lumps.
-  door.addScaledVector(OUT, 0.7);
+/** One unpacked scan as meshes, one for each of its photographs. */
+function dress({ parts, move, scale }: Model) {
+  return parts.map(({ index, position, uv, picture }) => {
+    const geometry = new BufferGeometry();
+    // Each list is let go of once the graphics card has it: megabytes, on a phone.
+    const spent = function (this: { array: unknown }) {
+      this.array = null;
+    };
+    const list = new BufferAttribute(index, 1);
+    list.onUpload(spent);
+    geometry.setIndex(list);
+    for (const [name, { array, size, stride }] of [
+      ['position', position],
+      ['uv', uv],
+    ] as const) {
+      const buffer = new InterleavedBuffer(array, stride);
+      buffer.onUpload(spent);
+      geometry.setAttribute(name, new InterleavedBufferAttribute(buffer, size, 0, true));
+    }
+    // The scan's numbers run from -1 to 1 on every axis.
+    geometry.boundingSphere = new Sphere(new Vector3(), Math.sqrt(3));
+    const map = new Texture(
+      picture,
+      undefined,
+      RepeatWrapping,
+      RepeatWrapping,
+      LinearFilter,
+      LinearMipmapLinearFilter,
+    );
+    map.colorSpace = SRGBColorSpace;
+    map.flipY = false;
+    map.needsUpdate = true;
+    const material = new MeshBasicMaterial({ map });
+    material.onBeforeCompile = graded;
+    const mesh = new Mesh(geometry, material);
+    mesh.position.fromArray(move);
+    mesh.scale.fromArray(scale);
+    return mesh;
+  });
+}
 
-  let ground = Infinity;
-  for (const d of [1, 2.5, 4.5]) {
-    ray.set(from.copy(door).addScaledVector(OUT, d).setY(30), new Vector3(0, -1, 0));
-    ground = Math.min(ground, ray.intersectObject(block, true)[0]?.point.y ?? Infinity);
-    await breath();
+/**
+ * One photograph to the graphics card, a strip at a time with the page's own
+ * work in between. A laptop's are 4096 pixels a side, 64 MB each, and sent
+ * whole each of them held the page still for 0.15 s while the words above
+ * were being scrolled (2026-12-25). `wait`: the page's turn; true, and the
+ * card is gone.
+ */
+async function send(
+  renderer: WebGLRenderer,
+  map: Texture,
+  // Points in a strip.
+  most: number,
+  wait: () => Promise<boolean>,
+) {
+  const image = map.image as ImageBitmap;
+  // Its place on the card first, empty, with room for its smaller copies: named
+  // here, or three has them made at once, out of nothing.
+  map.source.dataReady = false;
+  map.mipmaps = Array(Math.floor(Math.log2(Math.max(image.width, image.height))) + 1).fill(image);
+  renderer.initTexture(map);
+  map.mipmaps = [];
+  map.source.dataReady = true;
+  const gl = renderer.getContext() as WebGL2RenderingContext;
+  const { __webglTexture: place } = renderer.properties.get(map) as {
+    __webglTexture: WebGLTexture;
+  };
+  const tall = Math.max(1, Math.floor(most / image.width));
+  // By hand: three's copyTextureToTexture asks the card for its settings first,
+  // and waits for the strip before to be done with until it answers.
+  for (let y = 0; y < image.height; y += tall) {
+    if (await wait()) return;
+    renderer.state.bindTexture(gl.TEXTURE_2D, place);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, map.unpackAlignment);
+    gl.pixelStorei(gl.UNPACK_ROW_LENGTH, image.width);
+    gl.pixelStorei(gl.UNPACK_SKIP_ROWS, y);
+    gl.texSubImage2D(
+      gl.TEXTURE_2D,
+      0,
+      0,
+      y,
+      image.width,
+      Math.min(tall, image.height - y),
+      gl.RGBA,
+      gl.UNSIGNED_BYTE,
+      image,
+    );
+    gl.pixelStorei(gl.UNPACK_ROW_LENGTH, 0);
+    gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);
+    renderer.state.unbindTexture();
   }
-  door.y = Math.abs(ground) < 6 ? ground : 0;
-  return door;
+  // Its smaller copies are made once, from all of it.
+  if (await wait()) return;
+  renderer.state.bindTexture(gl.TEXTURE_2D, place);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  renderer.state.unbindTexture();
 }
 
 // The doorway: the film in the opening (a plain lit one without it), a red
 // frame, the name over it, a glow.
-function buildDoor(name: string, stacked: boolean, film: HTMLVideoElement | null) {
+async function buildDoor(
+  name: string,
+  stacked: boolean,
+  film: HTMLVideoElement | null,
+  turn: () => Promise<void>,
+) {
   const group = new Group();
   const flat = (color: number) => new MeshBasicMaterial({ color, fog: false });
   const paper = flat(PAPER);
   const red = flat(RED);
 
   let opening = paper;
+  let unhook = () => {};
   if (film) {
     const map = new VideoTexture(film);
     map.colorSpace = SRGBColorSpace;
+    unhook = () => map.dispose();
     const shownW = (FILM_SHOWN * DOOR_W) / DOOR_H / FILM_ASPECT;
     map.repeat.set(shownW, FILM_SHOWN);
     map.offset.set((1 - shownW) / 2, (1 - FILM_SHOWN) / 2);
@@ -255,7 +344,7 @@ function buildDoor(name: string, stacked: boolean, film: HTMLVideoElement | null
 
   // The name: one line over the door, or a stack of words on a tall screen.
   const size = stacked ? 0.46 : 0.44;
-  const line = setLine(name, size, 0.14);
+  const line = await setLine(name, { size, depth: 0.14 }, turn);
   const rows = stacked ? line.widths.length : 1;
   const pitch = size * 1.3;
   const boardW = (stacked ? Math.max(...line.widths) : line.width) + size * 1.4;
@@ -302,10 +391,21 @@ function buildDoor(name: string, stacked: boolean, film: HTMLVideoElement | null
   group.add(glow);
 
   group.rotation.y = Math.atan2(OUT.x, OUT.z);
-  return { group, glow: glow.material };
+  return { group, glow: glow.material, unhook };
 }
 
-export async function mountScene(host: HTMLElement, progress: () => number) {
+export async function mountScene(
+  host: HTMLElement,
+  progress: () => number,
+  // Handed over and not imported, see mountMark. `light`: a line on which the
+  // full scan would take too long to come.
+  {
+    lean,
+    touch,
+    turn,
+    light,
+  }: { lean: typeof Lean; touch: boolean; turn: () => Promise<void>; light: boolean },
+) {
   const canvas = host.querySelector<HTMLCanvasElement>('canvas');
   const frameEl = canvas?.parentElement;
   if (!canvas || !frameEl) return;
@@ -323,7 +423,8 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
   }));
   const name = host.getAttribute('data-sod-name') ?? '';
 
-  const small = window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
+  const small =
+    light || modest || window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
   const renderer = new WebGLRenderer({
     canvas,
     antialias: true,
@@ -331,51 +432,73 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
     // Software WebGL (no GPU) throws here, and the caller keeps the poster.
     failIfMajorPerformanceCaveat: true,
   });
+  canvas.dataset.gl = ''; // let go of in soft-nav.ts
   // A lost context cannot be drawn to: the poster shows, and the loop stops.
   // Listened for from the start: the build below takes a while to finish.
   let lost = false;
   let raf = 0;
+  // Filled in once the film has a texture that follows it (see buildDoor).
+  let unhook = () => {};
+  const scene = new Scene();
+  // Left for another page (soft-nav.ts), which takes the context away: all that
+  // was made goes. The film may be playing on that page by now, and must not
+  // go on calling this one's texture.
+  let worker: Worker | undefined;
+  const free = () => {
+    worker?.terminate();
+    unhook();
+    scene.traverse((o) => {
+      const { geometry, material } = o as Partial<Mesh>;
+      geometry?.dispose();
+      for (const m of [material ?? []].flat()) {
+        (m as MeshBasicMaterial).map?.dispose();
+        m.dispose();
+      }
+    });
+    scene.clear();
+    renderer.dispose();
+  };
   renderer.domElement.addEventListener('webglcontextlost', () => {
+    if (lost) return;
     lost = true;
     cancelAnimationFrame(raf);
     raf = 0;
+    if (!host.isConnected) return free();
     host.setAttribute('data-scene-state', 'poster');
   });
   // 1.5 is where the scan stops looking sharper and the frame rate still holds.
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+  let ratio = Math.min(window.devicePixelRatio, 1.5);
+  renderer.setPixelRatio(ratio);
+  // Asking for a shader's log makes the browser wait for that shader.
+  renderer.debug.checkShaderErrors = false;
   renderer.setClearColor(INK);
 
-  const scene = new Scene();
   const fog = new Fog(INK, 200, 500);
   scene.fog = fog;
   const camera = new PerspectiveCamera(FOV, 1, 0.5, 2000);
 
   host.setAttribute('data-scene-state', 'loading');
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const file = (part: string) => `/school-of-odd/3d/${part}${small ? '.m' : ''}.glb`;
-  const [block, context] = await Promise.all([
-    loader.loadAsync(file('building')),
-    loader.loadAsync(file('context')),
-  ]);
-  await breath();
-  const maps = new Set<Texture>();
-  for (const model of [block.scene, context.scene]) {
-    model.traverse((o) => {
-      const material = (o as Mesh).material;
-      for (const m of Array.isArray(material) ? material : material ? [material] : []) {
-        m.onBeforeCompile = graded;
-        const map = (m as MeshBasicMaterial).map;
-        if (map) maps.add(map);
-      }
-    });
-    scene.add(model);
-  }
-
-  const at = await placeDoor(block.scene);
+  // The name of this file is in its security rule, see there.
+  worker = new Worker(new URL('./school-of-odd-unpack.ts', import.meta.url));
+  const { models, door: found } = await unpack(worker, [file('building'), file('context')]).catch(
+    (e) => {
+      worker?.terminate();
+      throw e;
+    },
+  );
+  if (lost) return;
+  const at = new Vector3(...found);
+  const scans = models.flatMap(dress);
+  scene.add(...scans);
+  await turn();
   // The hero's own film. It has a frame to show once it has been on screen,
   // which it has by the time anyone is down here.
-  const film = document.querySelector<HTMLVideoElement>('.sod-hero video');
-  const door = buildDoor(name, frameEl.clientWidth < frameEl.clientHeight * 0.9, film);
+  const hero = document.querySelector<HTMLElement>('.sod-hero');
+  const film = hero?.querySelector('video') ?? null;
+  const door = await buildDoor(name, frameEl.clientWidth < frameEl.clientHeight * 0.9, film, turn);
+  unhook = door.unhook;
+  if (lost) return free();
   door.group.position.copy(at);
   scene.add(door.group);
   grade.uDoor.value.set(at.x, at.y + 2, at.z, 0);
@@ -423,7 +546,8 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
     // top of the page, where it covers the same frame: the loop's cut starts
     // the top at this size (`sod-arrive` in the page's CSS).
     const shown = FILM_SHOWN * 0.9 * Math.min(DOOR_W, DOOR_H * camera.aspect);
-    document.documentElement.style.setProperty(
+    // On the hero and not on <html>, where it had the whole page styled again.
+    hero?.style.setProperty(
       '--sod-door-s',
       ((Math.min(FILM_ASPECT, camera.aspect) * DOOR_H) / shown).toFixed(3),
     );
@@ -453,11 +577,30 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
   const projected = new Vector3();
   let visible = false;
   let shownAlt = '';
+  let shownLabel = '';
   let rolling = false;
+
+  // Where the device cannot keep up: fewer pixels, then every second frame.
+  let half = false;
+  const sharp = (most: number) => () => {
+    ratio = Math.min(ratio, most);
+    renderer.setPixelRatio(ratio);
+  };
+  const pace = watchPace([
+    sharp(1.2),
+    sharp(0.9),
+    () => {
+      half = true;
+    },
+  ]);
 
   const draw = (time: number) => {
     if (lost) return;
+    // One loop, also when a picture is asked for while it runs.
+    cancelAnimationFrame(raf);
     raf = visible ? requestAnimationFrame(draw) : 0;
+    if (time) pace(time);
+    if (half && time && time - prev < 1000 / 30 - 4) return;
     const dt = Math.max(0, Math.min(0.033, (time - prev) / 1000 || 0.016));
     prev = time;
     orbitV += (lean.s - seenS) * ORBIT_KICK - (orbit * ORBIT_STIFF + orbitV * ORBIT_DAMP) * dt;
@@ -537,7 +680,7 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
     const alt = String(Math.max(0, Math.round(camera.position.y - at.y)));
     if (altitude && alt !== shownAlt) {
       shownAlt = alt;
-      altitude.textContent = alt;
+      say(altitude, alt);
     }
     if (label) {
       projected.copy(LABEL_AT).project(camera);
@@ -565,20 +708,56 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
           }
         }
       }
-      label.style.opacity = (on * free).toFixed(3);
-      label.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      // Nothing is written while it is out of sight.
+      const seen = (on * free).toFixed(3);
+      if (seen !== shownLabel) label.style.opacity = shownLabel = seen;
+      if (on * free > 0) label.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
     }
   };
 
-  // The shaders are compiled off the main thread where the browser can, and
+  // The shaders are compiled off the main thread where the browser can, one
+  // kind at a time (writing one out takes a phone some milliseconds), and
   // the scan's pictures go to the graphics card one at a time, all before the
   // first frame is drawn: drawn cold, that one frame did the lot at once.
-  await renderer.compileAsync(scene, camera);
-  for (const map of maps) {
+  const written = new Set<string>();
+  for (const one of [...scans.slice(0, 1), ...door.group.children]) {
+    const { material } = one as Mesh | Sprite;
+    const look = [material].flat()[0] as MeshBasicMaterial | SpriteMaterial;
+    // The scans differ in their picture alone, the door's parts in their colour.
+    const kind = `${look.type} ${!!look.map} ${one === scans[0]}`;
+    if (written.has(kind)) continue;
+    written.add(kind);
+    await renderer.compileAsync(one, camera, scene);
+    await turn();
     if (lost) return;
-    renderer.initTexture(map);
-    await breath();
   }
+  // Then each scan's triangles, by drawing one of them.
+  for (const scan of scans) {
+    if (lost) return;
+    const { map } = scan.material;
+    if (map) {
+      await send(renderer, map, small ? 1 << 20 : 1 << 22, async () => {
+        await turn();
+        return lost;
+      });
+      (map.image as ImageBitmap).close();
+      if (lost) return;
+      await turn();
+    }
+    if (lost) return;
+    const all = scan.geometry.drawRange.count;
+    scan.geometry.setDrawRange(0, 3);
+    scan.frustumCulled = false;
+    for (const o of scene.children) o.visible = o === scan;
+    renderer.render(scene, camera);
+    for (const o of scene.children) o.visible = true;
+    scan.frustumCulled = true;
+    scan.geometry.setDrawRange(0, all);
+    await turn();
+  }
+  // Not before the pictures are on the graphics card: in Safari a picture made
+  // in a worker goes black when the worker ends (WebKit, seen 2026-12-25).
+  worker.terminate();
 
   new IntersectionObserver((entries) => {
     visible = entries.some((e) => e.isIntersecting);
@@ -588,7 +767,10 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
   }).observe(host);
 
   if (lost) return;
+  // The door's parts go to the card with a first picture nobody sees yet.
   draw(0);
+  await turn();
+  if (lost) return;
   host.setAttribute('data-scene-state', 'ready');
   // The loading row is gone now: the lines are measured again where they rest,
   // and painted once more, since a resize clears the canvas.

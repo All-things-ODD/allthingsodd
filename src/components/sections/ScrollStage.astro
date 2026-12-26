@@ -1,0 +1,1156 @@
+---
+/*
+  ScrollStage — the homepage as a stack of the site's own heroes
+  (concept/scroll-home, 2026-12-21, Aki).
+
+  One sticky full-screen stage holds every panel's moving image as a layer.
+  Scrolling one screen wipes the next layer up over the current one, while
+  the outgoing film drifts up and the captions trade places. Clicking a panel
+  goes to its page; on ODDfest and ODDference the same film carries over into
+  that page's hero (a cross-document view transition, see global.css and
+  FullbleedVideoHero.astro).
+
+  Motion contract, same as the rest of the site (CLAUDE.md, design rules 4–5):
+  - every poster is a real <img> and stays the truth until a film is proven to
+    be playing (scroll-stage.ts uses the autoplay-video.ts rule);
+  - reduced motion never loads a film and turns the wipe into a plain cut;
+  - every caption is visible without JS: the stacked, scroll-driven version is
+    gated on html.stage-js, which scroll-stage.ts adds itself.
+*/
+import { Image, getImage } from 'astro:assets';
+import StageName from './StageName.astro';
+import { placeholder } from '../../lib/placeholder';
+import { avifSet, tallPoster } from '../../lib/posters';
+import type { StagePanel } from '../../lib/stage-panels';
+
+interface Props {
+  panels: StagePanel[];
+  // Endless, like /school-of-odd/: the first panel is repeated after the
+  // last, and arriving on that copy is the top of the page again (one cut on
+  // one picture, see scroll-stage.ts).
+  loop?: boolean;
+  /** One line that says the picture can be held (stage-hint.ts). */
+  hint?: string;
+  /** The page's one <h1>, for screen readers and search engines: the stage shows names, not a headline. */
+  heading?: string;
+  /** The page has a cover over the stage (StageCover.astro). */
+  cover?: boolean;
+  /** What each scene is, in a few words, by panel id: it stands under the name. */
+  kinds?: Record<string, string>;
+}
+const { panels, loop = false, hint, heading, cover = false, kinds = {} } = Astro.props;
+const shown = loop ? [...panels, panels[0]] : panels;
+// First visit in this tab: the opening runs (scroll-stage.ts), so the films
+// wait under Ink instead of flashing before it. If the script never comes, the
+// stage-wait animation shows them anyway.
+// /#oddspace, before the script has run: the stack stands on that panel and
+// not on the first one. On a phone the first one showed for a moment whenever
+// you came back from another's page.
+const placeScript = `(function(){try{var c=location.hash&&document.getElementById('stage-'+location.hash.slice(1));if(c&&!document.documentElement.classList.contains('stage-js'))scrollTo({top:c.getBoundingClientRect().top+scrollY,behavior:'instant'})}catch(e){}})();`;
+// With a cover (StageCover.astro) an arrival starts under it, and the cover's
+// opening is then the only one. An arrival is this document loading at the
+// bare address from outside the site, or being loaded again; coming back from
+// one of the site's own pages is not one (2026-12-23, Aki: the way home from a
+// page must lead to the stage, not to the start).
+const introScript = `(function(){try{var r=document.documentElement;if(location.hash)return;if(${cover ? 1 : 0}&&document.readyState==='loading'){var n=(performance.getEntriesByType('navigation')[0]||{}).type;if(n==='reload'||(n!=='back_forward'&&document.referrer.indexOf(location.origin+'/')!==0)){r.classList.add('stage-covered');var h=/[?&]hero=(film|logos)\\b/.exec(location.search);if(!h)r.classList.add('cover-hero');else if(h[1]==='film')r.classList.add('cover-film');return}}if(sessionStorage.getItem('odd-stage-seen')||matchMedia('(prefers-reduced-motion: reduce)').matches||!window.WebGL2RenderingContext)return;r.classList.add('stage-intro')}catch(e){}})();`;
+// Photographs that take turns on a panel without a film (stage-gl.ts). A
+// browser that cannot read AVIF stays on the first one, which is the poster.
+const sized = async (images: StagePanel['reel'], width: number) =>
+  images
+    ? JSON.stringify(
+        (
+          await Promise.all(
+            images.map((src) =>
+              getImage({ src, width: Math.min(width, src.width), format: 'avif' }),
+            ),
+          )
+        ).map((r) => r.src),
+      )
+    : undefined;
+const reels = await Promise.all(shown.map((p) => sized(p.reel, 1600)));
+const wide = await Promise.all(shown.map((p) => sized(p.reelWide, 1920)));
+// The stills as AVIF, the same files as on each one's own page (lib/posters.ts).
+const tall = await Promise.all(shown.map((p) => tallPoster(p.posterMobile)));
+// Their colours, until they are there.
+const under = await Promise.all(shown.map((p) => placeholder(p.posterMobile ?? p.poster)));
+const flat = await Promise.all(
+  shown.map((p) =>
+    typeof p.poster === 'string' ? undefined : avifSet(p.poster, [800, 1200, 1920]),
+  ),
+);
+---
+
+<script is:inline set:html={introScript} />
+<section
+  class="stage"
+  data-stage
+  data-loop={loop ? '' : undefined}
+  data-ids={panels.map((p) => p.id).join(' ')}
+  style={`--n: ${shown.length}`}
+  aria-label="What ODD does"
+>
+  {heading && <h1 class="sr-only">{heading}</h1>}
+  <div class="stage-sticky">
+    <div class="stage-layers" aria-hidden="true">
+      {
+        shown.map((p, i) => (
+          <div
+            class="stage-layer"
+            data-layer
+            data-reel={reels[i]}
+            data-reel-wide={wide[i]}
+            data-joined={wide[i] ? '' : undefined}
+            style={`--i: ${i}`}
+          >
+            <div class={`stage-media${p.video ? '' : ' stage-media--still'}`} data-media>
+              {typeof p.poster === 'string' ? (
+                <img
+                  class="stage-poster"
+                  src={p.poster}
+                  alt=""
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  decoding="async"
+                />
+              ) : (
+                <picture>
+                  {p.posterMobile && (
+                    <>
+                      <source media="(max-aspect-ratio: 4/5)" type="image/avif" srcset={tall[i]} />
+                      <source media="(max-aspect-ratio: 4/5)" srcset={p.posterMobile.src} />
+                    </>
+                  )}
+                  <source type="image/avif" srcset={flat[i]} sizes="100vw" />
+                  <Image
+                    class="stage-poster"
+                    src={p.poster}
+                    alt=""
+                    widths={[800, 1200, 1920]}
+                    sizes="100vw"
+                    style={under[i]}
+                    loading={i === 0 ? 'eager' : 'lazy'}
+                    fetchpriority={i === 0 && !cover ? 'high' : 'auto'}
+                  />
+                </picture>
+              )}
+              {p.video && (
+                <video
+                  class="stage-video"
+                  muted
+                  loop
+                  playsinline
+                  preload="none"
+                  data-src={p.video}
+                  data-src-mobile={p.videoMobile}
+                  data-from={p.videoFrom}
+                />
+              )}
+            </div>
+            <div class="stage-scrim" />
+          </div>
+        ))
+      }
+    </div>
+    <canvas class="stage-canvas" data-stage-canvas aria-hidden="true"></canvas>
+    <div class="stage-scrim stage-scrim--gl" aria-hidden="true"></div>
+    {
+      /* The scene's own light at the foot of the picture (world.css). One
+         still wash for each, so a change is opacity and nothing is redrawn. */
+    }
+    <div class="stage-world" aria-hidden="true">
+      <i data-world="oddfest"></i>
+      <i data-world="oddference"></i>
+      <i data-world="school-of-odd"></i>
+    </div>
+
+    <ol class="stage-caps">
+      {
+        shown.map((p, i) => (
+          <li
+            aria-hidden={i >= panels.length ? 'true' : undefined}
+            class:list={['stage-cap', p.figures && 'stage-cap--proof']}
+            data-cap
+            id={i < panels.length ? `stage-${p.id}` : undefined}
+            style={`--i: ${i}`}
+          >
+            {/* What /#oddfest names. The stage puts its own scene in place
+                (placeScript, scroll-stage.ts, stage-touch.ts), so this has no
+                box for the browser to scroll to: it is here so that the
+                address of a scene is a real id in the document, which is what
+                the way home from every page links to. */}
+            {i < panels.length && <span id={p.id} hidden />}
+            <StageName id={p.id} name={p.name} svg={p.logoSvg} heading={i < panels.length} />
+            {/* What it is, for somebody who has never heard the name
+                (2026-12-23, Aki: it has to be clear what each of these is).
+                The closing scene is ODD itself, which the hero has said. */}
+            {kinds[p.id] && !p.figures && <span class="eyebrow stage-kind">{kinds[p.id]}</span>}
+            <p class="stage-statement">{p.statement}</p>
+            <span class="eyebrow stage-eyebrow">{p.eyebrow}</span>
+            {p.figures && (
+              <ul class="stage-figures">
+                {p.figures.map((f) => (
+                  <li>
+                    <strong>{f.value}</strong>
+                    <span>{f.label}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div class="stage-go">
+              {/* The button goes where it says, the picture to the page (stage-leave.ts). */}
+              <a
+                class="stage-link"
+                href={p.href + (p.form ?? '')}
+                data-stage-link
+                data-plain={p.figures ? '' : undefined}
+                tabindex={i >= panels.length ? -1 : undefined}
+              >
+                <span class="stage-cta">
+                  {p.cta.replace(/\s*→$/, '')}
+                  {/→$/.test(p.cta) && <span class="stage-arrow">→</span>}
+                </span>
+              </a>
+              {p.also && (
+                <a
+                  class="stage-also"
+                  href={p.also.href}
+                  tabindex={i >= panels.length ? -1 : undefined}
+                >
+                  {p.also.label}
+                </a>
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+
+    <nav class="stage-index" aria-label="Jump to">
+      {
+        panels.map((p, i) => (
+          <button
+            type="button"
+            data-jump={i}
+            data-world={p.id}
+            style={i === 0 ? '--on: 1' : undefined}
+          >
+            <span>{p.name}</span>
+          </button>
+        ))
+      }
+    </nav>
+    <p class="stage-count" aria-hidden="true" data-count></p>
+    {/* The new scene's name for a screen reader, once it has settled (stage-extras.ts). */}
+    <p class="sr-only" role="status" data-scene-says></p>
+    {
+      /* A scene's own sound, off until asked for (stage-extras.ts). Hidden on
+         scenes that have none. */
+    }
+    <button
+      type="button"
+      class="stage-sound"
+      data-stage-sound
+      data-state="off"
+      data-off="Sound off"
+      data-loading="Loading"
+      data-on="Sound on"
+      aria-pressed="false"
+      hidden
+    >
+      <svg viewBox="0 0 20 16" aria-hidden="true">
+        <path d="M2 5.5h3L9.5 2v12L5 10.5H2z"></path>
+        <path class="stage-sound-wave" d="M12.5 5a4 4 0 0 1 0 6M15 2.5a7.5 7.5 0 0 1 0 11"></path>
+        <path class="stage-sound-cut" d="M12.5 5.5l5 5m0-5l-5 5"></path>
+      </svg>
+      <span class="sr-only" data-sound-says>Sound off</span>
+    </button>
+    {
+      /* Stops the films and the photographs (WCAG 2.2.2, as VideoToggle does
+         on the pages): in the upper left corner, with the speaker beside it. */
+    }
+    <button
+      type="button"
+      class="stage-sound stage-still"
+      data-stage-still
+      data-pause="Pause background video"
+      data-play="Play background video"
+      aria-label="Pause background video"
+      hidden
+    >
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path class="stage-still-pause" d="M4 2.5h2.5v11H4zM9.5 2.5H12v11H9.5z"></path>
+        <path class="stage-still-play" d="M4.5 2.5v11l9-5.5z"></path>
+      </svg>
+    </button>
+    {
+      hint && (
+        <p class="stage-hint" aria-hidden="true" data-stage-hint>
+          {hint}
+        </p>
+      )
+    }
+  </div>
+</section>
+<script is:inline set:html={placeScript} />
+
+<script src="../../scripts/stage-start.ts"></script>
+
+<style>
+  /* ---- Without JS (and before it runs): a plain stack of full-screen
+     panels, each caption over its own poster. Nothing waits for a script. */
+  .stage {
+    position: relative;
+    padding: 0;
+    /* The homepage renders bare (no site nav, 2026-12-21, Aki): the stage is
+       the whole screen and you move only by scrolling and clicking. */
+    --nav-h: 0px;
+    /* Where the words on the left and the names on the right both stand:
+       above the cookie question for as long as it is there. */
+    --foot: max(clamp(2.5rem, 8svh, 5.5rem), calc(var(--consent, 0px) + var(--space-4)));
+  }
+  .stage-sticky {
+    position: relative;
+  }
+  .stage-layers {
+    display: contents;
+  }
+  .stage-layer {
+    position: relative;
+    height: calc(100svh - var(--nav-h, 4.5rem));
+    overflow: hidden;
+    background: var(--color-ink);
+  }
+  .stage-media {
+    position: absolute;
+    inset: 0;
+    will-change: transform;
+  }
+  .stage-poster,
+  .stage-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .stage-video {
+    opacity: 0;
+    transition: opacity var(--duration-slow) ease;
+  }
+  .stage-video.is-playing {
+    opacity: 1;
+  }
+  /* Ink scrim only (brand: the one gradient allowed), heavier where the text
+     sits and at the right where the index sits. */
+  .stage-index,
+  .stage-count {
+    display: none;
+  }
+  /* Over the scene's link, in the upper left corner on Menu's line
+     (2026-12-26, Aki): pause at the words' own edge, where it stays on every
+     scene, and the speaker beside it on those that have a sound. */
+  .stage-sound {
+    position: absolute;
+    z-index: 6;
+    left: var(--gutter-wide);
+    top: 0.875rem;
+    /* Only the speaker (2026-12-25, Aki): no word, no pill. What it says is
+       for a screen reader; the square around it is for a thumb. */
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-left: -1.1rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-paper);
+    filter: drop-shadow(0 0 6px rgb(14 9 11 / 70%));
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .stage-sound svg {
+    flex: none;
+    width: 1.25rem;
+    height: 1rem;
+    fill: currentColor;
+  }
+  .stage-sound svg path + path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+  /* Off: the speaker is crossed. On: it sounds. Loading: neither yet. */
+  .stage-sound .stage-sound-wave,
+  .stage-sound[data-state='on'] .stage-sound-cut,
+  .stage-sound[data-state='loading'] .stage-sound-cut {
+    display: none;
+  }
+  .stage-sound[data-state='on'] .stage-sound-wave {
+    display: inline;
+  }
+  .stage-sound[data-state='loading'] {
+    opacity: 0.7;
+  }
+  .stage-sound[hidden] {
+    display: none;
+  }
+  .stage-sound:has(+ .stage-still:not([hidden])) {
+    margin-left: 1.65rem;
+  }
+  .stage-sound .stage-still-play {
+    fill: currentColor;
+    stroke: none;
+  }
+  .stage:not([data-still]) .stage-still-play,
+  .stage[data-still] .stage-still-pause {
+    display: none;
+  }
+  .stage[data-still] .stage-poster {
+    animation-play-state: paused;
+  }
+  :global(html.stage-covered) .stage-sound,
+  :global(html.is-leaving) .stage-sound {
+    visibility: hidden;
+  }
+  @media (max-width: 760px) {
+    .stage-sound {
+      left: var(--gutter);
+    }
+  }
+  /* Under pause and the speaker, from the words' own edge. */
+  .stage-hint {
+    position: absolute;
+    z-index: 4;
+    left: var(--gutter-wide);
+    top: 2.4rem;
+    margin: 0;
+    padding-top: var(--hint-top, 1.75rem);
+    font: var(--text-small);
+    font-weight: 600;
+    letter-spacing: var(--tracking-caps);
+    color: var(--color-paper);
+    opacity: 0;
+    /* Off, it is not there at all, rather than a line nobody can see. */
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 0.6s ease,
+      visibility 0s linear 0.6s;
+  }
+  .stage-hint.is-on {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  :global(html.is-leaving) .stage-hint {
+    opacity: 0;
+  }
+  /* The picture keeps its light: the Ink is a shade in the corner the words
+     stand in and a band behind Menu (--stage-scrim, global.css), and it has
+     no edge anywhere. On the way to a page the page's own Ink takes its
+     place, so the page opens on the same dark. Takes its place, not comes up
+     over it: with both on, the picture went darker than the page is and
+     jumped back to light when the page opened (measured 2026-12-23, every
+     scene, 14 to 22 levels of 255). */
+  .stage-scrim {
+    position: absolute;
+    inset: 0;
+  }
+  .stage-scrim::before,
+  .stage-scrim::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transition: opacity var(--tune-leave) ease;
+  }
+  .stage-scrim::before {
+    background: var(--stage-scrim);
+  }
+  .stage-scrim::after {
+    background: var(--film-band), var(--film-scrim);
+    opacity: 0;
+  }
+  :global(html.is-leaving) .stage-scrim::before {
+    opacity: 0;
+  }
+  :global(html.is-leaving) .stage-scrim::after {
+    opacity: 1;
+  }
+  .stage-world {
+    display: none;
+  }
+  :global(html.stage-js) .stage-world {
+    position: absolute;
+    inset: auto 0 0;
+    display: block;
+    height: 45%;
+    opacity: var(--tune-world-light);
+    pointer-events: none;
+    transition: opacity var(--tune-leave) ease;
+  }
+  /* Over the phone's layers (1 and 2), under the words (3) as on a laptop. */
+  :global(html.stage-touch) .stage-world {
+    z-index: 2;
+  }
+  .stage-world i {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, var(--world), transparent);
+    opacity: 0;
+    transition: opacity var(--tune-world) ease;
+  }
+  .stage-world[data-scene='oddfest'] i[data-world='oddfest'],
+  .stage-world[data-scene='oddference'] i[data-world='oddference'],
+  .stage-world[data-scene='school-of-odd'] i[data-world='school-of-odd'] {
+    opacity: 1;
+  }
+  :global(html.is-leaving) .stage-world {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .stage-world i {
+      transition: none;
+    }
+  }
+  .stage-caps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .stage-cap {
+    position: absolute;
+    left: var(--gutter-wide);
+    right: var(--gutter-wide);
+    top: calc(var(--i, 0) * (100svh - var(--nav-h, 4.5rem)));
+    height: calc(100svh - var(--nav-h, 4.5rem));
+    padding-block-end: var(--foot);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    /* Start, not the default stretch: a stretched <img> wordmark draws itself
+       centred in a full-width box, off the text's left edge. */
+    align-items: flex-start;
+    gap: var(--space-4);
+    max-width: 52rem;
+    pointer-events: none;
+    /* A breath of Ink round every letter, for the bright patches the shade
+       (--stage-scrim) does not reach. No edge of its own. */
+    text-shadow:
+      0 0 0.5em rgb(14 9 11 / 45%),
+      0 0 1.75em rgb(14 9 11 / 35%);
+  }
+  .stage-eyebrow,
+  .stage-kind {
+    color: var(--color-paper);
+  }
+  /* The line leads: it is what the scene says, so it is the big one. */
+  .stage-statement {
+    margin: 0;
+    font: var(--text-display);
+    letter-spacing: var(--tracking-display);
+    /* Wide enough for the longest line to stand on two rows, never three
+       (2026-12-24, Aki), and the rows even. */
+    max-width: 28ch;
+    text-wrap: balance;
+  }
+  /* The closing scene's line is a whole sentence over four figures. */
+  .stage-cap--proof .stage-statement {
+    font: var(--text-heading);
+    letter-spacing: var(--tracking-heading);
+    max-width: 26ch;
+  }
+  /* The whole panel is the link: the anchor's ::after covers it, and before
+     the script runs never more than its own panel. */
+  .stage-go {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+  }
+  .stage-link {
+    pointer-events: auto;
+    color: var(--color-paper);
+    text-decoration: none;
+    /* The link is the whole picture, so the platform's tap highlight was the
+       whole screen in light blue or grey for a tenth of a second on a phone.
+       The answer to a tap is the scene itself setting off. */
+    -webkit-tap-highlight-color: transparent;
+  }
+  .stage-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  :global(html.stage-js) .stage-link::after {
+    inset: -100vh -100vw;
+  }
+  /* White on the picture. The whole panel is the link. */
+  .stage-cta,
+  .stage-also {
+    font: var(--text-small);
+    font-weight: 600;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    display: inline-block;
+    padding: 0.85rem 1.4rem;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    border: 1px solid var(--color-paper);
+    border-radius: var(--radius-pill);
+    transition:
+      background var(--duration-base) ease,
+      color var(--duration-base) ease;
+  }
+  /* The second one: a line round it, and over the panel's own link. */
+  .stage-also {
+    position: relative;
+    z-index: 1;
+    pointer-events: auto;
+    background: rgb(14 9 11 / 35%);
+    color: var(--color-paper);
+    text-decoration: none;
+    text-shadow: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .stage-also:is(:hover, :active) {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .stage-also:focus-visible {
+    outline: 2px solid var(--color-paper);
+    outline-offset: 4px;
+  }
+  /* The arrow leans the way it points. */
+  .stage-arrow {
+    display: inline-block;
+    margin-left: 0.4em;
+    transition: transform var(--duration-base) ease;
+  }
+  .stage-link:is(:hover, :active, :focus-visible) .stage-arrow {
+    transform: translateX(0.3em);
+  }
+  /* School of ODD is where the colour comes on. */
+  #stage-school-of-odd .stage-cta {
+    background: #e5341b;
+    border-color: #e5341b;
+  }
+  .stage-link:focus-visible {
+    outline: none;
+  }
+  .stage-link:focus-visible .stage-cta {
+    outline: 2px solid var(--color-paper);
+    outline-offset: 4px;
+  }
+
+  /* ---- With JS: one sticky stage, layers stacked, scroll drives --came. */
+  /* What the scroll writes on a layer or a scene's words, frame by frame, is
+     for that box and what stands right in it. Not handed on by itself: every
+     letter of the two names was worked out anew in each frame (2026-12-25). */
+  @property --came {
+    syntax: '*';
+    inherits: false;
+  }
+  @property --over {
+    syntax: '*';
+    inherits: false;
+  }
+  @property --way {
+    syntax: '*';
+    inherits: false;
+  }
+  @property --sign {
+    syntax: '*';
+    inherits: false;
+  }
+  @property --seen {
+    syntax: '*';
+    inherits: false;
+  }
+  @property --there {
+    syntax: '*';
+    inherits: false;
+  }
+  @property --press {
+    syntax: '*';
+    inherits: false;
+  }
+  :global(html.stage-js) .stage {
+    height: calc(var(--n) * (100lvh - var(--nav-h, 4.5rem)));
+  }
+  :global(html.stage-js) .stage-sticky {
+    position: sticky;
+    top: var(--nav-h, 4.5rem);
+    height: calc(100lvh - var(--nav-h, 4.5rem));
+    overflow: hidden;
+    /* Hidden can still be scrolled, by the browser itself bringing a link
+       into view: the scene then stood too high, with a black strip under it. */
+    overflow: clip;
+  }
+  :global(html.stage-js) .stage-layer {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    /* --came: 0 hidden below, 1 fully in. --over: how far the next layer has
+       covered this one. Both written by scroll-stage.ts. */
+    clip-path: inset(calc((1 - var(--came, 0)) * 100%) 0 0 0);
+  }
+  :global(html.stage-js) .stage-media {
+    --came: inherit;
+    --over: inherit;
+    transform: translate3d(0, calc(var(--over, 0) * -18%), 0)
+      scale(calc(1.14 - 0.14 * var(--came, 0)));
+  }
+  /* The stage is as tall as the screen with the address bar away, so the bar
+     never moves it; the words stay clear of the bar while it is there. */
+  :global(html.stage-js) .stage-cap {
+    top: 0;
+    height: calc(100% - (100lvh - 100svh));
+    visibility: var(--there, hidden);
+    /* As wide as its words, and the ground with it. Never under the names
+       on the right. */
+    right: auto;
+    width: fit-content;
+    max-width: min(52rem, calc(100% - 2 * var(--gutter-wide) - 10rem));
+  }
+  /* The words are gone by the time the mark is fully open, so the middle of
+     every change is only pictures. The lines part as they travel (--j, and
+     --sign: 1 leaving, -1 arriving), whichever way that is. The name too: it is
+     another component's element, and without :global it stood whole while the
+     rest went, and was then gone in one frame (2026-12-25). */
+  :global(html.stage-js) .stage-cap > :global(*) {
+    --seen: inherit;
+    --way: inherit;
+    --sign: inherit;
+    opacity: var(--seen, 0);
+    transform: translate3d(
+      0,
+      calc(var(--way, 0) * -1 * (0.4 + var(--sign, 1) * var(--j, 0)) * var(--step, 0px)),
+      0
+    );
+  }
+  .stage-cap > :global(.say) {
+    --j: 0.12;
+  }
+  .stage-kind {
+    --j: 0.08;
+  }
+  .stage-statement {
+    --j: 0.04;
+  }
+  .stage-eyebrow {
+    --j: -0.04;
+  }
+  .stage-go {
+    --j: -0.12;
+  }
+  /* The closing panel's numbers: Forta figures over small labels, in a row. */
+  .stage-figures {
+    --j: -0.08;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    gap: var(--space-2) var(--space-8);
+  }
+  .stage-figures li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    max-width: 11rem;
+  }
+  .stage-figures strong {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--font-size-display);
+    line-height: 1;
+  }
+  .stage-figures span {
+    font: var(--text-small);
+    color: var(--color-paper);
+  }
+  /* Two by two wherever four in a row would reach the names on the right. */
+  @media (max-width: 900px) {
+    .stage-figures {
+      grid-template-columns: repeat(2, auto);
+      gap: var(--space-3) var(--space-6);
+    }
+  }
+  @media (max-width: 760px) {
+    .stage-figures strong {
+      font-size: var(--font-size-heading);
+    }
+  }
+  :global(html.stage-js) .stage-go {
+    --press: inherit;
+  }
+  :global(html.stage-js) .stage-cap :is(.stage-link, .stage-also) {
+    --press: inherit;
+    pointer-events: var(--press, none);
+  }
+  /* On their way the words are layers of their own, so that nothing is drawn
+     anew while they move; at rest they are part of the page again. */
+  :global(html.stage-js) .stage-cap.is-moving > :global(*) {
+    will-change: transform, opacity;
+  }
+
+  :global(html.stage-js) .stage-index {
+    position: absolute;
+    right: var(--gutter-wide);
+    /* The last name stands on the same line as the button on the left. */
+    bottom: calc(var(--foot) + 100lvh - 100svh);
+    display: grid;
+    justify-items: end;
+    z-index: 2;
+  }
+  /* The index keeps its own ground, so a bright photograph (ODDspace's
+     windows) cannot swallow it. */
+  .stage-index::before {
+    content: '';
+    position: absolute;
+    inset: -100vh calc(-1 * var(--gutter-wide)) -100vh -10rem;
+    z-index: -1;
+    background: linear-gradient(270deg, rgb(14 9 11 / 78%) 40%, rgb(14 9 11 / 0%));
+    pointer-events: none;
+  }
+  .stage-index button {
+    background: none;
+    border: 0;
+    color: var(--color-paper);
+    font-family: var(--font-display);
+    font-size: var(--font-size-small);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    min-height: 44px;
+    /* A finger needs the width as well: "ODD" alone is 35px of letters. */
+    min-width: 44px;
+    padding: 0;
+    text-align: right;
+    cursor: pointer;
+    transition: color var(--duration-base) ease;
+  }
+  .stage-index button:hover {
+    color: var(--color-paper);
+  }
+  .stage-index button[aria-current='true'] {
+    color: var(--color-paper);
+  }
+  /* The strike is drawn by the scroll: it leaves one name as it reaches the
+     next (--on, 0..1, and --from the side it grows from). */
+  .stage-index button span {
+    position: relative;
+    display: inline-block;
+  }
+  .stage-index button span::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--tune-here-line) * 1% - 1.25px) -0.15em auto;
+    height: 2.5px;
+    background: var(--world, var(--color-paper));
+    transform: scaleX(var(--on, 0));
+    transform-origin: var(--from, 0%) 50%;
+  }
+  .stage-index button:focus-visible {
+    outline: 2px solid var(--color-paper);
+    outline-offset: 4px;
+  }
+  .stage-count {
+    z-index: 2;
+    position: absolute;
+    right: var(--gutter);
+    bottom: calc(var(--space-6) + 100lvh - 100svh);
+    margin: 0;
+    font: var(--text-small);
+    font-weight: 600;
+    letter-spacing: var(--tracking-eyebrow);
+    color: var(--color-paper);
+  }
+
+  /* ---- Under a finger (stage-touch.ts): the page itself does not scroll.
+     The pictures are as tall as the screen without the address bar, as they
+     are on the pages they lead to, so the bar moves nothing. */
+  :global(html.stage-touch),
+  :global(html.stage-touch body) {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  /* Of the page and not fixed to the window: Safari cuts what is fixed off at
+     its toolbar until the bar has moved once, and a strip of black stood there
+     (2026-12-25, Aki, iPhone 14). The page itself never scrolls here. */
+  :global(html.stage-touch) .stage {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 100lvh;
+    touch-action: pinch-zoom;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  :global(html.stage-touch) .stage-sticky {
+    position: absolute;
+    inset: 0;
+    height: auto;
+  }
+  :global(html.stage-touch) .stage-layer {
+    clip-path: none;
+    overflow: clip;
+    will-change: transform;
+  }
+  :global(html.stage-touch) .stage-media {
+    transform: none;
+    transition: scale 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  /* The film holds its breath (stage-hold.ts), and the picture leans in. */
+  :global(html.stage-touch.is-held) .stage-media {
+    scale: 1.06;
+    transition: scale 3s cubic-bezier(0.1, 0.5, 0.3, 1);
+  }
+  /* What the mark is filled with as it opens (stage-story.ts). */
+  :global(html.stage-touch .stage-light) {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  :global(html.stage-touch) .stage-cap {
+    z-index: 3;
+    will-change: transform, opacity;
+  }
+  :global(html.stage-touch) .stage-cap > :global(*) {
+    opacity: 1;
+    transform: none;
+  }
+  :global(html.stage-touch) .stage-cap :is(.stage-link, .stage-also) {
+    pointer-events: auto;
+  }
+  :global(html.stage-touch) :is(.stage-index, .stage-count) {
+    z-index: 4;
+  }
+  :global(html.stage-touch) .stage-index button span::after {
+    transition: transform var(--duration-base) ease;
+  }
+  /* Photographs taking turns: the next one fades in on top, coming closer. */
+  :global(html.stage-touch .stage-media .stage-photo) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    animation: none;
+  }
+  :global(html.stage-touch .stage-media .stage-photo.was-on) {
+    z-index: 1;
+    opacity: 1;
+    transform: scale(1.07);
+  }
+  :global(html.stage-touch .stage-media .stage-photo.is-on) {
+    z-index: 2;
+    opacity: 1;
+    transform: scale(1.07);
+    transition:
+      opacity 0.9s ease,
+      transform 4s linear;
+  }
+
+  /* ---- On WebGL (stage-gl.ts): one canvas over the layers draws every film
+     and the change between them. The layers stay underneath as its source and
+     as the fallback. */
+  .stage-canvas,
+  .stage-scrim--gl {
+    display: none;
+  }
+  /* Laid out before it is shown: its first picture is then drawn at its real
+     size. Drawn for a canvas without one, the first frame was black. */
+  :global(html.stage-js) .stage-canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    visibility: hidden;
+  }
+  :global(html.stage-gl) .stage-canvas {
+    visibility: visible;
+  }
+  :global(html.stage-gl) .stage-scrim--gl {
+    display: block;
+    pointer-events: none;
+    opacity: var(--scrim, 1);
+  }
+  :global(html.stage-gl) .stage-layer {
+    clip-path: none;
+  }
+  :global(html.stage-gl) .stage-media {
+    transform: none;
+    will-change: auto;
+  }
+  :global(html.stage-intro) .stage-layers {
+    display: block;
+    animation: stage-wait 0.01s linear 3s both;
+  }
+  /* The phone's opening (stage-touch.ts): only the picture, in the mark. */
+  .stage-caps,
+  .stage-index,
+  .stage-count {
+    transition: opacity 0.7s ease;
+  }
+  :global(html.stage-opening) :is(.stage-caps, .stage-count, .stage-hint) {
+    opacity: 0;
+  }
+  @keyframes stage-wait {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* ---- Leaving for a page: everything but the picture and the name steps
+     aside. The name stays, so the page can pick it up (hero-logo). */
+  :global(html.is-leaving) .stage-cap > :not([data-stage-logo]),
+  /* School of ODD sets its name anew, in the middle of the film. */
+  :global(html.is-leaving #stage-school-of-odd [data-stage-logo]),
+  :global(html.is-leaving) .stage-index,
+  :global(html.is-leaving) .stage-count {
+    opacity: 0;
+    transition: opacity var(--tune-leave) ease;
+  }
+  /* The Ink stays: the page opens with the same one (--film-scrim), so taking
+     it away here made the picture bright for a moment and then dark at once. */
+  :global(html.is-leaving) .stage-sticky {
+    pointer-events: none;
+  }
+
+  /* Under the hero's Ink (stage-cover.ts). The films run on. */
+  .stage.is-unseen .stage-sticky {
+    opacity: 0;
+  }
+  /* Slow drift for panels that have only a still (ODDspace, Work with ODD),
+     so every panel moves. Motion-safe only. */
+  /* The cookie question answered, the words and the names settle back down
+     to the edge instead of dropping there. */
+  @media (prefers-reduced-motion: no-preference) {
+    .stage-cap {
+      transition: padding-block-end var(--tune-settle) var(--ease-out-expo);
+    }
+    :global(html.stage-js) .stage-index {
+      transition:
+        opacity 0.7s ease,
+        bottom var(--tune-settle) var(--ease-out-expo);
+    }
+    /* Leaving, the names go with the words and at their pace. The rule above
+       is as strong as the leaving one and comes later, so without this the
+       names were gone in one frame (2026-12-23). */
+    :global(html.stage-js.is-leaving) .stage-index {
+      transition: opacity var(--tune-leave) ease;
+    }
+    .stage-count {
+      transition:
+        opacity 0.7s ease,
+        bottom var(--tune-settle) var(--ease-out-expo);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .stage-media--still .stage-poster {
+      animation: stage-drift var(--tune-drift) ease-in-out infinite alternate;
+    }
+  }
+  /* Out of sight a still does not drift: a browser moved it all the same, and
+     drew the whole screen for it sixty times a second. Under the canvas, and
+     on a scene that is not on (stage-touch.ts, scroll-stage.ts). */
+  :global(html.stage-gl) .stage-poster,
+  .stage-layer.is-off .stage-poster,
+  :global(html.stage-touch .stage-poster.stage-photo:not(.is-on, .was-on)) {
+    animation-play-state: paused;
+  }
+  @keyframes stage-drift {
+    from {
+      transform: scale(1.02) translate3d(0, 0, 0);
+    }
+    to {
+      transform: scale(1.12) translate3d(-2%, -1.5%, 0);
+    }
+  }
+
+  @media (max-width: 760px) {
+    .stage {
+      /* Above the cookie question for as long as it is there. */
+      --foot: max(var(--space-10), calc(var(--consent, 0px) + var(--space-4)));
+    }
+    /* Still there for a screen reader, which cannot flick. */
+    /* And for a key, which brings it up: at 200% zoom a laptop is this narrow. */
+    :global(html.stage-js) .stage-index:not(:has(:focus-visible)) {
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .stage-index:has(:focus-visible) ~ .stage-count {
+      opacity: 0;
+    }
+    :global(html.stage-js) .stage-count {
+      display: block;
+      bottom: calc(var(--foot) + 0.95rem + 100lvh - 100svh);
+    }
+    .stage-cap,
+    :global(html.stage-js) .stage-cap {
+      left: var(--gutter);
+      right: var(--gutter);
+      width: auto;
+      max-width: none;
+    }
+    .stage-statement {
+      font: var(--text-heading);
+      letter-spacing: var(--tracking-heading);
+      max-width: 26ch;
+    }
+    /* On two lines where one would run into Menu (a 320px phone). */
+    .stage-hint {
+      left: var(--gutter);
+      max-width: calc(100% - 2 * var(--gutter) - 3.5rem);
+    }
+  }
+  /* A phone on its side is a low room (one-edge.css has the same for the
+     pages): the words closer together and on longer lines, the four figures
+     in one row, and no line over the name, which would stand on it. The
+     cookie box is most of that screen, so the words do not wait above it. */
+  @media (max-height: 30rem) and (orientation: landscape) {
+    .stage {
+      --foot: var(--space-8);
+    }
+    .stage-cap {
+      gap: var(--space-2);
+    }
+    .stage-statement,
+    .stage-cap--proof .stage-statement {
+      max-width: none;
+    }
+    .stage-figures {
+      grid-template-columns: repeat(4, auto);
+      gap: var(--space-2) var(--space-5);
+    }
+    .stage-figures strong {
+      font-size: var(--font-size-heading);
+    }
+    .stage-hint {
+      display: none;
+    }
+  }
+  /* No room beside the longest button. */
+  @media (max-width: 380px) {
+    :global(html.stage-js) .stage-count {
+      display: none;
+    }
+  }
+  /* A 320px phone: the longest scene's name reaches up to where it would be. */
+  @media (max-width: 340px) {
+    .stage-hint {
+      display: none;
+    }
+  }
+</style>

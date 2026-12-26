@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import '../styles/print.css';
 
 /* The two font files the site needs, imported as URLs purely so the <head>
    below can preload them at their real hashed paths. Before this, the ONLY
@@ -20,7 +21,10 @@ import fortaRegular from '../assets/fonts/forta-regular.woff2?url';
 import gabaritoVariable from '../assets/fonts/gabarito-variable.woff2?url';
 
 import Nav from '../components/navigation/Nav.astro';
+import StageIndex from '../components/sections/StageIndex.astro';
 import Footer from '../components/navigation/Footer.astro';
+import { getEntry } from 'astro:content';
+import Pill from '../components/primitives/Pill.astro';
 import MobileMenu from '../components/navigation/MobileMenu.astro';
 import Cursor from '../components/media/Cursor.astro';
 import SteamFilters from '../components/media/SteamFilters.astro';
@@ -61,6 +65,25 @@ interface Props {
   /** A page that carries its own header and footer (School of ODD): drops
    * the site's Nav, Footer, MobileMenu and newsletter popup. */
   bare?: boolean;
+  /** With bare: keep the site menu, opened from a lone Menu pill in the
+   * top corner (the homepage, concept/scroll-home 2026-12-21), and with it
+   * the newsletter popup, which the menu opens on request. */
+  menu?: boolean;
+  /** A homepage stage panel's own page (its id in lib/stage-panels.ts): the
+   * nav lies on the full-screen hero until you scroll past it, the mark leads
+   * back to this panel on the homepage, the index leads on to the others, and
+   * the page starts again where it ends
+   * (concept/scroll-home 2026-12-22). */
+  stagePage?: string;
+  /** A panel's page that is not a film page:
+   * only the mark leads back to its panel. */
+  homeScene?: string;
+  /** Rolls and opens under its nav as a stage page does, without being one:
+   * no index of the five and no loop (ODDagency, behind Work with ODD). */
+  film?: boolean;
+  /** The film pages' left edge and type on a page without a film
+   * (styles/plain-edge.css). */
+  edge?: boolean;
 }
 const {
   title,
@@ -73,6 +96,11 @@ const {
   noindex,
   structuredData,
   bare,
+  menu = false,
+  stagePage,
+  homeScene = stagePage,
+  film = !!stagePage,
+  edge = false,
 } = Astro.props;
 
 // The site-wide social card, used by any page that does not name its own.
@@ -81,6 +109,24 @@ const {
 // than in content: a page with no image is a code-level default, not an
 // editorial decision.
 const DEFAULT_OG_IMAGE = '/og/home.jpg';
+// These change places without a new document (src/scripts/soft-nav.ts).
+const softPage = [
+  '/',
+  '/oddfest/',
+  '/oddference/',
+  '/school-of-odd/',
+  '/oddspace/',
+  '/work-with-odd/',
+  '/about/',
+  '/oddfest-2026/',
+  '/pictures/',
+].includes(Astro.url.pathname.replace(/\/?$/, '/'));
+// Without scripts the Menu button can open nothing, so it is not shown: the
+// footer has every page. The homepage has no footer and gets the same links.
+const pages =
+  bare && menu
+    ? (await getEntry('site', 'global'))!.data.nav.flatMap((item) => item.children ?? [item])
+    : [];
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
 // Path-preserving redirect from the retired production host
@@ -108,35 +154,47 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 // visitor on the old host to a domain that doesn't answer, i.e. take
 // production down for exactly the audience it exists to protect.
 // See docs/deployment.md#domain-migration.
-const legacyRedirect = import.meta.env.PUBLIC_LEGACY_REDIRECT === '1';
+//
+// Only the retired host redirects: the preview deployment
+// (allthingsodd-preview.surge.sh) shows a build that is NOT production.
+// `replace`, not `assign`: the old URL must not sit in the back-stack. It is
+// the first thing in the one inline script of <head> and not a script of its
+// own (2026-12-25): the deploy's build alone had it, its hash made the security
+// policy 2,035 characters of the 2,000 Cloudflare takes, and the deploy would
+// have failed where every pull request had passed.
+const legacyRedirect =
+  import.meta.env.PUBLIC_LEGACY_REDIRECT === '1'
+    ? "if(location.hostname==='odd-field-guide.surge.sh')location.replace('https://allthingsodd.co'+location.pathname+location.search+location.hash);"
+    : '';
 
-/** See the <script is:inline> in <head> below for what this is and why. */
-const revealOptIn = `(function(){var d=document.documentElement;try{if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){d.classList.add('reveal-js');setTimeout(function(){if(!d.hasAttribute('data-reveal-ready'))d.classList.remove('reveal-js');},4000);}}catch(e){d.classList.remove('reveal-js');}})();`;
+/** See the <script is:inline> in <head> below for what this is and why.
+ *  A rolling page (roll.ts, `data-roll`) is also drawn as such from the first
+ *  frame: put on by the module, the whole page was styled twice, a tenth of a
+ *  second on a phone (2026-12-25). Without the module it is an ordinary page
+ *  again once loaded. Opened from outside, everything under its first screens
+ *  waits folded (global.css) and roll.ts lays it out a piece at a time. One script for both: each has a hash in the CSP header,
+ *  and that line is as long as Cloudflare takes. */
+const revealOptIn = `${legacyRedirect}(function(){var d=document.documentElement;try{if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){d.classList.add('reveal-js');if(d.hasAttribute('data-roll')){d.classList.add('roll-js');var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='navigate'&&!location.hash&&!(window.oddScope&&oddScope.soft))d.setAttribute('data-folded','');addEventListener('load',function(){if(!d.hasAttribute('data-roll-ready')){d.classList.remove('roll-js');d.removeAttribute('data-folded');}});}setTimeout(function(){if(!d.hasAttribute('data-reveal-ready'))d.classList.remove('reveal-js');},4000);}}catch(e){d.classList.remove('reveal-js','roll-js');}})();`;
 ---
 
 <!doctype html>
-<html lang="en">
+<html
+  lang="en"
+  data-roll={film ? '' : undefined}
+  data-nav={bare ? 'none' : homeScene ? 'back' : undefined}
+>
   <head>
     <meta charset="utf-8" />
-    {
-      /* First script in <head>, is:inline and synchronous, so an old-host
-         visitor is forwarded before any of this page paints. Only the
-         retired production host redirects — the preview deployment
-         (allthingsodd-preview.surge.sh) deliberately does not, since its
-         whole job is showing a build that is NOT production. `replace`, not
-         `assign`: the old URL must not sit in the back-stack, or Back from
-         the new site bounces the visitor straight forward again. */
-      legacyRedirect && (
-        <script
-          is:inline
-          set:html="if(location.hostname==='odd-field-guide.surge.sh')location.replace('https://allthingsodd.co'+location.pathname+location.search+location.hash)"
-        />
-      )
-    }
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {softPage && <script is:inline src="/page-scope.js" />}
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {
+      /* Android draws its address bar in this: without it a white bar stood
+         over a black page. --swatch-paper and --swatch-ink in tokens.css. */
+    }
+    <meta name="theme-color" content={theme === 'light' ? '#e2dfde' : '#0e090b'} />
     <link rel="canonical" href={canonicalURL} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     {
@@ -231,21 +289,108 @@ const revealOptIn = `(function(){var d=document.documentElement;try{if(!window.m
     -->
     <script is:inline set:html={revealOptIn} />
   </head>
-  <body class={theme === 'light' ? 'theme-light' : undefined}>
+  <body
+    class:list={[theme === 'light' && 'theme-light', film && 'film-top', edge && 'one-edge']}
+    data-world={stagePage}
+  >
     <a class="skip-link" href="#main-content">Skip to content</a>
     <div class="grain" aria-hidden="true"></div>
     <SteamFilters />
-    {!bare && <Nav />}
+    {!bare && <Nav home={homeScene ? `/#${homeScene}` : '/'} />}
     <main id="main-content">
       <slot />
     </main>
+    <noscript>
+      <style is:inline>
+        #menuToggle {
+          display: none !important;
+        }
+      </style>
+      {
+        !!pages.length && (
+          <nav class="wrap no-script-pages" aria-label="All pages">
+            {pages.map((item) => (
+              <a href={item.href}>{item.label}</a>
+            ))}
+            <a href="/privacy/">Privacy &amp; cookies</a>
+            <a href="/invoicing/">Invoicing</a>
+          </nav>
+        )
+      }
+    </noscript>
+    {stagePage && <StageIndex current={stagePage} />}
     {!bare && <Footer />}
-    {!bare && <MobileMenu />}
-    {!bare && <NewsletterPopup />}
+    {stagePage && <div class="roll-end" data-roll-end aria-hidden="true" />}
+    {(!bare || menu) && <MobileMenu home={homeScene ? `/#${homeScene}` : '/'} />}
+    {
+      bare && menu && (
+        <div class="bare-menu">
+          <Pill
+            type="button"
+            variant="solid"
+            ariaLabel="Menu"
+            class="js-menu-toggle"
+            id="menuToggle"
+          >
+            <span id="menuToggleLabel">Menu</span>
+          </Pill>
+        </div>
+      )
+    }
+    {(!bare || menu) && <NewsletterPopup />}
     <ConsentBanner />
     <Cursor />
     <script src="../scripts/reveal.ts"></script>
     <script src="../scripts/magnetic.ts"></script>
     <script src="../scripts/nav-height.ts"></script>
+    {softPage && <script src="../scripts/soft-nav.ts" />}
+    <script src="../scripts/line-down.ts"></script>
+    <script>
+      if (new URLSearchParams(location.search).has('films')) void import('../scripts/film-check');
+      // ?tune: the knobs of src/styles/tuning.css in a panel, for trying values on the page.
+      if (new URLSearchParams(location.search).has('tune')) void import('../scripts/tune-panel');
+      // ?meter: counts the stops on the phone it is opened on, for the whole visit.
+      let metered = new URLSearchParams(location.search).has('meter');
+      try {
+        metered ||= !!sessionStorage.getItem('odd-meter');
+      } catch {
+        /* storage is shut */
+      }
+      if (metered) void import('../scripts/phone-meter');
+    </script>
+    {film && <script src="../scripts/roll.ts" />}
+    <script>
+      // The nav lies on the film at both ends of a stage page (its own hero,
+      // which is also where it loops) and on every full-screen picture between them.
+      if (document.body.classList.contains('film-top')) {
+        const film = document.querySelector('.roll-film');
+        const others = [...document.querySelectorAll('[data-on-film]')];
+        const under = (el: Element) => {
+          const r = el.getBoundingClientRect();
+          // Words that leave with their picture (`held`) pass under a nav with ground.
+          const held = el.getAttribute('data-on-film') === 'held';
+          return r.top < 40 && r.bottom > (held ? innerHeight * 0.95 : 40);
+        };
+        // The hero opening again at the end (roll.ts), once it is under the nav.
+        const end = document.querySelector('[data-roll-end]');
+        const closed = () =>
+          !!end &&
+          end.getBoundingClientRect().height > 0 &&
+          end.getBoundingClientRect().top < innerHeight * -0.45;
+        const sync = () => {
+          // A statement too tall to pin scrolls by: the nav takes its ground.
+          const tall = document.querySelector('.roll-statement.is-tall');
+          const onFilm =
+            (!!film && film.getBoundingClientRect().bottom > 40 && !(tall && under(tall))) ||
+            others.some(under) ||
+            closed();
+          document.body.classList.toggle('past-film', !onFilm);
+          // A shade under Menu there (global.css); the hero has its own.
+          document.body.classList.toggle('on-picture', others.some(under));
+        };
+        addEventListener('scroll', sync, { passive: true });
+        sync();
+      }
+    </script>
   </body>
 </html>

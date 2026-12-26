@@ -1,5 +1,50 @@
 {
   "_template": "home",
+  "stageHint": "Hold the picture to see what's next.",
+  "stage": {
+    "film": {
+      "headline": "Creativity belongs closer to the centre.",
+      "pause": "Pause film",
+      "play": "Play film"
+    },
+    "line": "Everything here exists for one reason: creative expertise deserves a bigger job.",
+    "kinds": {
+      "oddfest": "Helsinki’s creative week",
+      "oddference": "Business conference",
+      "school-of-odd": "Creative business residency",
+      "oddspace": "Workspace and event space",
+      "work-with-odd": "Partnerships and production",
+      "odd": "About ODD"
+    },
+    "panels": {
+      "oddfest": {
+        "eyebrow": "19–25 April 2027",
+        "statement": "You make the event. We build the week.",
+        "cta": "Submit an event idea →"
+      },
+      "oddference": {
+        "eyebrow": "Moved to spring 2028",
+        "statement": "Unlocking the Creative & Cultural Advantage",
+        "cta": "Sign up your interest →"
+      },
+      "oddspace": {
+        "eyebrow": "Vallila, Helsinki",
+        "statement": "A year-round home for creative work",
+        "cta": "Become a member →",
+        "also": { "label": "Organise an event", "href": "/oddspace/venue/" }
+      },
+      "work-with-odd": {
+        "eyebrow": "For organisations",
+        "statement": "Bring us the question. We’ll work out the format.",
+        "cta": "Start a conversation →"
+      },
+      "odd": {
+        "eyebrow": "Two years in",
+        "statement": "Everything here exists for one reason: creative expertise deserves a bigger job.",
+        "cta": "See how ODD got here →"
+      }
+    }
+  },
   "seo": {
     "title": "All Things ODD — ODDfest, ODDference & ODDspace | Helsinki",
     "description": "ODD builds events, spaces and projects that strengthen creative work and bring creative and cultural expertise closer to business and wider society.",
@@ -102,7 +147,7 @@
   },
   "platforms": [
     {
-      "meta": "Vallila · Spring 2027",
+      "meta": "Vallila, Spring 2027",
       "title": "School of ODD",
       "body": "A 12-week creative business residency in Helsinki. Turn your expertise into products and services companies want to buy.",
       "goLabel": "Explore School of ODD →",
@@ -110,7 +155,7 @@
       "image": "../../assets/oddspace/gallery-circle.jpg"
     },
     {
-      "meta": "Across Helsinki · 19–25 April 2027",
+      "meta": "Across Helsinki, 19–25 April 2027",
       "title": "ODDfest",
       "body": "Helsinki’s creative week, bringing independent events, ideas and creative communities across the city together into one shared week.",
       "goLabel": "See ODDfest →",
@@ -118,7 +163,7 @@
       "image": "../../assets/programs/oddfest-card.jpg"
     },
     {
-      "meta": "Vallila · Year-round",
+      "meta": "Vallila, Year-round",
       "title": "ODDspace",
       "body": "A year-round home for creative work — bringing workspace, studios, events and community under one roof.",
       "goLabel": "Explore ODDspace →",

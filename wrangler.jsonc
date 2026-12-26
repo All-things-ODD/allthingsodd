@@ -1,6 +1,6 @@
 // allthingsodd.co on Cloudflare: the built site served as static assets.
-// worker/index.js runs for two paths only: /video/* (worker/video-range.js,
-// the Range support Safari needs to play a film) and
+// worker/index.js runs for these paths only: /video/* and /audio/*
+// (worker/video-range.js, the Range support Safari needs to play one) and
 // /oddspace/availability.json (worker/availability.js, the booking calendar
 // reduced to room + time). dist/_headers (scripts/security-headers.mjs) adds the
 // security headers; .assetsignore keeps Surge-only files out. The forms API
@@ -24,7 +24,7 @@
     "binding": "ASSETS",
     // Every other path is served straight from the asset store; the script
     // never sees it, and _headers applies there.
-    "run_worker_first": ["/video/*", "/oddspace/availability.json"],
+    "run_worker_first": ["/video/*", "/audio/*", "/oddspace/availability.json"],
     // /contact → /contact/, as Surge did, so every existing link still lands.
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",

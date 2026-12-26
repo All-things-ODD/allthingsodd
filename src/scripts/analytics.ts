@@ -11,6 +11,7 @@
 // declared in consent-config.ts's `statistics` category.
 import { GA_MEASUREMENT_ID } from './analytics-config';
 import { hasConsent, onConsentChange } from './consent';
+import { scope } from './page-scope';
 
 declare global {
   interface Window {
@@ -21,6 +22,9 @@ declare global {
 }
 
 let loaded = false;
+/** The page gtag was configured on. It reports that address with every event
+ *  until told otherwise, and soft-nav.ts changes pages without a new document. */
+let configuredOn = '';
 
 // Staff switch (2026-12-24). GA4's "Internal Traffic" data filter drops every
 // event whose traffic_type is "internal". The property's own rules mark it by
@@ -91,6 +95,30 @@ function withoutSecrets(raw: string): string {
   }
 }
 
+/** The page as a full load would report it. The title is the page's own and not
+ *  document.title, which names the scene on screen on the homepage: one page
+ *  would have had seven names in the reports. */
+function thisPage() {
+  const referrer = withoutSecrets(scope?.referrer ?? document.referrer);
+  return {
+    page_title:
+      document.querySelector<HTMLMetaElement>('meta[property="og:title"]')?.content ??
+      document.title,
+    page_location: withoutSecrets(window.location.href),
+    page_referrer: referrer || undefined,
+  };
+}
+
+/** A page put in without a new document (soft-nav.ts): the page view a full
+ *  load sends. Nothing while the tag is not running: started here on a later
+ *  consent, loadGtag() reports this page itself. */
+export function trackPageView(): void {
+  if (!loaded || !hasConsent('statistics')) return;
+  const page = thisPage();
+  window.gtag?.('set', page);
+  window.gtag?.('event', 'page_view', page);
+}
+
 function loadGtag(): void {
   if (loaded || !GA_MEASUREMENT_ID) return;
   loaded = true;
@@ -113,16 +141,20 @@ function loadGtag(): void {
   // reports the sanitised URL rather than whatever is in the address bar.
   // page_referrer is omitted entirely when there is none — an empty string
   // is not the same thing as "arrived directly" to GA4.
-  const referrer = withoutSecrets(document.referrer);
+  // Where the document outlives the page (soft-nav.ts) the address is `set` and
+  // not part of `config`: config wins over a later `set`, and everything GA4
+  // reports by itself would carry the first page's address for the whole visit.
+  const { page_title, page_location, page_referrer } = thisPage();
+  if (scope) window.gtag('set', { page_title, page_location, page_referrer });
   const internal = isInternal();
   // `set` as well as `config`: every later event has to carry it, not only
   // the page view.
   if (internal) window.gtag('set', { traffic_type: 'internal' });
+  configuredOn = window.location.pathname;
   window.gtag('config', GA_MEASUREMENT_ID, {
     anonymize_ip: true,
     ...(internal ? { traffic_type: 'internal' } : {}),
-    page_location: withoutSecrets(window.location.href),
-    ...(referrer ? { page_referrer: referrer } : {}),
+    ...(scope ? {} : { page_location, ...(page_referrer ? { page_referrer } : {}) }),
   });
   const script = document.createElement('script');
   script.async = true;
@@ -136,7 +168,11 @@ function loadGtag(): void {
 // distribution. Same measure as GA4's own: how far down the page the bottom
 // of the viewport has been. Started only once consent exists, so a mark
 // passed before Accept is reported on the next scroll rather than lost.
+// Once per page: a page put in by soft-nav.ts has a body, and marks, of its own.
+let scrollOn: HTMLElement | null = null;
 function initScrollDepth(): void {
+  if (scrollOn === document.body) return;
+  scrollOn = document.body;
   const marks = [25, 50, 75];
   const onScroll = () => {
     const root = document.documentElement;
@@ -160,7 +196,9 @@ function initScrollDepth(): void {
  *  that — the next load starts from no consent, and this never fires. */
 export function initAnalytics(): void {
   onConsentChange((state) => {
-    if (state.statistics) loadGtag();
+    if (!state.statistics) return;
+    loadGtag();
+    if (loaded) initScrollDepth();
   });
   initCtaTracking();
 }
@@ -249,18 +287,26 @@ const GA4_ATTRIBUTION_PARAMS = ['source', 'medium', 'campaign'];
 // been granted or GA4 isn't configured yet — callers don't need to check
 // either condition themselves.
 export function trackEvent(name: string, params?: Record<string, unknown>): void {
-  if (typeof window.gtag !== 'function') return;
   // Re-checked on every event, not just at load. gtag.js cannot be unloaded
   // once fetched, so without this a visitor who accepts, then withdraws via
   // the footer, keeps sending events for the rest of the page view — the
   // stored value is already gone, so honouring it here costs one lookup and
   // makes withdrawal effective immediately rather than on the next load.
   if (!hasConsent('statistics')) return;
+  // A page's own script can be here before the banner's script has started
+  // the tag: the confirmation page reports a purchase as soon as the order
+  // status answers, and with an answer faster than the page's scripts the
+  // purchase was dropped and marked as reported (measured 2026-12-24). The
+  // consent is on record, so the tag starts here; loadGtag() runs once.
+  loadGtag();
+  if (typeof window.gtag !== 'function') return;
   let safe = params;
+  if (window.location.pathname !== configuredOn)
+    safe = { page_location: withoutSecrets(window.location.href), ...params };
   if (params) {
     const clashes = GA4_ATTRIBUTION_PARAMS.filter((k) => k in params);
     if (clashes.length) {
-      safe = { ...params };
+      safe = { ...safe };
       for (const k of clashes) delete safe[k];
       console.warn(
         `trackEvent("${name}"): dropped ${clashes.join(', ')} — GA4 treats ` +

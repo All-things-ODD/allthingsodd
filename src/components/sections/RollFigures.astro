@@ -1,0 +1,82 @@
+---
+/*
+  RollFigures — what something came to, said in figures as big as a headline
+  (concept/scroll-home, 2026-12-24: show, do not explain). They stand still.
+*/
+interface Props {
+  items: { value: string; label: string }[];
+}
+const { items } = Astro.props;
+---
+
+<section class="roll-figures">
+  <dl class="wrap roll-figures-row">
+    {
+      items.map((f) => (
+        <div class="roll-figure reveal">
+          <dt>{f.label}</dt>
+          <dd>{f.value}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>
+
+<style>
+  .roll-figures {
+    padding-block: var(--space-section);
+  }
+  /* A phone: the figures answer the two statements right above them. */
+  @media (max-width: 640px) {
+    .roll-figures {
+      padding-block: 0 calc(var(--space-section) / 2);
+    }
+  }
+  .roll-figures-row {
+    /* Side by side on a phone too: one look, not a screen of its own. */
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: auto;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin: 0;
+  }
+  @media (min-width: 760px) {
+    .roll-figures-row {
+      grid-auto-columns: minmax(0, 1fr);
+      justify-content: stretch;
+      gap: var(--space-8);
+    }
+  }
+  .roll-figure {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    border-top: 1px solid var(--color-paper-20, rgb(226 223 222 / 20%));
+    padding-top: var(--space-4);
+  }
+  dd {
+    margin: 0;
+    font: var(--text-hero);
+    letter-spacing: var(--tracking-hero);
+    color: var(--color-paper);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  dt {
+    max-width: 24ch;
+    font: var(--text-body);
+    color: var(--color-paper-80);
+  }
+  @media (max-width: 759px) {
+    dd {
+      font: var(--text-heading);
+      font-size: clamp(1.7rem, 9vw, 3rem);
+    }
+    dt {
+      max-width: 16ch;
+      font: var(--text-small);
+    }
+  }
+</style>

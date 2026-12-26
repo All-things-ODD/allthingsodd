@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { pastTheHero } from '../home';
 import { suppressInterruptions } from './helpers';
 
 /*
@@ -16,11 +17,19 @@ import { suppressInterruptions } from './helpers';
   the *normal* path there rather than an edge case.
 */
 
+// concept/scroll-home: the homepage's film previews (VideoAndPictures) are on
+// no page while the homepage is the stage, so '/' is no longer in this list.
+// The stage's own film has its tests at the end of this file.
 const STAGES = [
-  { route: '/', name: 'homepage film previews' },
   { route: '/oddfest', name: 'ODDfest hero' },
   { route: '/oddference', name: 'ODDference hero' },
 ];
+
+// A looping film by its file: the wide preview, or the upright cut a phone
+// gets since concept/scroll-home (with an HEVC twin where the browser plays
+// that, film-file.ts). Not the full film, which only the film dialog opens.
+const LOOPING_FILM = /-(aftermovie-preview|2026-mobile(-hevc)?)\.mp4$/;
+const ODDFEST_LOOP = /\/oddfest-2026-(aftermovie-preview|mobile(-hevc)?)\.mp4$/;
 
 interface StageState {
   state: string | null;
@@ -72,7 +81,7 @@ async function bringStageIntoView(page: Page) {
 async function gotoAfterInput(page: Page, route: string) {
   let release!: () => void;
   const held = new Promise<void>((r) => (release = r));
-  await page.route('**/*-preview.mp4', async (r) => {
+  await page.route(LOOPING_FILM, async (r) => {
     await held;
     await r.continue();
   });
@@ -196,8 +205,66 @@ for (const { route, name } of STAGES) {
         expect(s.posterVisible).toBe(true);
         expect(s.videoVisible).toBe(false);
       }
-      // Nothing is moving, so there is nothing to pause.
-      await expect(page.locator('.video-toggle:visible')).toHaveCount(0);
+      // Only play() was refused and the file is fine, so where the browser can
+      // decode it the film is drawn over the poster instead (film-frames.ts,
+      // concept/scroll-home): then something moves, and it can be paused.
+      // Where it cannot, nothing moves and there is nothing to pause. Never a
+      // pause button over a still picture.
+      await expect
+        .poll(() =>
+          page.evaluate(() =>
+            [...document.querySelectorAll<HTMLElement>('[data-video-stage]')].map(
+              (stage) =>
+                !!stage.querySelector('canvas[data-frames]') ===
+                !stage.querySelector<HTMLElement>('.video-toggle')?.hidden,
+            ),
+          ),
+        )
+        .not.toContain(false);
+    });
+
+    test('a film drawn under a refused autoplay stops at its pause button', async ({ page }) => {
+      await page.addInitScript(() => {
+        HTMLMediaElement.prototype.play = function play() {
+          return Promise.reject(new DOMException('blocked', 'NotAllowedError'));
+        };
+      });
+      await page.goto(route);
+      await page.waitForLoadState('load');
+      await bringStageIntoView(page);
+      const toggle = page.locator('[data-video-stage] .video-toggle').first();
+      const drawn = await toggle
+        .waitFor({ state: 'visible', timeout: 8000 })
+        .then(() => true)
+        .catch(() => false);
+      test.skip(!drawn, 'this engine cannot draw the film itself, so nothing moves');
+
+      // What is on the canvas, as a number that changes when the picture does.
+      const picture = () =>
+        page.evaluate(() => {
+          const canvas = document.querySelector<HTMLCanvasElement>(
+            '[data-video-stage] canvas[data-frames]',
+          );
+          const ctx = canvas?.getContext('2d');
+          if (!canvas || !ctx) return -1;
+          const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          let sum = 0;
+          for (let i = 0; i < data.length; i += 997) sum += data[i];
+          return sum;
+        });
+      const first = await picture();
+      await expect.poll(picture, 'the drawn film moves').not.toBe(first);
+
+      await toggle.click();
+      await expect(toggle).toHaveAttribute('aria-label', /^Play /);
+      await page.waitForTimeout(600); // a frame already on its way lands
+      const stopped = await picture();
+      await page.waitForTimeout(1500);
+      expect(await picture(), 'paused, the drawn film stands still').toBe(stopped);
+
+      await toggle.click();
+      await expect(toggle).toHaveAttribute('aria-label', /^Pause /);
+      await expect.poll(picture, 'and goes on again').not.toBe(stopped);
     });
 
     test('an unloadable video keeps the poster', async ({ page }) => {
@@ -248,7 +315,7 @@ test.describe('the lifecycle around playback', () => {
     let release!: () => void;
     let asked = false;
     const held = new Promise<void>((r) => (release = r));
-    await page.route('**/oddfest-2026-aftermovie-preview.mp4', async (route) => {
+    await page.route(ODDFEST_LOOP, async (route) => {
       asked = true;
       await held;
       await route.continue();
@@ -258,8 +325,18 @@ test.describe('the lifecycle around playback', () => {
     // On screen until it has asked for the file (a slow CI page may not have
     // yet), then off screen before the file arrives.
     await expect.poll(() => asked, 'the hero starts loading while it is on screen').toBe(true);
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    // Five screens down. Not the very end: since concept/scroll-home the page
+    // is a loop, and its end is the hero again (roll.ts). And not just past
+    // the hero's own height: the hero holds for two screens while the page's
+    // first words roll over it.
+    await page.evaluate(() => window.scrollTo(0, window.innerHeight * 5));
     await page.waitForTimeout(500);
+    expect(
+      await page.evaluate(
+        () => document.querySelector('.oddfest-hero')!.getBoundingClientRect().bottom,
+      ),
+      'the hero is off screen when its film arrives',
+    ).toBeLessThanOrEqual(0);
     release();
     await page.waitForTimeout(3000);
     expect((await hero(page)).playing, 'nothing plays while it is offscreen').toBe(false);
@@ -342,7 +419,7 @@ test.describe('the lifecycle around playback', () => {
     page,
   }) => {
     let asked = false;
-    await page.route('**/oddfest-2026-aftermovie-preview.mp4', (route) => {
+    await page.route(ODDFEST_LOOP, (route) => {
       asked = true;
       return route.continue();
     });
@@ -357,7 +434,9 @@ test.describe('the lifecycle around playback', () => {
   });
 
   test('the pause button stops a preview, and it stays stopped', async ({ page }) => {
-    await gotoAfterInput(page, '/');
+    // The ODDfest hero's: the homepage's film cards, where this used to run,
+    // are on no page while the homepage is the stage (concept/scroll-home).
+    await gotoAfterInput(page, '/oddfest');
     await bringStageIntoView(page);
     await page.waitForTimeout(5000);
     const first = () =>
@@ -368,17 +447,16 @@ test.describe('the lifecycle around playback', () => {
 
     const toggle = page.locator('[data-video-stage] .video-toggle').first();
     await expect(toggle).toBeVisible();
-    // The film's name after these words comes from the content files.
-    await expect(toggle).toHaveAttribute('aria-label', /^Pause preview of /);
+    // What it pauses, after this word, is the component's own label.
+    await expect(toggle).toHaveAttribute('aria-label', /^Pause /);
     await toggle.click();
     expect(await first()).toBe(false);
-    await expect(toggle).toHaveAttribute('aria-label', /^Play preview of /);
-    // The button sits over a card that is one big link: pressing it must not
-    // also open the film.
+    await expect(toggle).toHaveAttribute('aria-label', /^Play /);
+    // Pressing it must not also open the page's full film.
     await expect(page.locator('#film-dialog')).not.toHaveAttribute('open', '');
 
     // Off screen and back is not a reason to start again.
-    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.evaluate(() => window.scrollTo(0, window.innerHeight * 5));
     await page.waitForTimeout(800);
     await bringStageIntoView(page);
     await page.waitForTimeout(1500);
@@ -386,5 +464,144 @@ test.describe('the lifecycle around playback', () => {
 
     await toggle.click();
     await expect.poll(first).toBe(true);
+  });
+});
+
+// concept/scroll-home: a page's first words roll over its hero while the film
+// goes on behind them, for as long as the words take to pass (the longer the
+// narrower the screen). What moves beside something being read has to be
+// stoppable (WCAG 2.2.2), so the pause button is there through all of it, a
+// press reaches it through the words that pass over it, and pressing it does
+// not move the page. (Looked at one, one and a half and two screens down
+// until 2026-12-24: on an iPhone the words stood on the button in between.)
+for (const route of ['/oddfest', '/oddference']) {
+  test(`${route}: the film's pause button stays within reach under the page's first words`, async ({
+    page,
+  }) => {
+    await suppressInterruptions(page);
+    await gotoAfterInput(page, route);
+    await page.waitForLoadState('load');
+    const toggle = page.locator('[data-video-stage] .video-toggle').first();
+    const shown = await toggle
+      .waitFor({ state: 'visible', timeout: 8000 })
+      .then(() => true)
+      .catch(() => false);
+    test.skip(!shown, 'no film moves in this engine, so there is nothing to pause');
+
+    for (const part of [0.1, 0.25, 0.4, 0.5, 0.6, 0.75, 0.9]) {
+      // At once: the page scrolls smoothly by its stylesheet, and a slow
+      // engine was still on its way there when the place was noted below.
+      await page.evaluate(
+        (k) =>
+          window.scrollTo({
+            top: Math.round(
+              document.querySelector<HTMLElement>('[data-roll-over]')!.offsetHeight * k,
+            ),
+            behavior: 'instant',
+          }),
+        part,
+      );
+      await page.waitForTimeout(400);
+      const there = await page.evaluate(() => {
+        const stage = document.querySelector<HTMLElement>('[data-video-stage]')!;
+        const t = stage.querySelector<HTMLElement>('.video-toggle')!;
+        const r = t.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return {
+          filmOnScreen: stage.getBoundingClientRect().bottom > window.innerHeight / 2,
+          seen: parseFloat(getComputedStyle(t).opacity) > 0.9 && r.height >= 44,
+          pressable: !!hit && t.contains(hit),
+        };
+      });
+      expect(there, `${part} of the way through the words`).toEqual({
+        filmOnScreen: true,
+        seen: true,
+        pressable: true,
+      });
+    }
+
+    const at = await page.evaluate(() => window.scrollY);
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-label', /^Play /);
+    expect(
+      await page.evaluate(
+        () => document.querySelector<HTMLVideoElement>('[data-video-stage] video')!.paused,
+      ),
+    ).toBe(true);
+    await page.waitForTimeout(400);
+    expect(await page.evaluate(() => window.scrollY), 'the page stays where it was').toBe(at);
+  });
+}
+
+/*
+  concept/scroll-home: the homepage is the stage (ScrollStage.astro), and on a
+  phone stage-touch.ts runs its film. The same invariant as above, in the
+  stage's own terms: each scene's still is always under its film, and the
+  film is only shown (.is-playing) once its clock has moved.
+*/
+test.describe("the homepage stage's film", () => {
+  test.beforeEach(async ({ page }) => {
+    await suppressInterruptions(page);
+  });
+
+  const scene = (page: Page) =>
+    page.evaluate(() => {
+      const on = document.querySelector('[data-cap]:not([inert])');
+      const at = [...document.querySelectorAll('[data-cap]')].indexOf(on as Element);
+      const layer = document.querySelectorAll<HTMLElement>('.stage [data-layer]')[at];
+      const still = layer?.querySelector<HTMLImageElement>('img.stage-poster');
+      const films = [...document.querySelectorAll<HTMLVideoElement>('.stage video.stage-video')];
+      return {
+        stillThere:
+          !!still &&
+          still.complete &&
+          still.naturalWidth > 0 &&
+          parseFloat(getComputedStyle(still).opacity) > 0.5,
+        // A film that is shown without having moved would be an empty frame.
+        shownUnplayed: films.filter(
+          (v) => v.classList.contains('is-playing') && !(v.currentTime > 0 && v.readyState >= 2),
+        ).length,
+        shown: films.filter((v) => v.classList.contains('is-playing')).length,
+        muted: films.every((v) => v.muted && v.playsInline),
+      };
+    });
+
+  test('a still is on screen from the start, and a film only shows once it has moved', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await pastTheHero(page);
+    await page.waitForTimeout(4000);
+    const s = await scene(page);
+    expect(s.stillThere, "the scene's still is loaded and in place").toBe(true);
+    expect(s.shownUnplayed, 'a film is shown that has not played').toBe(0);
+    expect(s.muted, 'every film stays muted and inline').toBe(true);
+  });
+
+  test('a refused play() is handled, and the still stays', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.addInitScript(() => {
+      HTMLMediaElement.prototype.play = function play() {
+        return Promise.reject(new DOMException('blocked', 'NotAllowedError'));
+      };
+    });
+    await page.goto('/');
+    await pastTheHero(page);
+    await page.waitForTimeout(4000);
+    expect(errors, `uncaught error from a rejected play(): ${errors.join('; ')}`).toEqual([]);
+    const s = await scene(page);
+    expect(s.stillThere).toBe(true);
+    expect(s.shown, 'no film layer is shown when none could play').toBe(0);
+  });
+
+  test('an unloadable film keeps the still', async ({ page }) => {
+    await page.route('**/*.mp4', (r) => r.abort());
+    await page.goto('/');
+    await pastTheHero(page);
+    await page.waitForTimeout(4000);
+    const s = await scene(page);
+    expect(s.stillThere, 'the still must survive a failed film fetch').toBe(true);
+    expect(s.shown, 'a film that never loaded must not be shown').toBe(0);
   });
 });
