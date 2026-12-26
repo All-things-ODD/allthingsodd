@@ -119,6 +119,17 @@ for (const motion of ['no-preference', 'reduce'] as const)
     expect(new URL(page.url()).hash).toBe('');
   });
 
+test('back while a picture is still opening puts it away again', async ({ page }) => {
+  await load(page, 'no-preference');
+  await lie(page);
+  const at = await middle(page);
+  await page.mouse.click(at.x, at.y);
+  await expect(page).toHaveURL(/#./);
+  await page.evaluate(() => history.back());
+  await expect(page.locator('[data-view]')).not.toHaveAttribute('open', '', { timeout: 10_000 });
+  await expect(page).toHaveURL(/\/pictures\/$/);
+});
+
 test('gathered into the groups there are, and one of them opened alone', async ({ page }) => {
   await load(page, 'no-preference');
   await lie(page);

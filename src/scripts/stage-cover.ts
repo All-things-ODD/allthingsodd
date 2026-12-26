@@ -428,7 +428,8 @@ export function stageCover() {
           return void window.setTimeout(alive, 200);
         void import('./hero-mark')
           .then((m) => {
-            if (opening) return;
+            // Or the homepage has been left meanwhile (soft-nav.ts).
+            if (opening || !cover.isConnected) return;
             solid = m.heroMark(
               cover,
               () => sign?.getBoundingClientRect(),

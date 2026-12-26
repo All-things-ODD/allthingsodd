@@ -48,6 +48,17 @@ interface Page {
 }
 const fetched = new Map<string, Promise<Page>>();
 const scrolls = new Map<number, number>();
+/** Which of a page's pinned words roll.ts found too tall to pin, by the same place. */
+const talls = new Map<number, number[]>();
+const pins = (body = document.body) => [...body.querySelectorAll('[data-roll="pinned"]')];
+/** Where this page is left. */
+const leave = () => {
+  scrolls.set(place, scrollY);
+  talls.set(
+    place,
+    [...pins().entries()].flatMap(([n, el]) => (el.matches('.is-tall') ? n : [])),
+  );
+};
 /** Where each page of the visit was opened from, as document.referrer has it. */
 const from = new Map<number, string>();
 let here = location.pathname;
@@ -67,6 +78,19 @@ let bound = '';
 let overtaken = false;
 /** The change under way, if there is one, is done. */
 let settled = Promise.resolve();
+/** The page asked for has not come yet: lets go of the wait for it. */
+let giveUp: (() => void) | null = null;
+/**
+ * This page's own scripts have run. Left before that, they ran on the page
+ * after it, a second time over its own: back at once on a slow line, and the
+ * newsletter was signed up for twice in one press (2026-12-26). A script that
+ * has set off cannot be called back, so the change waits for it.
+ */
+let started: Promise<unknown> = new Promise((ran) =>
+  document.addEventListener('DOMContentLoaded', ran, { once: true }),
+);
+/** On the way to the next page: scripts not sent for yet stay unsent. */
+let leaving = false;
 
 /** Something is typed or chosen in a form on this page. A new page then opens
  *  the browser's own way, which has the answers waiting on the way back; taken
@@ -139,8 +163,17 @@ const ahead = (key: string, { doc }: Page) => {
 
 /** Pressed, and what moves first waits for the page: no pauses then. */
 let hurry = false;
-/** Lets the browser draw, and hear a press, between two pieces of work. */
-const breath = () => (hurry ? null : new Promise((next) => setTimeout(next)));
+/** Lets the browser draw, and hear a press, between two pieces of work. Not by a
+ *  timer: those stop with the page, and one page fetched while another was put
+ *  in then never came. */
+const breath = () =>
+  hurry
+    ? null
+    : new Promise((next) => {
+        const { port1, port2 } = new MessageChannel();
+        port1.onmessage = () => (port1.close(), next(0));
+        port2.postMessage(0);
+      });
 
 /** Fetches a page and its styles and scripts, once. Costs nothing on screen. */
 export function warm(href: string): Promise<Page> | null {
@@ -336,7 +369,8 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
   const films = [...document.querySelectorAll('video')].filter((v) => v.currentTime > 0).reverse();
   const boxes = new Map(films.map((f) => [f, boxOf(f)]));
   let carried = false;
-  runs++;
+  const mine = ++runs;
+  leaving = false;
   dimmed = [];
   scope!.soft = true;
   scope!.leave();
@@ -419,6 +453,9 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
   }
   const below = back === null && !url.hash ? later(body) : [];
   root.append(body);
+  // Words too tall to pin take less room, which roll.ts finds out a moment
+  // later: a page gone back to then stood too far down (2026-12-26).
+  if (back) talls.get(place)?.forEach((n) => pins(body)[n]?.classList.add('is-tall'));
   // The drawn pointer stays under the hand; cursor.ts has it again at the
   // next move. Without this the browser's own arrow stood in for it.
   const pointer = old.querySelector<HTMLElement>(':scope > .cursor');
@@ -517,7 +554,16 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
   // By then the whole page is there: they measure it.
   const rest = async () => {
     await whole(below);
-    scripts.forEach((s) => s.src && s.isConnected && s.replaceWith(revive(s, fresh)));
+    if (leaving || mine !== runs) return;
+    started = Promise.all(
+      scripts.map((s) => {
+        if (!s.src || !s.isConnected) return;
+        const run = revive(s, fresh);
+        const ran = new Promise((done) => (run.onload = run.onerror = done));
+        s.replaceWith(run);
+        return ran;
+      }),
+    );
   };
   // The field of pictures takes no time to set up, and is black until then.
   if (shown && key !== '/pictures/') shown().then(rest, rest);
@@ -633,6 +679,7 @@ const parts = (url: URL, { doc }: Page) => {
  * fade into each other instead of cutting (global.css `soft-change`).
  */
 async function change(url: URL, page: Page, back: number | null) {
+  leaving = true;
   if (calm()) return swap(url, page, back);
   await aside(url);
   if (!document.startViewTransition || !parts(url, page)) return swap(url, page, back);
@@ -671,6 +718,18 @@ async function change(url: URL, page: Page, back: number | null) {
   await fade.updateCallbackDone;
 }
 
+/** The page, once this one's scripts have run, or nothing if `off` comes first. */
+const inTime = (page: Promise<Page>, off?: Promise<void>) =>
+  Promise.race([
+    page.then(async (p) => {
+      // They may set off while the page is on its way.
+      for (let was; was !== started;) await (was = started);
+      return p;
+    }),
+    ...(off ? [off] : []),
+    new Promise<never>((_, no) => setTimeout(() => no(new Error('slow')), 4000)),
+  ]);
+
 /** Goes there: without a new document if it can be done, with one if not. */
 export async function go(href: string, link?: Element) {
   const url = new URL(href, location.href);
@@ -692,17 +751,16 @@ export async function go(href: string, link?: Element) {
   // on past it, nothing on screen answered the press until the page came.
   hurry = !!nameOn(document.body);
   const dim = setTimeout(() => waiting(url, link), hurry ? 120 : 0);
+  const off = new Promise<void>((free) => (giveUp = free));
   try {
     // A slow connection: the browser's own way shows that it is working.
-    const page = await Promise.race([
-      ready,
-      new Promise<never>((_, no) => setTimeout(() => no(new Error('slow')), 4000)),
-    ]);
+    const page = await inTime(ready, off);
+    giveUp = null;
     clearTimeout(dim);
     // The visitor is on the way to the page pressed last, not to this one.
-    if (overtaken) return;
+    if (overtaken || !page) return;
     history.scrollRestoration = 'manual';
-    scrolls.set(place, scrollY);
+    leave();
     scope!.address('replace', { ...history.state, odd: place }, location.href);
     const left = location.href.split('#')[0];
     place = Math.max(place, ...scrolls.keys()) + 1;
@@ -717,11 +775,14 @@ export async function go(href: string, link?: Element) {
     // comes back to full light and stays until there is one (line-down.ts).
     if ((e as Error).message !== 'slow') {
       dimmed.splice(0).forEach((a) => a.cancel());
-      if (!(await lineIsBack()) || overtaken) return;
+      // Back does not wait for the line: that page is here.
+      if (!(await Promise.race([lineIsBack(), off])) || overtaken) return;
     }
     location.href = url.href;
     if (location.pathname === url.pathname) location.reload();
   } finally {
+    clearTimeout(dim);
+    giveUp = null;
     busy = hurry = false;
     over();
   }
@@ -739,6 +800,12 @@ if (scope) {
     async (e: PopStateEvent) => {
       quiet(e);
       const url = new URL(location.href);
+      // Back while the page pressed is still on its way: that press is off. It
+      // came in all the same, over the page gone back to (2026-12-26).
+      if (giveUp && slash(url.pathname) !== slash(here)) {
+        overtaken = true;
+        giveUp();
+      }
       // Back again while the last page is still coming in: when it is there, and
       // not with a whole new page (a screen gone black for a second).
       await settled;
@@ -751,11 +818,11 @@ if (scope) {
       let over = () => {};
       settled = new Promise<void>((free) => (over = free));
       try {
-        scrolls.set(place, scrollY);
+        leave();
         place = (e.state as { odd?: number } | null)?.odd ?? 0;
         scope!.referrer = from.get(place) ?? document.referrer;
-        const next = await page;
-        if (!overtaken) await change(url, next, scrolls.get(place) ?? 0);
+        const next = await inTime(page);
+        if (next && !overtaken) await change(url, next, scrolls.get(place) ?? 0);
       } catch {
         if (overtaken || !(await lineIsBack()) || overtaken) return;
         location.reload();
