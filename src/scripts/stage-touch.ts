@@ -44,9 +44,6 @@ import { scope } from './page-scope';
 import { ms, num } from './tuning';
 
 const LOBES = num('--tune-mark-lobes', 1); // the mark opens lobe by lobe
-const WINDOW = num('--tune-next-window', 1); // the next scene stands small in the mark; 0: not there
-const WINDOW_GROW = ms('--tune-next-grow', 550); // how long that window takes to open
-const WINDOW_WAIT = ms('--tune-next-wait', 100); // after the scene has landed
 const FLICK = num('--tune-flick', 1); // how much the speed of a flick shapes the opening; 0: not at all
 const TRAVEL = 0.45 * num('--tune-words-travel', 0.6); // screens the words come and go by
 const REST = ms('--tune-hold-rest', 260); // a finger that stays this long without moving holds the film
@@ -156,106 +153,29 @@ export function touchStage(stage: HTMLElement) {
   let goal = p;
   let current = -1;
   let pair = '';
-  // How hard the change was thrown (0 let go of, 1 a hard flick), and the same
-  // with its direction: below nothing is back.
+  // How hard the change was thrown (0 let go of, 1 a hard flick).
   let rush = 0;
-  let fly = 0;
   // Put in place of a page (soft-nav.ts): the name on it has been read already.
   let there = !!scope?.soft;
   // Held, the mark opens above the finger: a window into the next world.
   const eye = { x: 0, y: 0, toX: 0, toY: 0, k: 0 };
 
-  // The next scene, small in the mark beside the button (2026-12-25): it says
-  // that there is more and what it is, and it is the window that opens under
-  // the finger. The same layer all the way, so nothing is handed over. Its
-  // place is the CSS's ([data-stage-next]); where that has no box (a tablet,
-  // which has the names) the mark is made in the middle as before.
-  const spot = stage.querySelector<HTMLElement>('[data-stage-next]');
-  const rim = spot?.querySelector('svg');
-  const door = { x: 0, y: 0, wide: 0, k: 0, of: -1 };
-  const place = () => {
-    // Not there, it is not there for a finger either.
-    if (spot && !(WINDOW && through)) spot.style.display = 'none';
-    door.wide = spot?.offsetWidth ?? 0;
-    if (!door.wide || !spot) return;
-    door.x = spot.offsetLeft + door.wide / 2;
-    door.y = spot.offsetTop + spot.offsetHeight / 2;
-  };
-  place();
   const smooth = (x: number) => {
     const k = clamp(x);
     return k * k * (3 - 2 * k);
   };
-  /** The mark on its way from that small window (0) to past the corners (1). */
-  const doorAt = (o: number) => {
-    // Let go gently (rush 0) it opens as it was drawn; thrown, it opens sooner.
-    const e = o && o ** (0.8 - 0.2 * rush);
-    const full = Math.hypot(width, height) * 1.18;
-    const small = Math.max(1, ((door.wide * MARK_H) / MARK_W) * (e > 0 ? 1 : door.k));
-    const tall = small * (full / small) ** e;
-    // In the middle by the time it is as wide as the screen; at the very end
-    // it is gone through at its middle lobe, as everywhere (markClip).
-    const m = smooth(e / 0.4);
-    const x = door.x + (width / 2 - door.x) * m;
-    // Thrown, it flies past the middle the way the finger went, and comes back.
-    const y = door.y + (height / 2 - door.y) * m - fly * 1.4 * height * e * (1 - e) * (1 - e);
-    const off = (17 * clamp((e - 0.45) / 0.45) * tall) / MARK_H;
-    // The picture in it is the whole scene from further away, never smaller
-    // than the window, with what is a little above its middle in view.
-    const near = 1 + (0.2 + 0.25 * rush) * (1 - e);
-    const least = Math.max(0.26, (door.wide * 1.3) / width);
-    const scale = least * (near / least) ** clamp(e / 0.4);
-    const up = 0.1 * height * scale * (1 - m);
-    return { x: x - off, y, tall, toX: x - width / 2, toY: y - height / 2 + up, scale };
-  };
-  type Door = ReturnType<typeof doorAt>;
-  const show = (i: number, d: Door) => {
+  const show = (
+    i: number,
+    d: { x: number; y: number; tall: number; toX: number; toY: number; scale: number },
+  ) => {
     layers[i].style.clipPath = markAt(d.x, d.y, d.tall);
     medias[i].style.transform =
       `translate3d(${d.toX.toFixed(1)}px,${d.toY.toFixed(1)}px,0) scale(${d.scale.toFixed(4)})`;
   };
-  /** The line round the window, gone by the time it is well on its way. */
-  const line = (d: Door | null, seen = 1) => {
-    if (!rim) return;
-    rim.style.opacity = d ? clamp(seen).toFixed(3) : '0';
-    if (d)
-      rim.style.transform = `translate3d(${(d.x - door.x).toFixed(1)}px,${(d.y - door.y).toFixed(1)}px,0) scale(${((d.tall * MARK_W) / MARK_H / door.wide).toFixed(4)})`;
-  };
-  // It opens a moment after the scene has landed: the words are read first,
-  // and then something moves where the next one is.
-  let growing = 0;
-  // Put in place of a page: after the words are back, not across the change.
-  let late = scope?.soft ? ms('--tune-arrive-wait', 350) + ms('--tune-arrive', 450) : 0;
-  let growWait = 0;
-  const grow = () => {
-    cancelAnimationFrame(growing);
-    clearTimeout(growWait);
-    if (!door.wide || !through) return;
-    if (root.classList.contains('stage-covered')) return; // stage:uncovered asks again
-    if (REDUCED.matches) {
-      door.k = 1;
-      return draw();
-    }
-    growWait = window.setTimeout(() => {
-      const t0 = performance.now();
-      const step = (now: number) => {
-        // A finger got here first: the window is whole from then on (draw).
-        if (door.k >= 1) return;
-        const k = WINDOW_GROW ? clamp((now - t0) / WINDOW_GROW) : 1;
-        door.k = k >= 1 ? 1 : Math.min(0.999, Math.max(0.01, 1 - (1 - k) ** 3));
-        draw();
-        if (k < 1) growing = requestAnimationFrame(step);
-      };
-      growing = requestAnimationFrame(step);
-    }, WINDOW_WAIT + late);
-    late = 0;
-  };
-  addEventListener('stage:uncovered', () => grow());
 
   // How each scene comes in (stage-story.ts BLOCKS, the same choice as the
   // desktop's): 0 through the mark, 1 wiped, 2 dissolved, 3 zoomed.
   const enters = ids.map(enterOf);
-  const GONE = 0.07; // the small window has stepped aside by then, where the mark is not the way in
 
   // ---- one frame
   const draw = () => {
@@ -264,40 +184,12 @@ export function touchStage(stage: HTMLElement) {
     const a = panel(base);
     const b = panel(base + 1);
     const peek = t < 1e-3 ? eye.k : 0;
-    if (t > 1e-3) {
-      door.of = b;
-      door.k = 1;
-    } else if (door.of !== b) {
-      door.of = b;
-      door.k = 0;
-      grow();
-    }
-    const small = through && door.wide > 0 && door.k > 0;
-    if (small && peek < 0.999)
-      line(doorAt(enters[b] ? 0 : t), t ? 1 - t / (enters[b] ? GONE : 0.3) : 1 - peek * 4);
-    else line(null);
-    const into = small ? clamp((t - GONE) / (1 - GONE)) : t;
     layers.forEach((layer, i) => {
-      const on = i === a || (i === b && (t > 0 || peek > 0 || small));
+      const on = i === a || (i === b && (t > 0 || peek > 0));
       layer.style.visibility = on ? 'visible' : 'hidden';
       layer.classList.toggle('is-off', !on);
       if (!on) return;
       const next = i === b && t > 0;
-      const rest = i === b && !next && !peek; // the small window, waiting
-      layer.classList.toggle('is-next', rest);
-      // The shade is for the words on it, and they come later.
-      scrims[i].style.opacity =
-        i === b && small && t < 0.5 && !(enters[b] && t >= GONE)
-          ? smooth(peek || t / 0.5).toFixed(3)
-          : '';
-      if (rest) {
-        layer.style.zIndex = '2';
-        layer.style.transform = '';
-        layer.style.opacity = '';
-        show(i, doorAt(0));
-        if (lights[i]) lights[i]!.style.opacity = '0';
-        return;
-      }
       layer.style.zIndex = next ? '2' : '1';
       layer.style.opacity = '';
       if (peek > 0) {
@@ -314,44 +206,28 @@ export function touchStage(stage: HTMLElement) {
             toY: (height / 2 - eye.y) * 0.12,
             scale: 1.16,
           };
-          // The small window is the one that comes to the finger.
-          if (small) {
-            const from = doorAt(0);
-            const k = smooth(peek);
-            for (const q of Object.keys(at) as (keyof Door)[])
-              at[q] = from[q] + (at[q] - from[q]) * k;
-          }
           show(i, at);
         }
         if (lights[i]) lights[i]!.style.opacity = '0';
         return;
       }
       const light = lights[i];
-      if (light)
-        light.style.opacity =
-          next && through ? (lightAt(t) * (small ? smooth(t / 0.3) : 1)).toFixed(3) : '0';
+      if (light) light.style.opacity = next && through ? lightAt(t).toFixed(3) : '0';
       if (through) {
         const kind = enters[b] ?? 0;
         layer.style.transform = '';
-        if (kind && next && small && t < GONE) {
-          // Not this scene's way in: the small window steps aside first.
-          layer.style.opacity = (1 - t / GONE).toFixed(3);
-          show(i, doorAt(0));
-        } else if (kind === 1) {
+        if (kind === 1) {
           // Wiped in from the foot of the screen, the way the finger pushes.
-          layer.style.clipPath = next ? `inset(${((1 - into) * 100).toFixed(2)}% 0 0 0)` : '';
-          medias[i].style.transform = `scale(${(next ? 1.1 - 0.1 * into : 1).toFixed(4)})`;
+          layer.style.clipPath = next ? `inset(${((1 - t) * 100).toFixed(2)}% 0 0 0)` : '';
+          medias[i].style.transform = `scale(${(next ? 1.1 - 0.1 * t : 1).toFixed(4)})`;
         } else if (kind >= 2) {
           // Dissolved, and for a zoom from further out: opacity is the
           // compositor's own work, no clip to redraw.
           const far = kind === 3 ? 0.5 : 0.08;
           layer.style.clipPath = '';
-          if (next) layer.style.opacity = into.toFixed(3);
+          if (next) layer.style.opacity = t.toFixed(3);
           medias[i].style.transform =
-            `scale(${(next ? 1 + far * (1 - into) : 1 + far * 0.3 * t).toFixed(4)})`;
-        } else if (next && small) {
-          // The small window opens, from the first pixel the finger moves.
-          show(i, doorAt(t));
+            `scale(${(next ? 1 + far * (1 - t) : 1 + far * 0.3 * t).toFixed(4)})`;
         } else {
           // The next world opens inside the mark, the one before leans towards it.
           layer.style.clipPath = next ? stageClip(width, height, t ** 0.8, LOBES, rush) : '';
@@ -555,7 +431,6 @@ export function touchStage(stage: HTMLElement) {
       p = to + x;
       // Taken on over a few frames: the finger's own opening goes on from where it is.
       rush += (thrown - rush) * 0.35;
-      fly += (thrown * Math.sign(v0) - fly) * 0.35;
       draw();
       frame = requestAnimationFrame(step);
     };
@@ -564,10 +439,9 @@ export function touchStage(stage: HTMLElement) {
   let placed = false;
   const arrive = () => {
     frame = 0;
-    rush = fly = 0;
+    rush = 0;
     // Back to a small number; the panel, and so the picture, is the same.
     p = goal = panel(goal);
-    place();
     via = null;
     draw();
     drive();
@@ -713,7 +587,6 @@ export function touchStage(stage: HTMLElement) {
     land(goal + 1);
   };
   jumps.forEach((j, i) => j.addEventListener('click', () => go(i)));
-  spot?.addEventListener('click', () => land(goal + 1));
   addEventListener('keydown', (e) => {
     if (e.defaultPrevented || document.body.classList.contains('menu-open')) return;
     const by = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key];
@@ -752,7 +625,6 @@ export function touchStage(stage: HTMLElement) {
   new ResizeObserver(() => {
     height = stage.offsetHeight || innerHeight;
     width = stage.offsetWidth || innerWidth;
-    place();
     draw();
   }).observe(stage);
   // The cookie question came or went: the window goes along with the button.
@@ -761,7 +633,6 @@ export function touchStage(stage: HTMLElement) {
     const until = performance.now() + ms('--tune-settle', 600) + 100;
     cancelAnimationFrame(settling);
     const step = () => {
-      place();
       if (!frame && !finger) draw();
       if (performance.now() < until) settling = requestAnimationFrame(step);
     };

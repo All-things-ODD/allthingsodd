@@ -145,11 +145,6 @@ const INVISIBLE_BY_DESIGN = [
   // a decoration with nothing in it.
   '.stage .stage-video',
   '.stage .stage-light',
-  // The small window into the next scene: a second way on for a finger, hidden
-  // from a screen reader. Gone while the hero or a change of page covers it, and
-  // the line round it fades as the window opens over the whole screen.
-  '.stage-next[aria-hidden]',
-  '.stage-next[aria-hidden] svg',
   // One wash of colour for each world, crossfading at the foot of the stage
   // (world.css): only the one for the scene on screen shows, none has content.
   '.stage-world[aria-hidden] > i',

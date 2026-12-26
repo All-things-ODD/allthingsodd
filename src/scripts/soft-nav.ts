@@ -345,7 +345,7 @@ const boxOf = (film: Element) => {
  * from page to page that stays where it is.
  */
 const ROUND =
-  ':is(.oddfest-hero-overlay, .space-hero-overlay, .hero-centered-head) > *, .roll-hold [data-video-toggle], .sod-bar, .sod-art, .sod-hero-in, [data-cap]:not([inert]) > *, .stage-index, .stage-count, .stage-sound, .stage-next, .stage-layer.is-next';
+  ':is(.oddfest-hero-overlay, .space-hero-overlay, .hero-centered-head) > *, .roll-hold [data-video-toggle], .sod-bar, .sod-art, .sod-hero-in, [data-cap]:not([inert]) > *, .stage-index, .stage-count, .stage-sound';
 const WAY_BACK = '.film-top > nav :is(.mark, .nav-back)';
 const round = (body: HTMLElement, home: boolean) =>
   [...body.querySelectorAll<HTMLElement>(home ? `${ROUND}, ${WAY_BACK}` : ROUND)].filter(

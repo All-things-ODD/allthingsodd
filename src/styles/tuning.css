@@ -61,14 +61,6 @@
   --tune-enter-oddspace: 0;
   --tune-enter-work-with-odd: 0;
   --tune-enter-odd: 0;
-  /* Phone: the next scene waits small in the ODD mark beside the button, and
-     that window opens under the finger. 0: not there, and the mark is made in
-     the middle of the screen. Then its width in px, how long after a scene has
-     landed it opens, and how long that takes. */
-  --tune-next-window: 1;
-  --tune-next-size: 72;
-  --tune-next-wait: 100ms;
-  --tune-next-grow: 550ms;
   /* How far the words come and go with their scene: 1 is about half a screen,
      less is sooner in place and sooner read. */
   --tune-words-travel: 0.6;
