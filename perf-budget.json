@@ -61,9 +61,20 @@
         "cls": 0.02,
         "longest": 150,
         "frozen": 150
+      },
+      "/about/": {
+        "files": 28,
+        "kb": 211,
+        "scriptKb": 40,
+        "fcp": 1310,
+        "lcp": 1310,
+        "cls": 0.02,
+        "longest": 270,
+        "frozen": 210
       }
     },
-    "change": 310
+    "change": 310,
+    "school": 75
   },
   "laptop": {
     "pages": {
@@ -126,8 +137,19 @@
         "cls": 0.02,
         "longest": 150,
         "frozen": 150
+      },
+      "/about/": {
+        "files": 37,
+        "kb": 236,
+        "scriptKb": 40,
+        "fcp": 550,
+        "lcp": 550,
+        "cls": 0.02,
+        "longest": 150,
+        "frozen": 150
       }
     },
-    "change": 150
+    "change": 150,
+    "school": 50
   }
 }
