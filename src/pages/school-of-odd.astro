@@ -844,6 +844,10 @@ const drops = Array.from({ length: 10 }, () => {
         0.09em 0 #2bd9d0;
     }
     to {
+      /* Said, not left out: a blur that ends in none took the page down in
+         WebKit on Linux, up to one visit in four, as the curtain began to
+         lift (2026-12-26). */
+      filter: blur(0);
       text-shadow:
         0 0 var(--red),
         0 0 #2bd9d0;
