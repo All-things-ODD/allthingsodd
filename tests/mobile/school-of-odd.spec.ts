@@ -161,10 +161,10 @@ test.describe('/school-of-odd/ moves', () => {
 
   test('a step that throws is recorded and the page keeps moving', async ({ page }) => {
     await page.addInitScript(() => {
-      // The clock's Intl formatter is one of the optional steps.
-      Intl.DateTimeFormat = function () {
-        throw new Error('no formatter');
-      } as unknown as typeof Intl.DateTimeFormat;
+      // The clock is one of the optional steps, and asks a worker for the time zone.
+      window.Worker = function () {
+        throw new Error('no worker');
+      } as unknown as typeof Worker;
     });
     const html = await settle(page);
     await expect(html).toHaveAttribute('data-sod-error', /clock/);

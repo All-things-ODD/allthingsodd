@@ -55,3 +55,19 @@ test('the clock writes over its own words instead of changing the page', async (
     await clock.evaluate((el) => (window as unknown as { was: ChildNode }).was === el.firstChild),
   ).toBe(true);
 });
+
+test('the clock in the bar tells the time in Helsinki', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/school-of-odd/');
+  const clock = page.locator('[data-sod-clock]');
+  await expect(clock).toHaveText(/^\d\d:\d\d:\d\d$/);
+  const seconds = (text: string) =>
+    text.split(':').reduce((sum, part) => sum * 60 + Number(part), 0);
+  const shown = seconds((await clock.textContent()) ?? '');
+  const there = seconds(
+    new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/Helsinki', hour12: false }),
+  );
+  // Midnight may fall between the two readings.
+  const off = (there - shown + 86_400) % 86_400;
+  expect(Math.min(off, 86_400 - off)).toBeLessThan(10);
+});

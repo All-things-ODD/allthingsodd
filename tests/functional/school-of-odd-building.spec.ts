@@ -99,3 +99,46 @@ test('the building is not drawn out of sight, and both pictures are let go of on
     )
     .toEqual([true, true]);
 });
+
+test('left far behind, the building gives back its photographs, and has them again on return', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { held: Set<unknown> };
+    w.held = new Set();
+    // Told apart by their size: a photograph has two thousand points a side.
+    let bound: unknown;
+    const bind = WebGL2RenderingContext.prototype.bindTexture;
+    WebGL2RenderingContext.prototype.bindTexture = function (kind, one) {
+      bound = one;
+      bind.call(this, kind, one);
+    };
+    const place = WebGL2RenderingContext.prototype.texStorage2D;
+    WebGL2RenderingContext.prototype.texStorage2D = function (...a) {
+      if (a[3] >= 2048) w.held.add(bound);
+      place.apply(this, a);
+    };
+    const drop = WebGL2RenderingContext.prototype.deleteTexture;
+    WebGL2RenderingContext.prototype.deleteTexture = function (one) {
+      w.held.delete(one);
+      drop.call(this, one);
+    };
+  });
+  const held = () => page.evaluate(() => (window as unknown as { held: Set<unknown> }).held.size);
+  await atBuilding(page, 'sod-give-up:0,sod-keep:500ms');
+  await expect(scene(page)).toHaveAttribute('data-scene-state', 'ready', { timeout: 60_000 });
+  const all = await held();
+  expect(all).toBeGreaterThan(0);
+
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect.poll(held, { timeout: 15_000 }).toBe(0);
+
+  await page.evaluate(() => {
+    const s = document.querySelector<HTMLElement>('[data-sod-scene]')!;
+    window.scrollTo(0, s.offsetTop + (s.offsetHeight - window.innerHeight) * 0.3);
+  });
+  await expect(scene(page)).toHaveAttribute('data-scene-state', 'ready', { timeout: 60_000 });
+  expect(await held()).toBe(all);
+  const was = await drawn(page);
+  await expect.poll(() => drawn(page)).toBeGreaterThan(was);
+});

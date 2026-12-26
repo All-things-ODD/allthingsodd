@@ -83,7 +83,9 @@ test.afterAll(() => {
 test('from the homepage by a soft change, the building is drawn under the real policy', async ({
   page,
 }) => {
-  test.setTimeout(90_000);
+  // It is the policy that is tested, not the pace: software drawing on a busy
+  // machine has taken over a minute here.
+  test.setTimeout(210_000);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await suppressInterruptions(page);
   const stopped: string[] = [];
@@ -109,7 +111,8 @@ test('from the homepage by a soft change, the building is drawn under the real p
   await page.evaluate(() => {
     (window as unknown as { __same?: number }).__same = 1;
     const a = document.createElement('a');
-    a.href = '/school-of-odd/';
+    // Without a graphics card the building would give way to its still.
+    a.href = '/school-of-odd/?tune=sod-give-up:0';
     document.querySelector('main')?.append(a);
     a.click();
   });
@@ -119,7 +122,7 @@ test('from the homepage by a soft change, the building is drawn under the real p
     window.scrollTo(0, scene.offsetTop + (scene.offsetHeight - window.innerHeight) * 0.3);
   });
   await expect(page.locator('[data-sod-scene]')).toHaveAttribute('data-scene-state', 'ready', {
-    timeout: 60_000,
+    timeout: 150_000,
   });
   expect(
     await page.evaluate(() => (window as unknown as { __same?: number }).__same),
