@@ -107,6 +107,9 @@ const HEADERS = {
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), browsing-topics=()',
   'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
+  // Not for safety: the page a pointer rests on is fetched before the press
+  // (public/speculation-rules.json; Chromium, the others ignore it).
+  'Speculation-Rules': '"/speculation-rules.json"',
 };
 
 // Cloudflare's own limit for one line of _headers.
@@ -115,6 +118,8 @@ const HEADERS = {
 // and a pull request's alike since 2026-12-25: the next inline script or origin
 // fails both. The fix is fewer inline scripts or a per-page <meta> policy.
 const MAX_LINE = 2000;
+/** A day, and another month while the browser looks for a newer one. */
+const FILMS = 'public, max-age=86400, stale-while-revalidate=2592000';
 
 async function htmlFiles(dir) {
   const entries = await readdir(dir, { withFileTypes: true, recursive: true });
@@ -142,10 +147,10 @@ export async function inlineScriptHashes(dir) {
 /** [url path, bytes] for every file under dist/video and dist/audio. */
 export async function videoSizes(dir) {
   const found = [];
-  for (const kind of ['video', 'audio']) {
+  for (const kind of ['video', 'audio', 'school-of-odd']) {
     const entries = await readdir(join(dir, kind), { withFileTypes: true }).catch(() => []);
     for (const e of entries)
-      if (e.isFile())
+      if (e.isFile() && (kind !== 'school-of-odd' || /^intro.*\.mp4$/.test(e.name)))
         found.push([`/${kind}/${e.name}`, (await stat(join(dir, kind, e.name))).size]);
   }
   return found;
@@ -174,6 +179,13 @@ export function headersFile(scriptHashes, videos = []) {
     '  Cache-Control: public, max-age=31536000, immutable',
     '',
     // After /* and /_astro/* in Cloudflare's order, like the pages above.
+    // Films and sound: a phone asks for one in many pieces, and asked the server
+    // about every piece whether it had changed. A new cut gets a new name.
+    ...['/video/*', '/audio/*', '/school-of-odd/intro*'].flatMap((path) => [
+      path,
+      `  Cache-Control: ${FILMS}`,
+      '',
+    ]),
     '/_astro/school-of-odd-unpack*',
     '  ! Content-Security-Policy',
     UNPACK_POLICY,
