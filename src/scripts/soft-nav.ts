@@ -387,7 +387,7 @@ const boxOf = (film: Element) => {
  * from page to page that stays where it is.
  */
 const ROUND =
-  ':is(.oddfest-hero-overlay, .space-hero-overlay, .hero-centered-head) > *, .roll-hold [data-video-toggle], .sod-bar, .sod-art, .sod-hero-in, [data-cap]:not([inert]) > *, .stage-index, .stage-count, .stage-sound';
+  ':is(.oddfest-hero-overlay, .space-hero-overlay, .hero-centered-head) > *, .roll-hold [data-video-toggle], .sod-bar, .sod-art, .sod-hero-in, [data-cap]:not([inert], [data-later]) > *, .stage-index, .stage-count, .stage-sound';
 const WAY_BACK = '.film-top > nav :is(.mark, .nav-back)';
 const round = (body: HTMLElement, home: boolean) =>
   [...body.querySelectorAll<HTMLElement>(home ? `${ROUND}, ${WAY_BACK}` : ROUND)].filter(
@@ -472,6 +472,14 @@ const make = async (page: Page) => {
     still.getContext('2d')?.drawImage(drawn, 0, 0, still.width, still.height);
     stills.set(film, still);
   }
+  // Films nobody sees, of the scenes next to this one: to let go of them was
+  // nearly all the work of taking the old page away (2026-12-26).
+  for (const film of document.querySelectorAll('video')) {
+    if (stills.has(film) || (film.checkVisibility?.({ visibilityProperty: true }) ?? true))
+      continue;
+    await pause();
+    film.remove();
+  }
   await pause();
   return { page, doc, body, films, stills };
 };
@@ -480,6 +488,7 @@ let made: Awaited<ReturnType<typeof make>> | null = null;
 async function swap(url: URL, page: Page, back: number | null, shown?: () => Promise<unknown>) {
   const root = document.documentElement;
   const left = location.origin + slash(here);
+  const down = scrollY;
   const home = slash(here) === '/';
   // Where the name stands now: on the next page it sets off from there
   // (stage-leave.ts), whichever way the change goes. Not from under the menu
@@ -560,7 +569,8 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
   old.style.display = 'none';
   // To the top while there is nothing to lay out: asked for once the new page
   // was in, it had all of it worked out before its first scripts had run.
-  scrollTo({ top: 0, behavior: 'instant' });
+  // Not at all where it is at the top: even that has the styles gone through.
+  if (down) scrollTo({ top: 0, behavior: 'instant' });
   const scripts = [...body.querySelectorAll('script')].filter(runnable);
   // The cookie question stays up through the change. The new page's own is
   // down until its script has come back, a moment after the page: it went
@@ -899,6 +909,8 @@ export async function go(href: string, link?: Element) {
     from.set(place, left);
     scope!.referrer = left;
     scope!.address('push', { odd: place }, url.href);
+    // The two take a phone 15 ms: not in the same breath as the page itself.
+    await pause();
     await change(url, page, null);
   } catch (e) {
     clearTimeout(dim);

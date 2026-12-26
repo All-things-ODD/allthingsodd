@@ -18,10 +18,10 @@ probe.style.cssText =
 document.documentElement.append(probe);
 let height = 0;
 const read = () => (height = probe.offsetHeight || innerHeight);
-onPage('screen', () => {
-  read();
-  addEventListener('resize', read);
-});
+read();
+// Not read again for each page that takes another's place: the screen is the
+// same, and to ask had the new page laid out before it was ready (2026-12-26).
+onPage('screen', () => addEventListener('resize', read));
 /** The height of the screen with the address bar away. */
 export const screenH = () => height;
 

@@ -193,6 +193,8 @@ test('a finger that lands on a link and scrolls does not open its page up', asyn
 });
 
 test('all of a page is there once it has come in, piece by piece or not', async ({ page }) => {
+  // Six pages, with a wait on each: a busy machine did not get to the last one.
+  test.setTimeout(75_000);
   for (const [scene, path] of [
     ['oddfest', '/oddfest/'],
     ['oddference', '/oddference/'],

@@ -595,6 +595,20 @@ test.describe("the homepage stage's film", () => {
     expect(s.shown, 'no film layer is shown when none could play').toBe(0);
   });
 
+  test("the stage's script never comes: the plain stack is there to scroll", async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => !/dynamically imported/.test(e.message) && errors.push(e.message));
+    await page.route(/_astro\/stage-touch\.[^/]*\.js/, (r) => r.abort());
+    await page.goto('/#oddspace');
+    await expect(page.locator('html')).toHaveClass(/stage-touch/);
+    await expect(page.locator('html')).not.toHaveClass(/stage-js/, { timeout: 15_000 });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollHeight / innerHeight),
+    ).toBeGreaterThan(4);
+    await expect(page.locator('#stage-oddference')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
   test('an unloadable film keeps the still', async ({ page }) => {
     await page.route('**/*.mp4', (r) => r.abort());
     await page.goto('/');

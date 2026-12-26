@@ -50,7 +50,7 @@ const placeScript = `(function(){try{var r=document.documentElement,h=location.h
 // A phone's stage has its own shape (stage-touch.ts; the question is screen.ts's TOUCH). Told before anything is
 // drawn, the page is worked out once and not again when the script comes
 // (2026-12-26). Should it never come, the plain stack is back.
-const touchScript = `(function(){var r=document.documentElement,q=matchMedia('(hover: none) and (pointer: coarse)');if(!q.matches)return;r.classList.add('stage-js','stage-touch');var s=document.currentScript.nextElementSibling;function off(){if(!s.isConnected||s.hasAttribute('data-on'))return;r.classList.remove('stage-js','stage-touch');s.querySelectorAll('[data-layer],[data-cap]').forEach(function(e){e.style.visibility=''})}addEventListener('load',function(){setTimeout(off,8000)})})();`;
+const touchScript = `(function(){var r=document.documentElement,q=matchMedia('(hover: none) and (pointer: coarse)');if(!q.matches)return;r.classList.add('stage-js','stage-touch');function off(){var s=document.querySelector('[data-stage]');if(!s||s.hasAttribute('data-on'))return;r.classList.remove('stage-js','stage-touch');s.querySelectorAll('[data-layer],[data-cap]').forEach(function(e){e.style.visibility=''})}addEventListener('load',function(){setTimeout(off,8000)})})();`;
 // With a cover (StageCover.astro) an arrival starts under it, and the cover's
 // opening is then the only one. An arrival is this document loading at the
 // bare address from outside the site, or being loaded again; coming back from
@@ -684,9 +684,6 @@ const flat = await Promise.all(
     width: fit-content;
     max-width: min(52rem, calc(100% - 2 * var(--gutter-wide) - 10rem));
   }
-  /* Named one by one and not `> *`: a rule that ends in "anything" makes the
-     browser work out every element of the page again each time its class on
-     <html> comes or goes (264 of them on every press, 2026-12-26). */
   /* The words are gone by the time the mark is fully open, so the middle of
      every change is only pictures. The lines part as they travel (--j, and
      --sign: 1 leaving, -1 arriving), whichever way that is. The name too: it is
@@ -1021,11 +1018,15 @@ const flat = await Promise.all(
 
   /* ---- Leaving for a page: everything but the picture and the name steps
      aside. The name stays, so the page can pick it up (hero-logo). */
-  :global(html.is-leaving) .stage-cap > .stage-kind,
-  :global(html.is-leaving) .stage-cap > .stage-statement,
-  :global(html.is-leaving) .stage-cap > .stage-eyebrow,
-  :global(html.is-leaving) .stage-cap > .stage-figures,
-  :global(html.is-leaving) .stage-cap > .stage-go,
+  /* Named one by one and not `> *`: a rule that ends in "anything" makes the
+     browser work out every element of the page again each time its class on
+     <html> comes or goes (264 of them on every press, 2026-12-26). And only of
+     the scene on screen: the words of all six faded, five of them unseen. */
+  :global(html.is-leaving) .stage-cap:not([inert]) > .stage-kind,
+  :global(html.is-leaving) .stage-cap:not([inert]) > .stage-statement,
+  :global(html.is-leaving) .stage-cap:not([inert]) > .stage-eyebrow,
+  :global(html.is-leaving) .stage-cap:not([inert]) > .stage-figures,
+  :global(html.is-leaving) .stage-cap:not([inert]) > .stage-go,
   /* School of ODD sets its name anew, in the middle of the film. */
   :global(html.is-leaving #stage-school-of-odd [data-stage-logo]),
   :global(html.is-leaving) .stage-index,
