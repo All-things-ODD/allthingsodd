@@ -32,7 +32,7 @@ import { openFilm } from './film-file';
 import { MARK_H, MARK_W, markClip } from './stage-mark';
 import type { HeroMark } from './hero-mark';
 import type { Rubber } from './mark-stretch';
-import { hardwareGL, pace } from './screen';
+import { TOUCH, hardwareGL, pace } from './screen';
 import { ms, num } from './tuning';
 
 const HOP_MS = 800; // the light's turn on a name
@@ -337,7 +337,6 @@ export function stageCover() {
       pushedAt = e.timeStamp;
       const by = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1;
       pushed += e.deltaY * by;
-      hand?.push(e.deltaY * by);
       if (pushed > HERO_PUSH) skip?.();
       else if (pushed < -HERO_PUSH) back();
       return;
@@ -468,13 +467,16 @@ export function stageCover() {
           // frame: four fifths of the work of a hero that stands (2026-12-25).
           if (!opening) stage.classList.add('is-unseen');
           alive();
-          void import('./mark-stretch').then((m) => {
-            if (left || !cover.isConnected) return;
-            hand = m.rubber((wide, tall) => {
-              drawn.stretch(wide, tall);
-              solid?.stretch(wide, tall);
+          // Under a finger only: a laptop paid 1.4 ms a frame for a mark drawn
+          // out by three hundredths, and one notch more opens it (2026-12-26).
+          if (TOUCH)
+            void import('./mark-stretch').then((m) => {
+              if (left || !cover.isConnected) return;
+              hand = m.rubber((wide, tall) => {
+                drawn.stretch(wide, tall);
+                solid?.stretch(wide, tall);
+              });
             });
-          });
           if (HERO_HOLD_MS) window.setTimeout(() => skip?.(), HERO_HOLD_MS);
         },
         opens: () => cover.classList.add('is-open'),

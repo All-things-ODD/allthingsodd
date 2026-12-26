@@ -64,7 +64,7 @@ export function rubber(put: (wide: number, tall: number) => void, seen = REST): 
 }
 
 /**
- * The bar's mark goes with the page under a finger. Measured on a slowed machine
+ * The bar's mark goes with the page, under a finger as in the hero. Measured on a slowed machine
  * and left out (2026-12-26): the larger mark in a page's hero, two ms a frame
  * more where a film and a fade are drawn already, and a mouse wheel, whose
  * notches draw the mark out by a fiftieth, which nobody sees.

@@ -202,8 +202,8 @@
   /* ---- The small movements (extras.ts) */
   /* All of them: 0 none, 1 where the phone keeps up, 2 always. */
   --tune-extras: 1;
-  /* The mark draws out with the speed of a scroll, a swipe or a wheel, and
-     springs back: at most this share taller. 0: never. */
+  /* The mark draws out with the speed of a finger, in the hero and in the
+     bar, and springs back: at most this share taller. 0: never. */
   --tune-extras-mark: 0.12;
   /* The figures fall into place from this many times their own height, once.
      0: they are simply there. */
