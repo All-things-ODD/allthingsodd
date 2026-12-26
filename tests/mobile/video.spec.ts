@@ -597,7 +597,10 @@ test.describe("the homepage stage's film", () => {
 
   test("the stage's script never comes: the plain stack is there to scroll", async ({ page }) => {
     const errors: string[] = [];
-    page.on('pageerror', (e) => !/dynamically imported/.test(e.message) && errors.push(e.message));
+    page.on(
+      'pageerror',
+      (e) => !/dynamically imported|module script/.test(e.message) && errors.push(e.message),
+    );
     await page.route(/_astro\/stage-touch\.[^/]*\.js/, (r) => r.abort());
     await page.goto('/#oddspace');
     await expect(page.locator('html')).toHaveClass(/stage-touch/);
