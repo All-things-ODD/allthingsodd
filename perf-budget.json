@@ -63,8 +63,8 @@
         "frozen": 150
       },
       "/about/": {
-        "files": 28,
-        "kb": 211,
+        "files": 40,
+        "kb": 410,
         "scriptKb": 40,
         "fcp": 1310,
         "lcp": 1310,
@@ -139,8 +139,8 @@
         "frozen": 150
       },
       "/about/": {
-        "files": 37,
-        "kb": 236,
+        "files": 48,
+        "kb": 440,
         "scriptKb": 40,
         "fcp": 550,
         "lcp": 550,
