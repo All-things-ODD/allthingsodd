@@ -92,7 +92,8 @@ test('from the homepage by a soft change, the building is drawn under the real p
   page.on('console', (m) => {
     if (/content.security.policy/i.test(m.text())) stopped.push(m.text());
   });
-  await page.goto(`${site}/`);
+  // Without a graphics card the building would give way to its still.
+  await page.goto(`${site}/?tune=sod-give-up:0`);
   await page.waitForLoadState('load');
   const policy = await page.evaluate(async () => {
     const res = await fetch('/');
@@ -111,8 +112,7 @@ test('from the homepage by a soft change, the building is drawn under the real p
   await page.evaluate(() => {
     (window as unknown as { __same?: number }).__same = 1;
     const a = document.createElement('a');
-    // Without a graphics card the building would give way to its still.
-    a.href = '/school-of-odd/?tune=sod-give-up:0';
+    a.href = '/school-of-odd/';
     document.querySelector('main')?.append(a);
     a.click();
   });

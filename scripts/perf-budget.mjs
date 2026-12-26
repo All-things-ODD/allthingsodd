@@ -55,6 +55,7 @@ const PAGES = [
   '/school-of-odd/',
   '/oddspace/',
   '/work-with-odd/',
+  '/about/',
 ];
 const DEVICES = {
   phone: {
