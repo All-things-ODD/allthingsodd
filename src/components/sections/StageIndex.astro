@@ -73,6 +73,9 @@ const links = await Promise.all(
   .stage-index-list a[aria-current] .name > span::after {
     transform: none;
   }
+  .stage-index-list a[aria-current] .name > span::after {
+    inset-block-start: calc(var(--tune-here-line) * 1% - 2%);
+  }
   a:focus-visible {
     outline: 2px solid var(--color-paper);
     outline-offset: 4px;

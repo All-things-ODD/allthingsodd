@@ -168,6 +168,11 @@
   --tune-window-long: 1.6;
 
   /* ---- The menu */
+
+  /* The line that marks the page or scene you are on, in percent down the
+     name: 50 strikes it through, as the brand book has it, 100 underlines. */
+  --tune-here-line: 50;
+
   /* The windows' way to their places and back, and the curve they take. */
   --tune-menu-move: 850ms;
   /* The window under a mouse takes this many shares of the screen (1: still). */

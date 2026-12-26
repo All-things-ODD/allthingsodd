@@ -87,8 +87,15 @@ for (const [id, href] of SCENES) {
     await sceneIs(page, id);
 
     const link = page.locator(`#stage-${id} a[data-stage-link]`);
-    await expect(link).toHaveAttribute('href', href);
-    await pressStill(link);
+    // Two buttons name a form on the page: the button opens that, the picture
+    // round it the page.
+    const form = { oddfest: '#creative-week-form', 'work-with-odd': '#enquiry-form' }[id as string];
+    await expect(link).toHaveAttribute('href', href + (form ?? ''));
+    if (form) {
+      const { width, height } = page.viewportSize()!;
+      await stands(link);
+      await page.mouse.click(width * 0.4, height * 0.3);
+    } else await pressStill(link);
     // The page's own way of changing gives the browser's four seconds to be
     // ready (soft-nav.ts), after the scene has stepped aside, and then the
     // browser opens the page its own way. Pressed the moment the stage has
@@ -101,6 +108,39 @@ for (const [id, href] of SCENES) {
     await expect(page.locator('h1').first()).toBeVisible();
   });
 }
+
+test('“Submit an event idea” opens the form, and closing it is ODDfest’s page', async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await page.goto('/#oddfest');
+  await sceneIs(page, 'oddfest');
+  await pressStill(page.locator('#stage-oddfest .stage-cta'));
+  const dialog = page.locator('.cw dialog');
+  await expect(dialog).toBeVisible({ timeout: 25_000 });
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL(/\/oddfest\/$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/#oddfest$/);
+});
+
+test('“Start a conversation” lands on the enquiry form', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto('/#work-with-odd');
+  await sceneIs(page, 'work-with-odd');
+  await pressStill(page.locator('#stage-work-with-odd .stage-cta'));
+  await expect(page).toHaveURL(/\/work-with-odd\/#enquiry-form$/, { timeout: 25_000 });
+  await expect(page.locator('#workEnquiryForm')).toBeInViewport();
+});
+
+test('ODDspace offers its rooms beside the membership', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto('/#oddspace');
+  await sceneIs(page, 'oddspace');
+  await pressStill(page.locator('#stage-oddspace .stage-also'));
+  await expect(page).toHaveURL(/\/oddspace\/venue\/$/, { timeout: 25_000 });
+});
 
 // A press is a click or a hold, never both (stage-hold.ts). Pressed for long
 // enough to hold the picture, the scene's button used not to open its page at

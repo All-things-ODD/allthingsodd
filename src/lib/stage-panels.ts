@@ -24,6 +24,10 @@ export interface StagePanel {
   eyebrow: string;
   statement: string;
   cta: string;
+  /** The form the button names, on the panel's own page. The picture opens the page. */
+  form?: string;
+  /** A second button beside the first (the homepage only). */
+  also?: { label: string; href: string };
   name: string;
   logo?: ImageMetadata;
   /** The same as source, for the letters to move (StageName.astro). */
@@ -92,6 +96,7 @@ export async function stagePanels({ finale = false } = {}): Promise<StagePanel[]
       eyebrow: festCard.meta,
       statement: fest.heroMedia.sub,
       cta: festCard.goLabel,
+      form: '#creative-week-form',
       logo: oddfestWordmark,
       logoSvg: oddfestSvg,
       // The film's first eleven seconds are a dark street without a face; the
@@ -150,6 +155,7 @@ export async function stagePanels({ finale = false } = {}): Promise<StagePanel[]
       eyebrow: page.workWithOdd.eyebrow,
       statement: work.title,
       cta: page.workWithOdd.linkLabel,
+      form: '#enquiry-form',
       // Partner productions, three at a time on a wide screen.
       poster: workWide1,
       posterMobile: work.heroImages[0],

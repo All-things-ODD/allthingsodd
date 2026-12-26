@@ -30,7 +30,8 @@
       "oddspace": {
         "eyebrow": "Vallila, Helsinki",
         "statement": "A year-round home for creative work",
-        "cta": "Become a member →"
+        "cta": "Become a member →",
+        "also": { "label": "Organise an event", "href": "/oddspace/venue/" }
       },
       "work-with-odd": {
         "eyebrow": "For organisations",

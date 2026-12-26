@@ -196,18 +196,30 @@ const flat = await Promise.all(
                 ))}
               </ul>
             )}
-            <a
-              class="stage-link"
-              href={p.href}
-              data-stage-link
-              data-plain={p.figures ? '' : undefined}
-              tabindex={i >= panels.length ? -1 : undefined}
-            >
-              <span class="stage-cta">
-                {p.cta.replace(/\s*→$/, '')}
-                {/→$/.test(p.cta) && <span class="stage-arrow">→</span>}
-              </span>
-            </a>
+            <div class="stage-go">
+              {/* The button goes where it says, the picture to the page (stage-leave.ts). */}
+              <a
+                class="stage-link"
+                href={p.href + (p.form ?? '')}
+                data-stage-link
+                data-plain={p.figures ? '' : undefined}
+                tabindex={i >= panels.length ? -1 : undefined}
+              >
+                <span class="stage-cta">
+                  {p.cta.replace(/\s*→$/, '')}
+                  {/→$/.test(p.cta) && <span class="stage-arrow">→</span>}
+                </span>
+              </a>
+              {p.also && (
+                <a
+                  class="stage-also"
+                  href={p.also.href}
+                  tabindex={i >= panels.length ? -1 : undefined}
+                >
+                  {p.also.label}
+                </a>
+              )}
+            </div>
           </li>
         ))
       }
@@ -569,12 +581,17 @@ const flat = await Promise.all(
   }
   /* The whole panel is the link: the anchor's ::after covers it, and before
      the script runs never more than its own panel. */
+  .stage-go {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+  }
   .stage-link {
     pointer-events: auto;
-    align-self: flex-start;
     color: var(--color-paper);
     text-decoration: none;
-    margin-top: var(--space-2);
     /* The link is the whole picture, so the platform's tap highlight was the
        whole screen in light blue or grey for a tenth of a second on a phone.
        The answer to a tap is the scene itself setting off. */
@@ -589,7 +606,8 @@ const flat = await Promise.all(
     inset: -100vh -100vw;
   }
   /* White on the picture. The whole panel is the link. */
-  .stage-cta {
+  .stage-cta,
+  .stage-also {
     font: var(--text-small);
     font-weight: 600;
     letter-spacing: var(--tracking-caps);
@@ -603,6 +621,25 @@ const flat = await Promise.all(
     transition:
       background var(--duration-base) ease,
       color var(--duration-base) ease;
+  }
+  /* The second one: a line round it, and over the panel's own link. */
+  .stage-also {
+    position: relative;
+    z-index: 1;
+    pointer-events: auto;
+    background: rgb(14 9 11 / 35%);
+    color: var(--color-paper);
+    text-decoration: none;
+    text-shadow: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .stage-also:is(:hover, :active) {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .stage-also:focus-visible {
+    outline: 2px solid var(--color-paper);
+    outline-offset: 4px;
   }
   /* The arrow leans the way it points. */
   .stage-arrow {
@@ -724,7 +761,7 @@ const flat = await Promise.all(
   .stage-eyebrow {
     --j: -0.04;
   }
-  .stage-link {
+  .stage-go {
     --j: -0.12;
   }
   /* The closing panel's numbers: Forta figures over small labels, in a row. */
@@ -765,7 +802,10 @@ const flat = await Promise.all(
       font-size: var(--font-size-heading);
     }
   }
-  :global(html.stage-js) .stage-cap .stage-link {
+  :global(html.stage-js) .stage-go {
+    --press: inherit;
+  }
+  :global(html.stage-js) .stage-cap :is(.stage-link, .stage-also) {
     --press: inherit;
     pointer-events: var(--press, none);
   }
@@ -825,7 +865,7 @@ const flat = await Promise.all(
   .stage-index button span::after {
     content: '';
     position: absolute;
-    inset: calc(50% - 1.25px) -0.15em auto;
+    inset: calc(var(--tune-here-line) * 1% - 1.25px) -0.15em auto;
     height: 2.5px;
     background: var(--world, var(--color-paper));
     transform: scaleX(var(--on, 0));
@@ -902,7 +942,7 @@ const flat = await Promise.all(
     opacity: 1;
     transform: none;
   }
-  :global(html.stage-touch) .stage-cap .stage-link {
+  :global(html.stage-touch) .stage-cap :is(.stage-link, .stage-also) {
     pointer-events: auto;
   }
   :global(html.stage-touch) :is(.stage-index, .stage-count) {

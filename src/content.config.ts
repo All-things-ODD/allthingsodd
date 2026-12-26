@@ -487,7 +487,13 @@ const pages = defineCollection({
             line: z.string(),
             panels: z.record(
               z.string(),
-              z.object({ eyebrow: z.string(), statement: z.string(), cta: z.string() }),
+              z.object({
+                eyebrow: z.string(),
+                statement: z.string(),
+                cta: z.string(),
+                // A second button beside the first.
+                also: linkCta.optional(),
+              }),
             ),
             // What each name is, in a few plain words (StageCover.astro).
             kinds: z.record(z.string(), z.string()).optional(),

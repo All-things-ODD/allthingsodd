@@ -114,10 +114,17 @@ export const plainClick = (e: MouseEvent) =>
  */
 export const onButton = (target: EventTarget | null, x: number, y: number) => {
   const el = target as Element;
-  if (el.closest('button')) return true;
+  if (el.closest('button, .stage-also')) return true;
   const r = el.closest('[data-stage-link]')?.querySelector('.stage-cta')?.getBoundingClientRect();
   return !!r && x > r.left - 8 && x < r.right + 8 && y > r.top - 8 && y < r.bottom + 8;
 };
+
+/**
+ * Where a press on a scene goes: on its button, or by the keyboard, where the
+ * button says (a form); anywhere else on the picture, the page from its top.
+ */
+export const pressed = (link: HTMLAnchorElement, e: MouseEvent) =>
+  !e.detail || onButton(e.target, e.clientX, e.clientY) ? link.href : link.href.split('#')[0];
 
 /** The page opens no sooner than this after the press (tuning.css). */
 export const LEAVE_MS = window.matchMedia('(prefers-reduced-motion: reduce)').matches

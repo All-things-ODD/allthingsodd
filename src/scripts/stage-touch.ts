@@ -36,6 +36,7 @@ import {
   nameLeft,
   onButton,
   plainClick,
+  pressed,
   takeHandOff,
   whenLeft,
 } from './stage-leave';
@@ -779,6 +780,7 @@ export function touchStage(stage: HTMLElement) {
     const i = caps.findIndex((c) => c.contains(link));
     if (leaving || i !== panel(goal) || Math.abs(p - goal) > 0.12) return;
     leaving = true;
+    const to = pressed(link, e);
     breath.drop();
     root.classList.add('is-leaving');
     holdFilm(films[i]);
@@ -798,7 +800,7 @@ export function touchStage(stage: HTMLElement) {
         handOffPicture(photo, turn[i], zoom);
       }
       nameLeft(caps[i].querySelector('[data-stage-logo]'));
-      void goTo(link.href);
+      void goTo(to);
     });
   });
   // Back by the browser's own memory of the page, as it was left. Not the

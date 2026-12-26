@@ -636,8 +636,7 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
     setTimeout(() => root.classList.contains('stage-js') || scope!.again(), 6000);
   // Its images and forms can change the height above: say where again.
   if (back) requestAnimationFrame(() => scrollTo({ top: back, behavior: 'instant' }));
-  if (url.hash && slash(here) !== '/')
-    document.getElementById(url.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+  if (slash(here) !== '/') spot(url)?.scrollIntoView({ behavior: 'instant' });
 
   const main = document.getElementById('main-content');
   if (main) {
@@ -658,6 +657,12 @@ async function swap(url: URL, page: Page, back: number | null, shown?: () => Pro
 const seen = (el: Element) => {
   const r = el.getBoundingClientRect();
   return r.width > 0 && r.bottom > 0 && r.top < innerHeight;
+};
+/** The part of a page its address names, further down. Not a form that opens
+ *  in a dialog: that lies over the page's top, with its film running on. */
+const spot = (url: URL, doc = document) => {
+  const el = url.hash && doc.getElementById(url.hash.slice(1));
+  return el && !el.querySelector('dialog') ? el : null;
 };
 /** One panel of a homepage's stage, by its place in the row. */
 const layer = (stage: Element, at: number) => [
@@ -694,6 +699,13 @@ const parts = (url: URL, { doc }: Page) => {
  */
 async function change(url: URL, page: Page, back: number | null) {
   leaving = true;
+  // Straight to a place further down: the picture handed over is not on it.
+  if (slash(url.pathname) !== '/' && spot(url, page.doc))
+    try {
+      sessionStorage.removeItem('odd-stage-handoff');
+    } catch {
+      /* no storage: nothing was handed over */
+    }
   if (calm()) return swap(url, page, back);
   await aside(url);
   if (!document.startViewTransition || !parts(url, page)) return swap(url, page, back);

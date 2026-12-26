@@ -36,6 +36,9 @@ const SUPPRESSED_PATHS = [
   // is exact, so '/oddspace' above does not cover these.
   '/oddspace/event-info-pack',
   '/oddspace/code-of-conduct',
+  // And the two with the prices: it lay over them (2026-12-26, Aki).
+  '/oddspace/venue',
+  '/oddspace/membership',
   // concept/scroll-home (2026-12-24): the homepage is film from its first
   // frame to its last, and this popup never goes over an opening film (ask()
   // below). There it is opened from the menu, on request.

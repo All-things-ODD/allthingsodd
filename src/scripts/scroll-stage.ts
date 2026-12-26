@@ -29,6 +29,7 @@ import {
   nameLeft,
   onButton,
   plainClick,
+  pressed,
   takeHandOff,
   whenLeft,
 } from './stage-leave';
@@ -275,6 +276,7 @@ export function wheelStage(stage: HTMLElement) {
   // that was chosen opens through the mark, and nothing between the two is
   // passed on the way. The page itself moves once it has landed.
   let leap: { from: number; to: number; k: number } | null = null;
+  let wantedTo = ''; // and where that press goes
   let wanted: HTMLAnchorElement | null = null; // pressed while its scene was landing
   const leapTo = (to: number) => {
     if (leaving || leap) return;
@@ -715,6 +717,8 @@ export function wheelStage(stage: HTMLElement) {
     const i = caps.findIndex((c) => c.contains(link));
     if (i < 0) return;
     e.preventDefault();
+    const to = wantedTo || pressed(link, e);
+    wantedTo = '';
     // Letting go of a held film is not opening its page.
     if (leaving || breath.wasLong()) return;
     // Nor is a press that lands while the scene is changing: a page opens only
@@ -722,7 +726,7 @@ export function wheelStage(stage: HTMLElement) {
     // ODDference opened ODDfest).
     if (leap) {
       // Its own scene, a moment from landing: the page opens as it lands.
-      if (leap.to === i) wanted = link;
+      if (leap.to === i) [wanted, wantedTo] = [link, to];
       // The scene a jump is only just leaving, its words still whole: the press
       // is for what is on screen, so the jump is off.
       if (leap.from !== i || ease(leap.k) > 0.2) return;
@@ -769,7 +773,7 @@ export function wheelStage(stage: HTMLElement) {
         else handOffPicture(poster, -1, 1, film);
       }
       nameLeft(logo);
-      void goTo(link.href);
+      void goTo(to);
     };
     void whenLeft(stage).then(leave);
   });

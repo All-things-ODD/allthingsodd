@@ -304,7 +304,7 @@ test.describe('the newsletter popup', () => {
     await expect(page.locator('#newsletterPopup')).toBeHidden();
   });
 
-  test('still appears on the venue page when the enquiry was never opened', async ({ page }) => {
+  test('stays away from the prices, the enquiry never opened', async ({ page }) => {
     await page.clock.install();
     await page.goto(VENUE);
     await expect(page.locator('#bookingEnquiryForm')).toHaveAttribute('data-ready', 'true');
@@ -312,7 +312,7 @@ test.describe('the newsletter popup', () => {
     await page.getByRole('button', { name: 'Reject all' }).click();
     await expect(page.locator('[data-consent-banner]')).toBeHidden();
     await page.clock.fastForward(20_000);
-    await expect(page.locator('#newsletterPopup')).toBeVisible();
+    await expect(page.locator('#newsletterPopup')).toBeHidden();
   });
 });
 
