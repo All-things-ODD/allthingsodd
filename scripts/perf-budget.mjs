@@ -181,8 +181,11 @@ const change = async (browser, device) => {
   await page.addStyleTag({ content: '#consentBanner{display:none!important}' });
   await page.waitForTimeout(3000);
   const from = await page.evaluate(() => performance.now());
-  const link = page.locator('#stage-oddfest a[href="/oddfest/"]').first();
-  await link.click({ timeout: 10_000 });
+  // On the picture: the button opens the form, the picture the page.
+  const link = page.locator('#stage-oddfest a[data-stage-link]').first();
+  await link.waitFor({ timeout: 10_000 });
+  const { width, height } = page.viewportSize();
+  await page.mouse.click(width * 0.4, height * 0.3);
   await page.waitForURL('**/oddfest/', { timeout: 20_000 });
   await page.waitForTimeout(3000);
   // A soft change keeps the document, and with it the list of freezes; a
