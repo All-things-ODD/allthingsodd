@@ -205,6 +205,9 @@
   /* The mark draws out with the speed of a scroll, a swipe or a wheel, and
      springs back: at most this share taller. 0: never. */
   --tune-extras-mark: 0.12;
+  /* The figures fall into place from this many times their own height, once.
+     0: they are simply there. */
+  --tune-extras-figures: 0.5;
 
   /* ---- School of ODD's 3D (school-of-odd-scene.ts, -pace.ts) */
   /* The building: the most pixels drawn to one of the page's, a side. Less is

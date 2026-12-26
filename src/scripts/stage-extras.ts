@@ -11,10 +11,8 @@
  *   - 1 to 6 go straight to a scene, Home and End to the first and last,
  *     Enter into the one on screen
  *   - the tab says which scene is on, and a screen reader hears its name
- *   - the closing numbers count up when their scene arrives
  *   - a phone ticks, where it can, when a swiped scene lands
  */
-import { scope } from './page-scope';
 import { ms, num } from './tuning';
 
 const done = new WeakSet<HTMLElement>();
@@ -120,42 +118,6 @@ export function stageExtras(stage: HTMLElement) {
   // ---- a tick when a swipe lands
   let touched = 0;
   addEventListener('touchend', (e) => (touched = e.timeStamp), { passive: true });
-
-  // ---- the closing numbers
-  const count = (cap: HTMLElement) => {
-    // Not on the way back from a page either: they had been read, and stood
-    // there whole for a moment before they started over (2026-12-25).
-    if (REDUCED.matches || cap.dataset.counted) return;
-    cap.dataset.counted = '1';
-    // Each number keeps the room it needs in the end: as wide as whatever it
-    // was counting through, the four of them jittered from side to side, and
-    // the whole page was laid out for every one of them.
-    const row = [...cap.querySelectorAll<HTMLElement>('.stage-figures li')];
-    const room = row.map((li) => li.getBoundingClientRect());
-    const keep = (li: HTMLElement, width = '', height = '', contain = '') =>
-      Object.assign(li.style, { width, height, contain });
-    row.forEach((li, i) =>
-      keep(li, `${room[i].width + 0.02}px`, `${room[i].height}px`, 'layout size'),
-    );
-    setTimeout(() => row.forEach((li) => keep(li)), 1600);
-    cap.querySelectorAll<HTMLElement>('.stage-figures strong').forEach((el) => {
-      const said = el.textContent ?? '';
-      const m = /^(\D*)([\d,.]+)(.*)$/.exec(said);
-      const to = m ? Number(m[2].replace(/,/g, '')) : NaN;
-      if (!m || !Number.isFinite(to)) return;
-      const text = document.createTextNode(said);
-      el.replaceChildren(text);
-      const t0 = performance.now();
-      const step = (now: number) => {
-        const k = Math.min(1, Math.max(0, (now - t0) / 1400));
-        const e = 1 - (1 - k) ** 3;
-        const shows = k >= 1 ? said : `${m[1]}${Math.round(to * e).toLocaleString('en-GB')}${m[3]}`;
-        if (text.data !== shows) text.data = shows;
-        if (k < 1 && here()) requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-    });
-  };
 
   // ---- a scene's own sound (2026-12-24). The films on the stage are silent
   // cuts, so this is the full film's sound under the picture, not in step
@@ -294,11 +256,5 @@ export function stageExtras(stage: HTMLElement) {
     announce();
     document.title = i && ids[i] !== 'odd' ? `${names[i]} | All Things ODD` : home;
     if (performance.now() - touched < 1500) navigator.vibrate?.(8);
-    const cap = stage.querySelector<HTMLElement>(`#stage-${ids[i]}`);
-    if (cap?.querySelector('.stage-figures')) count(cap);
   });
-  // Opened straight on the closing scene.
-  const first = stage.querySelector<HTMLElement>(`#stage-${ids[at]}`);
-  if (first && scope?.soft) first.dataset.counted = '1';
-  if (first?.querySelector('.stage-figures')) count(first);
 }

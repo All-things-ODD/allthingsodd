@@ -102,6 +102,7 @@ const LABELS: Record<string, string> = {
   settle: 'Words settle after the cookie answer',
   extras: 'All of them: 0 off, 1 where it keeps up, 2 always',
   'extras-mark': 'The mark stretches with speed, at most this share (0: not)',
+  'extras-figures': 'Figures fall from this many of their heights (0: not)',
 };
 
 interface Knob {
