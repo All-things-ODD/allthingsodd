@@ -1247,6 +1247,14 @@ const pages = defineCollection({
         deadline: z.string(),
         // The same day for the days-left count, end of day in Helsinki.
         deadlineIso: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+        // What the four apply buttons and the two deadline lines turn into once
+        // the round closes. The moment is facts.closesAt in school-of-odd-apply.json.
+        closed: z.object({
+          short: z.string(),
+          label: z.string(),
+          aria: z.string(),
+          line: z.string(),
+        }),
         ticker: z.array(z.string()),
         brief: z.object({
           // Three lines; `accent` is the index of the red one.
@@ -1450,6 +1458,9 @@ const pages = defineCollection({
           batch: z.string(),
           deadline: z.string(),
           deadlineIso: z.string(),
+          // The first moment the round is closed, with its offset from UTC. The
+          // apply page and /school-of-odd/ both close themselves by it.
+          closesAt: z.string().datetime({ offset: true }),
           cohortSize: z.number(),
           schedule: z.string(),
           language: z.string(),
@@ -1591,6 +1602,19 @@ const pages = defineCollection({
           back: z.string(),
         }),
         preview: z.object({ finish: z.string() }),
+        // Shown once facts.closesAt has passed. `video` is the button that saves
+        // a take still in the page when the round closed under it.
+        closed: z.object({
+          title: z.string(),
+          body: z.string(),
+          unfinished: z.string(),
+          storage: z.string(),
+          read: z.string(),
+          download: z.string(),
+          video: z.string(),
+          bar: z.string(),
+          contact: z.string(),
+        }),
         // Handed to the script as JSON (#soa-copy), next to facts, step
         // labels, options and short field labels.
         client: z.record(z.string(), z.unknown()),

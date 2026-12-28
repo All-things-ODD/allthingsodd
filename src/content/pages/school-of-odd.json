@@ -34,6 +34,12 @@
   },
   "deadline": "31 January 2027",
   "deadlineIso": "2027-01-31",
+  "closed": {
+    "short": "Closed",
+    "label": "Applications closed",
+    "aria": "Applications closed. Open the application page to find your receipt.",
+    "line": "Applications for spring 2027 are closed."
+  },
   "ticker": [
     "Applications close {deadline}",
     "25 participants",

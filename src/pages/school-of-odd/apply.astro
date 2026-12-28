@@ -16,6 +16,7 @@ import { getImage } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import Logo from '../../components/primitives/Logo.astro';
 import Pill from '../../components/primitives/Pill.astro';
+import SoaClosed from '../../components/sections/SoaClosed.astro';
 import SoaField from '../../components/sections/SoaField.astro';
 import SoaGroup from '../../components/sections/SoaGroup.astro';
 import SoaOffer from '../../components/sections/SoaOffer.astro';
@@ -37,7 +38,7 @@ const page = entry.data;
 const { seo, facts, hello, chrome, cover, chapters, steps, groups, fields, options, welcome } =
   page;
 const { offerCard } = page;
-const { move, summaryView, consent, dialog, done, preview } = page;
+const { move, summaryView, consent, dialog, done, preview, closed } = page;
 const client = page.client as Record<string, unknown>;
 const recorder = (client.recorder ?? {}) as Record<string, string>;
 
@@ -332,6 +333,9 @@ const helloGreeting = V(hello.greeting);
         <Pill variant="solid" data-soa-action="use-server">{chrome.useServer}</Pill>
         <Pill variant="outline" data-soa-action="keep-local">{chrome.keepLocal}</Pill>
       </div>
+      <div class="soa-conflict soa-closed-bar" data-soa-view="closed-bar" role="alert" hidden>
+        <p tabindex="-1">{closed.bar}</p>
+      </div>
 
       <!-- Cover -->
       <section
@@ -358,6 +362,7 @@ const helloGreeting = V(hello.greeting);
             <Pill variant="outline" data-soa-action="start-over">{cover.startOver}</Pill>
           </div>
         </div>
+        <SoaClosed copy={closed} contactEmail={facts.contactEmail} read />
       </section>
 
       <form class="soa-form" id="soa-form" novalidate aria-label={chrome.formLabel}>
@@ -754,6 +759,7 @@ const helloGreeting = V(hello.greeting);
                       <Pill variant="solid" data-soa-rec="stop" hidden>{recorder.stop}</Pill>
                       <Pill variant="solid" data-soa-rec="use" hidden>{recorder.use}</Pill>
                       <Pill variant="solid" data-soa-rec="retry" hidden>{recorder.retry}</Pill>
+                      <Pill variant="solid" data-soa-rec="save" hidden>{closed.video}</Pill>
                       <Pill variant="outline" data-soa-rec="again" hidden>{recorder.again}</Pill>
                       <Pill variant="outline" data-soa-rec="remove" hidden>{recorder.remove}</Pill>
                     </div>
@@ -787,6 +793,7 @@ const helloGreeting = V(hello.greeting);
           <div data-soa-turnstile></div>
           <p class="soa-hint soa-submit-hint">{consent.submitHint}</p>
           <p class="soa-mono soa-submit-status" data-soa-submit-status role="status"></p>
+          <SoaClosed copy={closed} contactEmail={facts.contactEmail} />
           <Fragment slot="nav">
             <div class="soa-nav">
               <Pill variant="outline" data-soa-action="prev">{chrome.prev}</Pill>
