@@ -113,27 +113,49 @@ for (const route of PAGES) {
     // The one after this page on the homepage's stage; after the last, the first.
     const listed = SCENES.filter(([id]) => id !== 'odd');
     const [, next] = listed[(listed.findIndex(([, href]) => href === route) + 1) % listed.length];
-    /** As a wheel or a finger goes: a step at a time, each one drawn. `to` 1 is all the way. */
-    const roll = (to: number) =>
-      page.evaluate(async (to) => {
-        const end = document.querySelector<HTMLElement>('[data-roll-end]')!;
-        const goal = end.getBoundingClientRect().top + scrollY + (to - 0.35) * innerHeight;
-        while (Math.abs(goal - scrollY) > 1) {
-          const by = Math.max(-innerHeight / 2, Math.min(innerHeight / 2, goal - scrollY));
-          scrollTo({ top: scrollY + by, behavior: 'instant' });
-          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-          if (!document.contains(end)) return;
-        }
-      }, to);
+    /**
+     * As a wheel or a finger goes: a step at a time, each one drawn. `to` is how
+     * far open the picture is, 1 all the way. What is there is read at once:
+     * left alone for a third of a second the page finishes the move by itself.
+     */
+    const roll = async (to: number) => {
+      // Waited for out here: a change of page drops the page's own timers and frames.
+      for (let i = 0; i < 80; i++) {
+        const there = await page.evaluate(
+          ([to, route]) => {
+            const end = document.querySelector<HTMLElement>('[data-roll-end]');
+            // The next page already: it is not this test's to roll.
+            if (!end || location.pathname !== route) return true;
+            const goal = end.getBoundingClientRect().top + scrollY + (to - 0.35) * innerHeight;
+            if (Math.abs(goal - scrollY) <= 1) return true;
+            const by = Math.max(-innerHeight / 2, Math.min(innerHeight / 2, goal - scrollY));
+            scrollTo({ top: scrollY + by, behavior: 'instant' });
+            return false;
+          },
+          [to, route] as const,
+        );
+        if (there || new URL(page.url()).pathname !== route) break;
+        await page.waitForTimeout(40);
+      }
+      return page.evaluate(() => {
+        const box = document.querySelector('.stage-jump');
+        return {
+          clip: box ? getComputedStyle(box).clipPath : '',
+          name: document.querySelector('.roll-next strong')?.textContent ?? '',
+          path: location.pathname,
+        };
+      });
+    };
     const picture = page.locator('.stage-jump');
-    await roll(0.45);
-    await expect(picture).toHaveCSS('clip-path', /^path\(/);
-    await expect(page.locator('.roll-next strong')).not.toBeEmpty();
-    expect(new URL(page.url()).pathname, 'half open, the page is still this one').toBe(route);
-    // Rolled back, the picture is gone and the footer is there.
-    await roll(-0.1);
+    // A little open: the next page shows through the mark, and is named.
+    const open20 = await roll(0.2);
+    expect(open20.clip, 'the picture shows through the mark').toMatch(/^path\(/);
+    expect(open20.name).not.toBe('');
+    expect(open20.path, 'a little open, the page is still this one').toBe(route);
+    // Let go there, it closes by itself: the footer, and no picture.
     await expect(picture).toHaveCount(0);
     await expect(page.getByRole('contentinfo')).toBeInViewport();
+    expect(new URL(page.url()).pathname).toBe(route);
     // All the way, it is the next page, at its top.
     await roll(1.05);
     await expect(page).toHaveURL(new RegExp(`${next}$`));
