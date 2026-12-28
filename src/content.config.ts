@@ -2008,6 +2008,28 @@ const pages = defineCollection({
           note: z.string(),
           cta: linkCta,
         }),
+        // What a booking comes with and what it doesn't, from the event info
+        // pack (2026-12-25). Same component as the membership page's lists.
+        included: z.object({
+          eyebrow: z.string(),
+          headline: z.string(),
+          items: z.array(z.string()),
+          note: z.string().optional(),
+        }),
+        notIncluded: z.object({
+          eyebrow: z.string(),
+          headline: z.string(),
+          items: z.array(z.string()),
+          note: z.string().optional(),
+        }),
+        // A look round before planning anything (2026-12-25). Any link to
+        // #join-visit on the page opens its time picker.
+        visit: z.object({
+          eyebrow: z.string(),
+          headline: z.string(),
+          body: z.string(),
+          cta: linkCta,
+        }),
         // What is NOT in the calculator above: today, the studio's own hourly
         // rate, which is a different product booked from a different page.
         memberRates: z.array(

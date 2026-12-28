@@ -39,6 +39,9 @@ import {
 const REQUEST_TIMEOUT_MS = 20_000;
 const FALLBACK_EMAIL = 'hello@oddfest.co';
 const HASHES = ['#join', '#join-visit'];
+// Opens the notes of a request from the venue page, so whoever takes the visit
+// knows it is about an event and not a membership.
+const EVENT_NOTE = 'A visit to see the event rooms, not about membership.';
 // A tap on a visit card moves on after this long, so the choice is seen.
 const CARD_ADVANCE_MS = 220;
 
@@ -58,6 +61,9 @@ const foundForm = document.getElementById('membershipForm') as HTMLFormElement |
 if (foundDialog && foundForm) {
   const dialog: HTMLDialogElement = foundDialog;
   const form: HTMLFormElement = foundForm;
+  // On /oddspace/venue the form asks for a look round for an event: the first
+  // step (how to see it) is settled, so the times come first.
+  const forEvent = dialog.dataset.purpose === 'event';
   const html = document.documentElement;
   const $ = <T extends HTMLElement>(sel: string, root: ParentNode = dialog) =>
     root.querySelector<T>(sel);
@@ -117,13 +123,13 @@ if (foundDialog && foundForm) {
   // Steps
   // ---------------------------------------------------------------------
 
-  /** The three steps of the current path. */
+  /** The steps of the current path: three, or two for an event visit. */
   const order = (): HTMLElement[] => [
-    sections.visit,
+    ...(forEvent ? [] : [sections.visit]),
     visit === 'ready' ? sections.membership : sections.times,
     sections.about,
   ];
-  const STEP_KEYS: Step[] = ['visit', 'second', 'about'];
+  const STEP_KEYS: Step[] = forEvent ? ['second', 'about'] : ['visit', 'second', 'about'];
 
   function showStep(i: number, { back = false, focus = true } = {}) {
     const steps = order();
@@ -365,9 +371,18 @@ if (foundDialog && foundForm) {
     }
   });
 
+  /** The shared rules, with the two messages that would read wrongly to
+   *  someone planning an event in this page's own words. */
+  function check(p: MembershipPayload): Record<string, string> {
+    const errors = validateMembership(p);
+    if (forEvent && errors.works_on) errors.works_on = 'Tell us in a line what you are planning.';
+    if (forEvent && !p.link) errors.link = 'Add your website, or an Instagram or LinkedIn page.';
+    return errors;
+  }
+
   /** This step's own errors, from the same rules the whole form is sent by. */
   function stepErrors(i: number): Record<string, string> {
-    const all = validateMembership(readPayload());
+    const all = check(readPayload());
     const key = STEP_KEYS[i];
     return Object.fromEntries(Object.entries(all).filter(([f]) => stepOf(f) === key));
   }
@@ -380,6 +395,7 @@ if (foundDialog && foundForm) {
     const joining = visit === 'ready';
     const size = Number.parseInt(text('team_size'), 10);
     const phone = text('phone');
+    const notes = [forEvent ? EVENT_NOTE : '', text('notes')].filter(Boolean).join(' ');
     return {
       submission_id: submissionId,
       locale: 'en',
@@ -402,7 +418,7 @@ if (foundDialog && foundForm) {
             ...(text('heard') ? { heard: text('heard') } : {}),
           }
         : {}),
-      ...(text('notes') ? { notes: text('notes') } : {}),
+      ...(notes ? { notes } : {}),
       newsletter: checked('newsletter'),
       consent_privacy: checked('consent_privacy'),
     };
@@ -448,7 +464,7 @@ if (foundDialog && foundForm) {
   async function send() {
     if (sending) return;
     const payload = readPayload();
-    const errors = validateMembership(payload);
+    const errors = check(payload);
     if (Object.keys(errors).length > 0) {
       goToErrors(errors);
       return;
@@ -480,7 +496,7 @@ if (foundDialog && foundForm) {
     }
 
     const outcome = readOutcome(httpStatus, reply, submissionId);
-    const tracked = { visit: payload.visit };
+    const tracked = { visit: payload.visit, purpose: forEvent ? 'event' : 'membership' };
 
     if (outcome.kind === 'delivered' || outcome.kind === 'queued' || outcome.kind === 'emailed') {
       trackEvent('membership_submit', {
@@ -488,7 +504,7 @@ if (foundDialog && foundForm) {
         outcome: outcome.kind,
         times: payload.times.length,
       });
-      trackLead('oddspace-membership-enquiry');
+      trackLead(forEvent ? 'oddspace-event-visit' : 'oddspace-membership-enquiry');
       showDone(payload);
       return;
     }
@@ -610,7 +626,7 @@ if (foundDialog && foundForm) {
 
   function openDialog(entry: string, hash: string) {
     // "Come and see it first": a look round, straight to the times.
-    const toVisit = hash === '#join-visit' && !sent;
+    const toVisit = (hash === '#join-visit' || forEvent) && !sent;
     if (toVisit && !visit) {
       const viewing = form.querySelector<HTMLInputElement>('#msf-visit-viewing');
       if (viewing) viewing.checked = true;
@@ -643,9 +659,10 @@ if (foundDialog && foundForm) {
     adoptCursor();
     html.classList.add('msf-lock');
     updateSticky();
-    if (!opened) trackEvent('membership_form_open', { entry });
+    if (!opened)
+      trackEvent('membership_form_open', { entry, purpose: forEvent ? 'event' : 'membership' });
     opened = true;
-    if (!sent) showStep(toVisit && current === 0 ? 1 : current, { focus: false });
+    if (!sent) showStep(toVisit && !forEvent && current === 0 ? 1 : current, { focus: false });
     const focusTarget = sent
       ? done
       : order()[current]?.querySelector<HTMLElement>('.msf-step-head');
@@ -691,7 +708,7 @@ if (foundDialog && foundForm) {
     openDialog(a === heroCta ? 'hero' : location, a.hash);
   });
   const openBtn = document.getElementById('msf-open') as HTMLButtonElement | null;
-  openBtn?.addEventListener('click', () => openDialog('final', '#join'));
+  openBtn?.addEventListener('click', () => openDialog('final', forEvent ? '#join-visit' : '#join'));
   document
     .querySelector('.msf-sticky-cta')
     ?.addEventListener('click', () => openDialog('sticky', '#join'));

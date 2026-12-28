@@ -50,7 +50,7 @@ export const USES = [
 export const STARTS = [
   { value: 'this_month', label: 'This month' },
   { value: 'next_month', label: 'Next month' },
-  { value: 'later', label: 'Later this year' },
+  { value: 'later', label: 'Later' },
   { value: 'just_curious', label: 'Just curious' },
 ] as const;
 

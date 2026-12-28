@@ -129,7 +129,7 @@ async function finish(page: Page) {
   await page.check('#bk-before-true');
   await page.click(NEXT);
   await expect(page.locator('#bk-count')).toHaveText('Ready to send');
-  await page.check('input[name="consent_privacy"]');
+  await page.check('#bookingEnquiryForm input[name="consent_privacy"]');
 }
 
 async function send(page: Page) {

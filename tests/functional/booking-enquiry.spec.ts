@@ -123,7 +123,7 @@ async function fillFrom(page: Page, from: number, { skipFill = false, days = 40 
     if (!(skipFill && s === from)) await fillStep(page, s, { days });
     await next(page, s === 5 ? 'review' : s + 1);
   }
-  await page.check('input[name="consent_privacy"]');
+  await page.check('#bookingEnquiryForm input[name="consent_privacy"]');
 }
 
 // Walks to `step` with valid answers on every step before it.
@@ -801,7 +801,7 @@ test('the summary shows every answer, and Edit returns to it', async ({ page }) 
 test('Send without consent stays on the summary and marks it', async ({ page }) => {
   await openForm(page);
   await fillValid(page);
-  await page.uncheck('input[name="consent_privacy"]');
+  await page.uncheck('#bookingEnquiryForm input[name="consent_privacy"]');
   await page.click(NEXT);
   await expect(stepHead(page, 'review')).toBeVisible();
   await expect(page.locator('#bk-consent-err')).toBeVisible();
@@ -809,7 +809,7 @@ test('Send without consent stays on the summary and marks it', async ({ page }) 
   await expect(page.locator('#bookingEnquiryForm .form-status')).toHaveText(
     'Tick the privacy box to send.',
   );
-  await page.check('input[name="consent_privacy"]');
+  await page.check('#bookingEnquiryForm input[name="consent_privacy"]');
   await expect(page.locator('#bookingEnquiryForm .form-status')).toContainText(
     // copy-pin: the reply promise is hard-coded in booking-enquiry-form.ts (REPLY_PROMISE), not content, and the footer must keep making it
     'availability and a price',

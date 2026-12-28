@@ -80,6 +80,7 @@
       "name": "Gallery",
       "body": "For exhibitions, launches, workshops, talks, shoots, gatherings, performances and company events.",
       "bullets": [
+        "Up to 150 people, 320 m²",
         "Exhibitions and launches",
         "Workshops and talks",
         "Shoots and performances",
@@ -87,15 +88,41 @@
       ],
       "image": "../../assets/oddspace/opening-full-house.jpg",
       "goLabel": "Enquire about the gallery",
-      "href": "/oddspace/venue/#booking-form"
+      "href": "/oddspace/venue/?room=gallery#booking-form"
+    },
+    {
+      "name": "Event & workshop space",
+      "body": "One floor up, with sofas and daylight. For day-long programmes, workshops, away-days and dinners.",
+      "bullets": [
+        "Up to 150 people",
+        "Seminars and workshops",
+        "Away-days and offsites",
+        "Dinners and smaller parties"
+      ],
+      "image": "../../assets/oddspace/lounge.jpg",
+      "goLabel": "Enquire about this space",
+      "href": "/oddspace/venue/?room=second_floor#booking-form"
     },
     {
       "name": "Auditorium",
       "body": "Tiered seating for talks, screenings, presentations, workshops and smaller events.",
-      "bullets": ["Talks and screenings", "Presentations", "Workshops", "Smaller events"],
+      "bullets": [
+        "50 fixed, tiered seats",
+        "Talks and screenings",
+        "Presentations and workshops",
+        "Large screen and sound"
+      ],
       "image": "../../assets/oddspace/auditorium-tiered.jpg",
       "goLabel": "Enquire about the auditorium",
-      "href": "/oddspace/venue/#booking-form"
+      "href": "/oddspace/venue/?room=auditorium#booking-form"
+    },
+    {
+      "name": "Aula",
+      "body": "The room your guests arrive into: registration, coats, drinks and the talk after the talk. Usually booked together with the Gallery.",
+      "bullets": ["Up to 30 people", "Registration and coats", "Drinks and small receptions"],
+      "image": "../../assets/oddspace/aula.jpg",
+      "goLabel": "Enquire about the aula",
+      "href": "/oddspace/venue/?room=aula#booking-form"
     },
     {
       "name": "ODDstudio",

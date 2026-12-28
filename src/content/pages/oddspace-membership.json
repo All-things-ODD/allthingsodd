@@ -180,6 +180,10 @@
       "answer": "It is a shared working space rather than a set of private offices or reserved desks. If a fixed setup matters for your work, tell us what you need and we'll say honestly whether the space can do it."
     },
     {
+      "question": "Can I rent a room of my own?",
+      "answer": "Not as part of the membership, which is a shared workspace. If you need your own room, email hello@oddfest.co with what you would use it for, how many of you there are, roughly how big it should be and when you'd like to start. We'll tell you whether we have anything that fits."
+    },
+    {
       "question": "Can I book meeting rooms?",
       "answer": "Yes, meeting rooms are part of the membership. For anything bigger — the gallery or the auditorium — see the event spaces, which members book at member rates."
     },
@@ -213,7 +217,7 @@
     "headline": "Come and see it, then decide.",
     "body": "Pick a few times that suit you and someone from the team shows you round. Or try a whole working day first, for free.",
     "cta": {
-      "label": "Apply for membership",
+      "label": "Book a visit or join",
       "href": "#join"
     }
   },

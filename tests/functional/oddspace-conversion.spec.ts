@@ -26,9 +26,7 @@ const membership = content('oddspace-membership');
 const lane = (id: string) => venue.rateCard.lanes.find((l: any) => l.id === id);
 const rate = (laneId: string, id: string) => lane(laneId).rates.find((r: any) => r.id === id).label;
 // Cards are found by where they link, not by their position.
-const venueButton = space.spaces.find(
-  (s: any) => s.href === '/oddspace/venue/#booking-form',
-).goLabel;
+const roomCards = space.spaces.filter((s: any) => s.href.startsWith('/oddspace/venue/?room='));
 const studioButton = (slug: string) =>
   content(slug).spaces.find((s: any) => s.href === '/oddstudio/').goLabel;
 
@@ -271,11 +269,13 @@ test('ODDspace event links: browse the venue first, or go straight to a quote', 
     'href',
     '/oddspace/venue/',
   );
-  for (const label of [venueButton, space.eventEnquiry.cta.label]) {
-    await expect(page.getByRole('link', { name: label }).first()).toHaveAttribute(
-      'href',
-      '/oddspace/venue/#booking-form',
-    );
+  await expect(
+    page.getByRole('link', { name: space.eventEnquiry.cta.label }).first(),
+  ).toHaveAttribute('href', '/oddspace/venue/#booking-form');
+  // Each event room's own button opens the same form with that room ticked.
+  expect(roomCards.length).toBeGreaterThan(0);
+  for (const { goLabel, href } of roomCards) {
+    await expect(page.getByRole('link', { name: goLabel }).first()).toHaveAttribute('href', href);
   }
 });
 
@@ -305,4 +305,29 @@ test('the ODDstudio card links to the studio page from both ODDspace pages', asy
       `${route} lost its ODDstudio button`,
     ).toHaveAttribute('href', '/oddstudio/');
   }
+});
+
+// 2026-12-25: a room's own button carries the room into the enquiry, so the
+// visitor does not pick it twice. A made-up room ticks nothing.
+test('a room button opens the enquiry with that room ticked', async ({ page, context }) => {
+  await context.addInitScript(() => localStorage.setItem('oddNewsletterPopupSeen', '1'));
+  const ticked = page.locator('input[name="spaces"]:checked');
+  for (const { href } of roomCards) {
+    await page.goto(href);
+    await expect(page.locator('#bk-dialog')).toBeVisible();
+    await expect(ticked).toHaveCount(1);
+    await expect(ticked).toHaveValue(new URL(href, 'http://x').searchParams.get('room')!);
+  }
+  await page.goto('/oddspace/venue/?room=ballroom#booking-form');
+  await expect(page.locator('#bk-dialog')).toBeVisible();
+  await expect(ticked).toHaveCount(0);
+
+  // The same from a card on the venue page itself.
+  const card = venue.spaces.find((s: any) => s.href?.includes('room=auditorium'));
+  await page.goto(VENUE);
+  await page.getByRole('button', { name: 'Reject all' }).click();
+  await expect(page.locator('#bookingEnquiryForm')).toHaveAttribute('data-ready', 'true');
+  await page.getByRole('link', { name: card.goLabel }).click();
+  await expect(page.locator('#bk-dialog')).toBeVisible();
+  await expect(ticked).toHaveValue('auditorium');
 });
