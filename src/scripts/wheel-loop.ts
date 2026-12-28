@@ -18,8 +18,9 @@ export const scrollableInside = (target: EventTarget | null, dy: number) => {
   return false;
 };
 
-/** `span`: the scroll position that is the top of the page again. */
-export function wheelLoop(span: () => number, off: () => boolean) {
+/** `span`: the scroll position that is the top of the page again. `round`: up
+ *  from the top is the page's end, as it is where the end is the top again. */
+export function wheelLoop(span: () => number, off: () => boolean, round = true) {
   let pos = scrollY;
   let goal = pos;
   let raf = 0;
@@ -64,7 +65,7 @@ export function wheelLoop(span: () => number, off: () => boolean) {
         const fresh = now - last > 200;
         last = now;
         goal += e.deltaY * unit;
-        if (goal < 0 && scrollY < 1 && fresh) {
+        if (round && goal < 0 && scrollY < 1 && fresh) {
           // Up from the top is the end of the loop: same picture, other end.
           // Only for a new push; a flick up to the top stops there.
           goal += span();

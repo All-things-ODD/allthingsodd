@@ -8,9 +8,9 @@
  * carries on with this page's film.
  */
 import { handOffPicture, plainClick } from './stage-leave';
-import { framesOf, playFilm } from './film-frames';
-import { openFilm } from './film-file';
-import { go as goTo, warm } from './soft-nav';
+import { playFilm } from './film-frames';
+import { warm } from './soft-nav';
+import { forget, leaveWith, prepare } from './stage-picture';
 import { markClip } from './stage-mark';
 import { ms } from './tuning';
 
@@ -19,45 +19,6 @@ const root = document.documentElement;
 const OPEN = ms('--tune-jump-open', 1050);
 /** From a link in the words of a page: the same, and sooner over. */
 const LINK = ms('--tune-jump-link', 720);
-
-interface Picture {
-  box: HTMLElement;
-  img: HTMLImageElement;
-  film: HTMLVideoElement | null;
-}
-const pictures = new Map<string, Picture>();
-
-const prepare = (a: HTMLAnchorElement): Picture => {
-  const known = pictures.get(a.href);
-  if (known) return known;
-  const box = document.createElement('div');
-  box.className = 'stage-jump';
-  box.setAttribute('aria-hidden', 'true');
-  const img = new Image();
-  img.alt = '';
-  const tall = window.matchMedia('(max-aspect-ratio: 4/5)').matches;
-  img.src = (tall && a.dataset.posterMobile) || a.dataset.poster!;
-  box.append(img);
-  let film: HTMLVideoElement | null = null;
-  if (a.dataset.stageFilm) {
-    film = document.createElement('video');
-    film.muted = film.loop = film.playsInline = true;
-    film.dataset.src = a.dataset.stageFilm;
-    openFilm(
-      film,
-      (tall && a.dataset.stageFilmMobile) || a.dataset.stageFilm,
-      a.dataset.stageFilm,
-      a.dataset.stageFrom,
-    );
-    film.preload = 'auto';
-    const v = film;
-    v.addEventListener('timeupdate', () => v.currentTime > 0 && v.classList.add('is-playing'));
-    box.append(v);
-  }
-  const p = { box, img, film };
-  pictures.set(a.href, p);
-  return p;
-};
 
 let leaving = false;
 /** Opens the picture of `a` over the page, then its page (or `to`, the same one). */
@@ -70,13 +31,6 @@ const jump = (a: HTMLAnchorElement, to: HTMLAnchorElement, takes: number) => {
   box.style.clipPath = markClip(innerWidth, innerHeight, 0);
   document.body.append(box);
   if (film) playFilm(film).catch(() => {});
-  const go = async () => {
-    const running = !!framesOf(film) || film?.classList.contains('is-playing');
-    // Several photographs in one picture have no single place on the page.
-    const joined = !film && !!a.dataset.posterMobile && img.naturalWidth > img.naturalHeight;
-    await handOffPicture(running ? film! : img, running || joined ? -1 : 0);
-    void goTo(to.href);
-  };
   let t0 = 0;
   const step = (now: number) => {
     t0 ||= now;
@@ -87,7 +41,7 @@ const jump = (a: HTMLAnchorElement, to: HTMLAnchorElement, takes: number) => {
     if (k < 1) requestAnimationFrame(step);
     else {
       box.style.clipPath = '';
-      void go();
+      void leaveWith(a, to);
     }
   };
   // Not into the dark: the picture first, but never a long wait for it.
@@ -164,5 +118,5 @@ addEventListener('pageshow', (e) => {
   leaving = false;
   root.querySelectorAll('[data-going]').forEach((a) => a.removeAttribute('data-going'));
   root.querySelectorAll('.stage-jump').forEach((b) => b.remove());
-  pictures.clear();
+  forget();
 });

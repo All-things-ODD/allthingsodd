@@ -71,7 +71,7 @@ const {
      IntersectionObserver. Its entrance is a CSS animation instead. */
 }
 <header class:list={['space-hero', opening && 'has-opening']}>
-  <div class="space-hero-grid" aria-hidden="true">
+  <div class="space-hero-grid" aria-hidden="true" data-roll-enter>
     {
       photos.map((p, i) => (
         <div class={`space-hero-cell cell-${i + 1}`}>
@@ -167,6 +167,8 @@ const {
   .space-hero-grid {
     position: absolute;
     inset: 0;
+    /* Grows about its first photograph as the page starts to roll (roll.ts). */
+    will-change: transform;
     display: grid;
     grid-template-columns: repeat(6, 1fr);
     grid-template-rows: repeat(4, 1fr);

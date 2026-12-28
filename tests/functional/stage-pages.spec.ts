@@ -5,8 +5,8 @@ import { suppressInterruptions } from '../mobile/helpers';
 /*
   The stage pages (concept/scroll-home, 2026-12): ODDfest, ODDference, ODDspace,
   Work with ODD and About each open on their own film or picture. The film holds while the
-  page's first words roll over it, and the page is a loop: its end opens the
-  hero again (roll.ts). School of ODD is one film of its own, with neither.
+  page's first words roll over it, and after its footer the next page opens
+  through the mark under the scroll (roll.ts). School of ODD is one film of its own, with neither.
 */
 const PAGES = SCENES.map(([, href]) => href).filter((href) => href !== '/school-of-odd/');
 
@@ -103,10 +103,64 @@ for (const route of PAGES) {
     expect(await unseenControls(page), 'as the hero leaves').toEqual([]);
   });
 
-  test(`${route}: the page is a loop, and its end is its hero again`, async ({ page }) => {
+  test(`${route}: after the footer the next page opens under the scroll, and closes with it`, async ({
+    page,
+  }) => {
     await open(page, route, 'no-preference');
     await expect(page.locator('html')).toHaveClass(/roll-js/);
     // Laid out to its end: until then the page is still growing (roll.ts, unfold).
+    await expect(page.locator('html')).toHaveAttribute('data-roll-ready', 'whole');
+    // The one after this page on the homepage's stage; after the last, the first.
+    const listed = SCENES.filter(([id]) => id !== 'odd');
+    const [, next] = listed[(listed.findIndex(([, href]) => href === route) + 1) % listed.length];
+    /** As a wheel or a finger goes: a step at a time, each one drawn. `to` 1 is all the way. */
+    const roll = (to: number) =>
+      page.evaluate(async (to) => {
+        const end = document.querySelector<HTMLElement>('[data-roll-end]')!;
+        const goal = end.getBoundingClientRect().top + scrollY + (to - 0.35) * innerHeight;
+        while (Math.abs(goal - scrollY) > 1) {
+          const by = Math.max(-innerHeight / 2, Math.min(innerHeight / 2, goal - scrollY));
+          scrollTo({ top: scrollY + by, behavior: 'instant' });
+          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+          if (!document.contains(end)) return;
+        }
+      }, to);
+    const picture = page.locator('.stage-jump');
+    await roll(0.45);
+    await expect(picture).toHaveCSS('clip-path', /^path\(/);
+    await expect(page.locator('.roll-next strong')).not.toBeEmpty();
+    expect(new URL(page.url()).pathname, 'half open, the page is still this one').toBe(route);
+    // Rolled back, the picture is gone and the footer is there.
+    await roll(-0.1);
+    await expect(picture).toHaveCount(0);
+    await expect(page.getByRole('contentinfo')).toBeInViewport();
+    // All the way, it is the next page, at its top.
+    await roll(1.05);
+    await expect(page).toHaveURL(new RegExp(`${next}$`));
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+    // Back is the foot of the page that was left, not its way on again.
+    await page.goBack();
+    await expect(page).toHaveURL(new RegExp(`${route}$`));
+    await expect(page.getByRole('contentinfo')).toBeInViewport();
+    await page.waitForTimeout(600);
+    expect(new URL(page.url()).pathname, 'and it stays there').toBe(route);
+  });
+
+  test(`${route}: a jump to the very end is the footer, and the page stays`, async ({ page }) => {
+    await open(page, route, 'no-preference');
+    await expect(page.locator('html')).toHaveAttribute('data-roll-ready', 'whole');
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(page.getByRole('contentinfo')).toBeInViewport();
+    await page.waitForTimeout(500);
+    expect(new URL(page.url()).pathname).toBe(route);
+    await expect(page.locator('.stage-jump')).toHaveCount(0);
+  });
+
+  test(`${route}: with the knob at 0 the page is a loop, and its end is its hero again`, async ({
+    page,
+  }) => {
+    await open(page, `${route}?tune=end-next:0`, 'no-preference');
+    await expect(page.locator('html')).toHaveClass(/roll-js/);
     await expect(page.locator('html')).toHaveAttribute('data-roll-ready', 'whole');
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await expect.poll(() => page.evaluate(() => window.scrollY < window.innerHeight)).toBe(true);

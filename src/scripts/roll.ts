@@ -10,9 +10,11 @@
  * - A stack of photographs opens one inside the other through the ODD mark
  *   (RollStack.astro), as the films do on the homepage.
  *
- * - The page has no end, like the homepage: after the footer its own hero opens
- *   again through the mark, and that is the top of the page. It is the same
- *   element, not a copy, so its film never stops and the join cannot show.
+ * - The page has no end, like the homepage: after the footer the next page's
+ *   picture opens through the mark as far as the scroll has come, and closes
+ *   again with it. Open all the way, it is that page (2026-12-28). Before, and
+ *   still with --tune-end-next at 0, the page's own hero opened there and that
+ *   was its top again.
  *
  * Everything is complete and readable without this file and with Reduce
  * Motion: all of it is gated on html.roll-js (global.css and the components).
@@ -20,6 +22,8 @@
 import { TOUCH, onRest, screenH, setVar } from './screen';
 import { markClip } from './stage-mark';
 import { wheelLoop } from './wheel-loop';
+import { playFilm } from './film-frames';
+import { leaveWith, prepare, type Picture } from './stage-picture';
 import { hopping } from './full-stop';
 import { nameArrives } from './stage-leave';
 import { sayName } from './stage-names';
@@ -82,6 +86,16 @@ const heroEls = all(
   '.oddfest-hero-overlay, .space-hero-overlay, .hero-centered > .wrap',
   hold ?? root,
 );
+/**
+ * The way in (2026-12-28): a hero of many photographs closes in on its first
+ * one as the page starts to roll, until that one room is the whole screen.
+ * One transform on the grid they stand in, and only while the scroll moves.
+ */
+const enterEl = hold?.querySelector<HTMLElement>('[data-roll-enter]') ?? null;
+const ENTER = num('--tune-roll-enter', 1);
+/** How much larger the grid is once the first photograph fills the hero. */
+let enterBy = 1;
+let entered = '';
 const overEl = document.querySelector<HTMLElement>('[data-roll-over]');
 const over = overEl && box(overEl);
 
@@ -112,7 +126,9 @@ const end = endEl && box(endEl);
 const START = 0.35; // the end's top edge, in screens, when the mark appears
 /** The scroll position that is the top of the page again. */
 const span = () => (end ? end.top + (1 - START) * screenH() : Infinity);
-const wheel = end ? wheelLoop(span, () => reduced.matches) : null;
+/** The end opens the next page and not this one again. */
+const NEXT = !!end && !!num('--tune-end-next', 1);
+const wheel = end ? wheelLoop(span, () => reduced.matches, !NEXT) : null;
 let gliding = 0;
 let resting = 0;
 let holdH = 0;
@@ -150,10 +166,95 @@ function wrap() {
   // A finger's scroll ran out on the open hero, so that is where it goes on.
   scrollTo({ top: TOUCH ? 0 : Math.max(0, scrollY + by), behavior: 'instant' });
 }
-const opened = () => !!hold?.classList.contains('is-closing') && scrollY >= span() - 1;
+const opened = () =>
+  (NEXT ? shown : !!hold?.classList.contains('is-closing')) && scrollY >= span() - 1;
+
+// ---- the way on: the next page's picture, open as far as the scroll has come
+let next: HTMLAnchorElement | null = null;
+let pic: Picture | null = null;
+/** The picture is on the page. */
+let shown = false;
+/** Seen above its end since it was opened: a page that Back returns to stands
+ *  where it was left, with the end open, and would leave again at once. */
+let armed = false;
+let gone = false;
+/** Where the page was a frame ago. */
+let lastY = scrollY;
+/** Every section has its height: until then the end is not where it will be. */
+let whole = false;
+/** The one after this page in the index (StageIndex.astro), round to the first. */
+function onward() {
+  const list = all('[data-stage-go]') as HTMLAnchorElement[];
+  const a = list[(list.findIndex((l) => l.hasAttribute('aria-current')) + 1) % list.length];
+  if (!a?.dataset.poster || !endEl) return null;
+  const say = document.createElement('p');
+  say.className = 'roll-next';
+  const word = document.createElement('span');
+  word.textContent = 'Next';
+  const name = document.createElement('strong');
+  name.textContent = a.querySelector('.name')?.textContent?.trim() ?? '';
+  say.append(word, name);
+  endEl.append(say);
+  return a;
+}
+function leave() {
+  if (gone || !pic || !next) return;
+  gone = true;
+  cancelAnimationFrame(gliding);
+  pic.box.style.clipPath = '';
+  pic.box.style.setProperty('--t', '1');
+  void leaveWith(next, next);
+}
+function onwards(y: number, vh: number) {
+  if (!end || gone || !whole) return;
+  const top = end.top - y;
+  // Straight to the bottom (a scrollbar, a tool, a script): nobody saw it open.
+  const jumped = Math.abs(y - lastY) > vh * 1.5;
+  lastY = y;
+  if (top > vh * 2.5) {
+    armed = true;
+    return;
+  }
+  next ??= onward();
+  if (!next) return;
+  if (!pic) {
+    pic = prepare(next);
+    const { href } = next;
+    void import('./soft-nav').then((m) => m.warm(href)?.catch(() => {}));
+  }
+  const on = top < vh * START;
+  if (!on) armed = true;
+  else if (!armed || (jumped && !shown)) {
+    // Back from the page this one led to, or a jump to the end: the foot of the
+    // page, not its way on.
+    scrollTo({ top: Math.max(0, end.top - vh), behavior: 'instant' });
+    return;
+  }
+  if (on !== shown) {
+    shown = on;
+    if (on) {
+      document.body.append(pic.box);
+      if (pic.film) playFilm(pic.film).catch(() => {});
+    } else {
+      pic.box.remove();
+      pic.film?.pause();
+    }
+  }
+  if (!on) return;
+  const t = clamp(START - top / vh);
+  pic.box.style.clipPath = t >= 1 ? '' : markClip(innerWidth, innerHeight, t);
+  pic.box.style.setProperty('--t', t.toFixed(3));
+  // Under a finger the page is left at rest (finish): a scroll still running
+  // would carry on into the page that comes.
+  if (t >= 1 && !TOUCH) leave();
+}
 
 /** The hero opens over the end of the page. True while it does. */
 function close(y: number, vh: number) {
+  if (NEXT) {
+    onwards(y, vh);
+    return false;
+  }
   if (!end || !hold) return false;
   const top = end.top - y;
   const t = clamp(START - top / vh);
@@ -206,17 +307,23 @@ function glideTo(to: number) {
   gliding = requestAnimationFrame(step);
 }
 
-/** Left halfway, the mark opens the rest of the way by itself. */
+/** Left halfway, the mark opens the rest of the way by itself, or closes. */
 function finish() {
   toPicture();
-  if (!hold?.classList.contains('is-closing') || reduced.matches) return;
+  if (reduced.matches || gone) return;
+  if (!(NEXT ? shown : hold?.classList.contains('is-closing'))) return;
   if (opened()) {
-    if (TOUCH) wrap();
+    if (NEXT) leave();
+    else if (TOUCH) wrap();
     return;
   }
   const from = scrollY;
-  const to = span() + 1;
-  if (to - from > screenH() * 0.65) return;
+  let to = span() + 1;
+  if (to - from > screenH() * 0.65) {
+    if (!NEXT || !end) return;
+    // Barely open: back to the foot of the page, and the picture is gone.
+    to = end.top - screenH() * START - 1;
+  }
   if (TOUCH) {
     scrollTo({ top: to, behavior: 'smooth' });
     return;
@@ -244,6 +351,12 @@ function frame() {
     // Gone by, they are whole again: out of sight, and not left see-through.
     heroWords(away(over) && top < 0 ? 1 : clamp((top / vh - 0.55) / 0.4));
     setVar(hold, '--dim', clamp((1 - top / vh) * 1.1) * 0.58);
+    if (enterEl && enterBy > 1) {
+      const k = clamp(1 - top / vh);
+      const by = 1 + (enterBy - 1) * ENTER * k * k * (3 - 2 * k);
+      const now = by > 1.001 ? `scale(${by.toFixed(4)})` : '';
+      if (now !== entered) enterEl.style.transform = entered = now;
+    }
   }
   for (const b of pinned) {
     if (away(b)) {
@@ -339,8 +452,25 @@ function measure() {
       kids[kids.length - 1].getBoundingClientRect().bottom - kids[0].getBoundingClientRect().top;
     return words > screenH() - 170;
   });
+  // Where the first photograph stands in the grid: its middle goes to the
+  // screen's middle, and it grows until it covers the screen both ways.
+  const first = enterEl?.firstElementChild as HTMLElement | null;
+  let origin = '';
+  if (enterEl && first && ENTER) {
+    const W = enterEl.clientWidth;
+    const H = enterEl.clientHeight;
+    const w = first.offsetWidth;
+    const h = first.offsetHeight;
+    // A little over: the sizes are whole px, and a sliver of the next one showed.
+    enterBy = Math.max(W / Math.max(1, w), H / Math.max(1, h)) * 1.02;
+    if (enterBy > 1.05) {
+      const at = (mid: number, all: number) => (all / 2 - mid * enterBy) / (1 - enterBy);
+      origin = `${at(first.offsetLeft + w / 2, W).toFixed(1)}px ${at(first.offsetTop + h / 2, H).toFixed(1)}px`;
+    } else enterBy = 1;
+  }
   // Read first and written after, so that the page is laid out once.
   if (hold) setVar(hold, '--hold-top', `${Math.min(0, screenH() - holdH)}px`);
+  if (enterEl && origin) enterEl.style.transformOrigin = origin;
   pinned.forEach(({ el }, i) => el.classList.toggle('is-tall', tall[i]));
   places();
 }
@@ -374,6 +504,9 @@ function start() {
   if (reduced.matches) {
     hold?.classList.remove('is-closing');
     if (hold) hold.style.clipPath = '';
+    if (shown) pic?.box.remove();
+    shown = false;
+    if (enterEl) enterEl.style.transform = entered = '';
     stacks.forEach((s) =>
       s.panels.forEach((p) => {
         p.style.visibility = '';
@@ -387,6 +520,7 @@ function start() {
   // Every section has its own height now (nothing folded): tests wait for it.
   if (!root.hasAttribute('data-folded') || !all(FOLDED).length)
     root.setAttribute('data-roll-ready', 'whole');
+  whole = root.getAttribute('data-roll-ready') === 'whole';
 }
 
 if (hold || lit.length || pinned.length || steps.length || stacks.length) {
@@ -395,9 +529,13 @@ if (hold || lit.length || pinned.length || steps.length || stacks.length) {
     if (TOUCH) {
       onRest(finish);
       // Straight on from the open hero: the jump goes before the finger moves.
-      addEventListener('touchstart', () => opened() && !reduced.matches && wrap(), {
-        passive: true,
-      });
+      addEventListener(
+        'touchstart',
+        () => opened() && !reduced.matches && (NEXT ? leave() : wrap()),
+        {
+          passive: true,
+        },
+      );
     } else addEventListener('scroll', settle, { passive: true });
     ['wheel', 'touchstart', 'keydown'].forEach((t) =>
       addEventListener(t, () => cancelAnimationFrame(gliding), { passive: true }),

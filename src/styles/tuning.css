@@ -137,12 +137,18 @@
   --tune-jump-open: 1050ms;
   /* The same from a button or a word in a sentence. */
   --tune-jump-link: 720ms;
+  /* After a page's footer: 1 the next page opens through the mark under the
+     scroll, 0 the page's own hero opens and it starts again. */
+  --tune-end-next: 1;
 
   /* ---- How far a page rolls (2026-12-25: the pages were twice as long as
      the same pages in production). In screens: one picture of a stack to the
      next, and how long the first words stay over the hero's film. */
   --tune-roll-picture: 1;
   --tune-roll-read: 1.7;
+  /* A hero of many photographs closes in on its first one as the page starts
+     to roll: 1 until that one fills the screen, 0 not at all. */
+  --tune-roll-enter: 1;
   /* ODDfest has eight pictures in its stack and the longest page, so both are
      shorter there: a phone's picture, a laptop's, and the first words. */
   --tune-fest-picture-touch: 0.5;

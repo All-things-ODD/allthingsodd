@@ -681,6 +681,30 @@ html.roll-js .roll-end {
   height: 230svh;
   background: var(--color-ink);
 }
+/* What comes: named on the dark before its picture opens over the name. */
+.roll-next {
+  position: sticky;
+  top: 20svh;
+  margin: 0;
+  padding: 12svh var(--gutter) 0;
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+  text-align: center;
+  color: var(--color-paper);
+}
+.roll-next > span {
+  font: var(--text-small);
+  font-weight: 600;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.roll-next > strong {
+  font: var(--text-display);
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+}
 /* A finger's scroll runs out exactly where the hero is fully open (roll.ts). */
 @media (hover: none) and (pointer: coarse) {
   html.roll-js .roll-end {

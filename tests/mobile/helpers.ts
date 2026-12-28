@@ -55,11 +55,20 @@ export async function suppressInterruptions(page: Page) {
 export async function scrollToEnd(page: Page) {
   await page.evaluate(async () => {
     const step = Math.round(window.innerHeight * 0.9);
+    // A page's end is its footer: past it the next page opens (roll.ts), and
+    // that is another page's reading.
+    const last = () => {
+      const all = document.documentElement.scrollHeight - window.innerHeight;
+      const on = document.querySelector('[data-roll-end]')?.getBoundingClientRect();
+      return on?.height
+        ? Math.min(all, Math.round(on.top + window.scrollY - window.innerHeight))
+        : all;
+    };
     for (let pass = 0; pass < 6; pass++) {
       let y = window.scrollY;
       let guard = 0;
       while (guard++ < 500) {
-        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const max = last();
         if (y >= max) break;
         y = Math.min(y + step, max);
         window.scrollTo(0, y);
@@ -67,7 +76,7 @@ export async function scrollToEnd(page: Page) {
         await new Promise((r) => setTimeout(r, 50));
       }
       await new Promise((r) => setTimeout(r, 400));
-      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const max = last();
       if (window.scrollY >= max - 2) break;
       // A page that goes round (roll.ts) is back at its top once its end has
       // been reached: all of it has been walked, and not to be walked again.
