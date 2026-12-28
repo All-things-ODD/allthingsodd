@@ -107,6 +107,12 @@ for (const route of PAGES) {
     page,
   }) => {
     await open(page, route, 'no-preference');
+    // Under a finger the page waits for the finger to rest, and a test's scroll
+    // is no finger: a phone's end is filmed by hand (roll.ts, finish).
+    test.skip(
+      await page.evaluate(() => matchMedia('(hover: none) and (pointer: coarse)').matches),
+      'an engine that says it is a touch screen',
+    );
     await expect(page.locator('html')).toHaveClass(/roll-js/);
     // Laid out to its end: until then the page is still growing (roll.ts, unfold).
     await expect(page.locator('html')).toHaveAttribute('data-roll-ready', 'whole');
@@ -137,19 +143,26 @@ for (const route of PAGES) {
         if (there || new URL(page.url()).pathname !== route) break;
         await page.waitForTimeout(40);
       }
+      // Drawn a frame or two after the scroll: waited for, but not for long,
+      // as left alone the page closes it again.
+      await page
+        .waitForFunction(() => !!document.querySelector('.stage-jump'), null, { timeout: 250 })
+        .catch(() => {});
       return page.evaluate(() => {
-        const box = document.querySelector('.stage-jump');
+        const box = document.querySelector<HTMLElement>('.stage-jump');
+        const end = document.querySelector('[data-roll-end]')?.getBoundingClientRect();
         return {
-          clip: box ? getComputedStyle(box).clipPath : '',
+          clip: box ? getComputedStyle(box).clipPath || box.style.clipPath : '',
           name: document.querySelector('.roll-next strong')?.textContent ?? '',
           path: location.pathname,
+          seen: `box ${!!box}, inline "${box?.style.clipPath.slice(0, 24)}", y ${Math.round(scrollY)}, end ${Math.round(end?.top ?? -1)} of ${innerHeight}, ready ${document.documentElement.getAttribute('data-roll-ready')}`,
         };
       });
     };
     const picture = page.locator('.stage-jump');
     // A little open: the next page shows through the mark, and is named.
     const open20 = await roll(0.2);
-    expect(open20.clip, 'the picture shows through the mark').toMatch(/^path\(/);
+    expect(open20.clip, `the picture shows through the mark (${open20.seen})`).toMatch(/^path\(/);
     expect(open20.name).not.toBe('');
     expect(open20.path, 'a little open, the page is still this one').toBe(route);
     // Let go there, it closes by itself: the footer, and no picture.
