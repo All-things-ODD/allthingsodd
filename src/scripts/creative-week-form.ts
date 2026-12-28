@@ -17,6 +17,14 @@
 // queued, emailed), with this form's own id echoed back, and each state has
 // its own wording. Anything else keeps the answers and says to try again.
 //
+// Several events (2026-12-25). A host with a week's programme adds more
+// events on the summary, in one short step. Each is its own submission with
+// its own id, sent one after another, the first event first. What has been
+// received is never sent again: if the connection or the Worker's rate limit
+// stops the run halfway, Send picks up where it stopped. Once the first event
+// is in, its answers can no longer be edited here, because the team already
+// has them.
+//
 // Errors. Nothing is marked while someone is still filling a step in, apart
 // from an email address that is plainly wrong once they leave the field.
 // Next checks the current step only; Back never checks anything; Send checks
@@ -30,9 +38,13 @@ import { turnstileHeaders } from './turnstile';
 import { captureSubmitSource } from './utm';
 import { trackEvent } from './analytics';
 import {
+  buildExtraPayload,
+  MAX_EVENTS,
   readOutcome,
   validateCreativeWeek,
   type CreativeWeekPayload,
+  type ExtraAnswers,
+  type Outcome,
 } from './creative-week-schema';
 
 const REQUEST_TIMEOUT_MS = 20_000;
@@ -70,7 +82,7 @@ if (form instanceof HTMLFormElement && dialog instanceof HTMLDialogElement) {
   const backBtn = form.querySelector<HTMLButtonElement>('.cw-back');
   const nextBtn = form.querySelector<HTMLButtonElement>('.cw-next');
   const steps = Array.from(form.querySelectorAll<HTMLElement>('.cw-step[data-step]'));
-  const numbered = steps.filter((s) => s.dataset.step !== 'review');
+  const numbered = steps.filter((s) => /^\d+$/.test(s.dataset.step ?? ''));
   // `let`: after a 409 conflict the next Send is a new idea under a new id.
   let submissionId = newSubmissionId();
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -80,6 +92,18 @@ if (form instanceof HTMLFormElement && dialog instanceof HTMLDialogElement) {
   let current = 0;
   // Set by "Edit" on the summary: that step's Next goes straight back there.
   let editing = false;
+
+  type Kept = 'delivered' | 'queued' | 'emailed';
+  interface Extra {
+    id: string;
+    answers: ExtraAnswers;
+    kept?: Kept;
+  }
+  const extras: Extra[] = [];
+  // How the first event was received, once it has been.
+  let firstKept: Kept | undefined;
+  // The added event open in the short step; undefined for a new one.
+  let editingExtra: Extra | undefined;
 
   // --- Reading controls ---------------------------------------------------
 
@@ -197,6 +221,47 @@ if (form instanceof HTMLFormElement && dialog instanceof HTMLDialogElement) {
 
   const collectErrors = (): Errors => validateCreativeWeek(readPayload()) as Errors;
 
+  // --- Added events: the short step's answers -----------------------------
+
+  const EXTRA_CONTROLS = Array.from(
+    form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[name^="ev_"]'),
+  );
+  const EXTRA_NAMES = [...new Set(EXTRA_CONTROLS.map((c) => c.name.slice(3)))];
+  // Carried over from the event before, because in one house they repeat.
+  const CARRIED = [
+    'event_kind',
+    'fields',
+    'fields_other',
+    'venue_status',
+    'venue',
+    'space_needs',
+    'access',
+    'capacity',
+  ];
+
+  const readExtra = (): ExtraAnswers =>
+    Object.fromEntries(EXTRA_NAMES.map((k) => [k, valuesOf(`ev_${k}`)]));
+
+  const fillExtra = (answers: ExtraAnswers) => {
+    for (const c of EXTRA_CONTROLS) {
+      const given = answers[c.name.slice(3)] ?? [];
+      if (c instanceof HTMLInputElement && (c.type === 'radio' || c.type === 'checkbox'))
+        c.checked = given.includes(c.value);
+      else c.value = given[0] ?? '';
+    }
+    applyConditionals();
+  };
+
+  const extraErrors = (): Errors => {
+    const payload = buildExtraPayload(readPayload(), submissionId, readExtra());
+    const errors = validateCreativeWeek(payload) as Errors;
+    return Object.fromEntries(
+      Object.entries(errors)
+        .filter(([k]) => EXTRA_NAMES.includes(k))
+        .map(([k, message]) => [`ev_${k}`, message]),
+    );
+  };
+
   // --- Marking questions --------------------------------------------------
 
   const wrapperFor = (name: string) =>
@@ -305,7 +370,9 @@ if (form instanceof HTMLFormElement && dialog instanceof HTMLDialogElement) {
   // through typing.
   const refreshMarks = () => {
     if (invalidWrappers().length === 0) return;
-    const now = new Map(byQuestion(collectErrors()));
+    const now = new Map(
+      byQuestion({ ...collectErrors(), ...(isExtraStep(current) ? extraErrors() : {}) }),
+    );
     for (const wrap of invalidWrappers()) {
       const message = now.get(wrap);
       if (message) mark(wrap, message);
@@ -397,10 +464,12 @@ if (form instanceof HTMLFormElement && dialog instanceof HTMLDialogElement) {
       edit.textContent = 'Edit';
       edit.setAttribute('aria-label', `Edit ${stepTitle ?? 'this step'}`);
       edit.addEventListener('click', () => {
+        if (sending) return;
         editing = true;
         showStep(i, { back: true });
       });
-      head.append(title, edit);
+      head.append(title);
+      if (!firstKept) head.append(edit);
       const dl = document.createElement('dl');
       for (const [label, val] of rows) {
         if (!val) continue;
@@ -414,14 +483,102 @@ if (form instanceof HTMLFormElement && dialog instanceof HTMLDialogElement) {
       return group;
     });
     review.replaceChildren(...groups);
+    renderExtras();
+  };
+
+  // --- Added events: the list on the summary ------------------------------
+
+  const extraList = document.getElementById('cw-extra-list');
+  const addBtn = document.getElementById('cw-add');
+  const extraFull = document.getElementById('cw-extra-full');
+
+  const openExtra = (extra?: Extra) => {
+    editingExtra = extra;
+    const last = extras.at(-1);
+    fillExtra(
+      extra?.answers ??
+        Object.fromEntries(CARRIED.map((k) => [k, last ? (last.answers[k] ?? []) : valuesOf(k)])),
+    );
+    form.querySelectorAll<HTMLElement>('[data-step="event"] .field').forEach(unmark);
+    showStep(steps.findIndex((s) => s.dataset.step === 'event'));
+  };
+
+  // Text nodes only, like the summary above.
+  const renderExtras = () => {
+    const items = extras.map((extra) => {
+      const p = buildExtraPayload(readPayload(), extra.id, extra.answers);
+      const li = document.createElement('li');
+      const name = document.createElement('span');
+      name.className = 'cw-extra-name';
+      const when = document.createElement('span');
+      when.className = 'cw-extra-when';
+      when.textContent = extra.kept ? 'Sent' : (p.timing_notes ?? 'Day open');
+      name.append(p.title, when);
+      li.append(name);
+      if (extra.kept) return li;
+      const button = (label: string, act: () => void) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'cw-review-edit';
+        b.textContent = label;
+        b.setAttribute('aria-label', `${label} ${p.title}`);
+        b.addEventListener('click', () => {
+          if (!sending) act();
+        });
+        li.append(b);
+      };
+      button('Edit', () => openExtra(extra));
+      button('Remove', () => {
+        extras.splice(extras.indexOf(extra), 1);
+        renderExtras();
+        say(`${p.title} removed.`);
+        addBtn?.focus();
+      });
+      return li;
+    });
+    extraList?.replaceChildren(...items);
+    if (extraList) extraList.hidden = items.length === 0;
+    const full = extras.length + 1 >= MAX_EVENTS;
+    if (addBtn) addBtn.hidden = full;
+    if (extraFull) extraFull.hidden = !full;
+    if (nextBtn && isReview(current)) nextBtn.textContent = primaryLabel(current);
+  };
+
+  addBtn?.addEventListener('click', () => {
+    if (!sending) openExtra();
+  });
+
+  // Puts the short step's event on the list and goes back to the summary.
+  const saveExtra = () => {
+    const entries = byQuestion(extraErrors());
+    if (entries.length > 0) {
+      showErrors(entries);
+      return;
+    }
+    const answers = readExtra();
+    if (editingExtra) editingExtra.answers = answers;
+    else extras.push({ id: newSubmissionId(), answers });
+    showStep(
+      steps.findIndex((s) => s.dataset.step === 'review'),
+      { back: true, focus: false },
+    );
+    document.getElementById('cw-extra')?.scrollIntoView({ block: 'center' });
+    (addBtn?.hidden ? nextBtn : addBtn)?.focus({ preventScroll: true });
+    say(`${answers.title?.[0] ?? 'Event'} ${editingExtra ? 'updated' : 'added'}.`);
   };
 
   // --- Steps --------------------------------------------------------------
 
   const isReview = (i: number) => steps[i]?.dataset.step === 'review';
+  const isExtraStep = (i: number) => steps[i]?.dataset.step === 'event';
 
   const primaryLabel = (i: number) => {
-    if (isReview(i)) return 'Send your idea';
+    if (isReview(i)) {
+      if (extras.length === 0) return 'Send your idea';
+      const left = extras.filter((x) => !x.kept).length + (firstKept ? 0 : 1);
+      return left === 1 ? 'Send 1 event' : `Send ${left} events`;
+    }
+    if (isExtraStep(i)) return editingExtra ? 'Save changes' : 'Add this event';
     if (editing) return 'Back to summary';
     if (i === numbered.length - 1) return 'Check your answers';
     return 'Next';
@@ -452,16 +609,21 @@ if (form instanceof HTMLFormElement && dialog instanceof HTMLDialogElement) {
 
     const atReview = isReview(i);
     if (count)
-      count.textContent = atReview ? 'Ready to send' : `Step ${i + 1} of ${numbered.length}`;
+      count.textContent = atReview
+        ? 'Ready to send'
+        : isExtraStep(i)
+          ? `Event ${(editingExtra ? extras.indexOf(editingExtra) : extras.length) + 2}`
+          : `Step ${i + 1} of ${numbered.length}`;
     progress.forEach((li, k) => li.classList.toggle('is-done', atReview || k <= i));
-    if (backBtn) backBtn.hidden = i === 0;
+    // Nothing to go back to once the first event is with the team.
+    if (backBtn) backBtn.hidden = i === 0 || (atReview && firstKept !== undefined);
     if (nextBtn) nextBtn.textContent = primaryLabel(i);
     setStatus('');
     if (focus) target.querySelector<HTMLElement>('.cw-step-head')?.focus({ preventScroll: true });
   };
 
   backBtn?.addEventListener('click', () => {
-    if (current > 0) showStep(current - 1, { back: true });
+    if (current > 0 && !sending) showStep(current - 1, { back: true });
   });
 
   // --- Wiring -------------------------------------------------------------
@@ -484,8 +646,28 @@ if (form instanceof HTMLFormElement && dialog instanceof HTMLDialogElement) {
 
   applyConditionals();
 
-  const showDone = (kind: 'delivered' | 'queued' | 'emailed', payload: CreativeWeekPayload) => {
-    const ref = submissionId.slice(0, 8).toUpperCase();
+  const showDone = (payload: CreativeWeekPayload) => {
+    const refOf = (id: string) => id.slice(0, 8).toUpperCase();
+    const ref = refOf(submissionId);
+    const several = extras.length > 0;
+    const kind = several ? 'several' : firstKept;
+    if (several && done) {
+      const all = [
+        { title: payload.title, id: submissionId, kept: firstKept },
+        ...extras.map((x) => ({ title: x.answers.title?.[0] ?? '', id: x.id, kept: x.kept })),
+      ];
+      done.querySelector('[data-done-list]')?.replaceChildren(
+        ...all.map((x) => {
+          const li = document.createElement('li');
+          li.textContent = `${x.title}, reference ${refOf(x.id)}`;
+          return li;
+        }),
+      );
+      const late = done.querySelector<HTMLElement>('[data-done-late]');
+      if (late) late.hidden = all.every((x) => x.kept === 'delivered');
+      const single = done.querySelector<HTMLElement>('.cw-ref');
+      if (single) single.hidden = true;
+    }
     done?.querySelectorAll<HTMLElement>('[data-done]').forEach((el) => {
       el.hidden = el.dataset.done !== kind;
     });
@@ -507,29 +689,16 @@ if (form instanceof HTMLFormElement && dialog instanceof HTMLDialogElement) {
     sentNote?.querySelectorAll('[data-sent-ref]').forEach((el) => {
       el.textContent = ref;
     });
+    if (sentNote && several)
+      sentNote.textContent = `Your ${extras.length + 1} events are in. Thank you.`;
     if (sentNote) sentNote.hidden = false;
     updateSticky();
   };
 
-  // Sends the whole idea. Anything missing takes the visitor to the step it
-  // belongs to, with every missing answer marked.
-  const send = async () => {
-    attempted = true;
-    const entries = byQuestion(collectErrors());
-    if (entries.length > 0) {
-      const first = stepIndexOf(entries[0]![0]);
-      if (first !== current && first >= 0) showStep(first, { back: true, focus: false });
-      showErrors(entries);
-      return;
-    }
-    invalidWrappers().forEach(unmark);
-
-    const payload = readPayload();
-    sending = true;
-    nextBtn?.setAttribute('disabled', 'true');
-    form.setAttribute('aria-busy', 'true');
-    setStatus('Sending…');
-
+  // One event to the Worker, and what it answered.
+  const post = async (
+    payload: CreativeWeekPayload,
+  ): Promise<{ outcome: Outcome; httpStatus: number | null }> => {
     // Before the request timer starts: a visitor may be answering a challenge.
     const verification = await turnstileHeaders(form);
     const controller = new AbortController();
@@ -550,23 +719,76 @@ if (form instanceof HTMLFormElement && dialog instanceof HTMLDialogElement) {
     } finally {
       window.clearTimeout(timer);
     }
+    return { outcome: readOutcome(httpStatus, reply, payload.submission_id), httpStatus };
+  };
 
-    const outcome = readOutcome(httpStatus, reply, submissionId);
-    const tracked = { event_kind: payload.event_kind };
-
-    if (outcome.kind === 'delivered' || outcome.kind === 'queued' || outcome.kind === 'emailed') {
-      trackEvent('creative_week_submit', { ...tracked, outcome: outcome.kind });
-      sent = true;
-      showDone(outcome.kind, payload);
+  // Sends the idea, and every event added to it. Anything missing takes the
+  // visitor to the step it belongs to, with every missing answer marked.
+  const send = async () => {
+    attempted = true;
+    const entries = byQuestion(collectErrors());
+    if (entries.length > 0) {
+      const first = stepIndexOf(entries[0]![0]);
+      if (first !== current && first >= 0) showStep(first, { back: true, focus: false });
+      showErrors(entries);
       return;
     }
+    invalidWrappers().forEach(unmark);
 
+    sending = true;
+    nextBtn?.setAttribute('disabled', 'true');
+    form.setAttribute('aria-busy', 'true');
+
+    const total = extras.length + 1;
+    for (const extra of [undefined, ...extras]) {
+      if (extra ? extra.kept : firstKept) continue;
+      const position = extra ? extras.indexOf(extra) + 2 : 1;
+      setStatus(total === 1 ? 'Sending…' : `Sending ${position} of ${total}…`);
+      const first = readPayload();
+      const payload = extra ? buildExtraPayload(first, extra.id, extra.answers) : first;
+      const { outcome, httpStatus } = await post(payload);
+      if (outcome.kind === 'delivered' || outcome.kind === 'queued' || outcome.kind === 'emailed') {
+        trackEvent('creative_week_submit', {
+          event_kind: payload.event_kind,
+          outcome: outcome.kind,
+        });
+        if (extra) extra.kept = outcome.kind;
+        else firstKept = outcome.kind;
+        continue;
+      }
+      stopSending(outcome, httpStatus, payload, extra);
+      return;
+    }
+    sent = true;
+    showDone(readPayload());
+  };
+
+  // The run stopped at `payload`. Everything before it is in and stays in.
+  const stopSending = (
+    outcome: Outcome,
+    httpStatus: number | null,
+    payload: CreativeWeekPayload,
+    extra: Extra | undefined,
+  ) => {
     sending = false;
     nextBtn?.removeAttribute('disabled');
     form.removeAttribute('aria-busy');
+    const tracked = { event_kind: payload.event_kind };
+    const total = extras.length + 1;
+    const keptCount = extras.filter((x) => x.kept).length + (firstKept ? 1 : 0);
+    if (keptCount > 0) {
+      // Shows which events are in, and what is left to send.
+      renderReview();
+      if (backBtn) backBtn.hidden = true;
+    }
+    const soFar = keptCount > 0 ? `${keptCount} of ${total} events are in. ` : '';
 
     if (outcome.kind === 'invalid') {
-      const refused = byQuestion(outcome.errors as Errors);
+      const errors = extra
+        ? Object.fromEntries(Object.entries(outcome.errors).map(([k, m]) => [`ev_${k}`, m]))
+        : (outcome.errors as Errors);
+      if (extra) openExtra(extra);
+      const refused = byQuestion(errors);
       if (refused.length > 0) {
         setStatus('');
         const first = stepIndexOf(refused[0]![0]);
@@ -574,7 +796,7 @@ if (form instanceof HTMLFormElement && dialog instanceof HTMLDialogElement) {
         showErrors(refused);
       } else {
         setStatus(
-          `Something in your answers was refused. Check them, or email ${FALLBACK_EMAIL}.`,
+          `${soFar}Something in your answers was refused. Check them, or email ${FALLBACK_EMAIL}.`,
           true,
         );
       }
@@ -583,7 +805,9 @@ if (form instanceof HTMLFormElement && dialog instanceof HTMLDialogElement) {
     }
     if (outcome.kind === 'rate_limited') {
       setStatus(
-        `Too many submissions from this connection just now. Wait a few minutes and try again, or email ${FALLBACK_EMAIL}.`,
+        soFar
+          ? `${soFar}The rest are still here. Leave this page open, wait a few minutes and press Send again, or email ${FALLBACK_EMAIL}.`
+          : `Too many submissions from this connection just now. Wait a few minutes and try again, or email ${FALLBACK_EMAIL}.`,
         true,
       );
       trackEvent('creative_week_error', { ...tracked, error_kind: 'rate_limited' });
@@ -593,17 +817,20 @@ if (form instanceof HTMLFormElement && dialog instanceof HTMLDialogElement) {
       // An earlier try did reach us, with the answers as they were then, and
       // that copy is the one the team sees. Say so, and let the visitor
       // choose: Send again files this version as a separate idea.
-      const ref = submissionId.slice(0, 8).toUpperCase();
-      submissionId = newSubmissionId();
+      const ref = payload.submission_id.slice(0, 8).toUpperCase();
+      if (extra) extra.id = newSubmissionId();
+      else submissionId = newSubmissionId();
       setStatus(
-        `We already have an earlier version of this idea (reference ${ref}), so these changes were not added to it. Press Send again to send this version as a separate idea, or email ${FALLBACK_EMAIL} the changes.`,
+        `${soFar}We already have an earlier version of ${extra ? `“${payload.title}”` : 'this idea'} (reference ${ref}), so these changes were not added to it. Press Send again to send this version as a separate idea, or email ${FALLBACK_EMAIL} the changes.`,
         true,
       );
       trackEvent('creative_week_error', { ...tracked, error_kind: 'conflict' });
       return;
     }
     setStatus(
-      `Your idea did not go through. Your answers are still here, so try again in a moment, or email ${FALLBACK_EMAIL}.`,
+      soFar
+        ? `${soFar}The rest did not go through. They are still here, so press Send again in a moment, or email ${FALLBACK_EMAIL}.`
+        : `Your idea did not go through. Your answers are still here, so try again in a moment, or email ${FALLBACK_EMAIL}.`,
       true,
     );
     trackEvent('creative_week_error', {
@@ -619,6 +846,10 @@ if (form instanceof HTMLFormElement && dialog instanceof HTMLDialogElement) {
     if (sending || sent) return;
     if (isReview(current)) {
       void send();
+      return;
+    }
+    if (isExtraStep(current)) {
+      saveExtra();
       return;
     }
     const here = byQuestion(collectErrors()).filter(([w]) => stepIndexOf(w) === current);

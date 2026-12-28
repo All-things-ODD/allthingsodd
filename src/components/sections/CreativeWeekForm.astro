@@ -53,6 +53,9 @@ import {
   FINANCING,
   REFERRAL,
   LIMITS,
+  DAYS,
+  VENUE_STATUS_SHORT,
+  MAX_EVENTS,
 } from '../../scripts/creative-week-schema';
 
 const STEPS = [
@@ -121,8 +124,11 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
           <p class="cw-key">
             An exhibition, an industry gathering, a club night or a workshop: what would you bring
             to Helsinki’s creative week? You should have a clear concept, but your venue, team or
-            funding can still be taking shape. It takes around 5–10 minutes, one submission per
-            idea.
+            funding can still be taking shape. It takes around 5–10 minutes.
+          </p>
+          <p class="cw-key">
+            Several events that week? Start with one. Before you send, you can add the others in a
+            shorter form, up to {MAX_EVENTS} in all.
           </p>
           <p class="cw-key">
             Questions marked <span class="req" aria-hidden="true">*</span><span class="sr-only"
@@ -763,6 +769,19 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
           <p class="cw-key">This is what we will read. Anything can still be changed.</p>
           <div class="cw-review" id="cw-review"></div>
 
+          <div class="cw-extra" id="cw-extra">
+            <h3 class="cw-extra-title">More events that week?</h3>
+            <p class="cw-key" id="cw-extra-text">
+              Add them here and send everything together. Each one needs only what is different.
+            </p>
+            <ol class="cw-extra-list" id="cw-extra-list" hidden></ol>
+            <button type="button" class="cw-add" id="cw-add">Add another event</button>
+            <p class="cw-key" id="cw-extra-full" hidden>
+              That is {MAX_EVENTS} events, the most one form takes. For more, email{' '}
+              <a href="mailto:hello@oddfest.co">hello@oddfest.co</a>.
+            </p>
+          </div>
+
           <div class="field" data-label="Programme selection">
             <label class="check">
               <input type="checkbox" name="ack_selection" value="true" required />
@@ -812,6 +831,205 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
             <p class="field-error" id="cw-consent-err" hidden></p>
           </div>
         </section>
+
+        <!-- One more event from the same host (2026-12-25), opened from the
+             summary. Its inputs are named `ev_…`, so the first event's
+             answers never mix with them; see buildExtraPayload. ------------ -->
+        <section class="cw-step" data-step="event" aria-labelledby="cw-step-event" hidden>
+          <h2 class="cw-step-head" id="cw-step-event" tabindex="-1">
+            <span>One more event</span>
+          </h2>
+          <p class="cw-key">
+            Only what is different. The place, type, fields and access start as they were in your
+            last event, so change them if they differ. Who you are, who it is for and what you need
+            are copied from your first event.
+          </p>
+          <div class="field" data-label="Working title">
+            <label for="cw-ev-title"
+              >Working title <span class="req" aria-hidden="true">*</span></label
+            >
+            <input id="cw-ev-title" name="ev_title" type="text" required maxlength={LIMITS.short} />
+
+            <p class="field-error" id="cw-ev-title-err" hidden></p>
+          </div>
+          <div class="field" data-label="What happens">
+            <label for="cw-ev-desc"
+              >What happens <span class="req" aria-hidden="true">*</span></label
+            >
+            <textarea
+              id="cw-ev-desc"
+              name="ev_description"
+              rows="3"
+              required
+              maxlength={LIMITS.long}
+              aria-describedby="cw-ev-desc-hint"></textarea>
+            <p class="field-hint" id="cw-ev-desc-hint">
+              Two or three sentences. What would someone experience?
+            </p>
+            <p class="field-error" id="cw-ev-desc-err" hidden></p>
+          </div>
+          <fieldset class="field" data-label="Formats">
+            <legend>Which formats fit? <span class="req" aria-hidden="true">*</span></legend>
+            <p class="field-hint">Select all that apply.</p>
+            <ChoiceChips
+              name="ev_formats"
+              options={FORMATS}
+              type="checkbox"
+              idPrefix="cw-ev-format"
+            />
+            <p class="field-error" id="cw-ev-format-err" hidden></p>
+          </fieldset>
+          <div class="field" data-label="Other format" data-show-when="ev_formats=other">
+            <label for="cw-ev-format-other-text"
+              >Other format <span class="req" aria-hidden="true">*</span></label
+            >
+            <input
+              id="cw-ev-format-other-text"
+              name="ev_formats_other"
+              type="text"
+              required
+              maxlength={LIMITS.line}
+            />
+
+            <p class="field-error" id="cw-ev-format-other-text-err" hidden></p>
+          </div>
+          <fieldset class="field" data-label="Days">
+            <legend>Which days? </legend>
+            <p class="field-hint">
+              April 2027. Pick every day it could happen. Leave empty if you don’t know yet.
+            </p>
+            <ChoiceChips name="ev_days" options={DAYS} type="checkbox" idPrefix="cw-ev-day" />
+            <p class="field-error" id="cw-ev-day-err" hidden></p>
+          </fieldset>
+          <div class="field" data-label="Time">
+            <label for="cw-ev-time">Time </label>
+            <input
+              id="cw-ev-time"
+              name="ev_time"
+              type="text"
+              maxlength={LIMITS.short}
+              aria-describedby="cw-ev-time-hint"
+            />
+            <p class="field-hint" id="cw-ev-time-hint">
+              For example 18.00 to 20.00. A rough idea is fine.
+            </p>
+            <p class="field-error" id="cw-ev-time-err" hidden></p>
+          </div>
+          <fieldset class="field" data-label="Place">
+            <legend>Is the place agreed? <span class="req" aria-hidden="true">*</span></legend>
+
+            <ChoiceChips
+              name="ev_venue_status"
+              options={VENUE_STATUS_SHORT}
+              required
+              idPrefix="cw-ev-venue"
+            />
+            <p class="field-error" id="cw-ev-venue-err" hidden></p>
+          </fieldset>
+          <div
+            class="field"
+            data-label="Venue, location or route"
+            data-show-when={`ev_venue_status=${VENUE_NAMED.join('|')}`}
+          >
+            <label for="cw-ev-venue-name"
+              >Venue, location or route <span class="req" aria-hidden="true">*</span></label
+            >
+            <input
+              id="cw-ev-venue-name"
+              name="ev_venue"
+              type="text"
+              required
+              maxlength={LIMITS.line}
+            />
+
+            <p class="field-error" id="cw-ev-venue-name-err" hidden></p>
+          </div>
+          <div
+            class="field"
+            data-label="Space needed"
+            data-show-when={`ev_venue_status=${VENUE_OPEN.join('|')}`}
+          >
+            <label for="cw-ev-space"
+              >Space needed <span class="req" aria-hidden="true">*</span></label
+            >
+            <textarea
+              id="cw-ev-space"
+              name="ev_space_needs"
+              rows="3"
+              required
+              maxlength={LIMITS.long}
+              aria-describedby="cw-ev-space-hint"></textarea>
+            <p class="field-hint" id="cw-ev-space-hint">
+              Rough size, indoor or outdoor, and anything the event cannot do without.
+            </p>
+            <p class="field-error" id="cw-ev-space-err" hidden></p>
+          </div>
+          <fieldset class="field" data-label="Type of event">
+            <legend>What type of event is it? <span class="req" aria-hidden="true">*</span></legend>
+            <div class="cw-options">
+              {
+                EVENT_KINDS.map((o, i) => (
+                  <label class="check" for={`cw-ev-kind-${o.value}`}>
+                    <input
+                      id={`cw-ev-kind-${o.value}`}
+                      type="radio"
+                      name="ev_event_kind"
+                      value={o.value}
+                      required={i === 0}
+                    />
+                    <span class="cw-option-text">{o.label}</span>
+                  </label>
+                ))
+              }
+            </div>
+            <p class="field-error" id="cw-ev-kind-err" hidden></p>
+          </fieldset>
+          <fieldset class="field" data-label="Creative fields">
+            <legend
+              >Which creative fields does it connect to? <span class="req" aria-hidden="true"
+                >*</span
+              ></legend
+            >
+            <p class="field-hint">Select all that apply.</p>
+            <ChoiceChips name="ev_fields" options={FIELDS} type="checkbox" idPrefix="cw-ev-field" />
+            <p class="field-error" id="cw-ev-field-err" hidden></p>
+          </fieldset>
+          <div class="field" data-label="Other creative field" data-show-when="ev_fields=other">
+            <label for="cw-ev-field-other-text"
+              >Other creative field <span class="req" aria-hidden="true">*</span></label
+            >
+            <input
+              id="cw-ev-field-other-text"
+              name="ev_fields_other"
+              type="text"
+              required
+              maxlength={LIMITS.line}
+            />
+
+            <p class="field-error" id="cw-ev-field-other-text-err" hidden></p>
+          </div>
+          <fieldset class="field" data-label="Access">
+            <legend>How do people get in? <span class="req" aria-hidden="true">*</span></legend>
+
+            <ChoiceChips name="ev_access" options={ACCESS} required idPrefix="cw-ev-access" />
+            <p class="field-error" id="cw-ev-access-err" hidden></p>
+          </fieldset>
+          <div class="field" data-label="How many people">
+            <label for="cw-ev-capacity"
+              >How many people <span class="req" aria-hidden="true">*</span></label
+            >
+            <input
+              id="cw-ev-capacity"
+              name="ev_capacity"
+              type="text"
+              required
+              maxlength={LIMITS.line}
+              aria-describedby="cw-ev-capacity-hint"
+            />
+            <p class="field-hint" id="cw-ev-capacity-hint">A rough estimate is enough.</p>
+            <p class="field-error" id="cw-ev-capacity-err" hidden></p>
+          </div>
+        </section>
       </div>
 
       <footer class="cw-foot">
@@ -849,6 +1067,18 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
           instead. There is nothing more you need to do. If it looks like a fit, we will be in touch
           at <strong data-done-email></strong>.
         </p>
+      </div>
+      <div data-done="several" hidden>
+        <h2>Got it. Your events are in.</h2>
+        <p>
+          If they look like a fit, we will be in touch at <strong data-done-email></strong> to take them
+          further.
+        </p>
+        <p data-done-late hidden>
+          Some of them are taking a backup route to the ODDfest team. There is nothing more you need
+          to do.
+        </p>
+        <ol class="cw-done-list" data-done-list></ol>
       </div>
       <p class="cw-ref">Reference <span data-done-ref></span></p>
       <Pill type="button" variant="outline" class="cw-done-close">Close</Pill>
@@ -972,6 +1202,10 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
   .cw-form[hidden],
   .cw-done[hidden],
   .cw-done [data-done][hidden],
+  .cw-done [data-done-late][hidden],
+  .cw-done .cw-ref[hidden],
+  .cw-extra-list[hidden],
+  .cw-add[hidden],
   .field[hidden],
   .field-row[hidden],
   .field-hint[hidden],
@@ -1381,7 +1615,8 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     opacity: 0.6;
     cursor: progress;
   }
-  .cw-back {
+  .cw-back,
+  .cw-add {
     min-height: 2.75rem;
     padding: 0.55rem 1.25rem;
     border: 1px solid var(--color-paper-35);
@@ -1396,7 +1631,8 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     transition: border-color var(--duration-fast) ease;
   }
   @media (hover: hover) {
-    .cw-back:hover {
+    .cw-back:hover,
+    .cw-add:hover {
       border-color: var(--color-paper);
     }
   }
@@ -1462,6 +1698,70 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     font: var(--text-small);
     color: var(--color-paper);
     white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---- more events from the same host ---- */
+  .cw-extra {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+  .cw-extra-title {
+    margin: 0;
+    font: var(--text-heading);
+    letter-spacing: var(--tracking-heading);
+    color: var(--color-paper);
+  }
+  .cw-extra a {
+    color: inherit;
+  }
+  .cw-extra-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cw-extra-list :global(li) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-3);
+  }
+  .cw-extra-list :global(.cw-extra-name) {
+    flex: 1 1 12rem;
+    min-width: 0;
+    font: var(--text-body);
+    color: var(--color-paper);
+    overflow-wrap: anywhere;
+  }
+  .cw-extra-list :global(.cw-extra-when) {
+    display: block;
+    font: var(--text-small);
+    color: var(--color-paper-60);
+  }
+  .cw-extra-list :global(.cw-review-edit) {
+    min-height: 2.75rem;
+    padding: 0 var(--space-2);
+    border: none;
+    background: transparent;
+    color: var(--color-paper);
+    font: var(--text-small);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+  .cw-done-list {
+    margin: var(--space-4) auto var(--space-6);
+    padding: 0;
+    list-style: none;
+    font: var(--text-small);
+    color: var(--color-paper-80);
     overflow-wrap: anywhere;
   }
 

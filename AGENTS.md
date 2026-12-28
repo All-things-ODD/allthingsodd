@@ -383,7 +383,10 @@ the Worker keeps its own copy (`../odd-growth-os/worker/src/creative-week/`),
 so a change to either copy means a matching change to the other, deployed
 backend first. The Worker writes a
 Notion record of its own (not the Events Pipeline) and answers `delivered`,
-`queued` or `emailed`; `readOutcome()` accepts nothing else as a success. The
+`queued` or `emailed`; `readOutcome()` accepts nothing else as a success.
+Since 2026-12-25 one host can add up to ten events in the same form: each is
+its own POST under the same contract, sent one after another, so the Worker
+needs no change but its rate limit must let ten through. The
 dialog shell is a copy of the booking form's, not a shared component yet.
 
 **Corrected 2026-08-28:** these are cross-origin `fetch()` calls to the

@@ -41,7 +41,8 @@ async function openForm(page: Page) {
   await expect(page.locator(DIALOG)).toBeVisible();
 }
 
-const stepHead = (page: Page, step: number | 'review') => page.locator(`#cw-step-${step}`);
+const stepHead = (page: Page, step: number | 'review' | 'event') =>
+  page.locator(`#cw-step-${step}`);
 
 async function next(page: Page, expectStep?: number | 'review') {
   await page.click(NEXT);
@@ -588,4 +589,115 @@ test('choices work from the keyboard', async ({ page }) => {
   await page.focus('#cw-format-tour');
   await page.keyboard.press('Space');
   await expect(page.locator('#cw-format-tour')).toBeChecked();
+});
+
+// --- Several events from one host (2026-12-25) ------------------------------------
+
+async function addEvent(page: Page, title: string, day = '21') {
+  await page.click('#cw-add');
+  await expect(stepHead(page, 'event')).toBeVisible();
+  await page.fill('#cw-ev-title', title);
+  await page.fill('#cw-ev-desc', `What happens at ${title}.`);
+  await page.check('#cw-ev-format-talk');
+  await page.check(`#cw-ev-day-${day}`);
+  await page.fill('#cw-ev-time', '18.00 to 20.00');
+  await page.click(NEXT);
+  await expect(stepHead(page, 'review')).toBeVisible();
+}
+
+test('a house sends several events, each as its own submission with the shared answers', async ({
+  page,
+}) => {
+  const sent: Record<string, unknown>[] = [];
+  await page.route(SUBMIT, (r) => {
+    sent.push(r.request().postDataJSON());
+    return answer(200, 'delivered')(r);
+  });
+  await openForm(page);
+  await fillValid(page);
+  await addEvent(page, 'TEST talk');
+  await addEvent(page, 'TEST late talk', '23');
+  await expect(page.locator('#cw-extra-list li')).toHaveCount(2);
+  await expect(page.locator(NEXT)).toHaveText('Send 3 events');
+  await page.click(NEXT);
+  const several = page.locator('#cw-done [data-done="several"]');
+  await expect(several).toBeVisible();
+  await expect(several.locator('li')).toHaveCount(3);
+  await expect(several.locator('[data-done-late]')).toBeHidden();
+  await expect(page.locator('#cw-done .cw-ref')).toBeHidden();
+
+  expect(sent.map((p) => p.title)).toEqual(['TEST night walk', 'TEST talk', 'TEST late talk']);
+  expect(new Set(sent.map((p) => p.submission_id)).size).toBe(3);
+  const [first, talk] = sent as [Record<string, unknown>, Record<string, unknown>];
+  expect(talk).toEqual({
+    ...first,
+    submission_id: talk.submission_id,
+    title: 'TEST talk',
+    description: 'What happens at TEST talk.',
+    formats: ['talk'],
+    timing_flexibility: 'one_day',
+    timing_notes: 'Wed 21 April. 18.00 to 20.00',
+    notes: expect.stringContaining(String(first.submission_id).slice(0, 8).toUpperCase()),
+  });
+});
+
+test('a run stopped halfway keeps what is in and sends only the rest', async ({ page }) => {
+  const ids: string[] = [];
+  await page.route(SUBMIT, (r) => {
+    ids.push(r.request().postDataJSON().submission_id);
+    return ids.length === 2
+      ? fulfil(r, 429, { ok: false, message: 'Too many' })
+      : answer(200, 'delivered')(r);
+  });
+  await openForm(page);
+  await fillValid(page);
+  await addEvent(page, 'TEST talk');
+  await page.click(NEXT);
+  const status = page.locator('#creativeWeekForm .form-status');
+  await expect(status).toContainText('1 of 2 events are in');
+  // The first event is with the team, so it can no longer be edited here.
+  await expect(page.locator('#cw-review button')).toHaveCount(0);
+  await expect(page.locator(BACK)).toBeHidden();
+  await expect(page.locator(NEXT)).toHaveText('Send 1 event');
+  await page.click(NEXT);
+  await expect(page.locator('#cw-done [data-done="several"]')).toBeVisible();
+  expect(ids).toHaveLength(3);
+  expect(ids[1]).toBe(ids[2]);
+  expect(ids[0]).not.toBe(ids[1]);
+});
+
+test('an added event is checked, edited and removed', async ({ page }) => {
+  await openForm(page);
+  await fillValid(page);
+  await page.click('#cw-add');
+  await page.click(NEXT);
+  await expect(page.locator('#cw-ev-title-err')).toBeVisible();
+  await expect(page.locator('#cw-ev-desc-err')).toBeVisible();
+  await expect(page.locator('#cw-ev-format-err')).toBeVisible();
+  // Carried over from the first event.
+  await expect(page.locator('#cw-ev-venue-not_relevant')).toBeChecked();
+  await expect(page.locator('#cw-ev-capacity')).toHaveValue('40 per walk');
+  // Back drops the unfinished event.
+  await page.click(BACK);
+  await expect(page.locator('#cw-extra-list')).toBeHidden();
+
+  await addEvent(page, 'TEST talk');
+  await page.getByRole('button', { name: 'Edit TEST talk' }).click();
+  await expect(page.locator('#cw-ev-day-21')).toBeChecked();
+  await page.fill('#cw-ev-title', 'TEST renamed');
+  await page.click(NEXT);
+  await expect(page.locator('#cw-extra-list')).toContainText('TEST renamed');
+  await expect(page.locator('#cw-extra-list li')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Remove TEST renamed' }).click();
+  await expect(page.locator('#cw-extra-list')).toBeHidden();
+  await expect(page.locator(NEXT)).toHaveText('Send your idea');
+});
+
+test('one form takes ten events and no more', async ({ page }) => {
+  await openForm(page);
+  await fillValid(page);
+  for (let i = 2; i <= 10; i++) await addEvent(page, `TEST event ${i}`);
+  await expect(page.locator('#cw-add')).toBeHidden();
+  await expect(page.locator('#cw-extra-full')).toBeVisible();
+  await expect(page.locator(NEXT)).toHaveText('Send 10 events');
 });

@@ -1,0 +1,29 @@
+---
+// The ODDfest host guide (2026-12-25): how to join, what ODD does, what the
+// host does. A document on the `legal` template, like the ODDspace event
+// info pack. The way in is the event form's dialog on /oddfest/.
+import { getEntry } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import PageIntro from '../../components/sections/PageIntro.astro';
+import LegalDocument from '../../components/sections/LegalDocument.astro';
+
+const entry = await getEntry('pages', 'oddfest-host-guide');
+if (!entry || entry.data._template !== 'legal')
+  throw new Error('oddfest-host-guide.json content entry missing or malformed');
+const page = entry.data;
+
+const sections = page.sections.map((section) => ({
+  ...section,
+  items: section.items?.map((item) => (typeof item === 'string' ? item : item.text)),
+}));
+---
+
+<Layout title={page.seo.title} description={page.seo.description} ogImage={page.seo.ogImage}>
+  <PageIntro
+    eyebrow={page.eyebrow}
+    title={page.title}
+    intro={page.intro}
+    primaryCta={page.primaryCta}
+  />
+  <LegalDocument lastUpdated={page.lastUpdated} sections={sections} contact={page.contact} />
+</Layout>
