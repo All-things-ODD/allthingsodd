@@ -97,7 +97,14 @@ for (const [w, h] of VIEWS) {
                   `${name(part)} leaves the screen (${Math.round(r.top)} to ${Math.round(r.bottom)})`,
                 );
               for (const [what, control] of fixed)
-                if (meet(r, box(control))) out.push(`${name(part)} stands on ${what}`);
+                if (meet(r, box(control)))
+                  out.push(
+                    `${name(part)} stands on ${what}; the scene: ${parts
+                      .map(
+                        (p) => `${name(p)} ${Math.round(box(p).top)}-${Math.round(box(p).bottom)}`,
+                      )
+                      .join(', ')}`,
+                  );
             }
             parts.forEach((a, i) =>
               parts.slice(i + 1).forEach((b) => {

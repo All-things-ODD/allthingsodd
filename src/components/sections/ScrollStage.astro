@@ -1332,6 +1332,22 @@ const flat = await Promise.all(
       --foot: max(var(--space-6), calc(var(--consent, 0px) + var(--space-4)));
     }
   }
+  /* A screen on its side, or a very low window. The ways on filled their row
+     to within 13px at 844x390, and where they wrapped (CI's Chromium, with
+     another font for the arrow, 2026-12-29) the mark went up under the pause
+     button. So here the mark is its smallest, the ways stand closer, and less
+     is left under them: a second row of ways has its room. */
+  @media (max-height: 30rem) {
+    .stage-cap--proof {
+      padding-block-end: var(--space-4);
+    }
+    .stage-cap--proof :global(.say) {
+      --h: 2rem;
+    }
+    .stage-ways {
+      column-gap: var(--space-4);
+    }
+  }
   /* Lower still: the way back to the start is the one way on that Menu and
      the index already give, so it is the one that goes. */
   @media (max-height: 36rem) {
