@@ -70,19 +70,19 @@ const POLICY = {
   'upgrade-insecure-requests': [],
 };
 
-// The 3D building on /school-of-odd/ (2026-12-16) needs two sources more: the
-// model's geometry is unpacked by a WebAssembly decoder ('wasm-unsafe-eval'
-// allows WebAssembly only, not eval), and three.js reads the model's own
-// textures through blob: URLs it makes itself. Those pages get a policy line of
-// their own, because the site-wide line has no room for them, and they load
-// nothing from the shop's or the Instagram wall's origins.
-// The application form plays back a video answer the applicant has just
-// recorded (2026-12-23): a blob: URL in a <video>, so media-src names it.
-const SCHOOL = {
-  'script-src': ["'wasm-unsafe-eval'"],
-  'connect-src': ['blob:'],
-  'media-src': ["'self'", 'blob:'],
-};
+// The School of ODD's application has a policy line of its own: the form plays
+// back a video answer the applicant has just recorded (2026-12-23), a blob: URL
+// in a <video>, so media-src names it, and it loads nothing from the shop's or
+// the Instagram wall's origins. The School's front page has the site's policy
+// (2026-12-25): a page opened from it by soft-nav.ts keeps the policy it came
+// with, and ODDspace's Instagram wall was refused there.
+const SCHOOL = { 'media-src': ["'self'", 'blob:'] };
+// The 3D building there is unpacked by a WebAssembly decoder. No page may run
+// WebAssembly: the decoder is a worker, and a worker goes by the headers of its
+// own file (src/scripts/school-of-odd-unpack.ts), whichever page started it.
+// 'wasm-unsafe-eval' allows WebAssembly only, not eval.
+const UNPACK_POLICY =
+  "  Content-Security-Policy: default-src 'none'; script-src 'wasm-unsafe-eval'; connect-src 'self'";
 const NOT_ON_SCHOOL = /stripe\.com|link\.com|behold\.so/;
 
 function policyLine(scriptHashes, extra = {}, drop = /^$/) {
@@ -107,15 +107,19 @@ const HEADERS = {
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), browsing-topics=()',
   'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
+  // Not for safety: the page a pointer rests on is fetched before the press
+  // (public/speculation-rules.json; Chromium, the others ignore it).
+  'Speculation-Rules': '"/speculation-rules.json"',
 };
 
 // Cloudflare's own limit for one line of _headers.
 // ponytail: one site-wide policy, so every inline script costs ~52 characters
-// of it. The production build (PUBLIC_LEGACY_REDIRECT adds one inline script
-// that PR builds don't have) is at 1,983 characters: the next inline script or
-// origin fails the deploy, not the PR check. The fix is fewer inline scripts or
-// a per-page <meta> policy.
+// of it. The build is at 1,983 characters, the deploy's (PUBLIC_LEGACY_REDIRECT)
+// and a pull request's alike since 2026-12-25: the next inline script or origin
+// fails both. The fix is fewer inline scripts or a per-page <meta> policy.
 const MAX_LINE = 2000;
+/** A day, and another month while the browser looks for a newer one. */
+const FILMS = 'public, max-age=86400, stale-while-revalidate=2592000';
 
 async function htmlFiles(dir) {
   const entries = await readdir(dir, { withFileTypes: true, recursive: true });
@@ -140,13 +144,16 @@ export async function inlineScriptHashes(dir) {
   return [...hashes].sort();
 }
 
-/** [url path, bytes] for every file under dist/video. */
+/** [url path, bytes] for every file under dist/video and dist/audio. */
 export async function videoSizes(dir) {
-  const entries = await readdir(join(dir, 'video'), { withFileTypes: true }).catch(() => []);
-  const files = entries.filter((e) => e.isFile());
-  return Promise.all(
-    files.map(async (e) => [`/video/${e.name}`, (await stat(join(dir, 'video', e.name))).size]),
-  );
+  const found = [];
+  for (const kind of ['video', 'audio', 'school-of-odd']) {
+    const entries = await readdir(join(dir, kind), { withFileTypes: true }).catch(() => []);
+    for (const e of entries)
+      if (e.isFile() && (kind !== 'school-of-odd' || /^intro.*\.mp4$/.test(e.name)))
+        found.push([`/${kind}/${e.name}`, (await stat(join(dir, kind, e.name))).size]);
+  }
+  return found;
 }
 
 export function headersFile(scriptHashes, videos = []) {
@@ -158,20 +165,30 @@ export function headersFile(scriptHashes, videos = []) {
     // Cloudflare runs matching rules in byte order of their patterns, so /*
     // always runs first, and a rule's "!" runs before its own headers: this
     // removes the site-wide policy, then sets the page's own.
-    '/school-of-odd/*',
-    '  ! Content-Security-Policy',
-    policyLine(scriptHashes, SCHOOL, NOT_ON_SCHOOL),
-    '',
     // The application form records a video answer in the page, so this one
     // address may ask for the camera and microphone. Everywhere else they
     // stay switched off.
     '/school-of-odd/apply/*',
+    '  ! Content-Security-Policy',
     '  ! Permissions-Policy',
+    policyLine(scriptHashes, SCHOOL, NOT_ON_SCHOOL),
     '  Permissions-Policy: camera=(self), microphone=(self), geolocation=(), browsing-topics=()',
     '',
     // Content-hashed file names: safe to cache for a year.
     '/_astro/*',
     '  Cache-Control: public, max-age=31536000, immutable',
+    '',
+    // After /* and /_astro/* in Cloudflare's order, like the pages above.
+    // Films and sound: a phone asks for one in many pieces, and asked the server
+    // about every piece whether it had changed. A new cut gets a new name.
+    ...['/video/*', '/audio/*', '/school-of-odd/intro*'].flatMap((path) => [
+      path,
+      `  Cache-Control: ${FILMS}`,
+      '',
+    ]),
+    '/_astro/school-of-odd-unpack*',
+    '  ! Content-Security-Policy',
+    UNPACK_POLICY,
     '',
     ...videos.flatMap(([path, size]) => [path, `  X-Asset-Size: ${size}`, '']),
   ];

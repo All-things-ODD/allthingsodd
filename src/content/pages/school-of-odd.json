@@ -17,7 +17,7 @@
   "bar": {
     "home": {
       "label": "All Things ODD",
-      "href": "/"
+      "href": "/#school-of-odd"
     },
     "left": "A creative business residency",
     "right": "ODDspace / Vallila, Helsinki",
@@ -27,7 +27,7 @@
     }
   },
   "film": {
-    "src": "/school-of-odd/intro-v2.mp4",
+    "src": "/school-of-odd/intro-v3.mp4",
     "mobileSrc": "/school-of-odd/intro-v2-mobile.mp4",
     "poster": "/school-of-odd/intro-v2-poster.jpg",
     "alt": "Old classroom films in a box on black: pupils in rows, a teacher at the blackboard, hands on a typewriter."

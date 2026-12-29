@@ -1,0 +1,316 @@
+---
+/*
+  RollStack — full-screen photographs that open one inside the other through
+  the ODD mark as you scroll (concept/scroll-home, 2026-12-22): the homepage's
+  own change of picture, for a page's events, rooms or cases. roll.ts drives it.
+
+  Without JS or with Reduce Motion the panels simply follow each other, each
+  with its own words.
+*/
+import Photo from '../media/Photo.astro';
+import type { ImageMetadata } from 'astro';
+
+export interface RollPanel {
+  eyebrow?: string;
+  title: string;
+  note?: string;
+  body: string;
+  bullets?: string[];
+  image?: ImageMetadata;
+  /** Which part of the picture a phone sees, from the left. */
+  phoneAt?: string;
+  href?: string;
+  cta?: string;
+  external?: boolean;
+}
+interface Props {
+  items: RollPanel[];
+  label: string;
+}
+const { items, label } = Astro.props;
+---
+
+<section
+  class="roll-stack"
+  data-roll-stack
+  data-on-film
+  style={`--n: ${items.length}`}
+  aria-label={label}
+>
+  {items.map((_, i) => <span class="roll-stop" style={`--i: ${i}`} aria-hidden="true" />)}
+  <div class="roll-stack-pin">
+    {
+      items.map((item) => (
+        <article class="roll-item">
+          <div class="roll-panel" data-roll-panel style={{ '--phone-at': item.phoneAt }}>
+            {item.image && (
+              <Photo
+                src={item.image}
+                alt=""
+                widths={[800, 1200, 1600]}
+                sizes="100vw"
+                loading="lazy"
+              />
+            )}
+            <div class="roll-scrim" />
+          </div>
+          <div class="roll-cap" data-roll-cap>
+            {item.eyebrow && <span class="eyebrow">{item.eyebrow}</span>}
+            <h3>
+              {item.href ? (
+                <a
+                  href={item.href}
+                  target={item.external ? '_blank' : undefined}
+                  rel={item.external ? 'noreferrer' : undefined}
+                  aria-label={
+                    item.cta ? `${item.title}, ${item.cta.replace(/\s*→$/, '')}` : undefined
+                  }
+                >
+                  {item.title}
+                  {/* The whole picture is this one link, and the words at its
+                      foot are its visible label too: they belong in its name,
+                      or "Enquire about the gallery" is a label nobody can ask
+                      for by voice or find in a list of links (WCAG 2.5.3). In
+                      aria-label, so the heading a search engine reads is
+                      the title alone, as in production. */}
+                </a>
+              ) : (
+                item.title
+              )}
+            </h3>
+            {item.note && <p class="roll-note">{item.note}</p>}
+            <p>{item.body}</p>
+            {item.bullets && (
+              <ul>
+                {item.bullets.map((b) => (
+                  <li>{b}</li>
+                ))}
+              </ul>
+            )}
+            {item.cta && (
+              <span class="roll-cta" aria-hidden="true">
+                {item.cta}
+              </span>
+            )}
+          </div>
+        </article>
+      ))
+    }
+    <p class="roll-count" data-roll-count aria-hidden="true"></p>
+  </div>
+</section>
+
+<style>
+  .roll-stack {
+    /* Edge to edge, over the side rails (30) and under the nav (50). */
+    position: relative;
+    z-index: 40;
+    padding: 0;
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+    background: var(--swatch-ink);
+    color: var(--swatch-paper);
+  }
+  .roll-item {
+    position: relative;
+    height: 100svh;
+    min-height: 34rem;
+    overflow: hidden;
+  }
+  .roll-panel,
+  .roll-scrim,
+  .roll-panel :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .roll-panel :global(img) {
+    object-fit: cover;
+    filter: contrast(1.05) saturate(1.15) brightness(0.92);
+  }
+  .roll-scrim {
+    background:
+      linear-gradient(180deg, rgb(14 9 11 / 72%) 6%, rgb(14 9 11 / 0%) 26%),
+      linear-gradient(0deg, rgb(14 9 11 / 92%) 0, rgb(14 9 11 / 62%) 34%, rgb(14 9 11 / 0%) 74%);
+  }
+  .roll-cap {
+    position: absolute;
+    inset: auto var(--gutter-wide) 0;
+    max-width: 44rem;
+    padding-block-end: clamp(2.5rem, 8svh, 5.5rem);
+  }
+  .eyebrow {
+    display: block;
+    color: rgb(226 223 222 / 80%);
+  }
+  h3 {
+    margin: var(--space-3) 0 0;
+    font: var(--text-display);
+    letter-spacing: var(--tracking-display);
+    color: var(--swatch-paper);
+    text-wrap: balance;
+  }
+  h3 a {
+    color: inherit;
+    text-decoration: none;
+  }
+  /* The whole picture is the link. */
+  h3 a::after {
+    content: '';
+    position: absolute;
+    inset: -100vh -100vw 0;
+  }
+  p {
+    margin: var(--space-3) 0 0;
+    max-width: 52ch;
+    font: var(--text-body);
+    color: rgb(226 223 222 / 88%);
+  }
+  .roll-note {
+    font: var(--text-small);
+    font-weight: 600;
+    color: rgb(226 223 222 / 80%);
+  }
+  ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-5);
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    font: var(--text-small);
+    font-weight: 600;
+    color: var(--swatch-paper);
+  }
+  .roll-cta {
+    display: inline-block;
+    margin-top: var(--space-5);
+    padding: 0.85rem 1.4rem;
+    border: 1px solid rgb(226 223 222 / 35%);
+    border-radius: var(--radius-pill);
+    font: var(--text-small);
+    font-weight: 600;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    transition:
+      background var(--duration-base) ease,
+      color var(--duration-base) ease;
+  }
+  .roll-cap:hover .roll-cta,
+  .roll-cap:focus-within .roll-cta {
+    background: var(--swatch-paper);
+    color: var(--swatch-ink);
+  }
+  h3 a:focus-visible {
+    outline: 2px solid var(--swatch-paper);
+    outline-offset: 6px;
+  }
+  .roll-count {
+    display: none;
+  }
+
+  :global(html.roll-js) .roll-stack {
+    height: calc(100lvh * (1 + (var(--n) - 1) * var(--tune-roll-picture)));
+  }
+  /* Where each picture is whole: a finger's flick stops there (roll.ts). */
+  .roll-stop {
+    display: none;
+  }
+  :global(html.roll-js.roll-snaps) {
+    scroll-snap-type: y proximity;
+  }
+  :global(html.roll-js.roll-snaps) .roll-stop {
+    display: block;
+    position: absolute;
+    top: calc(100lvh * var(--i) * var(--tune-roll-picture));
+    left: 0;
+    width: 1px;
+    height: 100lvh;
+    pointer-events: none;
+    scroll-snap-align: start;
+    /* The page keeps room for the bar (scroll-padding); a picture has none. */
+    scroll-margin-top: calc(-1 * (var(--nav-h)));
+    scroll-snap-stop: always;
+  }
+  :global(html.roll-js) .roll-stack-pin {
+    position: sticky;
+    top: 0;
+    height: 100lvh;
+    overflow: hidden;
+  }
+  :global(html.roll-js) .roll-item {
+    position: static;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+  :global(html.roll-js) .roll-panel :global(img) {
+    /* Comes to rest as it opens, then keeps drifting closer as it gives way. */
+    transform: scale(calc(1.2 - 0.2 * var(--pic-t, 1) + 0.12 * var(--pic-next, 0)));
+    /* Moved by the graphics chip. Without it the picture, and the filter on it,
+       was painted again for each frame: the page waited 40 to 80 ms for it. */
+    will-change: transform;
+  }
+  :global(html.roll-js) .roll-cap {
+    z-index: 2;
+    /* Clear of the address bar, which the picture runs under. */
+    bottom: calc(100lvh - 100svh);
+    opacity: calc(var(--cap-a, 0) * (1 - var(--out, 0)));
+    transform: translate3d(0, calc(var(--cap-d, 0) * -22svh), 0);
+    pointer-events: none;
+  }
+  :global(html.roll-js) .roll-cap.is-now {
+    pointer-events: auto;
+  }
+  :global(html.roll-js) .roll-count {
+    display: block;
+    position: absolute;
+    z-index: 2;
+    right: var(--gutter-wide);
+    bottom: calc(clamp(2.5rem, 8svh, 5.5rem) + 100lvh - 100svh);
+    margin: 0;
+    font: var(--text-small);
+    font-weight: 600;
+    letter-spacing: var(--tracking-eyebrow);
+    /* Gone with the words, before it slides under Menu. */
+    opacity: calc(1 - var(--out, 0));
+  }
+  /* A phone does without the filter, which it would lay on again each frame. */
+  @media (hover: none) and (pointer: coarse) {
+    :global(html.roll-js) .roll-panel :global(img) {
+      filter: none;
+    }
+  }
+  @media (max-width: 760px) {
+    .roll-cap {
+      inset-inline: var(--gutter);
+      padding-block-end: var(--space-16);
+    }
+    .roll-panel :global(img) {
+      object-position: var(--phone-at, 50%) 50%;
+    }
+    h3 {
+      font: var(--text-heading);
+      letter-spacing: var(--tracking-heading);
+    }
+    :global(html.roll-js) .roll-count {
+      right: var(--gutter);
+      bottom: calc(var(--space-6) + 100lvh - 100svh);
+    }
+  }
+  /* A phone on its side: the words go wider and lower, or their first lines
+     stood behind the bar. */
+  @media (orientation: landscape) and (max-height: 30rem) {
+    .roll-cap {
+      max-width: 52rem;
+      padding-block-end: var(--space-5);
+    }
+    .roll-cap p {
+      max-width: 72ch;
+    }
+    :global(html.roll-js) .roll-count {
+      bottom: calc(var(--space-5) + 100lvh - 100svh);
+    }
+  }
+</style>

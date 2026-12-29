@@ -141,6 +141,11 @@ const Tag = href ? 'a' : 'button';
   .pill:focus-visible {
     outline-offset: 2px;
   }
+  /* In the button's own ground: the ring stands outside it, and in the text's
+     colour it was Ink on Ink. */
+  :is(.pill-solid, .pill-ticket):focus-visible {
+    outline-color: var(--color-paper);
+  }
   /* Narrow screens: a Pill may never be wider than the column it sits in.
      `white-space: nowrap` above is right on desktop — CTAs belong on one
      line — but it makes a long label's min-content width a hard floor on

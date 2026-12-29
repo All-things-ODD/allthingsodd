@@ -24,6 +24,7 @@
     "check:brand": "node scripts/check-brand-tokens.mjs",
     "check:served": "node scripts/check-served-extensions.mjs",
     "measure:cwv": "node scripts/measure-cwv.mjs",
+    "check:perf": "node scripts/perf-budget.mjs",
     "check:og": "node scripts/check-og-images.mjs",
     "check:credits": "node scripts/check-photo-credits.mjs"
   },

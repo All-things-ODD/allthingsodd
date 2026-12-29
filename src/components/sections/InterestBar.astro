@@ -1,0 +1,210 @@
+---
+/*
+  InterestBar: a page's one ask, in reach on every screen (2026-12-25), on
+  ODDference, Work with ODD and ODDagency. Those pages ask in the hero and near
+  the end, with many screens between and nothing to press. The bar says what it
+  is beside the same link: on a phone in the shape of the ODDfest page's own bar
+  (CreativeWeekForm's `cw-sticky`), with its own ground, so that words end at
+  its edge and never lie under it; on a wide screen in the nav's own row.
+  Away while the hero is on screen (on a phone also the words that roll over it),
+  or `until` (the form or the closing ask), the list of other pages or the
+  footer; under the cookie question; and once a visitor has signed up. Without JS it stays away: the page carries the ask.
+*/
+import Pill from '../primitives/Pill.astro';
+
+interface Props {
+  name: string;
+  meta: string;
+  cta: { label: string; href: string };
+  /** The element that makes the bar unnecessary: the form, or the last ask. */
+  until: string;
+}
+const { name, meta, cta, until } = Astro.props;
+---
+
+<div class="interest-bar" data-interest-bar={until}>
+  <p>
+    <strong>{name}</strong>
+    <span>{meta}</span>
+  </p>
+  <Pill href={cta.href} variant="solid">{cta.label.replace(/\s*→$/, '')}</Pill>
+</div>
+
+<script>
+  // An import also keeps this a file of its own: an inline script costs a hash
+  // in the CSP line, which is full (scripts/security-headers.mjs).
+  import { screenH } from '../../scripts/screen';
+
+  const bar = document.querySelector<HTMLElement>('[data-interest-bar]');
+  // The statement rolls over the hero's button; where it is says which is seen.
+  const over = document.querySelector('[data-roll-over]');
+  const places = [bar?.dataset.interestBar, '.stage-index-list', 'body > footer'].map(
+    (s) => s && document.querySelector(s),
+  );
+  if (bar && over) {
+    let signed = false;
+    const inView = new Set<Element>();
+    // On a phone the bar lies where a film's pause button is, and the film goes
+    // on behind the words that roll over it (WCAG 2.2.2): there it waits until
+    // both have gone up past it. In the nav's row it covers nothing and comes
+    // with the first words.
+    const wide = matchMedia('(min-width: 720px)');
+    let begun = false;
+    let gone = false;
+    const sync = () =>
+      bar.classList.toggle('is-shown', (wide.matches ? begun : gone) && !inView.size && !signed);
+    wide.addEventListener('change', sync);
+    // Each looks past the screen's edge without end, or a jump over the
+    // statement goes unseen.
+    new IntersectionObserver(
+      (all) => {
+        // The last word counts: the page moves while it is being put together.
+        begun = all[all.length - 1].isIntersecting;
+        sync();
+      },
+      { rootMargin: `100000px 0px ${Math.round(screenH() * -0.45)}px 0px` },
+    ).observe(over);
+    new IntersectionObserver(
+      (all) => {
+        gone = !all[all.length - 1].isIntersecting;
+        sync();
+      },
+      { rootMargin: `${Math.round(screenH() * -0.8)}px 0px 100000px 0px` },
+    ).observe(over);
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => inView[e.isIntersecting ? 'add' : 'delete'](e.target));
+        sync();
+      },
+      { rootMargin: '-20% 0px -12% 0px' },
+    );
+    places.forEach((el) => el && io.observe(el));
+    document.addEventListener('odd:interest-signed', () => {
+      signed = true;
+      sync();
+    });
+  }
+</script>
+
+<style>
+  .interest-bar {
+    position: fixed;
+    z-index: 150;
+    inset: auto 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-3) var(--gutter) max(var(--space-3), env(safe-area-inset-bottom));
+    background: var(--swatch-ink);
+    color: var(--swatch-paper);
+    box-shadow: var(--shadow-panel);
+    transform: translateY(110%);
+    opacity: 0;
+    visibility: hidden;
+    /* No press on it while it is too faint to see, coming or going. */
+    pointer-events: none;
+    transition:
+      transform var(--duration-base) var(--ease-out-expo),
+      opacity var(--duration-base) ease,
+      visibility 0s linear var(--duration-base);
+  }
+  .interest-bar.is-shown {
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition:
+      transform var(--duration-base) var(--ease-out-expo),
+      opacity var(--duration-base) ease,
+      visibility 0s 0.12s;
+  }
+  /* The cookie question comes first, and the hero opening again at the end of
+     the page has its own button. */
+  :global(body:is(:has(.consent-banner.is-visible), :has(.roll-hold.is-closing))) .interest-bar {
+    visibility: hidden;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .interest-bar,
+    .interest-bar.is-shown {
+      transition: none;
+    }
+  }
+  p {
+    margin: 0;
+    min-width: 0;
+    font: var(--text-small);
+    line-height: 1.3;
+    color: rgb(226 223 222 / 80%);
+  }
+  strong,
+  span {
+    display: block;
+  }
+  strong {
+    font-weight: 600;
+    color: var(--swatch-paper);
+  }
+  .interest-bar :global(.pill) {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    white-space: nowrap;
+  }
+  /* With room for it, in the bar at the top beside Menu, where it covers
+     nothing: that bar already has its own ground, on a film and off it. */
+  @media (min-width: 720px) {
+    .interest-bar {
+      inset: 0 calc(var(--gutter-wide) + 5.5rem) auto auto;
+      height: var(--nav-h);
+      padding: 0;
+      gap: var(--space-5);
+      background: none;
+      box-shadow: none;
+      transform: translateY(-40%);
+      /* Over the bar (50), under the menu (200). */
+      z-index: 60;
+    }
+    .interest-bar p {
+      color: var(--swatch-paper);
+      text-align: right;
+    }
+    .interest-bar :global(.pill) {
+      min-height: 2.5rem;
+    }
+  }
+  @media (min-width: 720px) and (max-width: 899px) {
+    p {
+      display: none;
+    }
+  }
+  /* On a phone what stands at the foot of a screen stands above the bar: the
+     words over a picture, their count, and a question reached by Tab. */
+  @media (max-width: 719px) {
+    .interest-bar {
+      gap: var(--space-3);
+    }
+    .interest-bar :global(.pill) {
+      padding-inline: 1rem;
+    }
+    :global(body:has(.interest-bar) main .roll-stack .roll-cap.roll-cap) {
+      padding-block-end: 8.5rem;
+    }
+    :global(html body:has(.interest-bar) main .roll-stack .roll-count) {
+      bottom: calc(5.75rem + 100lvh - 100svh);
+    }
+    :global(body:has(.interest-bar) main .faq-item summary) {
+      scroll-margin-block-end: 6rem;
+    }
+  }
+  /* The button says it alone where both do not fit. */
+  @media (max-width: 23.4em) {
+    p {
+      display: none;
+    }
+    .interest-bar {
+      justify-content: center;
+    }
+  }
+</style>

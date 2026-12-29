@@ -55,6 +55,11 @@
   nothing: these are the heaviest files on the site.
 */
 
+import { drawFilm } from './film-frames';
+import { keepMoving } from './film-watch';
+import { filmFile, lineIsThin, onceLineCarries } from './film-file';
+import { onPage } from './page-scope';
+
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
 // /school-of-odd/ lets a visitor ask for motion under Reduce Motion (?motion):
 // boot.js then puts `sod-moved` on <html>. Everywhere else it is REDUCED.matches.
@@ -73,6 +78,8 @@ interface Stage {
   /** Playback proven at least once — the video may be the visible layer. */
   confirmed: boolean;
   failed: boolean;
+  /** How often it has failed to come. */
+  tries: number;
   /** Actually on screen, not merely inside the load margin. */
   visible: boolean;
   /** The visitor pressed pause (VideoToggle). */
@@ -103,6 +110,14 @@ function markFailed(stage: Stage) {
   } catch {
     /* a detached/reset media element can throw here; nothing depends on it */
   }
+  // A line that dropped as the film was sent for left the still for good
+  // (2026-12-25). Asked for again, more and more seldom, and then no more.
+  if (++stage.tries > 5) return;
+  setTimeout(() => {
+    if (!stages.includes(stage)) return;
+    stage.failed = stage.loading = stage.ready = false;
+    if (stage.visible) void load(stage);
+  }, stage.tries * 4000);
 }
 
 /** Resolves true only once the element has really rendered a frame. */
@@ -130,9 +145,47 @@ function whenReady(video: HTMLVideoElement): Promise<boolean> {
   });
 }
 
+/**
+ * concept/scroll-home (2026-12-21): a film handed over from a homepage stage
+ * panel (FullbleedVideoHero.astro's inline script set these) continues from
+ * the very frame it was clicked on (the still that is on screen meanwhile),
+ * so it goes on instead of cutting ahead. Resolves once the seek has landed, or after 1.5s.
+ */
+function resumeHandoff(video: HTMLVideoElement): Promise<void> {
+  const t = Number(video.dataset.handoffT);
+  delete video.dataset.handoffT;
+  if (!Number.isFinite(t)) return Promise.resolve();
+  let to = t;
+  if (Number.isFinite(video.duration) && video.duration > 0) to %= video.duration;
+  return new Promise((resolve) => {
+    const timer = window.setTimeout(resolve, 1500);
+    video.addEventListener(
+      'seeked',
+      () => {
+        window.clearTimeout(timer);
+        resolve();
+      },
+      { once: true },
+    );
+    try {
+      video.currentTime = to;
+    } catch {
+      window.clearTimeout(timer);
+      resolve();
+    }
+  });
+}
+
 async function load(stage: Stage) {
   if (stage.loading || stage.failed || reduced() || SAVE_DATA) return;
   stage.loading = true;
+  if (lineIsThin()) {
+    onceLineCarries(() => {
+      stage.loading = false;
+      if (stages.includes(stage) && stage.visible) void load(stage);
+    });
+    return;
+  }
 
   // Pick once when loading. Rotating a phone must not interrupt playback.
   const { mobileSrc, src: defaultSrc } = stage.video.dataset;
@@ -141,20 +194,46 @@ async function load(stage: Stage) {
     markFailed(stage);
     return;
   }
-  stage.video.src = src;
+  stage.video.src = filmFile(src);
   // preload="none" is the shipped attribute; flip it now that this element is
   // genuinely wanted, so the browser fetches rather than waiting for play().
   stage.video.preload = 'auto';
   stage.video.load();
+  // An iPhone may fetch nothing until it is asked to play, whatever preload says.
+  if (wanted(stage)) stage.video.play().catch(() => {});
 
-  if (!(await whenReady(stage.video)) || stage.video.error) {
+  if (!(await whenReady(stage.video)) && stage.video.error) {
     markFailed(stage);
     return;
   }
+  await resumeHandoff(stage.video);
   stage.ready = true;
+  prove(stage);
   // Not play(): the visitor may have scrolled past or switched tabs while
   // this loaded. sync() asks.
   sync(stage);
+}
+
+function prove(stage: Stage) {
+  // play() having resolved still isn't proof of a moving picture — confirm the
+  // clock actually advanced before handing the frame over. A phone can take a
+  // second or more to get going, so this waits for it and never gives up: the
+  // poster is on screen meanwhile.
+  const t0 = stage.video.currentTime;
+  const confirm = () => {
+    if (stage.failed || stage.confirmed) stage.video.removeEventListener('timeupdate', confirm);
+    else if (wanted(stage) && !stage.video.paused && stage.video.currentTime !== t0) {
+      stage.video.removeEventListener('timeupdate', confirm);
+      stage.confirmed = true;
+      // Only now — a decoded frame exists and the clock is moving — is the video
+      // allowed to become the visible layer. The poster fades out under it
+      // rather than being removed, so a later pause/stall never exposes an empty
+      // frame, and `object-fit: cover` on both keeps the swap geometrically
+      // identical.
+      show(stage, 'playing');
+    }
+  };
+  stage.video.addEventListener('timeupdate', confirm);
 }
 
 async function play(stage: Stage) {
@@ -169,30 +248,21 @@ async function play(stage: Stage) {
     await stage.video.play();
   } catch (e) {
     const name = (e as DOMException | null)?.name;
-    if (name === 'NotAllowedError') waitForGesture(stage);
-    else if (!stage.confirmed && name !== 'AbortError') markFailed(stage);
+    if (name === 'NotAllowedError') {
+      waitForGesture(stage);
+      // Until then it is drawn, where the browser can do that, and what moves
+      // can be paused. Where it cannot, nothing moves and there is no button.
+      drawFilm(
+        stage.video,
+        () => wanted(stage),
+        (is) => {
+          if (stage.toggle)
+            stage.toggle.hidden = !is && stage.root.dataset.videoState !== 'playing';
+        },
+      );
+    } else if (!stage.confirmed && name !== 'AbortError' && stage.video.error) markFailed(stage);
     return;
   }
-  if (stage.confirmed) return;
-
-  // play() having resolved still isn't proof of a moving picture — confirm the
-  // clock actually advanced before handing the frame over.
-  const t0 = stage.video.currentTime;
-  window.setTimeout(() => {
-    // Paused on purpose in the meantime: confirm on the next start instead.
-    if (stage.failed || stage.confirmed || !wanted(stage)) return;
-    if (stage.video.paused || (stage.video.currentTime === t0 && t0 !== 0)) {
-      markFailed(stage);
-      return;
-    }
-    stage.confirmed = true;
-    // Only now — a decoded frame exists and the clock is moving — is the video
-    // allowed to become the visible layer. The poster fades out under it
-    // rather than being removed, so a later pause/stall never exposes an empty
-    // frame, and `object-fit: cover` on both keeps the swap geometrically
-    // identical.
-    show(stage, 'playing');
-  }, 220);
 }
 
 /** Plays exactly when wanted() says so; the one place that decides. */
@@ -254,76 +324,100 @@ export function holdPreviews(on: boolean) {
 
 const last = (entries: IntersectionObserverEntry[]) => entries[entries.length - 1];
 
-document.querySelectorAll<HTMLElement>('[data-video-stage]').forEach((root) => {
-  const video = root.querySelector<HTMLVideoElement>('video[data-autoplay-video]');
-  if (!video) return;
-  const stage: Stage = {
-    root,
-    video,
-    toggle: root.querySelector<HTMLButtonElement>('[data-video-toggle]'),
-    loading: false,
-    ready: false,
-    confirmed: false,
-    failed: false,
-    visible: false,
-    userPaused: false,
-  };
-  stages.push(stage);
+// Several pages share this module, so it runs once: each page is set up here.
+onPage('films', () => {
+  stages.length = 0;
+  refused.clear();
+  held = false;
+  document.querySelectorAll<HTMLElement>('[data-video-stage]').forEach((root) => {
+    const video = root.querySelector<HTMLVideoElement>('video[data-autoplay-video]');
+    if (!video) return;
+    const stage: Stage = {
+      root,
+      video,
+      toggle: root.querySelector<HTMLButtonElement>('[data-video-toggle]'),
+      loading: false,
+      ready: false,
+      confirmed: false,
+      failed: false,
+      tries: 0,
+      visible: false,
+      userPaused: false,
+    };
+    stages.push(stage);
 
-  // Belt and braces: markup already ships `muted`/`playsinline`, but without
-  // both of them iOS refuses inline autoplay outright and Chromium refuses
-  // unmuted autoplay, so neither is left to chance.
-  video.muted = true;
-  video.setAttribute('muted', '');
-  video.playsInline = true;
-  video.setAttribute('playsinline', '');
+    // Belt and braces: markup already ships `muted`/`playsinline`, but without
+    // both of them iOS refuses inline autoplay outright and Chromium refuses
+    // unmuted autoplay, so neither is left to chance.
+    video.muted = true;
+    video.setAttribute('muted', '');
+    video.playsInline = true;
+    video.setAttribute('playsinline', '');
 
-  // Under reduced motion the poster is the whole rendering and nothing is
-  // downloaded; load() refuses until the preference changes.
-  show(stage, 'poster');
+    // Moved here from the page before, still running (soft-nav.ts).
+    const live = video.hasAttribute('data-live');
+    if (live) {
+      stage.loading = stage.ready = stage.confirmed = true;
+      delete video.dataset.handoffT;
+    }
 
-  stage.toggle?.addEventListener('click', () => {
-    const t = stage.toggle!;
-    stage.userPaused = !stage.userPaused;
-    t.setAttribute(
-      'aria-label',
-      (stage.userPaused ? t.dataset.playLabel : t.dataset.pauseLabel) ?? '',
-    );
-    t.dataset.paused = String(stage.userPaused);
-    sync(stage);
+    // Under reduced motion the poster is the whole rendering and nothing is
+    // downloaded; load() refuses until the preference changes.
+    show(stage, live ? 'playing' : 'poster');
+
+    stage.toggle?.addEventListener('click', () => {
+      const t = stage.toggle!;
+      stage.userPaused = !stage.userPaused;
+      t.setAttribute(
+        'aria-label',
+        (stage.userPaused ? t.dataset.playLabel : t.dataset.pauseLabel) ?? '',
+      );
+      t.dataset.paused = String(stage.userPaused);
+      sync(stage);
+    });
+
+    if (!('IntersectionObserver' in window)) {
+      stage.visible = true;
+      void load(stage);
+      return;
+    }
+    // Begin loading a little before the stage scrolls in, so the swap has
+    // usually already happened by the time it is actually looked at, without
+    // competing with the initial viewport's own LCP work…
+    new IntersectionObserver(
+      (entries) => {
+        if (last(entries).isIntersecting) void load(stage);
+      },
+      { rootMargin: '200px 0px' },
+    ).observe(root);
+    // …but play only while some of it is really on screen. (load() again here
+    // for a stage that came near while reduced motion was still on.)
+    new IntersectionObserver((entries) => {
+      stage.visible = last(entries).isIntersecting;
+      if (stage.visible) void load(stage);
+      sync(stage);
+    }).observe(root);
   });
 
-  if (!('IntersectionObserver' in window)) {
-    stage.visible = true;
-    void load(stage);
-    return;
+  if (stages.length) {
+    document.addEventListener('visibilitychange', () => stages.forEach(sync));
+    // Whatever stopped a film (a call, a lost connection, the phone itself), it
+    // goes on again. Set for each page: a page's timers go with it, and one set
+    // for all of them watched the first page's films only (2026-12-25).
+    setInterval(() => {
+      stages.forEach((s) => {
+        if (!s.ready || s.failed || !wanted(s)) return;
+        if (s.video.paused) sync(s);
+        else keepMoving(s.video);
+      });
+    }, 1000);
+    REDUCED.addEventListener('change', () =>
+      stages.forEach((stage) => {
+        // Turned off again: a stage that never loaded starts now if it is
+        // close; sync() alone covers one that already had.
+        if (!reduced() && stage.visible) void load(stage);
+        sync(stage);
+      }),
+    );
   }
-  // Begin loading a little before the stage scrolls in, so the swap has
-  // usually already happened by the time it is actually looked at, without
-  // competing with the initial viewport's own LCP work…
-  new IntersectionObserver(
-    (entries) => {
-      if (last(entries).isIntersecting) void load(stage);
-    },
-    { rootMargin: '200px 0px' },
-  ).observe(root);
-  // …but play only while some of it is really on screen. (load() again here
-  // for a stage that came near while reduced motion was still on.)
-  new IntersectionObserver((entries) => {
-    stage.visible = last(entries).isIntersecting;
-    if (stage.visible) void load(stage);
-    sync(stage);
-  }).observe(root);
 });
-
-if (stages.length) {
-  document.addEventListener('visibilitychange', () => stages.forEach(sync));
-  REDUCED.addEventListener('change', () =>
-    stages.forEach((stage) => {
-      // Turned off again: a stage that never loaded starts now if it is
-      // close; sync() alone covers one that already had.
-      if (!reduced() && stage.visible) void load(stage);
-      sync(stage);
-    }),
-  );
-}

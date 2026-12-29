@@ -1,5 +1,11 @@
 import { test, expect } from '../base';
-import { site } from '../content';
+import { page as content, site } from '../content';
+import { PLAIN_PAGE, menuOutside, openMenu, worldName } from '../home';
+
+// concept/scroll-home: the homepage is the stage under its hero. It has no top
+// navigation and no footer, only the menu, so the tests of those two start
+// from a page that has them (PLAIN_PAGE). tests/functional/home-stage.spec.ts
+// covers the homepage itself.
 
 // Real interaction/navigation QA — distinct from tests/visual/pages.spec.ts,
 // which only screenshots and checks for console errors. This file clicks
@@ -24,22 +30,31 @@ test('homepage loads with the right title and hero', async ({ page }) => {
   const response = await page.goto('/');
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle(/ODD/);
-  await expect(page.locator('h1.hero-headline')).toBeVisible();
+  // The hero is the mark in one line; the page's one h1 says what ODD is.
+  await expect(page.locator('[data-stage-cover] .arrive')).toBeVisible();
+  await expect(page.locator('h1')).toHaveText(content('index').opening.headline);
 });
 
 test('logo link returns to home from a subpage', async ({ page }) => {
+  // From a scene's own page the mark leads back to that scene, not to the
+  // hero somebody has already been through.
   await page.goto('/oddfest');
+  await page.locator('nav .mark').click();
+  await expect(page).toHaveURL('/#oddfest');
+  await expect(page.locator('html')).not.toHaveClass(/stage-covered/);
+
+  await page.goto('/media');
   await page.locator('nav .mark').click();
   await expect(page).toHaveURL('/');
 });
 
 test('every flat internal nav link navigates to a real, matching page', async ({ page }) => {
-  await page.goto('/');
+  await page.goto(PLAIN_PAGE);
   const internalRoutes: [string, string][] = site.nav
     .filter((item: any) => !item.children && item.href.startsWith('/'))
     .map((item: any) => [item.label, item.href.replace(/\/$/, '')]);
   for (const [label, path] of internalRoutes) {
-    await page.goto('/');
+    await page.goto(PLAIN_PAGE);
     await page.locator('.nav-links > a', { hasText: label }).click();
     await expect(page).toHaveURL(new RegExp(`${path}/?$`));
     // The page we landed on should have exactly one real h1, not a broken/blank route.
@@ -50,7 +65,7 @@ test('every flat internal nav link navigates to a real, matching page', async ({
 test('"Info" nav dropdown reveals Work with ODD/About/Media/Contact and each navigates correctly', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto(PLAIN_PAGE);
   const dropdown = page.locator('.nav-dropdown');
   const menu = dropdown.locator('.nav-dropdown-menu');
   await expect(menu).not.toBeVisible();
@@ -72,7 +87,7 @@ test('"Info" nav dropdown reveals Work with ODD/About/Media/Contact and each nav
     expect.arrayContaining(['/work-with-odd', '/about', '/media', '/contact']),
   );
   for (const [label, path] of children) {
-    await page.goto('/');
+    await page.goto(PLAIN_PAGE);
     await page.locator('.nav-info-trigger').hover();
     await expect(menu).toBeVisible();
     await menu.locator('a', { hasText: label }).click();
@@ -82,7 +97,7 @@ test('"Info" nav dropdown reveals Work with ODD/About/Media/Contact and each nav
 });
 
 test('"Info" nav dropdown is also reachable by keyboard (focus-within)', async ({ page }) => {
-  await page.goto('/');
+  await page.goto(PLAIN_PAGE);
   const menu = page.locator('.nav-dropdown-menu');
   await page.locator('.nav-info-trigger').focus();
   await expect(menu).toBeVisible();
@@ -94,18 +109,18 @@ test('"Info" trigger is a real button with no navigation destination of its own'
   // Requirement 7 — this used to be <a href="/about"> that happened to
   // also show a hover menu, so clicking "Info" navigated straight to About
   // instead of opening the panel. See Nav.astro's own comment.
-  await page.goto('/');
+  await page.goto(PLAIN_PAGE);
   const trigger = page.locator('.nav-info-trigger');
   await expect(trigger).toHaveJSProperty('tagName', 'BUTTON');
   await expect(trigger).not.toHaveAttribute('href');
   await trigger.click();
-  await expect(page).toHaveURL('/');
+  await expect(page).toHaveURL(PLAIN_PAGE);
 });
 
 test('"Info" dropdown click-toggles, tracks aria-expanded, and closes on Escape/click-outside', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto(PLAIN_PAGE);
   const dropdown = page.locator('.nav-dropdown');
   const trigger = page.locator('.nav-info-trigger');
   const menu = page.locator('.nav-dropdown-menu');
@@ -139,7 +154,7 @@ test('ODDspace is a real subpage, not an external link', async ({ page }) => {
   // this site (see content.config.ts's oddspace template), same as
   // ODDfest/ODDference, so it gets the same same-tab, no-rel-noreferrer
   // treatment as any other internal nav link.
-  await page.goto('/');
+  await page.goto(PLAIN_PAGE);
   const oddspace = page.locator('.nav-links a', { hasText: 'ODDspace' });
   // Slashed since 2026-09-21, like every nav href: Surge answers the
   // un-slashed form with a 301 that drops the query string, so a nav link is
@@ -183,8 +198,8 @@ test('mobile menu closes on Escape', async ({ page }) => {
 
 test('mobile menu closes after clicking a link inside it', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#menuToggle').click();
-  await page.locator('.menu-links a', { hasText: 'ODDfest' }).click();
+  await openMenu(page);
+  await worldName(page, '/oddfest/').click();
   await expect(page).toHaveURL(/\/oddfest\/?$/);
   await expect(page.locator('#menuOverlay')).not.toHaveClass(/is-open/);
 });
@@ -192,7 +207,7 @@ test('mobile menu closes after clicking a link inside it', async ({ page }) => {
 test('mobile menu manages focus: moves in on open, traps Tab, returns to the trigger on close', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto(PLAIN_PAGE);
   const toggle = page.locator('#menuToggle');
   const closeBtn = page.locator('#menuClose');
   await toggle.focus();
@@ -215,22 +230,21 @@ test('requirement 30: the fullscreen menu fits a normal laptop viewport with no 
   // case — this is exactly the height range that used to overflow (7 links
   // at the old flat 2.1-4.6rem/6.5vw sizing ran ~600-630px tall on their
   // own, before topbar/bottom chrome, on a viewport not much taller than
-  // that). overflow-y:auto stays as the safety fallback for genuinely
-  // extreme heights, not asserted here — see MobileMenu.astro's comment.
-  await page.setViewportSize({ width: 1440, height: 800 });
-  await page.goto('/');
-  await page.locator('#menuToggle').click();
-  const overlay = page.locator('#menuOverlay');
-  await expect(overlay).toHaveClass(/is-open/);
-
-  const { scrollHeight, clientHeight } = await overlay.evaluate((el) => ({
-    scrollHeight: el.scrollHeight,
-    clientHeight: el.clientHeight,
-  }));
-  expect(
-    scrollHeight,
-    `menu content is ${scrollHeight}px tall, viewport-constrained overlay is ${clientHeight}px`,
-  ).toBeLessThanOrEqual(clientHeight);
+  // that).
+  //
+  // The menu is now every world as a window of the screen (2026-12-22), and
+  // it cannot scroll at all: each window is a whole screen slid into place, so
+  // the overlay's own scrollHeight says nothing. What the requirement means is
+  // asked directly: everything that can be pressed lies on the screen. Also at
+  // a low laptop window, where the windows have least room.
+  for (const height of [800, 640]) {
+    await page.setViewportSize({ width: 1440, height });
+    await page.goto('/#oddspace');
+    await openMenu(page);
+    // Polled: the windows take most of a second to reach their places.
+    await expect.poll(() => menuOutside(page), { message: `at 1440x${height}` }).toEqual([]);
+    await page.locator('#menuClose').click();
+  }
 });
 
 test('404 route returns real 404 status and its link goes home', async ({ page }) => {
@@ -238,11 +252,14 @@ test('404 route returns real 404 status and its link goes home', async ({ page }
   expect(response?.status()).toBe(404);
   await page.locator('a', { hasText: 'Back to home' }).click();
   await expect(page).toHaveURL('/');
-  await expect(page.locator('h1.hero-headline')).toBeVisible();
+  // Coming home from one of the site's own pages lands on the stage, not
+  // under the hero again (ScrollStage.astro's introScript).
+  await expect(page.locator('html')).not.toHaveClass(/stage-covered/);
+  await expect(page.locator('#stage-oddfest a[data-stage-link]')).toBeVisible();
 });
 
 test('footer social links are external with rel=noreferrer', async ({ page }) => {
-  await page.goto('/');
+  await page.goto(PLAIN_PAGE);
   const socialLinks = page.locator('.footer-social a');
   const count = await socialLinks.count();
   expect(count).toBeGreaterThan(0);
@@ -362,19 +379,18 @@ test('ODDagency, Media and Contact are reachable even though they left primary n
   }
 });
 
-test('requirement 11: ODDfest "How it works" is one deliberate 2x2 block of equal, unclipped cards at desktop width', async ({
+test('requirement 11: ODDfest "How it works" is one deliberate arrangement of equal, unclipped steps at desktop width', async ({
   page,
 }) => {
-  // Was a forced 01|02|03|04 row from 1200px. Once the step titles moved onto
-  // the Heading type role (2026-09-13), a ~280px card set "Start with
-  // something you already want to make" in five or six lines, so four cards
-  // now take the same 2x2 block as any other four-card FeatureGrid — see
-  // FeatureGrid.astro. The requirement this guards is unchanged in spirit:
-  // one deliberate arrangement, never an accidental 3+1, never a squeezed or
-  // clipped card.
+  // Was a forced 01|02|03|04 row from 1200px, then a 2x2 block of cards
+  // (2026-09-13, FeatureGrid.astro). On concept/scroll-home the four steps
+  // are read one at a time, one under the other (RollSteps.astro,
+  // 2026-12-22). The requirement this guards is unchanged in spirit: one
+  // deliberate arrangement, never an accidental 3+1, never a squeezed or
+  // clipped step.
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/oddfest');
-  const cards = page.locator('.oddf-grid > div');
+  const cards = page.locator('.roll-steps').first().locator('li[data-roll="step"]');
   await expect(cards).toHaveCount(4);
 
   const boxes = await cards.evaluateAll((els) =>
@@ -392,8 +408,8 @@ test('requirement 11: ODDfest "How it works" is one deliberate 2x2 block of equa
   for (const b of boxes) rows.set(b.top, (rows.get(b.top) ?? 0) + 1);
   expect(
     [...rows.values()],
-    `cards per row: ${[...rows.entries()].map(([t, n]) => `${t}:${n}`).join(', ')}`,
-  ).toEqual([2, 2]);
+    `steps per row: ${[...rows.entries()].map(([t, n]) => `${t}:${n}`).join(', ')}`,
+  ).toEqual([1, 1, 1, 1]);
 
   const widths = boxes.map((b) => b.width);
   expect(
@@ -407,7 +423,7 @@ test('requirement 11: ODDfest "How it works" is one deliberate 2x2 block of equa
   }
   expect(
     boxes.filter((b) => b.clipped),
-    'a step title is wider than its card',
+    'a step title is wider than its step',
   ).toEqual([]);
 });
 

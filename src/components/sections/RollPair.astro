@@ -1,0 +1,104 @@
+---
+/*
+  RollPair — two statements that answer each other, side by side, each with a
+  photograph seen through the ODD mark (concept/scroll-home, 2026-12-24).
+  A proposal for the pages' own rule: on the homepage the mark is the window
+  from one scene to the next, so on a page a picture is looked at through it
+  too. It took the place of two RollStatements of words alone on Ink (Aki:
+  the page's layout was weak, all headline and small print).
+  Stacked on a phone. Without JS it is plain and whole.
+*/
+import Photo from '../media/Photo.astro';
+import mark from '../../assets/logos/odd-mark.svg';
+
+interface Half {
+  title: string;
+  body?: string;
+  image: ImageMetadata;
+  alt: string;
+}
+interface Props {
+  halves: [Half, Half];
+}
+const { halves } = Astro.props;
+---
+
+<section class="roll-pair">
+  <div class="wrap roll-pair-grid">
+    {
+      halves.map((h) => (
+        <article class="roll-pair-half reveal">
+          <div class="roll-pair-window" style={`--mark: url(${mark.src})`}>
+            <Photo
+              src={h.image}
+              alt={h.alt}
+              widths={[480, 800, 1200]}
+              sizes="(min-width: 900px) 45vw, 92vw"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          {/* A sentence standing alone is the body of the heading above it,
+              not a heading of its own (outline as in production). */}
+          {h.body ? (
+            <h3 class="roll-pair-title">{h.title}</h3>
+          ) : (
+            <p class="roll-pair-title">{h.title}</p>
+          )}
+          {h.body && <p>{h.body}</p>}
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .roll-pair {
+    padding-block: var(--space-section);
+  }
+  .roll-pair-grid {
+    display: grid;
+    gap: var(--space-12) var(--space-8);
+  }
+  @media (min-width: 900px) {
+    .roll-pair-grid {
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+    }
+    /* The answer stands a step lower than the statement. */
+    .roll-pair-half + .roll-pair-half {
+      margin-top: var(--space-12);
+    }
+  }
+  /* The mark is 434 by 138: the window keeps its shape at any width. */
+  .roll-pair-window {
+    aspect-ratio: 434.41 / 137.89;
+    -webkit-mask: var(--mark) center / contain no-repeat;
+    mask: var(--mark) center / contain no-repeat;
+    overflow: hidden;
+  }
+  .roll-pair-window :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  @media (max-width: 640px) {
+    .roll-pair-grid {
+      row-gap: var(--space-8);
+    }
+  }
+  .roll-pair-half .roll-pair-title {
+    max-width: none;
+    margin: var(--space-6) 0 0;
+    font: var(--text-display);
+    letter-spacing: var(--tracking-display);
+    color: var(--color-paper);
+    text-wrap: balance;
+  }
+  p {
+    margin: var(--space-3) 0 0;
+    max-width: var(--measure-prose);
+    font: var(--text-body);
+    color: var(--color-paper-80);
+  }
+</style>

@@ -4,7 +4,7 @@
     "title": "Invoicing — New Nordic Way rf",
     "description": "E-invoice address, operator and Business ID for New Nordic Way rf, the non-profit behind ODD, plus where to send PDF and paper invoices."
   },
-  "eyebrow": "New Nordic Way rf · Verkkolaskutus",
+  "eyebrow": "New Nordic Way rf, Verkkolaskutus",
   "title": "How to invoice us",
   "lastUpdated": "24 October 2026",
   "intro": "E-invoice first, PDF by email if you cannot, and paper only as a last resort. The details most invoicing systems ask for are on this page, with the Finnish term beside each one so you can copy it straight in.",
@@ -16,31 +16,31 @@
       ],
       "faq": [
         {
-          "q": "Recipient · Vastaanottaja",
+          "q": "Recipient, Vastaanottaja",
           "a": [
             "New Nordic Way rf"
           ]
         },
         {
-          "q": "Business ID · Y-tunnus",
+          "q": "Business ID, Y-tunnus",
           "a": [
             "3406363-2"
           ]
         },
         {
-          "q": "E-invoice address · Verkkolaskuosoite",
+          "q": "E-invoice address, Verkkolaskuosoite",
           "a": [
             "003734063632"
           ]
         },
         {
-          "q": "Operator · Operaattori",
+          "q": "Operator, Operaattori",
           "a": [
             "Maventa, 003721291126"
           ]
         },
         {
-          "q": "Sending through a bank · Pankkiverkosta lähetettäessä",
+          "q": "Sending through a bank, Pankkiverkosta lähetettäessä",
           "a": [
             "Operator ID DABAFIHH. Use it only if your software can't send to Maventa directly."
           ]
@@ -54,7 +54,7 @@
       ],
       "faq": [
         {
-          "q": "Email address · Sähköpostilaskun osoite",
+          "q": "Email address, Sähköpostilaskun osoite",
           "a": [
             "34063632@scan.netvisor.fi"
           ]
@@ -77,7 +77,7 @@
       ],
       "faq": [
         {
-          "q": "Postal address · Postiosoite",
+          "q": "Postal address, Postiosoite",
           "a": [
             "New Nordic Way rf",
             "34063632",

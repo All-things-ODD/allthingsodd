@@ -57,7 +57,13 @@ const sizeClass = size === 'large' ? 'is-large' : '';
         <div class="logo-strip-scroll">
           <div class={`logo-strip-track ${sizeClass}`} aria-hidden="true">
             {track.map((item) => (
-              <img src={item.logo.src} alt="" loading="lazy" />
+              <img
+                src={item.logo.src}
+                width={item.logo.width}
+                height={item.logo.height}
+                alt=""
+                loading="lazy"
+              />
             ))}
           </div>
         </div>
@@ -67,7 +73,13 @@ const sizeClass = size === 'large' ? 'is-large' : '';
       <div class="wrap">
         <div class={`logo-strip-row ${sizeClass}`}>
           {items.map((item) => (
-            <img src={item.logo.src} alt={item.name} loading="lazy" />
+            <img
+              src={item.logo.src}
+              width={item.logo.width}
+              height={item.logo.height}
+              alt={item.name}
+              loading="lazy"
+            />
           ))}
         </div>
       </div>

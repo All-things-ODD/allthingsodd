@@ -1,4 +1,9 @@
 import { test, expect } from '@playwright/test';
+import { OLD_HOME } from '../home';
+
+// concept/scroll-home: the mosaic hero is on no page while the homepage is
+// the stage.
+test.fixme(() => true, OLD_HOME);
 
 // Hero mosaic invariants — see src/scripts/mosaic.ts and the 2026-08-30
 // homepage revision brief ("no two cells can ever show the same source image

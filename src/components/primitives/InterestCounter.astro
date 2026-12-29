@@ -17,7 +17,14 @@ const { signed, goal, label, source } = Astro.props;
 const pct = Math.min(100, (signed / goal) * 100);
 ---
 
-<div class="ic" data-interest-counter data-signed={signed} data-base={signed} data-goal={goal} data-source={source}>
+<div
+  class="ic"
+  data-interest-counter
+  data-signed={signed}
+  data-base={signed}
+  data-goal={goal}
+  data-source={source}
+>
   <p class="ic-line">
     <strong class="ic-n" data-ic-n>{signed}</strong><span class="ic-goal"> / {goal}</span>
     <span class="ic-label">{label}</span>
@@ -117,8 +124,7 @@ const pct = Math.min(100, (signed / goal) * 100);
 
 <style>
   .ic {
-    width: min(22rem, 100%);
-    text-align: center;
+    width: min(28rem, 100%);
   }
   .ic-line {
     margin: 0 0 0.6rem;
@@ -126,15 +132,15 @@ const pct = Math.min(100, (signed / goal) * 100);
     color: var(--color-paper-60);
   }
   .ic-n {
-    font: var(--text-heading);
-    letter-spacing: var(--tracking-heading);
+    font: var(--text-hero);
+    letter-spacing: var(--tracking-hero);
     color: var(--color-paper);
     font-variant-numeric: tabular-nums;
   }
   .ic-goal {
     font: var(--text-heading);
     letter-spacing: var(--tracking-heading);
-    color: var(--color-paper-40);
+    color: var(--color-paper-60);
   }
   .ic-label {
     display: block;
@@ -153,6 +159,6 @@ const pct = Math.min(100, (signed / goal) * 100);
     width: var(--ic-p);
     height: 100%;
     border-radius: inherit;
-    background: var(--color-paper);
+    background: var(--world, var(--color-paper));
   }
 </style>

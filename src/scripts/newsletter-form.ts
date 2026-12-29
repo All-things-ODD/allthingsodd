@@ -14,7 +14,7 @@
 import { captureSubmitSource } from './utm';
 import { API_BASE } from './api-base';
 import { trackEvent } from './analytics';
-import { postJson } from './post-json';
+import { postJson, keepInView } from './post-json';
 import { turnstileHeaders } from './turnstile';
 
 // A form with data-endpoint (see NewsletterForm.astro) is not a newsletter
@@ -41,6 +41,7 @@ document.querySelectorAll<HTMLFormElement>('[data-newsletter-form]').forEach((fo
     sending = true;
     submitBtn?.setAttribute('disabled', 'true');
     status.textContent = 'Signing up…';
+    const inView = keepInView(status);
 
     const payload = { ...Object.fromEntries(new FormData(form)), source };
     const send = async (path: string) =>
@@ -93,6 +94,7 @@ document.querySelectorAll<HTMLFormElement>('[data-newsletter-form]').forEach((fo
               : 'network',
       });
     }
+    inView();
     sending = false;
     submitBtn?.removeAttribute('disabled');
   });

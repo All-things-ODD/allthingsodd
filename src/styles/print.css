@@ -1,0 +1,201 @@
+/* On paper a page is a plain document: its words once, in reading order, in
+   ink on white (2026-12-25). The scrolling pages are made of screens, pins and
+   layers that stand on one another, and printed as such they left empty sheets
+   and lost the FAQ's answers. So the site's own styling is put down (`revert`:
+   the browser's plain document) and a few lines of type are set on top.
+
+   The application's worksheet (school-of-odd-apply.css) prints its own way. */
+@media print {
+  @page {
+    margin: 18mm;
+  }
+
+  #consentBanner,
+  .grain,
+  .cursor {
+    display: none !important;
+  }
+
+  html,
+  body:not(:has(.soa)) {
+    all: revert !important;
+  }
+  body:not(:has(.soa)) :where(*:not(svg, svg *)) {
+    all: revert !important;
+  }
+  body:not(:has(.soa)) :where(*)::before,
+  body:not(:has(.soa)) :where(*)::after {
+    content: none !important;
+  }
+
+  body:not(:has(.soa)) {
+    margin: 0 !important;
+    font: 400 10.5pt/1.45 var(--font-body) !important;
+    color: var(--swatch-ink) !important;
+    background: none !important;
+    overflow-wrap: break-word !important;
+
+    /* What is not the page's own words: ways to move about, things to press,
+       films, second copies for another width, and what a screen reader is not
+       told either. */
+    :is(
+      [aria-hidden='true'],
+      [hidden],
+      .skip-link,
+      body > nav,
+      .stage-index,
+      .stage-index-list,
+      .stage-cover-list,
+      .roll-end,
+      #menuOverlay,
+      .bare-menu,
+      #newsletterPopup,
+      #consentBanner,
+      .cursor,
+      .grain,
+      body > svg,
+      video,
+      audio,
+      canvas,
+      iframe,
+      button,
+      input,
+      textarea,
+      select,
+      form,
+      dialog,
+      script,
+      style,
+      img[alt=''],
+      p.sr-only:not([role], .logo-strip-scroll + *),
+      [data-scene-says],
+      .ir-nav,
+      .arrive-foot,
+      .cover-head,
+      .footer-social,
+      .foot-nl,
+      .msf-sticky,
+      .sod-bar,
+      .sod-static,
+      .sod-mobile-type,
+      .sod-tilt,
+      .sod-calm
+    ) {
+      display: none !important;
+    }
+
+    /* The homepage's own headline stands first, as it does on the screen. */
+    main:has(> .stage-cover) {
+      display: flex !important;
+      flex-direction: column !important;
+    }
+    .stage-cover {
+      order: -1 !important;
+    }
+
+    :is(h1, h2, h3, h4, [role='heading']) {
+      margin: 1.1em 0 0.3em !important;
+      font-family: var(--font-display) !important;
+      font-weight: 400 !important;
+      line-height: 1.1 !important;
+      break-after: avoid !important;
+      break-inside: avoid !important;
+    }
+    :is(h1, [role='heading'][aria-level='1']) {
+      font-size: 26pt !important;
+    }
+    h2 {
+      font-size: 18pt !important;
+    }
+    h3,
+    h4 {
+      font-size: 13pt !important;
+    }
+    :is(p, ul, ol, dl) {
+      margin-block: 0.4em !important;
+    }
+    :is(ul, ol) {
+      padding: 0 !important;
+      list-style: none !important;
+    }
+    :is(p, li) {
+      orphans: 3 !important;
+      widows: 3 !important;
+    }
+    a {
+      color: inherit !important;
+    }
+    svg {
+      width: auto !important;
+      height: 18pt !important;
+      max-width: 100% !important;
+      color: var(--swatch-ink) !important;
+      fill: currentColor;
+    }
+    img {
+      display: block !important;
+      width: auto !important;
+      height: auto !important;
+      max-width: 100% !important;
+      max-height: 45mm !important;
+      margin-block: 0.5em !important;
+      break-inside: avoid !important;
+    }
+
+    /* Labels that lay side by side keep a gap between them. */
+    :is(a, span, strong, b, small, time, label)
+      + :is(a, span, strong, b, small, time, label, address) {
+      margin-inline-start: 0.5em !important;
+    }
+    :is(.sod-stop h3 span, .ir-sign span) {
+      margin-inline-start: 0.5em !important;
+    }
+    /* Not where a sentence is set word by word, or nothing is before them. */
+    :is(:is(h1, h2, .say) *, .w, .sod-w, .stage-kind, [aria-hidden='true']:first-child + *):is(
+      *,
+      #_
+    ) {
+      margin-inline-start: 0 !important;
+    }
+    .eyebrow {
+      break-after: avoid !important;
+    }
+    dd,
+    figure,
+    fieldset {
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+    }
+    img[src*='.svg'],
+    .foot-supported-logos img {
+      display: inline-block !important;
+      max-height: 11mm !important;
+      margin-inline-end: 6mm !important;
+      filter: brightness(0) !important;
+    }
+
+    :is(th, td) {
+      padding: 0.3em 1em 0.3em 0 !important;
+      text-align: start !important;
+      vertical-align: top !important;
+    }
+    .ir-table-note {
+      display: block !important;
+      font-weight: 400 !important;
+      margin: 0 !important;
+    }
+
+    /* Nothing can be pressed on paper, so everything is open. */
+    summary {
+      display: block !important;
+      margin-top: 0.9em !important;
+      font-weight: 700 !important;
+      break-after: avoid !important;
+    }
+    details::details-content {
+      content-visibility: visible !important;
+      block-size: auto !important;
+    }
+  }
+}

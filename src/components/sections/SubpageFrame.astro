@@ -33,8 +33,13 @@ const { slug, railLeft, railRight } = Astro.props;
 
 <div class="oddf-frame">
   <SubpageRail items={railLeft} side="left" slug={slug} />
-  <div class="oddf-hero-zone">
-    <slot name="hero" />
+  {
+    /* `over`: a RollStatement that rolls over the hero while its film holds
+      still behind it (global.css .roll-hold). Empty on most pages. */
+  }
+  <div class="oddf-hero-zone roll-film">
+    <div class="roll-hold"><slot name="hero" /></div>
+    <slot name="over" />
   </div>
   {
     /* Mobile-only identity band — the phone's version of the two vertical

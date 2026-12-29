@@ -1,5 +1,11 @@
 import { test, expect, type Page } from '@playwright/test';
 import { page as content } from '../content';
+import { OLD_HOME } from '../home';
+
+// concept/scroll-home: this section is on no page while the homepage is the
+// stage. The film player itself is still used, by the aftermovie on /oddfest
+// and /oddference (consent.spec.ts and newsletter-popup.spec.ts open it).
+test.fixme(() => true, OLD_HOME);
 
 /*
   Home's "ODDfest 2026 in video and pictures" (VideoAndPictures.astro) and the

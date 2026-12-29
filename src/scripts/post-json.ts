@@ -52,3 +52,14 @@ export function failureText(kind: 'timeout' | 'failed', fallback: string): strin
     ? `This is taking too long, and we can't tell whether it reached us. It may have. Before sending it again, wait a minute, or ${fallback}.`
     : `Something went wrong and this was not sent. Your answers are still here: try again, or ${fallback}.`;
 }
+
+/** Call when sending; call what it returns once the answer is in its status
+ *  line. That can land under the edge of a phone screen or of the popup, so it
+ *  is brought into view, unless the visitor has scrolled on meanwhile. */
+export function keepInView(status: HTMLElement): () => void {
+  const from = window.scrollY;
+  return () => {
+    if (Math.abs(window.scrollY - from) < 40)
+      status.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  };
+}

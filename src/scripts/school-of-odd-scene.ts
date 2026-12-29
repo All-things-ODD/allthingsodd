@@ -29,31 +29,39 @@
 import {
   AdditiveBlending,
   BoxGeometry,
+  BufferAttribute,
+  BufferGeometry,
   CanvasTexture,
   Fog,
   Group,
+  InterleavedBuffer,
+  InterleavedBufferAttribute,
+  LinearFilter,
+  LinearMipmapLinearFilter,
   MathUtils,
   Mesh,
   MeshBasicMaterial,
   PerspectiveCamera,
   PlaneGeometry,
-  Raycaster,
+  RepeatWrapping,
   SRGBColorSpace,
   Scene,
+  Sphere,
   Sprite,
   SpriteMaterial,
+  Texture,
   Vector3,
   Vector4,
   VideoTexture,
   WebGLRenderer,
-  type Object3D,
-  type Texture,
   type WebGLProgramParametersWithUniforms,
 } from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { lean, touch } from './school-of-odd-lean';
+import { say } from './say';
+import type { lean as Lean } from './school-of-odd-lean';
+import { modest, watchPace } from './school-of-odd-pace';
 import { setLine } from './school-of-odd-type';
+import type { Answer, Ask, Model } from './school-of-odd-unpack';
+import { ms, num } from './tuning';
 
 const INK = 0x0e090b;
 const PAPER = 0xe2dfde;
@@ -157,18 +165,26 @@ const grade = {
   uPing: { value: new Vector3(0, 0, 1) },
 };
 const GRADE = /* glsl */ `
-  vec3 sodBase = gl_FragColor.rgb;
-  float sodPool = 1.0 - smoothstep(uSpot.z * 0.55, uSpot.z, distance(vAt.xz, uSpot.xy));
-  float sodLum = dot(sodBase, vec3(0.2126, 0.7152, 0.0722));
-  vec3 sodNight = mix(vec3(sodLum), sodBase, 0.35) * vec3(0.16, 0.19, 0.3);
-  gl_FragColor.rgb = mix(sodBase, sodNight, uSpot.w * (1.0 - sodPool * uPing.z));
-  // Pale surfaces take less of the lamp, or they bleach to white beside the door.
-  float sodLamp = uDoor.w * (1.0 - smoothstep(0.5, 0.9, sodLum));
-  gl_FragColor.rgb += sodBase * vec3(1.0, 0.82, 0.62) * sodLamp * exp(-distance(vAt, uDoor.xyz) * 0.16);
-  float sodR = distance(vAt.xz, uDoor.xz);
-  float sodRing = smoothstep(uPing.x - 2.5, uPing.x, sodR) * (1.0 - smoothstep(uPing.x, uPing.x + 0.4, sodR));
-  float sodLow = 1.0 - smoothstep(0.3, 1.4, vAt.y - uDoor.y + 2.0);
-  gl_FragColor.rgb += vec3(0.78, 0.034, 0.011) * sodRing * sodLow * uPing.y;
+  // Each part only where the flight has come to it: all of it is worked out for
+  // every pixel, and from above none of it shows.
+  if (uSpot.w > 0.0 || uDoor.w > 0.0) {
+    vec3 sodBase = gl_FragColor.rgb;
+    float sodPool = 1.0 - smoothstep(uSpot.z * 0.55, uSpot.z, distance(vAt.xz, uSpot.xy));
+    float sodLum = dot(sodBase, vec3(0.2126, 0.7152, 0.0722));
+    vec3 sodNight = mix(vec3(sodLum), sodBase, 0.35) * vec3(0.16, 0.19, 0.3);
+    gl_FragColor.rgb = mix(sodBase, sodNight, uSpot.w * (1.0 - sodPool * uPing.z));
+    if (uDoor.w > 0.0) {
+      // Pale surfaces take less of the lamp, or they bleach to white beside the door.
+      float sodLamp = uDoor.w * (1.0 - smoothstep(0.5, 0.9, sodLum));
+      gl_FragColor.rgb += sodBase * vec3(1.0, 0.82, 0.62) * sodLamp * exp(-distance(vAt, uDoor.xyz) * 0.16);
+    }
+  }
+  if (uPing.y > 0.0) {
+    float sodR = distance(vAt.xz, uDoor.xz);
+    float sodRing = smoothstep(uPing.x - 2.5, uPing.x, sodR) * (1.0 - smoothstep(uPing.x, uPing.x + 0.4, sodR));
+    float sodLow = 1.0 - smoothstep(0.3, 1.4, vAt.y - uDoor.y + 2.0);
+    gl_FragColor.rgb += vec3(0.78, 0.034, 0.011) * sodRing * sodLow * uPing.y;
+  }
 `;
 function graded(shader: WebGLProgramParametersWithUniforms) {
   Object.assign(shader.uniforms, grade);
@@ -186,54 +202,151 @@ function graded(shader: WebGLProgramParametersWithUniforms) {
     );
 }
 
-// The build is done in steps with a breath between them: in one piece it held
-// the page still for most of a second, in the middle of somebody's scroll.
-const breath = () => new Promise<void>((done) => setTimeout(done));
+function hand<T>(worker: Worker, ask: Ask) {
+  return new Promise<T>((done, fail) => {
+    worker.onmessage = ({ data }: MessageEvent<T | { error: string }>) =>
+      data instanceof Object && 'error' in data ? fail(new Error(data.error)) : done(data as T);
+    worker.onerror = (e) => fail(new Error(e.message || 'no worker'));
+    worker.postMessage(ask);
+  });
+}
+/** The two scans, unpacked in a worker (school-of-odd-unpack.ts), and where the door stands. */
+const unpack = (worker: Worker, files: string[]) =>
+  hand<Answer>(worker, { files, near: DOOR_NEAR.toArray(), out: OUT.toArray() });
+/** Their photographs alone, in the same order. */
+const repaint = (worker: Worker, files: string[]) =>
+  hand<ImageBitmap[]>(worker, { files, near: null });
 
-// Where the door stands: on the scan's own facade, at the scan's own
-// pavement height, found by looking at it from the street.
-// ponytail: each ray tests every triangle of the block; a BVH if six rays ever cost a visible pause.
-async function placeDoor(block: Object3D) {
-  block.updateMatrixWorld(true);
-  const ray = new Raycaster();
-  const from = new Vector3();
-  const reach: number[] = [];
-  for (const h of [2.2, 5, 9]) {
-    ray.set(from.copy(DOOR_NEAR).addScaledVector(OUT, 25).setY(h), OUT.clone().negate());
-    const d = ray.intersectObject(block, true)[0]?.distance ?? 0;
-    // A tree or a car in the way is not the facade.
-    if (d > 12 && d < 38) reach.push(d);
-    await breath();
-  }
-  reach.sort((a, b) => a - b);
-  const door = DOOR_NEAR.clone();
-  const hit = reach[reach.length >> 1];
-  if (hit) door.addScaledVector(OUT, 25 - hit);
-  // Clear of the scan's lumps.
-  door.addScaledVector(OUT, 0.7);
+/** One unpacked scan as meshes: for each of its photographs, its cells. */
+function dress({ parts, move, scale }: Model) {
+  return parts.map(({ index, position, uv, picture, cells }) => {
+    const lists = new BufferGeometry();
+    // Each list is let go of once the graphics card has it: megabytes, on a phone.
+    const spent = function (this: { array: unknown }) {
+      this.array = null;
+    };
+    const list = new BufferAttribute(index, 1);
+    list.onUpload(spent);
+    lists.setIndex(list);
+    for (const [name, { array, size, stride }] of [
+      ['position', position],
+      ['uv', uv],
+    ] as const) {
+      const buffer = new InterleavedBuffer(array, stride);
+      buffer.onUpload(spent);
+      lists.setAttribute(name, new InterleavedBufferAttribute(buffer, size, 0, true));
+    }
+    const map = new Texture(
+      picture,
+      undefined,
+      RepeatWrapping,
+      RepeatWrapping,
+      LinearFilter,
+      LinearMipmapLinearFilter,
+    );
+    map.colorSpace = SRGBColorSpace;
+    map.flipY = false;
+    map.needsUpdate = true;
+    const material = new MeshBasicMaterial({ map });
+    material.onBeforeCompile = graded;
+    // One mesh for each cell, all on the same lists: what is out of the picture
+    // is left out of the drawing. Drawn whole it was half a million triangles on
+    // every frame of a phone's, a million of a laptop's (2026-12-26).
+    return cells.map(([from, count, x, y, z, reach]) => {
+      const cell = new BufferGeometry();
+      cell.index = lists.index;
+      cell.attributes = lists.attributes;
+      cell.setDrawRange(from, count);
+      cell.boundingSphere = new Sphere(new Vector3(x, y, z), reach);
+      const mesh = new Mesh(cell, material);
+      mesh.position.fromArray(move);
+      mesh.scale.fromArray(scale);
+      mesh.updateMatrix();
+      mesh.matrixAutoUpdate = false;
+      mesh.userData.at = new Vector3(x, y, z).applyMatrix4(mesh.matrix);
+      return mesh;
+    });
+  });
+}
 
-  let ground = Infinity;
-  for (const d of [1, 2.5, 4.5]) {
-    ray.set(from.copy(door).addScaledVector(OUT, d).setY(30), new Vector3(0, -1, 0));
-    ground = Math.min(ground, ray.intersectObject(block, true)[0]?.point.y ?? Infinity);
-    await breath();
+/**
+ * One photograph to the graphics card, a strip at a time with the page's own
+ * work in between. A laptop's are 4096 pixels a side, 64 MB each, and sent
+ * whole each of them held the page still for 0.15 s while the words above
+ * were being scrolled (2026-12-25). `wait`: the page's turn; true, and the
+ * card is gone.
+ */
+async function send(
+  renderer: WebGLRenderer,
+  map: Texture,
+  // Points in a strip.
+  most: number,
+  wait: () => Promise<boolean>,
+) {
+  const image = map.image as ImageBitmap;
+  // Its place on the card first, empty, with room for its smaller copies: named
+  // here, or three has them made at once, out of nothing.
+  map.source.dataReady = false;
+  map.mipmaps = Array(Math.floor(Math.log2(Math.max(image.width, image.height))) + 1).fill(image);
+  renderer.initTexture(map);
+  map.mipmaps = [];
+  map.source.dataReady = true;
+  const gl = renderer.getContext() as WebGL2RenderingContext;
+  const { __webglTexture: place } = renderer.properties.get(map) as {
+    __webglTexture: WebGLTexture;
+  };
+  const tall = Math.max(1, Math.floor(most / image.width));
+  // By hand: three's copyTextureToTexture asks the card for its settings first,
+  // and waits for the strip before to be done with until it answers.
+  for (let y = 0; y < image.height; y += tall) {
+    if (await wait()) return;
+    renderer.state.bindTexture(gl.TEXTURE_2D, place);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, map.unpackAlignment);
+    gl.pixelStorei(gl.UNPACK_ROW_LENGTH, image.width);
+    gl.pixelStorei(gl.UNPACK_SKIP_ROWS, y);
+    gl.texSubImage2D(
+      gl.TEXTURE_2D,
+      0,
+      0,
+      y,
+      image.width,
+      Math.min(tall, image.height - y),
+      gl.RGBA,
+      gl.UNSIGNED_BYTE,
+      image,
+    );
+    gl.pixelStorei(gl.UNPACK_ROW_LENGTH, 0);
+    gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);
+    renderer.state.unbindTexture();
   }
-  door.y = Math.abs(ground) < 6 ? ground : 0;
-  return door;
+  // Its smaller copies are made once, from all of it.
+  if (await wait()) return;
+  renderer.state.bindTexture(gl.TEXTURE_2D, place);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  renderer.state.unbindTexture();
 }
 
 // The doorway: the film in the opening (a plain lit one without it), a red
 // frame, the name over it, a glow.
-function buildDoor(name: string, stacked: boolean, film: HTMLVideoElement | null) {
+async function buildDoor(
+  name: string,
+  stacked: boolean,
+  film: HTMLVideoElement | null,
+  turn: () => Promise<void>,
+) {
   const group = new Group();
   const flat = (color: number) => new MeshBasicMaterial({ color, fog: false });
   const paper = flat(PAPER);
   const red = flat(RED);
 
   let opening = paper;
+  let unhook = () => {};
   if (film) {
     const map = new VideoTexture(film);
     map.colorSpace = SRGBColorSpace;
+    unhook = () => map.dispose();
     const shownW = (FILM_SHOWN * DOOR_W) / DOOR_H / FILM_ASPECT;
     map.repeat.set(shownW, FILM_SHOWN);
     map.offset.set((1 - shownW) / 2, (1 - FILM_SHOWN) / 2);
@@ -255,7 +368,7 @@ function buildDoor(name: string, stacked: boolean, film: HTMLVideoElement | null
 
   // The name: one line over the door, or a stack of words on a tall screen.
   const size = stacked ? 0.46 : 0.44;
-  const line = setLine(name, size, 0.14);
+  const line = await setLine(name, { size, depth: 0.14 }, turn);
   const rows = stacked ? line.widths.length : 1;
   const pitch = size * 1.3;
   const boardW = (stacked ? Math.max(...line.widths) : line.width) + size * 1.4;
@@ -277,6 +390,7 @@ function buildDoor(name: string, stacked: boolean, film: HTMLVideoElement | null
     group.add(mesh);
   }
 
+  await turn();
   const dot = document.createElement('canvas');
   dot.width = dot.height = 128;
   const g = dot.getContext('2d');
@@ -302,10 +416,29 @@ function buildDoor(name: string, stacked: boolean, film: HTMLVideoElement | null
   group.add(glow);
 
   group.rotation.y = Math.atan2(OUT.x, OUT.z);
-  return { group, glow: glow.material };
+  return { group, glow: glow.material, unhook };
 }
 
-export async function mountScene(host: HTMLElement, progress: () => number) {
+export async function mountScene(
+  host: HTMLElement,
+  progress: () => number,
+  // Handed over and not imported, see mountMark. `light`: a line on which the
+  // full scan would take too long to come.
+  {
+    lean,
+    touch,
+    turn,
+    light,
+    lead,
+  }: {
+    lean: typeof Lean;
+    touch: boolean;
+    turn: () => Promise<void>;
+    light: boolean;
+    /** How many screens before it the building is made ready. */
+    lead: number;
+  },
+) {
   const canvas = host.querySelector<HTMLCanvasElement>('canvas');
   const frameEl = canvas?.parentElement;
   if (!canvas || !frameEl) return;
@@ -323,59 +456,99 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
   }));
   const name = host.getAttribute('data-sod-name') ?? '';
 
-  const small = window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
-  const renderer = new WebGLRenderer({
-    canvas,
+  const small =
+    light || modest || window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
+  // The card first and three.js on a turn after it: together they were 0.07 s.
+  const context = canvas.getContext('webgl2', {
+    alpha: true,
     antialias: true,
     powerPreference: 'high-performance',
-    // Software WebGL (no GPU) throws here, and the caller keeps the poster.
+    // Software WebGL (no GPU) gives nothing here, and the caller keeps the poster.
     failIfMajorPerformanceCaveat: true,
   });
+  if (!context) throw new Error('no WebGL');
+  canvas.dataset.gl = ''; // let go of in soft-nav.ts
+  await turn();
+  if (!host.isConnected) return;
+  if (context.isContextLost()) throw new Error('context lost');
+  const renderer = new WebGLRenderer({ canvas, context });
   // A lost context cannot be drawn to: the poster shows, and the loop stops.
   // Listened for from the start: the build below takes a while to finish.
   let lost = false;
   let raf = 0;
+  // Filled in once the film has a texture that follows it (see buildDoor).
+  let unhook = () => {};
+  const scene = new Scene();
+  // Left for another page (soft-nav.ts), which takes the context away: all that
+  // was made goes. The film may be playing on that page by now, and must not
+  // go on calling this one's texture.
+  let worker: Worker | undefined;
+  const free = () => {
+    worker?.terminate();
+    unhook();
+    scene.traverse((o) => {
+      const { geometry, material } = o as Partial<Mesh>;
+      geometry?.dispose();
+      for (const m of [material ?? []].flat()) {
+        (m as MeshBasicMaterial).map?.dispose();
+        m.dispose();
+      }
+    });
+    scene.clear();
+    renderer.dispose();
+  };
   renderer.domElement.addEventListener('webglcontextlost', () => {
+    if (lost) return;
     lost = true;
     cancelAnimationFrame(raf);
     raf = 0;
+    if (!host.isConnected) return free();
     host.setAttribute('data-scene-state', 'poster');
   });
   // 1.5 is where the scan stops looking sharper and the frame rate still holds.
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+  let ratio = Math.min(window.devicePixelRatio, num('--tune-sod-sharp', 1.5));
+  renderer.setPixelRatio(ratio);
+  await turn();
+  if (lost) return;
+  // Asking for a shader's log makes the browser wait for that shader.
+  renderer.debug.checkShaderErrors = false;
   renderer.setClearColor(INK);
 
-  const scene = new Scene();
   const fog = new Fog(INK, 200, 500);
   scene.fog = fog;
   const camera = new PerspectiveCamera(FOV, 1, 0.5, 2000);
 
   host.setAttribute('data-scene-state', 'loading');
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const file = (part: string) => `/school-of-odd/3d/${part}${small ? '.m' : ''}.glb`;
-  const [block, context] = await Promise.all([
-    loader.loadAsync(file('building')),
-    loader.loadAsync(file('context')),
-  ]);
-  await breath();
-  const maps = new Set<Texture>();
-  for (const model of [block.scene, context.scene]) {
-    model.traverse((o) => {
-      const material = (o as Mesh).material;
-      for (const m of Array.isArray(material) ? material : material ? [material] : []) {
-        m.onBeforeCompile = graded;
-        const map = (m as MeshBasicMaterial).map;
-        if (map) maps.add(map);
-      }
-    });
-    scene.add(model);
+  // The name of this file is in its security rule, see there.
+  const hire = () => (worker = new Worker(new URL('./school-of-odd-unpack.ts', import.meta.url)));
+  const files = [file('building'), file('context')];
+  const { models, door: found } = await unpack(hire(), files).catch((e) => {
+    worker?.terminate();
+    throw e;
+  });
+  if (lost) return;
+  const at = new Vector3(...found);
+  const looks: ReturnType<typeof dress> = [];
+  for (const model of models) {
+    looks.push(...dress(model));
+    await turn();
   }
-
-  const at = await placeDoor(block.scene);
+  const all = looks.flat();
+  scene.add(...all);
+  // The nearest first: what stands behind it is then not coloured in at all.
+  renderer.setOpaqueSort(
+    (a, b) => (a.object.userData.far ?? 0) - (b.object.userData.far ?? 0) || a.id - b.id,
+  );
+  await turn();
   // The hero's own film. It has a frame to show once it has been on screen,
   // which it has by the time anyone is down here.
-  const film = document.querySelector<HTMLVideoElement>('.sod-hero video');
-  const door = buildDoor(name, frameEl.clientWidth < frameEl.clientHeight * 0.9, film);
+  const hero = document.querySelector<HTMLElement>('.sod-hero');
+  const film = hero?.querySelector('video') ?? null;
+  const door = await buildDoor(name, frameEl.clientWidth < frameEl.clientHeight * 0.9, film, turn);
+  unhook = door.unhook;
+  await turn();
+  if (lost) return free();
   door.group.position.copy(at);
   scene.add(door.group);
   grade.uDoor.value.set(at.x, at.y + 2, at.z, 0);
@@ -396,6 +569,7 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
   // How far right the lines at the foot reach.
   let lineRight = 0;
   const resize = () => {
+    const was = `${width} ${height}`;
     width = frameEl.clientWidth || 1;
     height = frameEl.clientHeight || 1;
     if (label && pill && buttons) {
@@ -411,7 +585,9 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
       line.top = box.top - slide - frameBox.top;
       lineRight = Math.max(lineRight, box.right - frameBox.left);
     }
-    renderer.setSize(width, height, false);
+    // Set, the canvas is made anew, also to the same size.
+    const other = was !== `${width} ${height}`;
+    if (other) renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     // Top-down start: as high as keeps the 350 m of mesh wider than the frame.
@@ -423,10 +599,12 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
     // top of the page, where it covers the same frame: the loop's cut starts
     // the top at this size (`sod-arrive` in the page's CSS).
     const shown = FILM_SHOWN * 0.9 * Math.min(DOOR_W, DOOR_H * camera.aspect);
-    document.documentElement.style.setProperty(
+    // On the hero and not on <html>, where it had the whole page styled again.
+    hero?.style.setProperty(
       '--sod-door-s',
       ((Math.min(FILM_ASPECT, camera.aspect) * DOOR_H) / shown).toFixed(3),
     );
+    return other;
   };
   new ResizeObserver(resize).observe(frameEl);
   resize();
@@ -453,11 +631,59 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
   const projected = new Vector3();
   let visible = false;
   let shownAlt = '';
+  let shownLabel = '';
   let rolling = false;
 
+  // Where the device cannot keep up: fewer pixels, then every second frame, and
+  // where that is a slideshow still, the picture that stood here before.
+  let half = false;
+  const sharp = (most: number) => () => {
+    ratio = Math.min(ratio, most);
+    renderer.setPixelRatio(ratio);
+  };
+  const still = (late: number, times = 1) => {
+    const most = num('--tune-sod-give-up', 150) * times;
+    if (!most || late < most) return false;
+    visible = false;
+    cancelAnimationFrame(raf);
+    raf = 0;
+    gone = true;
+    if (film && rolling && film.getBoundingClientRect().bottom <= 0) film.pause();
+    host.setAttribute('data-scene-state', 'poster');
+    // Its memory goes back once the picture has dissolved (the page's CSS).
+    setTimeout(() => renderer.forceContextLoss(), 1500);
+    return true;
+  };
+  const pace = watchPace([
+    // Twice as slow as that, and no fewer pixels would save it: at once.
+    (late) => still(late, 2) || sharp(1.2)(),
+    sharp(0.9),
+    () => {
+      half = true;
+    },
+    still,
+  ]);
+  // Nobody scrolls and nothing leans it: the sway and the ring on the ground go
+  // on at this many frames a second, for half the work.
+  const rest = num('--tune-sod-rest', 30);
+  let gone = false;
+  // False while its photographs are off the card, see `keep`.
+  let painted = true;
+  let pose = '';
+  let posed = 0;
+
   const draw = (time: number) => {
-    if (lost) return;
+    if (lost || gone || !painted) return;
+    // One loop, also when a picture is asked for while it runs.
+    cancelAnimationFrame(raf);
     raf = visible ? requestAnimationFrame(draw) : 0;
+    if (time) pace(time);
+    const now = `${progress()} ${lean.x} ${lean.y} ${lean.s} ${lean.v}`;
+    if (now !== pose || orbitV * orbitV > 0.01) posed = time;
+    pose = now;
+    const most = half ? 30 : Infinity;
+    const few = rest && time - posed > 1000 ? Math.min(most, rest) : most;
+    if (time > prev && time - prev < 1000 / few - 4) return;
     const dt = Math.max(0, Math.min(0.033, (time - prev) / 1000 || 0.016));
     prev = time;
     orbitV += (lean.s - seenS) * ORBIT_KICK - (orbit * ORBIT_STIFF + orbitV * ORBIT_DAMP) * dt;
@@ -532,12 +758,14 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
     grade.uPing.value.set(beat * 40, (1 - beat) ** 1.5 * ring, 1 - walk * 0.72);
     door.glow.opacity = (0.2 + lit * 0.5 + Math.sin(time / 900) * 0.06) * (1 - walk);
 
+    for (const { userData } of all)
+      userData.far = camera.position.distanceToSquared(userData.at as Vector3);
     renderer.render(scene, camera);
 
     const alt = String(Math.max(0, Math.round(camera.position.y - at.y)));
     if (altitude && alt !== shownAlt) {
       shownAlt = alt;
-      altitude.textContent = alt;
+      say(altitude, alt);
     }
     if (label) {
       projected.copy(LABEL_AT).project(camera);
@@ -565,33 +793,141 @@ export async function mountScene(host: HTMLElement, progress: () => number) {
           }
         }
       }
-      label.style.opacity = (on * free).toFixed(3);
-      label.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      // Nothing is written while it is out of sight.
+      const seen = (on * free).toFixed(3);
+      if (seen !== shownLabel) label.style.opacity = shownLabel = seen;
+      if (on * free > 0) label.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
     }
   };
 
-  // The shaders are compiled off the main thread where the browser can, and
+  // The shaders are compiled off the main thread where the browser can, one
+  // kind at a time (writing one out takes a phone some milliseconds), and
   // the scan's pictures go to the graphics card one at a time, all before the
   // first frame is drawn: drawn cold, that one frame did the lot at once.
-  await renderer.compileAsync(scene, camera);
-  for (const map of maps) {
+  const written = new Set<string>();
+  for (const one of [
+    ...looks.slice(0, 1).flatMap((cells) => cells.slice(0, 1)),
+    ...door.group.children,
+  ]) {
+    const { material } = one as Mesh | Sprite;
+    const look = [material].flat()[0] as MeshBasicMaterial | SpriteMaterial;
+    // The scans differ in their picture alone, the door's parts in their colour.
+    const kind = `${look.type} ${!!look.map} ${one === looks[0]?.[0]}`;
+    if (written.has(kind)) continue;
+    written.add(kind);
+    await renderer.compileAsync(one, camera, scene);
+    await turn();
     if (lost) return;
-    renderer.initTexture(map);
-    await breath();
   }
+  /** Draws this alone, out of sight behind the still: what it needs goes to the card now. */
+  const warm = async (one: Mesh | Sprite) => {
+    for (const o of scene.children) o.visible = o === one || o === one.parent;
+    for (const o of door.group.children) o.visible = o === one;
+    one.frustumCulled = false;
+    renderer.render(scene, camera);
+    one.frustumCulled = true;
+    for (const o of [...scene.children, ...door.group.children]) o.visible = true;
+    await turn();
+  };
+  /** The photograph of each scan to the card, a strip at a time. */
+  const paint = async (map: Texture, wait: () => Promise<unknown> = turn) => {
+    await send(renderer, map, small ? 1 << 20 : 1 << 22, async () => {
+      await wait();
+      return lost || gone;
+    });
+    (map.image as ImageBitmap).close();
+    await wait();
+  };
+  // Then each scan's triangles, by drawing one of them. Its cells share them.
+  for (const [scan] of looks) {
+    if (lost) return;
+    if (!scan) continue;
+    if (scan.material.map) await paint(scan.material.map);
+    if (lost) return;
+    const { start, count } = scan.geometry.drawRange;
+    scan.geometry.setDrawRange(start, 3);
+    await warm(scan);
+    scan.geometry.setDrawRange(start, count);
+  }
+  // And the door's parts, one shader after another: the first drawing with each
+  // has the driver finish it, and all of them in one frame held the page 0.3 s.
+  const drawn = new Set<unknown>();
+  for (const one of door.group.children as (Mesh | Sprite)[]) {
+    const look = [one.material].flat()[0];
+    if (drawn.has(look)) continue;
+    drawn.add(look);
+    await warm(one);
+    if (lost) return;
+  }
+  // Not before the pictures are on the graphics card: in Safari a picture made
+  // in a worker goes black when the worker ends (WebKit, seen 2026-12-25).
+  worker?.terminate();
 
   new IntersectionObserver((entries) => {
+    if (gone) return;
     visible = entries.some((e) => e.isIntersecting);
     // Flicks made while it was off screen are not kicks for when it returns.
     if (visible && !raf) seenS = lean.s;
-    if (visible && !raf) raf = requestAnimationFrame(draw);
+    if (visible && !raf && painted) raf = requestAnimationFrame(draw);
   }).observe(host);
 
   if (lost) return;
+  // The rest goes to the card with a first picture nobody sees yet.
   draw(0);
+  await turn();
+  if (lost) return;
   host.setAttribute('data-scene-state', 'ready');
-  // The loading row is gone now: the lines are measured again where they rest,
-  // and painted once more, since a resize clears the canvas.
-  resize();
-  draw(0);
+  // The loading row is gone now: the lines are measured again where they rest.
+  // Of another size the canvas is empty, and painted once more.
+  if (resize()) draw(0);
+
+  // Read past and left far behind, it gives back the memory of its photographs,
+  // nine tenths of all it has: 50 MB on a phone, 340 on a laptop. They are made
+  // again when somebody comes near, from farther off than the first time and on
+  // every frame: now it is known that they go there.
+  const keep = ms('--tune-sod-keep', 30_000);
+  const maps = looks.flatMap(([scan]) => scan?.material.map ?? []);
+  const frame = () => new Promise((done) => requestAnimationFrame(() => setTimeout(done)));
+  let away = 0;
+  let busy = false;
+  const drop = () => {
+    if (lost || gone || busy) return;
+    painted = false;
+    // As before it was first ready: whoever outruns it meets the still.
+    host.setAttribute('data-scene-state', 'loading');
+    for (const map of maps) map.dispose();
+  };
+  const bring = async () => {
+    if (painted || busy || lost || gone) return;
+    busy = true;
+    try {
+      const shots = await repaint(hire(), files);
+      for (const [i, map] of maps.entries()) {
+        if (lost) return;
+        map.source.data = shots[i];
+        map.needsUpdate = true;
+        await paint(map, frame);
+      }
+      if (lost) return;
+      painted = true;
+      draw(0);
+      await turn();
+      host.setAttribute('data-scene-state', 'ready');
+      if (visible && !raf) raf = requestAnimationFrame(draw);
+    } catch {
+      if (!lost) host.setAttribute('data-scene-state', 'poster');
+    } finally {
+      worker?.terminate();
+      busy = false;
+    }
+  };
+  if (keep)
+    new IntersectionObserver(
+      (entries) => {
+        clearTimeout(away);
+        if (entries.some((e) => e.isIntersecting)) void bring();
+        else away = window.setTimeout(drop, keep);
+      },
+      { rootMargin: `${Math.ceil(window.innerHeight * lead * 1.5)}px 0px` },
+    ).observe(host);
 }

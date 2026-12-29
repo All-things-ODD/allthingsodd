@@ -1,6 +1,12 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from '../base';
+import { OLD_HOME } from '../home';
 import { suppressInterruptions } from '../mobile/helpers';
+
+// concept/scroll-home: every test here is about the old homepage's hero (its
+// headline, logo intro, mosaic and tilt), which is on no page while the
+// homepage is the stage. The new hero's own guards are in home-stage.spec.ts.
+test.fixme(() => true, OLD_HOME);
 
 // Hero performance guards (2026-09-25). Each of these shipped to production
 // once without any check noticing; see the comments they point at.

@@ -6,9 +6,9 @@
     "description": "ODDspace as a venue: a gallery, event and workshop space, auditorium and studio in Vallila, Helsinki. For exhibitions, launches, workshops, talks, screenings, shoots and performances.",
     "ogImage": "/og/oddspace.jpg"
   },
-  "eyebrow": "ODDspace · As a venue",
+  "eyebrow": "ODDspace, As a venue",
   "title": "Host your event at ODDspace.",
-  "meta": "Vallila · Helsinki · No membership needed",
+  "meta": "Vallila, Helsinki. No membership needed",
   "primaryCta": {
     "label": "Plan your event",
     "href": "#booking-form"
@@ -97,7 +97,7 @@
       "name": "Auditorium",
       "body": "Tiered seating for talks, panels, screenings, presentations and smaller events. Fixed seating keeps the focus forward without adding a stage.",
       "bullets": [
-        "Tiered, fixed seating",
+        "50 fixed tiered seats",
         "Talks, panels and screenings",
         "Presentations and workshops",
         "Member rate: €100 for a half day"

@@ -13,7 +13,7 @@
 //
 // * 2026-12-02 (Ronny): the confirmed 2027 speakers as a name cloud right
 //   under the premise, then the 2026 speakers as a rolling photo banner
-//   (was the 5 × 2 PersonGrid, which /oddference/speakers/ still uses),
+//   (was a 5 × 2 grid of cards),
 //   then the three themes. 2026 speaker banner now follows those themes;
 //   2026 session highlights are no longer rendered. Order: hero · premise ·
 //   2027 cards · themes · 2026 banner · tickets · aftermovie · FAQ.
@@ -52,11 +52,14 @@ import Layout from '../layouts/Layout.astro';
 import SubpageFrame from '../components/sections/SubpageFrame.astro';
 import AftermovieFeature from '../components/sections/AftermovieFeature.astro';
 import FullbleedVideoHero from '../components/sections/FullbleedVideoHero.astro';
-import SectionIntro from '../components/sections/SectionIntro.astro';
+import RollStatement from '../components/sections/RollStatement.astro';
+import RollStack from '../components/sections/RollStack.astro';
+import InterestBar from '../components/sections/InterestBar.astro';
 import FAQList from '../components/sections/FAQList.astro';
 import NewsletterForm from '../components/primitives/NewsletterForm.astro';
 import InterestCounter from '../components/primitives/InterestCounter.astro';
 import oddferenceWordmark from '../assets/logos/oddference-wordmark.svg';
+import oddferenceSvg from '../assets/logos/oddference-wordmark.svg?raw';
 import experienceDance from '../assets/oddfest-2026/aerial-duo.jpg';
 import experienceFormat from '../assets/oddference/experience-debate-in-dark.webp';
 import experienceConnections from '../assets/oddference/experience-gathering.webp';
@@ -70,12 +73,45 @@ if (!page.heroMedia.video || !page.heroMedia.poster)
 
 const pastSpeakers = page.speakers ?? [];
 
+// Where and when, in one breath. The town is the page's own rail text; both the
+// hero and the bar need it, because on a phone the rails are not there.
+const place = page.railRight.find((item) => item.kind === 'word')?.text;
+const when = page.meta ?? '';
+const placeAndTime = place ? `${place}, ${when.charAt(0).toLowerCase()}${when.slice(1)}` : when;
+
 // The newsletter link the footer uses, so the no-JS fallback goes to the same place.
 const site = await getEntry('site', 'global');
 const newsletterHref = site?.data.newsletterHref ?? '/';
+
+// The experience, one full-screen photograph at a time (RollStack).
+const experience = [
+  {
+    eyebrow: 'Experience',
+    title: 'Learn by experiencing',
+    body: "You can't understand creative practice from slides alone. Encounter artistic ways of thinking and making through experiences that bring ideas to life.",
+    image: experienceDance,
+  },
+  {
+    eyebrow: 'Format',
+    title: 'Break the usual script',
+    body: "More than a succession of keynotes and panels. We're creating room for unexpected formats, creative interventions and moments of discovery.",
+    image: experienceFormat,
+  },
+  {
+    eyebrow: 'Connections',
+    title: 'Meet outside your bubble',
+    body: 'Meet artists, entrepreneurs, cultural thinkers and leaders from across business and society. The people you encounter are as much a part of ODDference as the people on stage.',
+    image: experienceConnections,
+  },
+];
 ---
 
-<Layout title={page.seo.title} description={page.seo.description} ogImage={page.seo.ogImage}>
+<Layout
+  title={page.seo.title}
+  description={page.seo.description}
+  ogImage={page.seo.ogImage}
+  stagePage="oddference"
+>
   <SubpageFrame slug={page._slug} railLeft={page.railLeft} railRight={page.railRight}>
     <!-- 1. Hero: ODDference mark + a short positioning line (the page's one
          h1), and one button: Sign up your interest. `frame="space"` matches ODDspace's hero proportions — see the
@@ -90,10 +126,13 @@ const newsletterHref = site?.data.newsletterHref ?? '/';
     <FullbleedVideoHero
       slot="hero"
       video={page.heroMedia.video}
+      videoMobile={page.heroMedia.videoMobile}
+      posterMobile={page.heroMedia.posterMobile}
       poster={page.heroMedia.poster}
       sub={page.title}
       support={page.heroSupport}
-      meta={page.meta}
+      meta={placeAndTime}
+      stageName={{ id: 'oddference', name: 'ODDference', svg: oddferenceSvg }}
       logo={oddferenceWordmark}
       logoAlt="ODDference"
       primaryCta={page.primaryCta}
@@ -103,14 +142,13 @@ const newsletterHref = site?.data.newsletterHref ?? '/';
 
     <!-- 2. The premise — the central question, and the answer to "what is
          this". Two paragraphs (SectionIntro splits on the blank line). -->
-    <div class="oddf-premise">
-      <SectionIntro
-        eyebrow={page.concept.eyebrow}
-        headline={page.concept.headline}
-        body={page.concept.body}
-        lead
-      />
-    </div>
+    <RollStatement
+      slot="over"
+      eyebrow={page.concept.eyebrow}
+      headline={page.concept.headline}
+      body={page.concept.body}
+      over
+    />
 
     <!-- 3. Experience: the missing answer to what makes this more than a
          conventional conference. Intent-led, not a fictional 2027 run sheet. -->
@@ -127,59 +165,9 @@ const newsletterHref = site?.data.newsletterHref ?? '/';
             meet.
           </p>
         </header>
-        <div class="oddc-experience-grid">
-          <article class="oddc-experience-card oddc-experience-card--dance">
-            <div class="oddc-experience-photo" aria-hidden="true">
-              <Image src={experienceDance} alt="" width={1000} loading="lazy" />
-            </div>
-            <div class="oddc-experience-card-top">
-              <span class="oddc-experience-index" aria-hidden="true">01</span>
-              <span class="oddc-experience-category">Experience</span>
-            </div>
-            <div class="oddc-experience-card-copy">
-              <h3>Learn by experiencing</h3>
-              <p>
-                You can't understand creative practice from slides alone. Encounter artistic ways of
-                thinking and making through experiences that bring ideas to life.
-              </p>
-            </div>
-          </article>
-          <article class="oddc-experience-card oddc-experience-card--format">
-            <div class="oddc-experience-photo" aria-hidden="true">
-              <Image src={experienceFormat} alt="" width={1000} loading="lazy" />
-            </div>
-            <div class="oddc-experience-card-top">
-              <span class="oddc-experience-index" aria-hidden="true">02</span>
-              <span class="oddc-experience-category">Format</span>
-            </div>
-            <div class="oddc-experience-card-copy">
-              <h3>Break the usual script</h3>
-              <p>
-                More than a succession of keynotes and panels. We're creating room for unexpected
-                formats, creative interventions and moments of discovery.
-              </p>
-            </div>
-          </article>
-          <article class="oddc-experience-card oddc-experience-card--connections">
-            <div class="oddc-experience-photo" aria-hidden="true">
-              <Image src={experienceConnections} alt="" width={1000} loading="lazy" />
-            </div>
-            <div class="oddc-experience-card-top">
-              <span class="oddc-experience-index" aria-hidden="true">03</span>
-              <span class="oddc-experience-category">Connections</span>
-            </div>
-            <div class="oddc-experience-card-copy">
-              <h3>Meet outside your bubble</h3>
-              <p>
-                Meet artists, entrepreneurs, cultural thinkers and leaders from across business and
-                society. The people you encounter are as much a part of ODDference as the people on
-                stage.
-              </p>
-            </div>
-          </article>
-        </div>
       </div>
     </section>
+    <RollStack label="The experience" items={experience} />
 
     {
       /* 4. The 2026 speakers as a rolling banner: credibility, not a
@@ -190,7 +178,7 @@ const newsletterHref = site?.data.newsletterHref ?? '/';
         <section class="oddc-sub oddc-past-sub">
           <div class="wrap">
             <div class="section-head">
-              <span class="eyebrow">Past speakers · ODDference 2026</span>
+              <span class="eyebrow">Past speakers, ODDference 2026</span>
               <h2>Some of the people who joined us last time</h2>
             </div>
           </div>
@@ -245,32 +233,36 @@ const newsletterHref = site?.data.newsletterHref ?? '/';
     <!-- 5. The one ask: sign up your interest for 2028 (2026-12-15, Ronny).
          Reuses the newsletter form component, but posts to /api/interest;
          the newsletter is only joined if the visitor ticks the box. -->
-    <section class="oddc-sub" id="interest">
+    <section class="oddc-sub oddc-interest-sub" id="interest">
       <div class="wrap">
-        <div class="oddc-interest flow">
-          <div class="section-head">
-            <span class="eyebrow">{page.interest.eyebrow}</span>
-            <h2>{page.interest.headline}</h2>
+        <div class="oddc-interest">
+          <div class="oddc-interest-words">
+            <div class="section-head">
+              <span class="eyebrow">{page.interest.eyebrow}</span>
+              <h2>{page.interest.headline}</h2>
+            </div>
+            <p>{page.interest.body}</p>
           </div>
-          <p>{page.interest.body}</p>
-          <InterestCounter {...page.interest.counter} source="oddference_2028_interest" />
-          <NewsletterForm
-            id="oddferenceInterestForm"
-            source="oddference_2028_interest"
-            newsletterHref={newsletterHref}
-            endpoint="/api/interest"
-            buttonLabel="Sign up"
-            optInLabel="Also send me the ODD newsletter"
-          />
+          <div class="oddc-interest-ask">
+            <InterestCounter {...page.interest.counter} source="oddference_2028_interest" />
+            <NewsletterForm
+              id="oddferenceInterestForm"
+              source="oddference_2028_interest"
+              newsletterHref={newsletterHref}
+              endpoint="/api/interest"
+              buttonLabel="Sign up"
+              optInLabel="Also send me the ODD newsletter"
+            />
+          </div>
         </div>
       </div>
     </section>
 
     {
-      /* 6. The 2026 aftermovie, under the sign-up. */
+      /* 6. The 2026 aftermovie, under the sign-up: a whole picture, not one
+         seen through the mark, which on a phone left a strip of it. */
       page.aftermovie && <AftermovieFeature {...page.aftermovie} />
     }
-
     {
       // No ODDference-specific partner/collaborator list could be verified
       // (the live 2026 page has none, and global.json's partners/press are
@@ -307,35 +299,14 @@ const newsletterHref = site?.data.newsletterHref ?? '/';
       )
     }
   </SubpageFrame>
+  {
+    page.primaryCta && (
+      <InterestBar name="ODDference" meta={placeAndTime} cta={page.primaryCta} until="#interest" />
+    )
+  }
 </Layout>
 
 <style>
-  /* ODDference's premise is an editorial, centred introduction at every width.
-     SectionIntro defaults to left-aligned prose on phones; override only this
-     instance so its body matches the centred premise and Experience headings. */
-  @media (max-width: 640px) {
-    .oddf-premise :global(.section-intro-inner.is-lead p) {
-      text-align: center;
-      text-wrap: pretty;
-    }
-  }
-
-  /* The longer creative-and-cultural premise heading needs a little more
-     desktop measure to retain its intended three-line editorial treatment.
-     This only affects the ODDference premise, not shared SectionIntro uses. */
-  @media (min-width: 900px) {
-    .oddf-premise :global(.section-intro-inner) {
-      max-width: 48rem;
-    }
-    .oddf-premise :global(.section-intro-inner h2) {
-      text-wrap: balance;
-    }
-  }
-
-  /* Three real ODDfest / ODDference-era photographs, selected for the
-     artistic, unconventional-format and connection aspects of the experience.
-     Image is decorative; text supplies the meaning. The common dark scrim
-     preserves contrast and makes three different lighting situations coherent. */
   .oddc-experience-heading {
     display: flex;
     flex-direction: column;
@@ -361,156 +332,10 @@ const newsletterHref = site?.data.newsletterHref ?? '/';
     color: var(--color-paper-80);
     text-wrap: pretty;
   }
-  .oddc-experience-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1px;
-    background: var(--color-paper-12);
-    border: 1px solid var(--color-paper-12);
-  }
-  .oddc-experience-card {
-    position: relative;
-    min-width: 0;
-    min-height: 25rem;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    padding: clamp(1.5rem, 2.4vw, 2.5rem);
-    padding-bottom: clamp(1.25rem, 1.8vw, 1.75rem);
-    background: var(--color-backstage);
-    isolation: isolate;
-  }
-  .oddc-experience-photo {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    overflow: hidden;
-  }
-  .oddc-experience-photo :global(img) {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: var(--experience-photo-focus, 50% 50%);
-    filter: saturate(0.85) contrast(1.06);
-    transform: scale(1.015);
-    transition: transform var(--duration-slow) var(--ease-out-expo);
-  }
-  .oddc-experience-photo::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      180deg,
-      rgb(14 9 11 / 57%) 0%,
-      rgb(14 9 11 / 63%) 24%,
-      rgb(14 9 11 / 82%) 55%,
-      rgb(14 9 11 / 96%) 100%
-    );
-    pointer-events: none;
-  }
-  .oddc-experience-card--dance {
-    --experience-photo-focus: 50% 38%;
-  }
-  .oddc-experience-card--format {
-    --experience-photo-focus: 50% 43%;
-  }
-  .oddc-experience-card--connections {
-    --experience-photo-focus: 52% 47%;
-  }
-  /* The debate photograph is genuinely dark; preserve its stage projection
-     while keeping the white copy legible at the bottom of the card. */
-  .oddc-experience-card--format .oddc-experience-photo::after {
-    background: linear-gradient(
-      180deg,
-      rgb(14 9 11 / 26%) 0%,
-      rgb(14 9 11 / 49%) 38%,
-      rgb(14 9 11 / 78%) 68%,
-      rgb(14 9 11 / 95%) 100%
-    );
-  }
-  .oddc-experience-card--connections .oddc-experience-photo::after {
-    background: linear-gradient(
-      180deg,
-      rgb(14 9 11 / 40%) 0%,
-      rgb(14 9 11 / 57%) 38%,
-      rgb(14 9 11 / 80%) 68%,
-      rgb(14 9 11 / 94%) 100%
-    );
-  }
-  /* Fixed-height top row keeps all three headings aligned under the
-     numbers, independent of paragraph length. Previously space-between
-     pushed the headings to three different vertical positions. */
-  .oddc-experience-card-top {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: var(--space-4);
-    min-height: 6.5rem;
-  }
-  .oddc-experience-index {
-    font-family: var(--font-display);
-    font-size: clamp(3rem, 5vw, 5.25rem);
-    line-height: 0.9;
-    letter-spacing: var(--tracking-display);
-    color: var(--color-paper-60);
-  }
-  .oddc-experience-category {
-    font: var(--text-small);
-    font-weight: 700;
-    letter-spacing: var(--tracking-eyebrow);
-    text-transform: uppercase;
-    color: var(--color-paper);
-    border-top: 2px solid var(--color-signal-bright);
-    padding-top: var(--space-2);
-  }
-  .oddc-experience-card-copy {
-    position: relative;
-    z-index: 1;
-  }
-  .oddc-experience-card h3 {
-    margin: 0;
-    font: var(--text-heading);
-    letter-spacing: var(--tracking-heading);
-    color: var(--color-paper);
-    text-wrap: balance;
-  }
-  .oddc-experience-card p {
-    margin: var(--space-4) 0 0;
-    font: var(--text-body);
-    color: var(--color-paper);
-  }
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .oddc-experience-card:hover .oddc-experience-photo :global(img) {
-      transform: scale(1.055);
-    }
-  }
-  @media (max-width: 900px) {
-    .oddc-experience-grid {
-      grid-template-columns: 1fr;
-    }
-    .oddc-experience-card {
-      min-height: 0;
-    }
-    .oddc-experience-card-top {
-      min-height: 5.75rem;
-    }
-    .oddc-experience-card h3 {
-      max-width: 28ch;
-    }
-    .oddc-experience-card p {
-      max-width: 54ch;
-    }
-  }
   @media (max-width: 480px) {
     .oddc-experience-heading h2 {
       font: var(--text-heading);
       letter-spacing: var(--tracking-heading);
-    }
-    .oddc-experience-card {
-      padding: var(--space-6);
     }
   }
 
@@ -539,7 +364,7 @@ const newsletterHref = site?.data.newsletterHref ?? '/';
   }
   .oddc-past-card {
     flex: none;
-    width: 11rem;
+    width: 14rem;
   }
   .oddc-past-card :global(img) {
     display: block;
@@ -566,7 +391,7 @@ const newsletterHref = site?.data.newsletterHref ?? '/';
   }
   @media (max-width: 640px) {
     .oddc-past-card {
-      width: 9rem;
+      width: 11rem;
     }
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -574,8 +399,11 @@ const newsletterHref = site?.data.newsletterHref ?? '/';
       /* marquee-right reversed runs 0 → -50%: the row moves right to left. */
       animation: marquee-right 150s linear infinite reverse;
     }
-    .oddc-past:hover .oddc-past-track {
-      animation-play-state: paused;
+    /* Hover only where there is one: a tap on a phone would stop the row. */
+    @media (hover: hover) {
+      .oddc-past:hover .oddc-past-track {
+        animation-play-state: paused;
+      }
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -644,9 +472,13 @@ const newsletterHref = site?.data.newsletterHref ?? '/';
       /* Normal direction runs -50% to 0; the portraits above run in reverse. */
       animation: marquee-right 80s linear infinite;
     }
-    .oddc-past-logos:hover .oddc-past-logo-track,
     .oddc-past-logos:focus-within .oddc-past-logo-track {
       animation-play-state: paused;
+    }
+    @media (hover: hover) {
+      .oddc-past-logos:hover .oddc-past-logo-track {
+        animation-play-state: paused;
+      }
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -659,26 +491,66 @@ const newsletterHref = site?.data.newsletterHref ?? '/';
     }
   }
 
-  /* Sign up your interest (2026-12-15): ODDference moved to 2028; the
-     ticket ladder and partner band are gone, one email field is the only ask. */
-  /* Centred as one column (2026-12-17, Ronny): heading, counter, form and
-     tick box share one axis instead of a centred heading over a left form. */
-  .oddc-interest {
-    max-width: var(--measure-prose);
-    margin-inline: auto;
-    text-align: center;
+  /* Sign up your interest: the one ask, so the one section with ODDference's
+     light on it (world.css: a wash, never a fill; gone before its edges). The words on
+     one side and the count and the form on the other; one column on a phone. */
+  .oddc-interest-sub {
+    padding-block: calc(var(--space-section) * 1.25);
+    background: radial-gradient(
+        closest-side,
+        color-mix(in srgb, var(--world, transparent) 46%, transparent),
+        transparent
+      )
+      no-repeat;
   }
-  .oddc-interest :global(.nl-form),
-  .oddc-interest :global(.ic) {
-    margin-inline: auto;
+  .oddc-interest {
+    display: grid;
+    /* Never wider than the screen: the form pushed it out at 320 px. */
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+  .oddc-interest-words > p {
+    margin: var(--space-4) 0 0;
+    max-width: 38ch;
+    font: var(--text-body);
+    color: var(--color-paper-80);
+  }
+  .oddc-interest :global(.nl-form) {
+    margin-top: var(--space-6);
+    border-color: var(--color-paper-60);
   }
   .oddc-interest :global(.nl-optin) {
-    justify-content: center;
+    min-height: 2.75rem;
+    margin-top: var(--space-1);
+    color: var(--color-paper-80);
   }
-  .oddc-interest > p {
-    margin: var(--space-3) 0 var(--space-6);
-    font: var(--text-body);
-    color: var(--color-paper-60);
+  @media (min-width: 900px) {
+    .oddc-interest {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-16);
+      align-items: end;
+    }
+  }
+
+  /* On a phone the first words end above the film's pause button. */
+  @media (max-width: 719px) {
+    :global(
+      html.roll-js body[data-world='oddference'] main .roll-statement.is-over .roll-statement-in
+    ) {
+      padding-block-end: 5.25rem;
+    }
+  }
+  /* An answer's paragraphs are paragraphs. */
+  :global(body[data-world='oddference'] main .faq-item p) {
+    white-space: pre-line;
+  }
+
+  /* The film's still from edge to edge on a phone. */
+  @media (max-width: 760px) {
+    :global(body[data-world='oddference'] main .aftermovie-feature .af-still) {
+      margin-inline: calc(-1 * var(--gutter));
+      aspect-ratio: 4 / 3;
+    }
   }
 
   /* Partners */

@@ -55,6 +55,12 @@ import {
   LIMITS,
 } from '../../scripts/creative-week-schema';
 
+interface Props {
+  /** The FAQ's answer on what taking part costs, said before the questions. */
+  cost: string;
+}
+const { cost } = Astro.props;
+
 const STEPS = [
   'Your idea',
   'Making it happen',
@@ -118,17 +124,20 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
             <span class="cw-step-num" aria-hidden="true">{num(0)}</span>
             <span>{STEPS[0]}</span>
           </h2>
-          <p class="cw-key">
-            An exhibition, an industry gathering, a club night or a workshop: what would you bring
-            to Helsinki’s creative week? You should have a clear concept, but your venue, team or
-            funding can still be taking shape. It takes around 5–10 minutes, one submission per
-            idea.
-          </p>
-          <p class="cw-key">
-            Questions marked <span class="req" aria-hidden="true">*</span><span class="sr-only"
-              >with an asterisk</span
-            > need an answer. Everything else is optional.
-          </p>
+          <div class="cw-intro">
+            <p class="cw-key">
+              An exhibition, an industry gathering, a club night or a workshop: what would you bring
+              to Helsinki’s creative week? You should have a clear concept, but your venue, team or
+              funding can still be taking shape.
+            </p>
+            <p class="cw-key">{cost}</p>
+            <p class="cw-key">
+              It takes around 5–10 minutes, one submission per idea. Questions marked <span
+                class="req"
+                aria-hidden="true">*</span
+              ><span class="sr-only">with an asterisk</span> need an answer. Everything else is optional.
+            </p>
+          </div>
 
           <div class="field" data-label="Working title">
             <label for="cw-title">Working title <span class="req" aria-hidden="true">*</span></label
@@ -907,6 +916,11 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     font: var(--text-small);
     color: var(--color-paper-60);
   }
+  /* Three short notes read as one before the first question. */
+  .cw-intro {
+    display: grid;
+    gap: var(--space-3);
+  }
   .req {
     color: var(--color-heat);
     font-weight: 600;
@@ -1038,6 +1052,9 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     height: 1.15rem;
     margin: 0;
     accent-color: var(--color-paper);
+    /* An empty circle or box on Ink. The light one is a filled white disc,
+       which reads as already chosen. */
+    color-scheme: dark;
   }
   /* An answer that runs to two lines keeps its control on the first. */
   .cw-step[data-step='review'] .check,
@@ -1144,11 +1161,11 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     flex: 1;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
     gap: var(--space-2);
     padding: var(--space-10) var(--space-6);
-    text-align: center;
+    text-align: left;
     overflow-y: auto;
   }
   .cw-done:focus {
@@ -1161,7 +1178,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     color: var(--color-paper);
   }
   .cw-done p {
-    margin: 0 auto var(--space-2);
+    margin: 0 0 var(--space-2);
     max-width: 46ch;
     font: var(--text-body);
     color: var(--color-paper-80);
@@ -1254,11 +1271,32 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     text-transform: uppercase;
     color: var(--color-paper);
   }
+  /* The title stays on one line beside "Ready to send", so the sheet does not
+     shift on its last step. */
+  @media (max-width: 480px) {
+    .cw-head-row {
+      gap: var(--space-2);
+    }
+    .cw-head-title {
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+  }
   .cw-count {
     margin: 0 0 0 auto;
     font: var(--text-small);
     color: var(--color-paper-60);
     white-space: nowrap;
+  }
+  /* The page round the dialog sets its own titles and paragraphs from the left
+     edge (one-edge.css); in here they are the form's, as on the venue page. */
+  #cw-dialog .cw-count {
+    margin-left: auto;
+  }
+  #cw-dialog .cw-step-head {
+    max-width: none;
+    font: var(--text-heading);
+    letter-spacing: var(--tracking-heading);
   }
   .cw-close {
     flex: none;
@@ -1309,7 +1347,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: var(--space-8) var(--space-6) var(--space-10);
+    padding: var(--space-5) var(--space-6) var(--space-10);
   }
   @media (min-width: 720px) {
     .cw-body {
@@ -1449,9 +1487,6 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       grid-template-columns: minmax(0, 1fr);
       gap: 0;
     }
-    .cw-review :global(dd) {
-      margin-bottom: var(--space-2);
-    }
   }
   .cw-review :global(dt) {
     font: var(--text-small);
@@ -1464,11 +1499,17 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     white-space: pre-line;
     overflow-wrap: anywhere;
   }
+  /* One column: each answer keeps to its own label. */
+  @media (max-width: 480px) {
+    .cw-review :global(dd) {
+      margin-bottom: var(--space-3);
+    }
+  }
 
   /* ---- the sticky bar ----
      Ink on either ground, pinned to the swatches, so it reads as something
-     over the page: a full-width bar at the foot of a phone screen, a
-     floating panel from 720px. Under reduced motion it simply appears. */
+     over the page: a full-width bar at the foot of a phone screen, in the
+     nav's own row from 720px. Under reduced motion it simply appears. */
   .cw-sticky {
     --color-paper: var(--swatch-paper);
     --color-ink: var(--swatch-ink);
@@ -1501,25 +1542,16 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       opacity var(--duration-base) ease,
       visibility 0s;
   }
+  /* What Tab brings up stops above the bar, not under it. */
+  @media (max-width: 719px) {
+    :global(html:has(.cw-sticky.is-shown)) {
+      scroll-padding-bottom: 6rem;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     .cw-sticky,
     .cw-sticky.is-shown {
       transition: none;
-    }
-  }
-  @media (min-width: 720px) {
-    .cw-sticky {
-      left: 50%;
-      right: auto;
-      bottom: var(--space-5);
-      width: max-content;
-      max-width: calc(100vw - 2 * var(--space-5));
-      padding: var(--space-3) var(--space-3) var(--space-3) var(--space-6);
-      border-radius: var(--radius-panel);
-      transform: translate(-50%, 150%);
-    }
-    .cw-sticky.is-shown {
-      transform: translate(-50%, 0);
     }
   }
   .cw-sticky-text {
@@ -1538,5 +1570,39 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
   .cw-sticky :global(.cw-sticky-cta:focus-visible) {
     outline: 2px solid var(--swatch-paper);
     outline-offset: 2px;
+  }
+  /* With room for it, in the bar at the top beside Menu, as on the other pages
+     (InterestBar.astro): there it covers nothing. */
+  @media (min-width: 720px) {
+    .cw-sticky {
+      inset: 0 calc(var(--gutter-wide) + 5.5rem) auto auto;
+      z-index: 60;
+      height: var(--nav-h);
+      padding: 0;
+      background: none;
+      box-shadow: none;
+      transform: translateY(-40%);
+    }
+    .cw-sticky-text {
+      color: var(--swatch-paper);
+    }
+    .cw-sticky :global(.cw-sticky-cta) {
+      min-height: 2.5rem;
+    }
+  }
+  @media (min-width: 720px) and (max-width: 999px) {
+    .cw-sticky-text {
+      display: none;
+    }
+  }
+  /* Four lines of small print or more beside the button on a phone of 360px: the
+     button says it alone. */
+  @media (max-width: 23.4em) {
+    .cw-sticky {
+      justify-content: center;
+    }
+    .cw-sticky-text {
+      display: none;
+    }
   }
 </style>
