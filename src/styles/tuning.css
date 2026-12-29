@@ -137,9 +137,9 @@
   --tune-jump-open: 1050ms;
   /* The same from a button or a word in a sentence. */
   --tune-jump-link: 720ms;
-  /* After a page's footer: 1 the next page opens through the mark under the
-     scroll, 0 the page's own hero opens and it starts again. */
-  --tune-end-next: 1;
+  /* After a page's footer: 0 the page's own hero opens and it starts again.
+     1 (tried 2026-12-28, turned down by Aki) the next page opens instead. */
+  --tune-end-next: 0;
 
   /* ---- How far a page rolls (2026-12-25: the pages were twice as long as
      the same pages in production). In screens: one picture of a stack to the

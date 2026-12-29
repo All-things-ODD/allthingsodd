@@ -127,7 +127,7 @@ const START = 0.35; // the end's top edge, in screens, when the mark appears
 /** The scroll position that is the top of the page again. */
 const span = () => (end ? end.top + (1 - START) * screenH() : Infinity);
 /** The end opens the next page and not this one again. */
-const NEXT = !!end && !!num('--tune-end-next', 1);
+const NEXT = !!end && !!num('--tune-end-next', 0);
 const wheel = end ? wheelLoop(span, () => reduced.matches, !NEXT) : null;
 let gliding = 0;
 let resting = 0;
