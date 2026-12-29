@@ -45,18 +45,10 @@
     "headline": "We combine creative practice, cultural understanding and production.",
     "body": "ODD runs its own events and its own space, works with artists and cultural organisations, and delivers work with companies and institutions. We build each team around the brief rather than working from a fixed roster."
   },
+  "pathwaysTitle": "Ways to work with us",
   "pathways": [
     {
       "number": "01",
-      "meta": "Returns in 2028",
-      "title": "ODDference",
-      "body": "ODDference returns in 2028. Dates and venue are not set yet. Sign up your interest and we will tell you when they are.",
-      "goLabel": "Sign up your interest →",
-      "href": "/oddference/#interest",
-      "image": "../../assets/programs/oddference-pathway.jpg"
-    },
-    {
-      "number": "02",
       "meta": "Across ODDfest and ODDspace",
       "title": "Partnerships",
       "body": "Bring resources, expertise or an idea into ODDfest, ODDspace or another project where there is a clear reason to build something together.",
@@ -65,13 +57,22 @@
       "image": "../../assets/programs/partnerships-card.jpg"
     },
     {
-      "number": "03",
+      "number": "02",
       "meta": "A concrete brief, question or idea",
       "title": "ODDagency",
       "body": "For briefs and questions that need cultural understanding, concept development and a team built for the work.",
       "goLabel": "Explore ODDagency →",
       "href": "/oddagency/",
       "image": "../../assets/programs/oddagency-pathway.jpg"
+    },
+    {
+      "number": "03",
+      "meta": "Returns in 2028",
+      "title": "ODDference",
+      "body": "ODDference returns in 2028. Dates and venue are not set yet. Sign up your interest and we will tell you when they are.",
+      "goLabel": "Sign up your interest →",
+      "href": "/oddference/#interest",
+      "image": "../../assets/programs/oddference-pathway.jpg"
     }
   ],
   "impact": {
@@ -126,6 +127,16 @@
   },
   "cases": [
     {
+      "category": "Interactive outdoor campaign",
+      "title": "Just Give a F*ck",
+      "partner": "RFSU, Outshine, Adventure Club",
+      "summary": "Before ODDfest 2025, RFSU, Outshine, Adventure Club and ODD turned a digital outdoor screen in Kamppi into a game you played with your body. Passers-by waved their arms to win festival tickets and merch, and RFSU’s message got its own street corner: using a condom is caring.",
+      "image": "../../assets/cases/rfsu-just-give-a-fck-kamppi.jpg",
+      "href": "https://outshine.fi/fi/ajankohtaista/caset/oddfest-x-rfsu",
+      "linkLabel": "Read the case at Outshine →",
+      "external": true
+    },
+    {
       "category": "Public art",
       "title": "BajaMyArt",
       "partner": "Humak, Lassila & Tikanoja",
@@ -136,13 +147,13 @@
       "external": true
     },
     {
-      "category": "Interactive outdoor campaign",
-      "title": "Just Give a F*ck",
-      "partner": "RFSU, Outshine, Adventure Club",
-      "summary": "Before ODDfest 2025, RFSU, Outshine, Adventure Club and ODD turned a digital outdoor screen in Kamppi into a game you played with your body. Passers-by waved their arms to win festival tickets and merch, and RFSU’s message got its own street corner: using a condom is caring.",
-      "image": "../../assets/cases/rfsu-just-give-a-fck-kamppi.jpg",
-      "href": "https://outshine.fi/fi/ajankohtaista/caset/oddfest-x-rfsu",
-      "linkLabel": "Read the case at Outshine →",
+      "category": "Brand activation",
+      "title": "Oddlygood at ODDfest",
+      "partner": "Oddlygood",
+      "summary": "ODDfest has no standard brand booths, so Oddlygood didn’t bring one. Oddlygood handed out drinks in exchange for ideas on how to recycle better, and Skyproduction filmed the day.",
+      "image": "../../assets/work-with-odd/oddlygood-booth.jpg",
+      "href": "https://www.linkedin.com/posts/miika-raty_skyproduction-marketing-video-activity-7339196496292052995-kWUX",
+      "linkLabel": "Watch the video →",
       "external": true
     },
     {
@@ -154,16 +165,6 @@
       "phoneAt": "30%",
       "href": "https://www.youtube.com/watch?v=63KjNztyxJc",
       "linkLabel": "Watch the Humak video →",
-      "external": true
-    },
-    {
-      "category": "Brand activation",
-      "title": "Oddlygood at ODDfest",
-      "partner": "Oddlygood",
-      "summary": "ODDfest has no standard brand booths, so Oddlygood didn’t bring one. Oddlygood handed out drinks in exchange for ideas on how to recycle better, and Skyproduction filmed the day.",
-      "image": "../../assets/work-with-odd/oddlygood-booth.jpg",
-      "href": "https://www.linkedin.com/posts/miika-raty_skyproduction-marketing-video-activity-7339196496292052995-kWUX",
-      "linkLabel": "Watch the video →",
       "external": true
     },
     {
