@@ -14,6 +14,7 @@
  *   - a phone ticks, where it can, when a swiped scene lands
  */
 import { ms, num } from './tuning';
+import { stageMeasure } from './stage-measure';
 
 const done = new WeakSet<HTMLElement>();
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -31,6 +32,7 @@ const SAY_MS = 900; // from halfway into a change to its end, and a moment
 export function stageExtras(stage: HTMLElement) {
   if (done.has(stage)) return;
   done.add(stage);
+  stageMeasure(stage);
   const ids = (stage.dataset.ids ?? '').split(' ');
   const jumps = [...stage.querySelectorAll<HTMLButtonElement>('[data-jump]')].slice(0, ids.length);
   const names = jumps.map((j) => j.textContent?.trim() ?? '');

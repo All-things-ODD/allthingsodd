@@ -119,6 +119,8 @@ The mapping lives in `src/scripts/tickets/ecommerce.ts`.
 | `creative_week_submit`    | `/api/creative-week-submission` accepts it    | `event_kind`, `outcome`                            |
 | `creative_week_error`     | The idea is refused, or the request throws    | `event_kind`, `error_kind`                         |
 | `cta_click`               | A `mailto:`, `?interest=` or `/tickets` link  | `cta_id`, `cta_intent`, `cta_location`             |
+| `scene_view`              | A homepage scene has stood whole for 1.2 s    | `scene_id`, `scene_position`                       |
+| `scene_select`            | A way on chosen from a scene or the opening   | `scene_id`, `scene_target`, `link_path`            |
 
 The School of ODD application (2026-12-23) reports its own four:
 
@@ -419,3 +421,22 @@ Added 2026-12-15 so ODD can measure ads (ODDspace first). Pixel ID
   `membership-form.spec.ts`. `tests/base.ts` aborts Meta's origins so tests
   never reach Meta; a spec that imports `test` from `@playwright/test` instead
   (`ticketing.spec.ts`) must block them itself.
+
+## Homepage scenes (2026-12-29)
+
+`src/scripts/stage-measure.ts`. Both events go through `trackEvent`, so
+nothing is sent before consent to statistics, and neither is a page view: a
+scene sends no address.
+
+- `scene_view` is sent once per scene and document, after the scene has stood
+  whole for 1.2 seconds with the opening gone and the tab in view. A scene that
+  is only passed on the way to another is not counted.
+- `scene_select` is sent when a way on is pressed. `scene_target` is `page`
+  (the picture), `action` (the scene's button), `more` (a second button or one
+  of the last scene's links) or `campaign` (the opening's shortcut).
+  `link_path` is a path on this site or another site's host name, never a
+  query string.
+
+To read them in GA4, register `scene_id`, `scene_position` and `scene_target`
+as event-scoped custom dimensions (Admin, Custom definitions). That is a
+change in the GA4 property and has not been made from this repository.
