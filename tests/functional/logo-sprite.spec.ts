@@ -21,7 +21,7 @@ test.beforeEach(async ({ context, page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
 });
 
-test('the funders and the press are fetched as one file, once', async ({ page }) => {
+test('the funders and the press are fetched as one file, once', async ({ page, browserName }) => {
   const asked: string[] = [];
   page.on('request', (r) => {
     const path = new URL(r.url()).pathname;
@@ -44,10 +44,15 @@ test('the funders and the press are fetched as one file, once', async ({ page })
   );
   expect([...files], 'every logo comes from the same file').toHaveLength(1);
   expect([...files][0]).toMatch(/^\/sprites\/about-[0-9a-f]{8}\.svg$/);
-  expect(
-    asked.filter((path) => path.startsWith('/sprites/')),
-    'and it is asked for once',
-  ).toHaveLength(1);
+  // Chromium asks once for all of them. Firefox reports a request for every
+  // image, since each address ends in a different "#name" (seen in CI,
+  // 2026-12-29: fourteen for the one file); whether those reach the network or
+  // are answered from its cache this test cannot tell, so it holds Firefox
+  // only to the one file above. The page's budget for files is measured in
+  // Chromium (scripts/perf-budget.mjs).
+  const sprites = asked.filter((path) => path.startsWith('/sprites/'));
+  expect(new Set(sprites).size).toBe(1);
+  if (browserName === 'chromium') expect(sprites, 'and it is asked for once').toHaveLength(1);
 });
 
 test('every funder is still named, and the press is still read out', async ({ page }) => {
