@@ -522,21 +522,24 @@ export function wheelStage(stage: HTMLElement) {
   // shorter, and the browser has moved the scroll before anything here is told.
   let kept = 0;
   let sizedFor = stepPx;
-  let sizedIn = innerHeight;
-  // Kept up with a scroll made by hand as well, which names its scene only
-  // once it has come to rest. Not while the window is another height than the
-  // scenes were measured for: that scroll is the browser's own, above.
+  // Kept up with every scroll as well, since one made by hand names its scene
+  // only once it has come to rest. But only while the scenes are the height
+  // they were measured at: between a change of size and the observer below,
+  // the scroll is the browser's own and says nothing true about the scene.
+  // Asked of the stage itself: checked against the window's height instead,
+  // WebKit lost the scene on a window made smaller (CI, 2026-12-29).
   addEventListener(
     'scroll',
     () => {
-      if (innerHeight === sizedIn && !flying && !leap) kept = Math.round(progress());
+      if (flying || leap) return;
+      if (Math.abs(stage.getBoundingClientRect().height / n - sizedFor) < 0.5)
+        kept = Math.round(progress());
     },
     { passive: true },
   );
   new ResizeObserver(() => {
     const at = leap ? leap.from : flying ? bound : kept;
     measure();
-    sizedIn = innerHeight;
     if (Math.abs(stepPx - sizedFor) < 0.5) return request();
     sizedFor = stepPx;
     const top = stageTop - navH() + at * step();
