@@ -1,4 +1,4 @@
-// Serves /video/* with HTTP Range support. Cloudflare's static assets answer
+// Serves /video/* and /audio/* with HTTP Range support. Cloudflare's static assets answer
 // a Range request with 200 and the whole file, and Safari will not play a
 // video from a server that does that, so on an iPhone every film on the
 // site would stay blank. Nothing else reaches this script:

@@ -197,7 +197,11 @@
   --width-wide: 80rem;
   --gutter: 1.75rem;
   --gutter-wide: clamp(2.5rem, 8vw, 7.5rem);
-  --nav-h: 4.3125rem; /* 69px at the default root; JS overwrites this at runtime with the nav's real measured height */
+  /* The nav's height, worked out: padding, border, and a 44px button or the
+     links beside it. nav-height.ts measures it and writes only where this is
+     wrong: a value written on the root restyles every element on the page,
+     0.1 s on a phone (2026-12-25). */
+  --nav-h: calc(1.8rem + 1px + max(44px, 2.425rem));
 
   /* ---------- shape ----------
      Two corner values, and they mean something. The pill comes from the mark
@@ -251,6 +255,18 @@
   --color-backstage: var(--swatch-backstage-light);
   --color-heat: var(--color-amber);
   --color-clay-read: #6b5551;
+}
+
+/* The homepage and School of ODD have no bar. */
+:root[data-nav='none'] {
+  --nav-h: 0px;
+}
+
+/* With the way back beside the mark (Nav.astro) the bar is a little taller. */
+@media (min-width: 360px) {
+  :root[data-nav='back'] {
+    --nav-h: calc(4.654rem + 1px);
+  }
 }
 
 /*
@@ -451,6 +467,10 @@ section {
   html.reveal-js .reveal {
     opacity: 0;
     transform: translateY(14px);
+    /* Safari holds the page to what is on screen, and took an element on its
+       way in for the page moving: it scrolled 28 px on its own, under the
+       pointer, and a press missed (2026-12-25). */
+    overflow-anchor: none;
     transition:
       opacity var(--duration-reveal) ease,
       transform var(--duration-reveal) ease;
@@ -493,6 +513,11 @@ section {
    keyboard focus ring and the grain layer. */
 
 html {
+  /* The colours are the page's own: Chrome's and Samsung's "dark websites"
+     turned ODDspace's Paper grey and its mark black on it. */
+  color-scheme: only light;
+  /* The mark of a finger on a link: Android's own is a bright blue box. */
+  -webkit-tap-highlight-color: rgb(128 122 124 / 28%);
   scroll-behavior: smooth;
   /* In-page anchors (#newsletter, #enquiry-form, #archive …) and scrollIntoView
      land below the sticky nav. Half a --space-section of section padding no
@@ -525,6 +550,10 @@ body {
   font: var(--text-body);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  /* Clipped and never a scroller of its own: when a page is put in place of
+     another (soft-nav.ts) Firefox could take the new body for one, and the
+     stage then stayed a screen or two above the window (2026-12-25). */
+  overflow-x: clip;
   position: relative;
   margin: 0;
 }
@@ -537,16 +566,16 @@ a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
-select:focus-visible {
+select:focus-visible,
+summary:focus-visible,
+[tabindex='0']:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }
 
 .grain {
   position: fixed;
-  inset: -60%;
-  width: 220%;
-  height: 220%;
+  inset: -70px;
   z-index: 200;
   pointer-events: none;
   opacity: 0.045;
@@ -563,19 +592,19 @@ select:focus-visible {
     transform: translate(0, 0);
   }
   20% {
-    transform: translate(-6%, -4%);
+    transform: translate(-51px, 66px);
   }
   40% {
-    transform: translate(5%, 6%);
+    transform: translate(43px, -29px);
   }
   60% {
-    transform: translate(-4%, 5%);
+    transform: translate(-34px, -47px);
   }
   80% {
-    transform: translate(6%, -3%);
+    transform: translate(51px, 56px);
   }
   100% {
-    transform: translate(-3%, 4%);
+    transform: translate(-26px, 66px);
   }
 }
 
@@ -668,6 +697,11 @@ select:focus-visible {
 }
 .pill:focus-visible {
   outline-offset: 2px;
+}
+/* In the button's own ground: the ring stands outside it, and in the text's
+     colour it was Ink on Ink. */
+:is(.pill-solid, .pill-ticket):focus-visible {
+  outline-color: var(--color-paper);
 }
 /* Narrow screens: a Pill may never be wider than the column it sits in.
      `white-space: nowrap` above is right on desktop — CTAs belong on one

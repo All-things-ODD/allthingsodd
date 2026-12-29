@@ -59,7 +59,7 @@ const { items, maxColumns } = Astro.props;
         )}
         <span class="case-category">
           {c.category}
-          {c.partner && ` · ${c.partner}`}
+          {c.partner && `, ${c.partner}`}
         </span>
         <h3>{c.title}</h3>
         <p>{c.summary}</p>
@@ -81,7 +81,7 @@ const { items, maxColumns } = Astro.props;
 
 <style>
   /* Capped max track width, no container background (2026-08-31 final
-     implementation pass, same fix as FeatureGrid/PersonGrid's identical
+     implementation pass, same fix as FeatureGrid's identical
      bug) — an uncapped 1fr track lets a lone last-row card stretch to fill
      the whole row once real cases exist in a count that doesn't divide
      evenly per row; `justify-content: center` centers a short final row

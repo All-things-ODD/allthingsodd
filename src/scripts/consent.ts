@@ -50,13 +50,19 @@ export type ConsentDecision = Pick<ConsentState, 'preferences' | 'statistics' | 
 const DENY_ALL: ConsentDecision = { preferences: false, statistics: false, marketing: false };
 const ALLOW_ALL: ConsentDecision = { preferences: true, statistics: true, marketing: true };
 
+/** The answer where the browser keeps none for us: it holds for as long as this
+ *  document does, so the question does not come back with every page
+ *  (soft-nav.ts changes them without a new document). */
+let kept: string | null = null;
+
 function readRaw(): string | null {
+  if (kept) return kept;
   try {
     return localStorage.getItem(STORAGE_KEY);
   } catch {
     // Private browsing, storage disabled, or an embedded context that throws
     // on access. Treated the same as "no answer yet": the banner shows, the
-    // choice applies to this page view, and nothing is written.
+    // choice applies to this document (`kept`), and nothing is written.
     return null;
   }
 }
@@ -127,9 +133,10 @@ function persist(
   };
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    kept = null;
   } catch {
-    /* Storage blocked — the decision still applies for this page view via
-       the event below, it just won't survive a reload. */
+    // Storage blocked or full: it holds until a reload.
+    kept = JSON.stringify(state);
   }
   if (mode === 'decided') {
     window.dispatchEvent(new CustomEvent<ConsentState>(CONSENT_CHANGE_EVENT, { detail: state }));
@@ -151,6 +158,7 @@ export const rejectAll = (): ConsentState => setConsent(DENY_ALL);
  *  navigates away without choosing is left with no consent rather than their
  *  previous one — the safe direction to fail in. */
 export function openConsentSettings(): void {
+  kept = null;
   try {
     localStorage.removeItem(STORAGE_KEY);
   } catch {
@@ -170,3 +178,8 @@ export function onConsentChange(callback: (state: ConsentState) => void): void {
     callback((event as CustomEvent<ConsentState>).detail);
   });
 }
+
+/** What makes room for the cookie question: the homepage's stage, or the hero of
+ *  a page that opens with a film, or the field of pictures, or the School of ODD
+ *  application, whose first buttons lay under it. It is given the question's height, `--consent`. */
+export const ROOM = '.stage, .roll-hold, .pictures, .soa';

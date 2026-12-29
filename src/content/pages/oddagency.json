@@ -6,35 +6,35 @@
     "description": "ODDagency works with organisations on concept development, cultural context, creative production and project-specific teams built for the work.",
     "ogImage": "/og/oddagency.jpg"
   },
-  "eyebrow": "ODDagency · For organisations",
-  "title": "Bring us something that still needs figuring out.",
-  "meta": "Project-based · Helsinki",
+  "eyebrow": "ODDagency, For organisations",
+  "title": "Bring us something that still needs figuring out",
+  "meta": "Project-based, Helsinki",
   "intro": "ODDagency works with companies, cities and institutions on projects that need cultural understanding, concept development and the ability to carry an idea through production. Sometimes we lead most of the work ourselves. Sometimes the right answer is to build a wider team around it.",
   "heroMedia": {
     "image": "../../assets/programs/oddagency-card.jpg"
   },
   "whenThisWorks": {
     "eyebrow": "When ODDagency makes sense",
-    "headline": "From open brief to produced work.",
+    "headline": "From open brief to produced work",
     "items": [
       {
         "number": "01",
-        "title": "The brief is still open.",
+        "title": "The brief is still open",
         "body": "You know what you want to change, understand or make possible, but the right format is not obvious yet."
       },
       {
         "number": "02",
-        "title": "Concept and delivery need to stay connected.",
+        "title": "Concept and delivery need to stay connected",
         "body": "You want the people framing the work to stay involved through delivery. The people shaping the concept stay involved through production."
       },
       {
         "number": "03",
-        "title": "Culture shapes the problem, not just the look.",
+        "title": "Culture shapes the problem, not just the look",
         "body": "The work depends on how people interpret, participate in or care about something — not only on how it is executed."
       },
       {
         "number": "04",
-        "title": "The project needs a team drawn from different disciplines.",
+        "title": "The project needs a team drawn from different disciplines",
         "body": "We build the team around the work and agree roles, expectations and compensation clearly."
       }
     ]

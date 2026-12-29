@@ -1,0 +1,34 @@
+{
+  "prefetch": [
+    {
+      "source": "document",
+      "eagerness": "moderate",
+      "where": {
+        "and": [
+          { "href_matches": "/*" },
+          { "not": { "href_matches": ["/video/*", "/audio/*", "/*.pdf", "/*.PDF", "/*.zip"] } },
+          { "not": { "selector_matches": "[download], [target='_blank']" } },
+          {
+            "not": {
+              "and": [
+                { "selector_matches": "html:has(script[data-scope]) a" },
+                {
+                  "href_matches": [
+                    "/",
+                    "/oddfest/",
+                    "/oddference/",
+                    "/school-of-odd/",
+                    "/oddspace/",
+                    "/work-with-odd/",
+                    "/about/",
+                    "/pictures/"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

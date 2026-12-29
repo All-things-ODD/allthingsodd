@@ -1,0 +1,133 @@
+/* concept/scroll-home (2026-12-25): the pages behind ODDspace (venue,
+   membership, ODDstudio) read as its own page does: everything from one left
+   edge, the chapters as close together, the opening words at the foot of the
+   picture. Comes after plain-edge.css, which carries the edge itself, and
+   repeats the class for the same reason. */
+@media (max-width: 700px) {
+  body.one-edge .oddf-center {
+    --space-section: 2.4rem;
+  }
+  body.one-edge .oddf-center .flow {
+    --space-content: 1.25rem;
+  }
+}
+/* ODDspace has no ticker between its picture and its first chapter either. */
+body.one-edge.one-edge.one-edge .oddf-ticker {
+  display: none;
+}
+
+/* ---- the one edge, for what only these pages have */
+body.one-edge.one-edge.one-edge
+  main
+  .oddf-center
+  :is(
+    .odsv-intro-line,
+    .odsv-pricing-body,
+    .odsv-rates,
+    .odsv-rates-note,
+    .odsv-ask-inner,
+    .odsv-final-inner,
+    .odsv-final-inner p,
+    .odsm-intro-line,
+    .odsm-rates-note,
+    .odst-intro-line,
+    .odst-access-body,
+    .odst-zone-head,
+    .odst-rates,
+    .odst-rates-label,
+    .odst-rates-note,
+    .odst-rules-list,
+    .odst-terms-note,
+    .avail-note,
+    .avail-status,
+    .audience-list,
+    .vrc,
+    .booking,
+    .bk-opener,
+    .bk-sent,
+    .msf-inner,
+    .section-intro-inner p
+  ) {
+  margin-inline: 0;
+  text-align: left;
+}
+body.one-edge.one-edge.one-edge main :is(.odsv-intro-line, .odsm-intro-line, .odst-intro-line) {
+  padding-inline: var(--edge);
+  max-width: calc(var(--measure-prose) + 2 * var(--edge));
+}
+body.one-edge.one-edge.one-edge main .section-intro-inner {
+  max-width: none;
+}
+body.one-edge.one-edge.one-edge main .section-intro-inner p {
+  max-width: var(--measure-prose);
+}
+body.one-edge.one-edge.one-edge main :is(.bk-opener, .msf-opener) {
+  align-items: flex-start;
+}
+body.one-edge.one-edge.one-edge main .msf-inner {
+  max-width: none;
+  justify-items: start;
+}
+body.one-edge.one-edge.one-edge main :is(.avail-cta, .odst-access-cta) {
+  justify-content: flex-start;
+}
+/* A closing ask is a chapter's title too. */
+body.one-edge.one-edge.one-edge
+  main
+  :is(.odsv-ask-inner, .odsv-final-inner, .msf-head, .odst-operator-copy)
+  > h2 {
+  max-width: 22ch;
+  font: var(--text-display);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+
+/* ---- the opening: above the cookie question for as long as it is there */
+body.one-edge.one-edge.one-edge .space-hero-overlay {
+  transform: translateY(
+    calc(-1 * max(0px, var(--consent, 0px) + var(--space-4) - clamp(2.5rem, 8svh, 5.5rem)))
+  );
+}
+/* The band the film pages lay across the middle: lifted, the words stand on
+   it. */
+body.one-edge.one-edge.one-edge .space-hero-scrim::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--film-band);
+}
+body.one-edge.one-edge.one-edge .space-hero-ctas {
+  gap: var(--space-3);
+  margin: 0;
+}
+@media (max-width: 760px) {
+  body.one-edge.one-edge.one-edge .space-hero-overlay {
+    padding-block-end: var(--space-10);
+    transform: translateY(
+      calc(-1 * max(0px, var(--consent, 0px) + var(--space-4) - var(--space-10)))
+    );
+  }
+}
+/* Lifted, they stand on the light half of the picture. */
+@media (max-width: 760px) {
+  body.one-edge.one-edge.one-edge .roll-hold[style*='--consent'] .space-hero-scrim {
+    background-color: rgb(14 9 11 / 35%);
+  }
+}
+/* The smallest phone: all of it between the bar and the question. */
+@media (max-width: 760px) and (max-height: 620px) {
+  body.one-edge.one-edge.one-edge .space-hero-title {
+    font: var(--text-heading);
+    letter-spacing: var(--tracking-heading);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body.one-edge.one-edge.one-edge .space-hero-overlay {
+    transition: transform var(--tune-settle) var(--ease-out-expo);
+  }
+}
+@media (max-height: 620px) and (orientation: landscape) {
+  body.one-edge.one-edge.one-edge .space-hero-overlay {
+    transform: none;
+  }
+}

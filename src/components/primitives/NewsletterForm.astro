@@ -133,8 +133,17 @@ const {
     white-space: nowrap;
     transition: opacity var(--duration-fast) ease;
   }
+  /* Inside the button: the form cuts off what stands outside it. */
+  .nl-form button:focus-visible {
+    outline-offset: -5px;
+  }
   .nl-form button:hover {
     opacity: 0.85;
+  }
+  @media (hover: none) {
+    .nl-form button {
+      min-height: 44px;
+    }
   }
   .nl-optin {
     display: flex;
@@ -150,7 +159,15 @@ const {
     width: 1.1rem;
     height: 1.1rem;
     accent-color: var(--color-paper);
+    /* An empty box on Ink: without it Safari's was black on black. */
+    color-scheme: dark;
     cursor: pointer;
+  }
+  :global(.theme-light) .nl-optin input {
+    color-scheme: light;
+  }
+  .nl-optin input:focus-visible {
+    outline-color: var(--color-paper);
   }
   .nl-botcheck {
     position: absolute;

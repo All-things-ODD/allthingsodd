@@ -1,0 +1,106 @@
+---
+// A row that opens: the title is always there, the detail one press away
+// (2026-12-25, the impact report, 49 phone screens long until then). Native
+// <details>, so it works without JavaScript, the words are in the page for
+// search engines, and browsers that can open it when a word inside is searched
+// for. FAQList is the same row for a list of plain questions and answers.
+interface Props {
+  title: string;
+  /** How many are inside, after the title. */
+  count?: number;
+  open?: boolean;
+}
+const { title, count, open = false } = Astro.props;
+---
+
+<details class="fold" open={open}>
+  <summary>
+    <slot name="before" />
+    <h3>{title}{count !== undefined && <span class="fold-count"> {count}</span>}</h3>
+    <span class="fold-icon" aria-hidden="true"></span>
+  </summary>
+  <div class="fold-body"><slot /></div>
+</details>
+
+<style>
+  .fold {
+    border-top: 1px solid var(--color-paper-12);
+  }
+  .fold:last-child {
+    border-bottom: 1px solid var(--color-paper-12);
+  }
+  summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-1) var(--space-4);
+    min-height: 44px;
+    padding-block: var(--space-4);
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  h3 {
+    grid-column: 1;
+    margin: 0;
+    font: var(--text-heading);
+    letter-spacing: var(--tracking-heading);
+    color: var(--color-paper);
+    overflow-wrap: break-word;
+    text-wrap: balance;
+    transition: color var(--duration-fast) ease;
+  }
+  .fold-count {
+    color: var(--color-amber-bright);
+  }
+  @media (hover: hover) {
+    summary:hover h3 {
+      color: var(--color-heat);
+    }
+  }
+  .fold-icon {
+    grid-column: 2;
+    position: relative;
+    width: 18px;
+    height: 18px;
+  }
+  .fold-icon::before,
+  .fold-icon::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 1.5px;
+    margin-top: -0.75px;
+    background: var(--color-paper-60);
+    transition: transform var(--duration-fast) ease;
+  }
+  .fold-icon::after {
+    transform: rotate(90deg);
+  }
+  .fold[open] .fold-icon::after {
+    transform: none;
+  }
+  .fold-body {
+    padding-block-end: var(--space-6);
+  }
+  .fold-body > :global(p) {
+    max-width: var(--measure-prose);
+    margin: 0;
+    font: var(--text-body);
+    color: var(--color-paper-60);
+  }
+  /* On paper nothing can be pressed, so everything is open. */
+  @media print {
+    .fold::details-content {
+      content-visibility: visible;
+      block-size: auto;
+    }
+    .fold-icon {
+      display: none;
+    }
+  }
+</style>

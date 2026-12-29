@@ -147,7 +147,7 @@ somewhere else, and never add motion that content depends on.
 2. **Compose, do not invent.** Look in `src/components/sections/` before writing
    a section: `PageIntro`, `SectionIntro`, `FeatureGrid`, `ProgramGrid`,
    `CaseGrid`, `AudienceList`, `PathwayList`, `Timeline`, `PricingGrid`,
-   `FAQList`, `PersonGrid`, `ParticipateBand`, `PhotoBreak`, `LogoStrip`.
+   `FAQList`, `ParticipateBand`, `PhotoBreak`, `LogoStrip`.
 3. **The page shape that works:**
    `Hero → what it is (SectionIntro) → how it works (numbered cells) → proof
 (figures, photographs, names) → the one ask (band or ParticipateBand) →
@@ -306,7 +306,9 @@ compliment, "unlock", "curated" about anything ODD did not curate, "coming
 soon", exclamation marks, a pun on "odd" that has to be explained, and any
 sentence another festival could have written unchanged.
 
-Headlines are sentences and end with a full stop. CTAs are verb-first and
+Headlines are sentences and do not end with a full stop (since 2026-12-29;
+question marks and the stops inside a two-sentence headline stay, and
+`npm run check:headlines` holds the built pages to it). CTAs are verb-first and
 under five words. Numbers come from the content files or the backend, never
 from a draft.
 

@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import Photo from '../media/Photo.astro';
 import type { ImageMetadata } from 'astro';
 import VideoToggle from '../primitives/VideoToggle.astro';
 import FilmDialog from './FilmDialog.astro';
@@ -35,7 +35,7 @@ const sizes = '(min-width: 761px) 33vw, 100vw';
         films.map((f) => (
           <article class="vp-card">
             <div class="vp-media" data-video-stage>
-              <Image
+              <Photo
                 src={f.poster}
                 alt=""
                 widths={[480, 800, 1200]}
@@ -63,7 +63,7 @@ const sizes = '(min-width: 761px) 33vw, 100vw';
       }
       <article class="vp-card">
         <div class="vp-media">
-          <Image
+          <Photo
             src={photoBank.image}
             alt={photoBank.alt}
             widths={[480, 800, 1200]}

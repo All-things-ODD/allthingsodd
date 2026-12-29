@@ -335,6 +335,27 @@ longer in the header or the mobile menu. Both reuse the same sign-up
 mechanism, so there's nothing extra to configure beyond the newsletter
 sign-up link above.
 
+### The homepage's scenes (`index.json`, `stage`)
+
+Since 2026-12-29 the homepage's order, buttons and seasonal shortcut are
+content, so what matters most this month can lead without a code change.
+
+- `order`: the scenes, first to last. Put the initiative with the nearest
+  deadline early. `odd` stays last: it is the closing scene.
+- `campaign`: the one shortcut on the opening, above the fold and before the
+  mark has finished. `panel` names the scene whose deadline it follows; in
+  `label`, `{deadline}` is filled from that page's own date. The day after
+  the deadline it disappears by itself. Remove the block to have none.
+- `panels.<id>`: a scene's small line (`eyebrow`), its statement, its button
+  (`cta`, and `ctaHref` when the button goes somewhere other than the
+  scene's page) and its second buttons (`also`). `{price}` and `{deadline}`
+  are read from the page the scene is about, never typed here. An `also`
+  with `untilDeadline` goes when the deadline has passed.
+- `finale`: the closing scene's ways on, and the words for the way back to
+  the first scene.
+
+No headline in here ends in a full stop: the build refuses one.
+
 ## Photo credits
 
 The footer no longer names photographers (removed 2026-10-05); the photo

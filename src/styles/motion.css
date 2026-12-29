@@ -23,6 +23,10 @@
   html.reveal-js .reveal {
     opacity: 0;
     transform: translateY(14px);
+    /* Safari holds the page to what is on screen, and took an element on its
+       way in for the page moving: it scrolled 28 px on its own, under the
+       pointer, and a press missed (2026-12-25). */
+    overflow-anchor: none;
     transition:
       opacity var(--duration-reveal) ease,
       transform var(--duration-reveal) ease;

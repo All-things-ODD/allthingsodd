@@ -504,7 +504,7 @@
     "rules": [
       "Five sizes. Nothing on screen below 14px.",
       "Forta never sets a paragraph. Past three lines it is Body.",
-      "Headlines are sentences and end with a full stop.",
+      "Headlines are sentences and do not end with a full stop.",
       "Premise, then point: a two-sentence headline sets the first sentence in figureQuiet and the second in figure.",
       "Uppercase is typographic only (eyebrows, buttons). Never type in capitals; Forta capitalises for you."
     ],

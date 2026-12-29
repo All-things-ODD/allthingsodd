@@ -205,7 +205,7 @@ real decisions worth recording:
    `FullbleedVideoHero.astro` gained optional `primaryCta`/`secondaryCta`
    props (additive — ODDfest's call passed neither at the time; it passes
    both as of the 2026-09-11 rebuild in point 7), and `PersonGrid.astro`
-   gained an optional per-person
+   (deleted since: nothing used it) gained an optional per-person
    `image` (also used by `personItem`, so About's photo-less team keeps its
    existing plain typographic card; ODDference's real, verified 2026
    speaker photos render the new photo-led card instead).
@@ -421,7 +421,7 @@ instance to the real item count, via a CSS custom property rather than a
 direct inline `grid-template-columns` — the latter would out-rank the mobile
 media query's single-column override regardless of viewport, since an inline
 style always beats a stylesheet rule. `ProofGrid`/`CaseGrid` (and, until
-2026-09-17, `PersonGrid`) deliberately keep `auto-fit` wrapping instead —
+2026-09-17, `PersonGrid`, since deleted) deliberately keep `auto-fit` wrapping instead —
 those can legitimately hold many items (Media's 8-stat highlight grid, a
 large speaker roster), where
 forcing one row would recreate the very overflow bug documented above instead

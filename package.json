@@ -20,12 +20,14 @@
     "test:contract": "CONTRACT=1 playwright test --project=contract",
     "check:identity": "node scripts/check-identity.mjs",
     "check:test-copy": "node scripts/check-test-copy.mjs",
-    "quality": "npm run check && npm run lint && npm run format:check && npm run check:identity && npm run check:test-copy && npm run check:brand && npm run check:served && npm run check:og && npm run check:credits && npm run build",
+    "quality": "npm run check && npm run lint && npm run format:check && npm run check:identity && npm run check:test-copy && npm run check:brand && npm run check:served && npm run check:og && npm run check:credits && npm run build && npm run check:headlines",
     "check:brand": "node scripts/check-brand-tokens.mjs",
     "check:served": "node scripts/check-served-extensions.mjs",
     "measure:cwv": "node scripts/measure-cwv.mjs",
+    "check:perf": "node scripts/perf-budget.mjs",
     "check:og": "node scripts/check-og-images.mjs",
-    "check:credits": "node scripts/check-photo-credits.mjs"
+    "check:credits": "node scripts/check-photo-credits.mjs",
+    "check:headlines": "node scripts/check-headline-stops.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",

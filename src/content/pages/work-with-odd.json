@@ -6,7 +6,7 @@
     "ogImage": "/og/work-with-odd.jpg"
   },
   "eyebrow": "For organisations",
-  "title": "Start with the question, not the format.",
+  "title": "Start with the question, not the format",
   "intro": "Bring us a brief, event or partnership idea — even if the format is still open. ODD is most useful when the work needs cultural understanding, strategy and production in the same project.",
   "heroImages": [
     "../../assets/work-with-odd/bajamyart-gold-booth.jpg",
@@ -21,42 +21,34 @@
   },
   "whenOddIsUseful": {
     "eyebrow": "When to call us",
-    "headline": "For projects that need cultural understanding, concept development and delivery in one team.",
+    "headline": "For projects that need cultural understanding, concept development and delivery in one team",
     "items": [
       {
         "number": "01",
-        "title": "The brief is open and the right format isn’t obvious yet.",
+        "title": "The brief is open and the right format isn’t obvious yet",
         "body": "We can help frame what the work actually needs before deciding whether the answer is an event, partnership, programme, campaign or something else."
       },
       {
         "number": "02",
-        "title": "You need cultural understanding and reliable delivery in the same project.",
+        "title": "You need cultural understanding and reliable delivery in the same project",
         "body": "ODD works inside creative and cultural contexts, but we also build and deliver work with companies, cities and institutions."
       },
       {
         "number": "03",
-        "title": "You need people who don't usually end up in the same room.",
+        "title": "You need people who don't usually end up in the same room",
         "body": "Sometimes the value is in giving people from different disciplines a clear reason, role and setting in which to work together."
       }
     ]
   },
   "whatWeDo": {
     "eyebrow": "Why ODD",
-    "headline": "We combine creative practice, cultural understanding and production.",
+    "headline": "We combine creative practice, cultural understanding and production",
     "body": "ODD runs its own events and its own space, works with artists and cultural organisations, and delivers work with companies and institutions. We build each team around the brief rather than working from a fixed roster."
   },
+  "pathwaysTitle": "Ways to work with us",
   "pathways": [
     {
       "number": "01",
-      "meta": "Returns in 2028",
-      "title": "ODDference",
-      "body": "ODDference returns in 2028. Dates and venue are not set yet. Sign up your interest and we will tell you when they are.",
-      "goLabel": "Sign up your interest →",
-      "href": "/oddference/#interest",
-      "image": "../../assets/programs/oddference-pathway.jpg"
-    },
-    {
-      "number": "02",
       "meta": "Across ODDfest and ODDspace",
       "title": "Partnerships",
       "body": "Bring resources, expertise or an idea into ODDfest, ODDspace or another project where there is a clear reason to build something together.",
@@ -65,18 +57,27 @@
       "image": "../../assets/programs/partnerships-card.jpg"
     },
     {
-      "number": "03",
+      "number": "02",
       "meta": "A concrete brief, question or idea",
       "title": "ODDagency",
       "body": "For briefs and questions that need cultural understanding, concept development and a team built for the work.",
       "goLabel": "Explore ODDagency →",
       "href": "/oddagency/",
       "image": "../../assets/programs/oddagency-pathway.jpg"
+    },
+    {
+      "number": "03",
+      "meta": "Returns in 2028",
+      "title": "ODDference",
+      "body": "ODDference returns in 2028. Dates and venue are not set yet. Sign up your interest and we will tell you when they are.",
+      "goLabel": "Sign up your interest →",
+      "href": "/oddference/#interest",
+      "image": "../../assets/programs/oddference-pathway.jpg"
     }
   ],
   "impact": {
     "eyebrow": "2025–2026",
-    "title": "Two years of ODD, in numbers.",
+    "title": "Two years of ODD, in numbers",
     "items": [
       {
         "value": "5,000+",
@@ -126,19 +127,9 @@
   },
   "cases": [
     {
-      "category": "Public art",
-      "title": "BajaMyArt",
-      "partner": "Humak · Lassila & Tikanoja",
-      "summary": "At ODDfest 2025 the festival's portable toilets became artworks. Humak's cultural-production students produced it, Lassila & Tikanoja provided the units, and an open call brought in artists, a collective and a community workshop — including a gold-draped shrine people queued for.",
-      "image": "../../assets/cases/bajamyart-golden-blessing.jpg",
-      "href": "https://www.flickr.com/photos/oddfest/albums/72177720328472563",
-      "linkLabel": "See the photos →",
-      "external": true
-    },
-    {
       "category": "Interactive outdoor campaign",
       "title": "Just Give a F*ck",
-      "partner": "RFSU · Outshine · Adventure Club",
+      "partner": "RFSU, Outshine, Adventure Club",
       "summary": "Before ODDfest 2025, RFSU, Outshine, Adventure Club and ODD turned a digital outdoor screen in Kamppi into a game you played with your body. Passers-by waved their arms to win festival tickets and merch, and RFSU’s message got its own street corner: using a condom is caring.",
       "image": "../../assets/cases/rfsu-just-give-a-fck-kamppi.jpg",
       "href": "https://outshine.fi/fi/ajankohtaista/caset/oddfest-x-rfsu",
@@ -146,13 +137,13 @@
       "external": true
     },
     {
-      "category": "Keynote",
-      "title": "Arthur C. Brooks at ODDfest",
-      "partner": "Humak · Hjelt Foundation",
-      "summary": "We brought Harvard professor and happiness researcher Arthur C. Brooks to Finland for ODDfest 2025: a keynote on the main stage and a smaller conversation with Humak on happiness, meaning and entrepreneurship. Humak and the Hjelt Foundation made the visit possible with us.",
-      "image": "../../assets/mosaic/45-54584304159.jpg",
-      "href": "https://www.youtube.com/watch?v=63KjNztyxJc",
-      "linkLabel": "Watch the Humak video →",
+      "category": "Public art",
+      "title": "BajaMyArt",
+      "partner": "Humak, Lassila & Tikanoja",
+      "summary": "At ODDfest 2025 the festival's portable toilets became artworks. Humak's cultural-production students produced it, Lassila & Tikanoja provided the units, and an open call brought in artists, a collective and a community workshop — including a gold-draped shrine people queued for.",
+      "image": "../../assets/cases/bajamyart-golden-blessing.jpg",
+      "href": "https://www.flickr.com/photos/oddfest/albums/72177720328472563",
+      "linkLabel": "See the photos →",
       "external": true
     },
     {
@@ -166,9 +157,20 @@
       "external": true
     },
     {
+      "category": "Keynote",
+      "title": "Arthur C. Brooks at ODDfest",
+      "partner": "Humak, Hjelt Foundation",
+      "summary": "We brought Harvard professor and happiness researcher Arthur C. Brooks to Finland for ODDfest 2025: a keynote on the main stage and a smaller conversation with Humak on happiness, meaning and entrepreneurship. Humak and the Hjelt Foundation made the visit possible with us.",
+      "image": "../../assets/mosaic/45-54584304159.jpg",
+      "phoneAt": "30%",
+      "href": "https://www.youtube.com/watch?v=63KjNztyxJc",
+      "linkLabel": "Watch the Humak video →",
+      "external": true
+    },
+    {
       "category": "Guest programme",
       "title": "ODD100",
-      "partner": "KULTA ry · City of Helsinki",
+      "partner": "KULTA ry, City of Helsinki",
       "summary": "A hundred leading voices from Finnish culture in the same room: organisation leaders, decision-makers, journalists, artists and curators. KULTA ry, the central organisation for Finnish culture and arts associations, curated the guest list with us. The City of Helsinki sponsored the tickets in 2025, and ODD100 came back in 2026.",
       "image": "../../assets/about/oddfest-2025-shared-table.jpg",
       "href": "https://issuu.com/oddfest/docs/oddfest_2025_impact_report?fr=xKAE9_zU1NQ",
@@ -178,7 +180,7 @@
     {
       "category": "Award",
       "title": "LUO(V)UUS award 2025",
-      "partner": "City of Tampere · Music x Media",
+      "partner": "City of Tampere, Music x Media",
       "summary": "The City of Tampere named ODDfest its 2025 creative-economy innovator at the Music x Media Industry Awards Gala. The jury picked us for an open-minded way of building cooperation between creative industries and for having the courage to try a different model for that cooperation.",
       "image": "../../assets/about/oddfest-2025-main-stage-crowd.jpg",
       "href": "https://www.tampere.fi/en/current/2025/09/29/2025-tampere-music-award-lars-karlsson-and-luovuus-award-oddfest-were",
@@ -188,7 +190,7 @@
     {
       "category": "Night at ODDspace",
       "title": "Ambient Bird’s Nest, first edition",
-      "partner": "Lintukoto · ODD",
+      "partner": "Lintukoto, ODD",
       "summary": "A night of ambient music in the ODDspace Gallery, 21.11.2026. Lintukoto with ODD and a flock of partners.",
       "image": "../../assets/cases/birds-nest-oddspace-gallery-overview.jpg",
       "href": "https://birdsnest.world/first-edition",

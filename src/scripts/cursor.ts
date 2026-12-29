@@ -98,7 +98,13 @@ function run(root: HTMLElement, arrow: HTMLElement, ember: HTMLElement) {
     raf = requestAnimationFrame(tick);
   };
 
+  // Nothing is drawn on a phone. Should its browser send a mouse's events after
+  // a touch (Chromium's phone emulation does; not seen on a real phone), each
+  // touch put the class on and took it off: the whole page worked out twice.
+  const fingers = window.matchMedia('(hover: none) and (pointer: coarse)');
+
   function onPointer(e: PointerEvent) {
+    if (fingers.matches) return;
     if (e.pointerType === 'touch') {
       if (ready) body.classList.remove('cursor-ready');
       ready = false;

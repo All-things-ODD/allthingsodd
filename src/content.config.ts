@@ -24,6 +24,15 @@ const cta = z.object({
   body: z.string().optional(),
 });
 
+// A display headline does not end in a full stop (2026-12-29, Aki; it used to
+// be the other way round, see brand/BRAND-GUIDE.md §3). A question mark, an
+// exclamation mark and the stops inside a headline of two sentences stay.
+// `npm run check:headlines` reads the built pages for the same rule, which is
+// what catches a headline written in a page or put together from parts.
+const noHeadlineStop = z.string().refine((s) => !/[^.]\.\s*$/.test(s), {
+  message: 'A display headline does not end in a full stop.',
+});
+
 const linkCta = z.object({
   label: z.string(),
   href: z.string(),
@@ -371,6 +380,8 @@ const pages = defineCollection({
     // and render exactly as before. See CaseGrid.astro.
     const referenceCase = caseStudy.extend({
       image: image().optional(),
+      // Which part of a full-screen picture a phone sees, from the left.
+      phoneAt: z.string().optional(),
       linkLabel: z.string().optional(),
       external: z.boolean().optional(),
     });
@@ -412,7 +423,7 @@ const pages = defineCollection({
 
     // Speaker/team grid shape — About's team (no photos yet) and
     // ODDference's 2026 speaker roster (real, verified photos — see
-    // oddference.json and PersonGrid.astro's photo-led card). `image` needs
+    // oddference.json). `image` needs
     // this collection's own `image()` helper, which is why this fragment
     // lives in the closure instead of alongside the other shared fragments
     // above `pages`.
@@ -462,6 +473,9 @@ const pages = defineCollection({
       // plausibly toggle. See docs/architecture.md#hero-variants.
       heroMedia: z.object({
         video: z.string().optional(),
+        // The film cut for an upright phone, and its first frame.
+        videoMobile: z.string().optional(),
+        posterMobile: image().optional(),
         poster: image().optional(),
         image: image().optional(),
         sub: z.string().optional(),
@@ -473,6 +487,60 @@ const pages = defineCollection({
     return z.discriminatedUnion('_template', [
       z.object({
         _template: z.literal('home'),
+        // concept/scroll-home: the homepage's own words, one line over all
+        // five and three per panel (stage-panels.ts).
+        stage: z
+          .object({
+            line: z.string(),
+            // The scenes, in the order they roll (2026-12-29). The homepage,
+            // the menu and the list at the foot of every page follow it, so
+            // putting another initiative first is this one line. Ids are
+            // stage-panels.ts's; one that is missing here comes last.
+            order: z.array(z.string()).optional(),
+            // What matters most right now: a way straight to it from the
+            // opening, and first place in the menu. `{deadline}` is that
+            // panel's own date (School of ODD's `deadline`), and the day
+            // after it the shortcut is gone by itself, in the browser as well
+            // as at the next build. Remove the block to have none.
+            campaign: z
+              .object({ panel: z.string(), label: z.string(), href: z.string() })
+              .optional(),
+            panels: z.record(
+              z.string(),
+              z.object({
+                // `{price}` is ODDspace's membership price, from its own page.
+                eyebrow: z.string(),
+                // Added to the eyebrow until the panel's deadline has passed.
+                deadline: z.string().optional(),
+                statement: noHeadlineStop,
+                cta: z.string(),
+                // Where the button goes when that is another page than the
+                // scene's own, which the picture opens.
+                ctaHref: z.string().optional(),
+                // More buttons beside the first.
+                also: z.array(linkCta.extend({ untilDeadline: z.boolean().optional() })).optional(),
+              }),
+            ),
+            // The last scene's ways on, and the words on the way back up.
+            finale: z
+              .object({
+                links: z.array(
+                  linkCta.extend({
+                    external: z.boolean().optional(),
+                    newsletter: z.boolean().optional(),
+                  }),
+                ),
+                again: z.string(),
+              })
+              .optional(),
+            // What each name is, in a few plain words (StageCover.astro).
+            kinds: z.record(z.string(), z.string()).optional(),
+            // The hero's line (StageCover.astro), and the film cover's line and film button.
+            film: z
+              .object({ headline: noHeadlineStop, pause: z.string(), play: z.string() })
+              .optional(),
+          })
+          .optional(),
         seo,
         hero: z.object({ mosaicAlt: z.string() }),
         // The page's real proposition line, rendered directly under the logo
@@ -683,6 +751,11 @@ const pages = defineCollection({
         // moment real, verified Creative Week 2026 examples exist, without
         // needing a code change. Renders only when `examples` is non-empty
         // — see oddfest.astro.
+        // What the last edition came to, as figures (2026-12-24, a proposal
+        // on concept/scroll-home: show, do not explain). Each value repeats a
+        // figure the page already states in `examplesIntro.body`; change one
+        // and change the other.
+        figures: z.array(z.object({ value: z.string(), label: z.string() })).optional(),
         examplesIntro: z.object({
           eyebrow: z.string(),
           headline: z.string(),
@@ -2187,6 +2260,7 @@ const pages = defineCollection({
         // grid into this single paragraph, rendered after Pathways — see
         // work-with-odd.astro).
         whatWeDo: sectionIntro,
+        pathwaysTitle: z.string(),
         pathways: z.array(pathwayCard),
         // "Two years of ODD, in numbers" (2026-10-05): the same shape and the
         // same four figures as About's `impact` (and Home's "Already in
@@ -2228,6 +2302,32 @@ const pages = defineCollection({
         logos: z.array(z.object({ name: z.string(), logo: image() })),
         network: z.object({ eyebrow: z.string(), title: z.string() }),
         contact: z.object({ eyebrow: z.string(), title: z.string(), body: z.string() }),
+      }),
+
+      // Pictures (2026-12-25): every photograph ODD has shown, in one endless
+      // field. `where` is only what the site's own content or the file's name
+      // says of the picture; the photographer is read from photo-credits.json.
+      // `near`: strong enough to be one of the large ones.
+      z.object({
+        _template: z.literal('pictures'),
+        seo,
+        title: z.string(),
+        hint: z.string(),
+        // The link to the page, from About and ODDfest 2026.
+        entrance: z.string(),
+        gather: z.string(),
+        scatter: z.string(),
+        uncredited: z.string(),
+        groups: z.array(z.object({ id: z.string(), name: z.string() })),
+        pictures: z.array(
+          z.object({
+            image: image(),
+            alt: z.string(),
+            group: z.string(),
+            where: z.string(),
+            near: z.boolean().optional(),
+          }),
+        ),
       }),
 
       z.object({

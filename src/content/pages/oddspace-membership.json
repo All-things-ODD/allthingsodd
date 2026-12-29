@@ -6,9 +6,9 @@
     "description": "One flat membership: 24/7 access to the ODDspace co-working space, shared facilities and meeting rooms, plus member rates on the event spaces and ODDstudio. Everything you need to decide before you get in touch.",
     "ogImage": "/og/oddspace.jpg"
   },
-  "eyebrow": "ODDspace · Membership",
-  "title": "One membership. A place to work, meet and stay connected.",
-  "meta": "€150 / month · Vallila, Helsinki",
+  "eyebrow": "ODDspace, Membership",
+  "title": "One membership. A place to work, meet and stay connected",
+  "meta": "€150 / month, Vallila, Helsinki",
   "primaryCta": {
     "label": "Apply for membership",
     "href": "#join"
@@ -55,7 +55,7 @@
   "intro": "The price, access, what's included and how joining works are all below. If something is unclear, ask us.",
   "whatItIs": {
     "eyebrow": "What membership is",
-    "headline": "A desk, a door code and people working alongside you.",
+    "headline": "A desk, a door code and people working alongside you",
     "body": "Membership gives you day-to-day access to ODDspace: a place to work, meeting rooms when you need them, and people across art, design, music, media, technology and business working on their own projects under one roof. One flat rate, no tiers and no long-term commitment."
   },
   "included": {
@@ -210,7 +210,7 @@
   ],
   "finalCta": {
     "eyebrow": "Ready when you are",
-    "headline": "Come and see it, then decide.",
+    "headline": "Come and see it, then decide",
     "body": "Pick a few times that suit you and someone from the team shows you round. Or try a whole working day first, for free.",
     "cta": {
       "label": "Apply for membership",

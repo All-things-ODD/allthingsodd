@@ -1,7 +1,13 @@
 # Launch runbook — All Things ODD
 
 One authoritative sequence for putting `allthingsodd.co` and its commercial
-systems into production. Written 2026-09-21.
+systems into production. Written 2026-09-21; corrected 2026-12-25 against
+`docs/deployment.md`, `.github/workflows/ci.yml` and the code. Production is on
+Cloudflare since 2026-10-15, there is no CMS, and the ticket shop is closed.
+State outside this repository (Stripe, Attio, beehiiv, the Worker) was **not**
+checked again: those lines say what was true on the date they carry.
+
+The scrolling version has its own page, `docs/SCROLL_LAUNCH.md`.
 
 This is the operational half. The assessment that produced it — what was
 found, what was fixed, what is still blocked and why — is
@@ -10,10 +16,10 @@ _whether_ to launch. Read this when you have decided _to_.
 
 Two systems launch together and they deploy independently:
 
-| System           | Repository                             | Deploy                                    | Live at                                         |
-| ---------------- | -------------------------------------- | ----------------------------------------- | ----------------------------------------------- |
-| Website          | `ronny-sketch/allthingsodd`            | CI, automatically on every push to `main` | `https://allthingsodd.co`                       |
-| Growth OS Worker | `ronny-sketch/odd-growth-os` (private) | `npx wrangler deploy`, by hand            | `https://odd-field-guide.ronny-507.workers.dev` |
+| System           | Repository                             | Deploy                                     | Live at                                         |
+| ---------------- | -------------------------------------- | ------------------------------------------ | ----------------------------------------------- |
+| Website          | `ronny-sketch/allthingsodd`            | CI, to Cloudflare, on every push to `main` | `https://allthingsodd.co`                       |
+| Growth OS Worker | `ronny-sketch/odd-growth-os` (private) | `npx wrangler deploy`, by hand             | `https://odd-field-guide.ronny-507.workers.dev` |
 
 **The website deploys itself. The Worker does not.** A push to `main` in the
 website repo is a production action with no confirmation step. A change to the
@@ -29,9 +35,9 @@ Fill these in before you start. A runbook with an unnamed owner has no owner.
 | Role                   | Who   | What they hold                                                             |
 | ---------------------- | ----- | -------------------------------------------------------------------------- |
 | Code freeze owner      | Ronny | The last commit that ships. Says no to anything after it.                  |
-| Content freeze owner   | Ronny | Nothing merges from CloudCannon after this point.                          |
+| Content freeze owner   | Ronny | No change to `src/content/` reaches `main` after this point.               |
 | Legal/factual approver | Ronny | Signs off prices, dates, refund terms, accessibility claims.               |
-| Stripe monitor         |       | Watches the dashboard for the first hour.                                  |
+| Stripe monitor         |       | Only if tickets are on sale: watches the dashboard for the first hour.     |
 | Inbox monitor          |       | Watches `hello@oddfest.co` for form deliveries and bounces.                |
 | Attio monitor          |       | Confirms enquiries land and do not duplicate.                              |
 | Notion monitor         |       | Watches Events Pipeline + Creative Week submissions — no email on success. |
@@ -59,7 +65,9 @@ git log --oneline -1
 git log --since=2026-09-14T11:06Z -- worker/ wrangler.toml package*.json
 ```
 
-That last command matters. The Worker was last deployed 2026-09-14 11:06 UTC.
+That last command matters. When this was written the Worker had last been
+deployed on 2026-09-14 at 11:06 UTC. **Later deploys are not recorded here:** read
+the date from `npx wrangler deployments list` and put it in `--since`.
 Anything it lists is on `main` but **not live**. Deploying the website without
 deploying the Worker ships a frontend against an older backend.
 
@@ -68,7 +76,7 @@ deploying the Worker ships a frontend against an older backend.
 - [ ] Every `BLOCKED — VERIFIED FACT REQUIRED` row in the readiness report is
       either resolved or accepted as launching-without.
 - [ ] Every `BLOCKED — HUMAN DECISION` row has a decision.
-- [ ] Ticket sale state is a deliberate choice, not a default. See
+- [ ] Tickets stay closed, or opening a sale is a decision of its own. See
       **Ticketing** below.
 
 ### 3. Quality gates
@@ -76,10 +84,10 @@ deploying the Worker ships a frontend against an older backend.
 ```bash
 cd allthingsodd
 npm ci
-npm run quality                      # check, lint, format, cloudcannon, identity,
-                                     # brand tokens, served extensions, og images, build
+npm run quality                      # check, lint, format, identity, test copy, brand
+                                     # tokens, served extensions, og images, credits, build
 npx astro preview --background
-npm test                             # full Playwright suite, all 12 projects
+npm test                             # full Playwright suite, every project
 node scripts/measure-cwv.mjs         # every route must be inside budget
 ```
 
@@ -106,9 +114,10 @@ done
 Expected: apex 200; `www` 301 to the apex over a **valid** certificate; plain
 HTTP 301 to HTTPS; the legacy Surge host 200 and forwarding.
 
-- [ ] `www` certificate is valid. It has lapsed before — issued 2026-09-03,
-      gone by 2026-09-20. The weekly `www certificate` workflow re-issues it;
-      run it by hand from Actions if the check above fails.
+- [ ] `www` answers with a valid certificate. It is a redirect rule in the
+      Cloudflare zone under Cloudflare's certificate, and every deploy checks
+      it. (The Surge certificate that lapsed in September 2026, and the weekly
+      job that re-issued it, are gone.)
 - [ ] `oddfest.co` and `oddspace.co`: see the migration checklist below. Both
       still serve their own old sites. This is a known, accepted state, not a
       regression.
@@ -172,7 +181,7 @@ site owner, sitemap submitted. Remaining, and only a human can do them:
 
 ### 9. Stripe
 
-See **Ticketing** below. Do not skip to the live key.
+Only if a ticket sale is being opened. See **Ticketing** below.
 
 ### 10. CRM, newsletter and data
 
@@ -224,8 +233,9 @@ cd ../allthingsodd
 git push origin main        # this IS the deploy
 ```
 
-CI then runs checks, six functional shards, publishes to Surge, writes
-`dist/build-info.json`, and verifies production is serving the deployed SHA.
+CI then runs the checks and the functional tests, writes `dist/build-info.json`,
+publishes the retired host to Surge and production to Cloudflare
+(`npx wrangler deploy`), and verifies that both serve the deployed SHA.
 It also verifies `www` redirects over a valid certificate, and warns (does not
 fail) about `oddfest.co`/`oddspace.co` until they are migrated.
 
@@ -237,9 +247,10 @@ curl -s https://allthingsodd.co/build-info.json
 ```
 
 If the SHA does not match, **the deploy is not live**, whatever the Actions
-run says. This check exists because on 2026-08-31 every deploy silently
-no-op'd for over an hour while reporting green: `SURGE_TOKEN` had gone empty
-and `npx surge` sat at an interactive login prompt and exited 0.
+run says. This check exists because on 2026-08-31, when production was on Surge,
+every deploy silently no-op'd for over an hour while reporting green:
+`SURGE_TOKEN` had gone empty and `npx surge` sat at an interactive login prompt
+and exited 0.
 
 ### Smoke tests, immediately after
 
@@ -259,8 +270,8 @@ curl -s -o /dev/null -w '%{http_code}\n' https://allthingsodd.co/definitely-not-
 curl -s https://allthingsodd.co/robots.txt
 curl -s https://allthingsodd.co/sitemap-index.xml
 
-# The ticket catalogue the pages read
-curl -s 'https://odd-field-guide.ronny-507.workers.dev/api/tickets/catalog?event=oddference-2027'
+# /tickets/ is a redirect to the ODDference interest sign-up while nothing is on sale
+curl -s https://allthingsodd.co/tickets/ | grep -o 'url=[^"]*'
 ```
 
 Then, in a browser: submit the contact form once, accept cookies, and confirm
@@ -268,38 +279,39 @@ the session appears in GA4 Realtime.
 
 ### Who watches what, for the first two hours
 
-| System  | Where                   | Watch for                                                                 |
-| ------- | ----------------------- | ------------------------------------------------------------------------- |
-| Stripe  | Dashboard → Payments    | Any attempted payment. In test mode there should be none from the public. |
-| Inbox   | `hello@oddfest.co`      | Form deliveries, and bounces from `forms@oddfest.co`.                     |
-| Attio   | Deals, Recently created | Enquiries arriving; no duplicate people.                                  |
-| beehiiv | Audience → Subscribers  | Signups arriving with `signup_page` set.                                  |
-| GA4     | Realtime                | Sessions, and `contact_submit` / `newsletter_signup` events.              |
-| CI      | Actions                 | The deploy job green and the SHA verified.                                |
-| Worker  | `npx wrangler tail`     | `RATE LIMIT FAILING OPEN` means the migration did not apply.              |
+| System  | Where                   | Watch for                                                        |
+| ------- | ----------------------- | ---------------------------------------------------------------- |
+| Stripe  | Dashboard → Payments    | Any attempted payment. There should be none: nothing is on sale. |
+| Inbox   | `hello@oddfest.co`      | Form deliveries, and bounces from `forms@oddfest.co`.            |
+| Attio   | Deals, Recently created | Enquiries arriving; no duplicate people.                         |
+| beehiiv | Audience → Subscribers  | Signups arriving with `signup_page` set.                         |
+| GA4     | Realtime                | Sessions, and `contact_submit` / `newsletter_signup` events.     |
+| CI      | Actions                 | The deploy job green and the SHA verified.                       |
+| Worker  | `npx wrangler tail`     | `RATE LIMIT FAILING OPEN` means the migration did not apply.     |
 
 ### Rollback
 
-The website is a static build published to Surge. Rolling back is redeploying
-the previous commit.
+The website is a static build on Cloudflare. For speed, put the previous version
+back first, with the Cloudflare token in `CLOUDFLARE_API_TOKEN` and only with the
+rollback authority's say-so:
 
 ```bash
 cd allthingsodd
-git revert --no-edit <the bad commit>   # or: git reset --hard <last good SHA>
+npx wrangler@4.150.0 deployments list
+npx wrangler@4.150.0 rollback <the previous version ID>
+curl -s https://allthingsodd.co/build-info.json   # the old SHA again
+```
+
+This rollback has not been rehearsed on this site. Then put `main` back, or the
+next push brings the bad version out again. This alone does the same, only
+slower:
+
+```bash
+git revert --no-edit <the bad commit>   # a merge commit needs -m 1
 git push origin main                    # CI redeploys
 ```
 
-For speed, bypassing CI — only with Ronny's say-so, and only from a clean
-tree at a known-good commit:
-
-```bash
-npm ci && npm run build
-printf '{"sha":"%s","builtAt":"%s"}\n' "$(git rev-parse HEAD)" \
-  "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > dist/build-info.json
-npx surge dist https://allthingsodd.co
-rm -f dist/CNAME
-npx surge dist https://odd-field-guide.surge.sh
-```
+If CI itself is down, publish by hand as `docs/deployment.md#current-state` says.
 
 The Worker rolls back through its own version history:
 
@@ -334,17 +346,29 @@ September 2026 while serving stale data. After launch, check
 
 ---
 
-## Ticketing: the live-mode cutover
+## Ticketing: closed
 
-**Current state: card payment is not open, deliberately.**
+**Current state, read from the code on 2026-12-25: nothing is on sale.**
+ODDference 2027 is not held, so since 2026-12-15 `/tickets/` is a redirect to the
+interest sign-up on `/oddference/`. The shop and checkout pages are gone from this
+repository. `/tickets/confirmation/` and `/tickets/terms/` stay for people who
+already bought.
 
-`STRIPE_PUBLISHABLE_KEY` in `src/scripts/tickets/config.ts` is a `pk_test_`
-key. `salesEnabled()` therefore closes the sale on the public hosts, and
-`/tickets` publishes the real prices with an invoice route instead of a
-checkout. Nothing needs to be flipped to keep it that way.
+**What keeps the sale closed is that there is no shop page, not the key.**
+`STRIPE_PUBLISHABLE_KEY` in `src/scripts/tickets/config.ts` has been a live key
+(`pk_live_`) since 2026-10-07, and by the rule in that file (`salesEnabled()`) a
+live key opens sales on the public hosts. A shop page brought back from git would
+sell for real at once. `EVENT_SLUG` there still says `oddference-2027`.
 
-Why it matters: before 2026-09-21, production offered a purchasable €299
-ticket while the checkout ran on that test key. Eleven orders and €6,036 were
+Not known from this repository: the Worker's Stripe keys and webhook, and what its
+catalogue answers for a future event.
+
+The rest of this section is the checklist from September 2026, for the day a sale
+is built again. Its prices, dates and page states were ODDference 2027's and are
+**not valid** for anything else.
+
+Why it is this strict: before 2026-09-21, production offered a purchasable €299
+ticket while the checkout ran on a test key. Eleven orders and €6,036 were
 attempted between 1 and 17 September. **Nothing was paid and no ticket was
 issued.**
 
@@ -364,8 +388,8 @@ issued.**
 
 ### Then, and only then
 
-1. [ ] Set `pk_live_…` in `src/scripts/tickets/config.ts`. Sales open by
-       themselves — there is no second switch.
+1. [ ] `pk_live_…` in `src/scripts/tickets/config.ts` (there since 2026-10-07).
+       Sales open by themselves — there is no second switch.
 2. [ ] `npx wrangler secret put STRIPE_SECRET_KEY` with the matching **live**
        key. Mismatched modes fail at the Stripe API, not silently.
 3. [ ] Create the live webhook endpoint in Stripe, pointing at
@@ -398,25 +422,27 @@ Do not simulate step 9.
 sites. They are meant to be controlled entry points into `allthingsodd.co`.
 Neither can be changed from these repositories.
 
-**Verified 2026-09-21, and this is the part that can go badly wrong:**
+**Verified 2026-09-21, and this is the part that can go badly wrong**
+(`allthingsodd.co`'s row corrected 2026-12-25; the other two not checked again):
 
-| Domain            | DNS                                   | Serves                     | Mail                                                                            |
-| ----------------- | ------------------------------------- | -------------------------- | ------------------------------------------------------------------------------- |
-| `allthingsodd.co` | Surge (`ns1-4.surge.world`)           | the current site           | **no MX at all**                                                                |
-| `oddfest.co`      | GoDaddy (`ns51/52.domaincontrol.com`) | Vercel (`76.76.21.21`)     | **Google Workspace — 5 MX records, SPF, DKIM for `google` and `resend`, DMARC** |
-| `oddspace.co`     | Hostinger (`ns1/2.dns-parking.com`)   | LiteSpeed (`45.84.206.17`) | no MX                                                                           |
+| Domain            | DNS                                             | Serves                     | Mail                                                                                                                                        |
+| ----------------- | ----------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `allthingsodd.co` | Cloudflare (`quinton`/`wren.ns.cloudflare.com`) | the current site           | **Unclear:** no MX on 2026-09-21, but `docs/deployment.md` says Google mail records were carried over on 2026-10-15. Check before touching. |
+| `oddfest.co`      | GoDaddy (`ns51/52.domaincontrol.com`)           | Vercel (`76.76.21.21`)     | **Google Workspace — 5 MX records, SPF, DKIM for `google` and `resend`, DMARC**                                                             |
+| `oddspace.co`     | Hostinger (`ns1/2.dns-parking.com`)             | LiteSpeed (`45.84.206.17`) | no MX                                                                                                                                       |
 
 `oddfest.co` carries ODD's entire email system _and_ the verified Resend
 sending domain the website's forms use. Touching its MX, SPF, DKIM or DMARC
 records breaks every form on the site and every mailbox in the organisation.
 
-### oddfest.co → /oddfest
+### oddfest.co → allthingsodd.co
 
 Keep the domain on GoDaddy DNS and on Vercel. Do not move nameservers.
 
 1. In Vercel, open the project serving `oddfest.co`.
-2. Add a redirect to `https://allthingsodd.co/oddfest` for the root, and
-   decide whether deeper paths go to the same place or map individually.
+2. Add a redirect to `https://allthingsodd.co/` for the root, and decide whether
+   deeper paths go to the same place or map individually. The front page and not
+   `/oddfest`: that is what ci.yml checks, and any other address fails the deploy.
    Prefer `308` so the method and body survive; `301` is acceptable.
 3. Apply it to `www.oddfest.co` too — it currently 308s to the apex, so the
    apex rule will cover it once the apex redirects.
@@ -474,8 +500,7 @@ For each of `partners@`, `space@`, `fest@`, plus media and ticket support:
    `../odd-growth-os/worker/src/index.ts`, and redeploy the Worker.
 
 Moving the published address to `@allthingsodd.co` is a separate decision and
-a larger one: that domain has no MX records, and Surge's DNS cannot serve the
-CNAME and MX records Google Workspace and Resend need. Hosting mail there
-means moving the domain's DNS off Surge first. `scripts/check-identity.mjs`
-fails the build if an `@allthingsodd.co` address is published before that
-happens, deliberately.
+a larger one. The domain's DNS is on Cloudflare since 2026-10-15, so the reason it
+could not be done on Surge is gone, but nobody has recorded that mail works there
+(see the table above). `scripts/check-identity.mjs` fails the build if an
+`@allthingsodd.co` address is published, deliberately.

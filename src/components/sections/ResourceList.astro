@@ -29,14 +29,14 @@ const { items } = Astro.props;
       >
         <div class="resource-body">
           {(item.type || item.year) && (
-            <span class="resource-badge">{[item.type, item.year].filter(Boolean).join(' · ')}</span>
+            <span class="resource-badge">{[item.type, item.year].filter(Boolean).join(', ')}</span>
           )}
           <span class="resource-title">{item.title}</span>
           {item.description && <p class="resource-desc">{item.description}</p>}
         </div>
         <div class="resource-meta">
           {item.date && <span class="resource-date">{item.date}</span>}
-          <span class="resource-go">Open ↗</span>
+          <span class="resource-go">{item.href.startsWith('http') ? 'Open ↗' : 'Open →'}</span>
         </div>
       </a>
     ))

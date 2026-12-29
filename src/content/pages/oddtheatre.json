@@ -1,7 +1,7 @@
 {
   "_template": "oddtheatre",
   "seo": {
-    "title": "ODDtheatre · ODDfest 2027 closing night",
+    "title": "ODDtheatre, ODDfest 2027 closing night",
     "description": "The closing night of ODDfest 2027 at Tanssin talo, Helsinki. A club theatre upstairs, Bird's Nest downstairs, and a night of learning to read each other.",
     "ogImage": "/og/oddtheatre.jpg"
   },
@@ -16,10 +16,10 @@
     { "kind": "meta", "text": "Helsinki" }
   ],
   "hero": {
-    "eyebrow": "ODDfest 2027 · Closing night",
+    "eyebrow": "ODDfest 2027, Closing night",
     "title": "ODDtheatre",
     "lede": "One house, two floors, one night spent learning to read the person next to you.",
-    "meta": "Fri 23 April 2027 · Tanssin talo, Kaapelitehdas, Helsinki",
+    "meta": "Fri 23 April 2027, Tanssin talo, Kaapelitehdas, Helsinki",
     "metaFlag": "⚑ Date and hours not final",
     "image": "../../assets/oddtheatre/oddtheatre-red-hair-performer.jpg",
     "alt": "A performer with bright red hair lifts one arm towards the stage light, a crowd's dark silhouettes in the foreground",

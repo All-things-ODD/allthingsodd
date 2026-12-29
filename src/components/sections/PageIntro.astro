@@ -22,7 +22,11 @@ const { eyebrow, title, intro, primaryCta, secondaryCta } = Astro.props;
 
 <section class="page-intro">
   <div class="wrap">
-    <div class="page-intro-head reveal">
+    {
+      /* No entrance: these are the first words of the page, and a fade kept the
+        title, its largest content, waiting for the scripts (1.9 s to 0.6 s). */
+    }
+    <div class="page-intro-head">
       <span class="eyebrow">{eyebrow}</span>
       <h1>{title}</h1>
       <p>{intro}</p>

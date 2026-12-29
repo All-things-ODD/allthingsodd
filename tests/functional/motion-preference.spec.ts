@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { OLD_HOME } from '../home';
 
 // Reduced motion switched while a page is open (finding F12, 2026-10-05).
 // mosaic.ts, hero-tilt.ts and warping-text.ts used to read the preference
@@ -27,6 +28,7 @@ async function mosaicSwaps(page: Page, ms: number): Promise<number> {
 }
 
 test('hero mosaic swaps stop and resume with the motion preference', async ({ page }) => {
+  test.fixme(true, OLD_HOME);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   await expect(page.locator('.mosaic-cell img').first()).toBeVisible();
@@ -44,6 +46,7 @@ test('hero mosaic swaps stop and resume with the motion preference', async ({ pa
 test('hero mosaic starts swapping when reduced motion is turned off after load', async ({
   page,
 }) => {
+  test.fixme(true, OLD_HOME);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(page.locator('.mosaic-cell img').first()).toBeVisible();
@@ -52,9 +55,14 @@ test('hero mosaic starts swapping when reduced motion is turned off after load',
   expect(await mosaicSwaps(page, 5000)).toBeGreaterThan(0);
 });
 
+// ODDagency opens like the other pages now, and no page has the effect
+// (2026-12-25). Kept with the component until somebody decides about both.
+const NO_WARP = 'concept/scroll-home: WarpingText is on no page';
+
 test('warping text falls back to the plain heading and back again', async ({ page }) => {
+  test.fixme(true, NO_WARP);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/about/');
+  await page.goto('/oddagency/');
   const box = page.locator('[data-warping-text]').first();
   const fallback = box.locator('[data-warping-fallback]');
   const svg = box.locator('.warping-svg');
@@ -72,8 +80,9 @@ test('warping text falls back to the plain heading and back again', async ({ pag
 });
 
 test('warping text is built when reduced motion is turned off after load', async ({ page }) => {
+  test.fixme(true, NO_WARP);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/about/');
+  await page.goto('/oddagency/');
   const box = page.locator('[data-warping-text]').first();
   await expect(box.locator('[data-warping-fallback]')).toHaveCSS('opacity', '1');
   await expect(box.locator('.warping-svg')).toHaveCount(0);
@@ -82,6 +91,7 @@ test('warping text is built when reduced motion is turned off after load', async
 });
 
 test('hero tilt flattens when reduced motion is turned on', async ({ page, isMobile }) => {
+  test.fixme(true, OLD_HOME);
   test.skip(isMobile, 'pointer branch; the touch branch is scroll-linked');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');

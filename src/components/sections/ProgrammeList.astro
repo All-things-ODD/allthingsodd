@@ -23,7 +23,7 @@ const { items } = Astro.props;
   {
     items.map((item) => {
       const Tag = item.href ? 'a' : 'div';
-      const meta = [item.organiser, item.venue].filter(Boolean).join(' · ');
+      const meta = [item.organiser, item.venue].filter(Boolean).join(', ');
       return (
         <Tag class="programme-row" href={item.href}>
           <div class="programme-when">

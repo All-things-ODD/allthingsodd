@@ -6,7 +6,7 @@
     "ogImage": "/og/about.jpg"
   },
   "eyebrow": "About ODD",
-  "title": "Creativity belongs closer to the centre.",
+  "title": "Creativity belongs closer to the centre",
   "intro": "ODD grew from a simple idea: Finland has extraordinary creative talent, and more can happen when the people, places and resources around it connect.",
   "argument": [
     "Finland already has strong artists, organisations, institutions, funding and creative communities. The harder part is connecting them: projects, spaces, networks and partnerships often remain separate, making it harder for relationships, knowledge and opportunities to carry forward.",
@@ -15,7 +15,7 @@
   ],
   "story": {
     "eyebrow": "Our story",
-    "title": "How we got here.",
+    "title": "How we got here",
     "milestones": [
       {
         "year": "2023",
@@ -47,7 +47,7 @@
   },
   "howWeMakeItHappen": {
     "eyebrow": "What we build",
-    "title": "Different needs call for different ways to take part.",
+    "title": "Different needs call for different ways to take part",
     "intro": "One annual event cannot do everything. A workspace serves a different purpose from a city-wide week, and a good conversation does not become collaboration by itself. That is why ODD takes several different forms.",
     "pillars": [
       {
@@ -67,7 +67,7 @@
       }
     ],
     "principlesEyebrow": "Ways of working",
-    "principlesTitle": "A few things we try to hold onto.",
+    "principlesTitle": "A few things we try to hold onto",
     "principles": [
       {
         "number": "01",
@@ -102,7 +102,7 @@
   },
   "impact": {
     "eyebrow": "2025–2026",
-    "title": "Two years of ODD, in numbers.",
+    "title": "Two years of ODD, in numbers",
     "items": [
       {
         "value": "5,000+",
@@ -135,7 +135,7 @@
   },
   "gallery": {
     "eyebrow": "In pictures",
-    "title": "Stages, tables and rooms full of people.",
+    "title": "Stages, tables and rooms full of people",
     "note": "From ODDfest 2025 and 2026, events hosted across Helsinki, and ODDspace.",
     "photos": [
       {

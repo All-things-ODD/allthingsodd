@@ -304,7 +304,7 @@ test.describe('the newsletter popup', () => {
     await expect(page.locator('#newsletterPopup')).toBeHidden();
   });
 
-  test('still appears on the venue page when the enquiry was never opened', async ({ page }) => {
+  test('stays away from the prices, the enquiry never opened', async ({ page }) => {
     await page.clock.install();
     await page.goto(VENUE);
     await expect(page.locator('#bookingEnquiryForm')).toHaveAttribute('data-ready', 'true');
@@ -312,7 +312,7 @@ test.describe('the newsletter popup', () => {
     await page.getByRole('button', { name: 'Reject all' }).click();
     await expect(page.locator('[data-consent-banner]')).toBeHidden();
     await page.clock.fastForward(20_000);
-    await expect(page.locator('#newsletterPopup')).toBeVisible();
+    await expect(page.locator('#newsletterPopup')).toBeHidden();
   });
 });
 
@@ -1147,4 +1147,15 @@ test('a sent enquiry fires no Lead, and loads no pixel, without marketing consen
   await sendAndCapture(page);
   await expect(page.locator('#bk-done')).toBeVisible();
   expect(await page.evaluate(() => typeof window.fbq)).toBe('undefined');
+});
+
+test('a room asked about on ODDspace is ticked when the enquiry opens', async ({ page }) => {
+  await page.goto(`${VENUE}?room=auditorium#booking-form`);
+  await expect(page.locator('#bk-dialog')).toBeVisible();
+  await expect(page.locator('#bk-space-auditorium')).toBeChecked();
+  await expect(page.locator('input[name="spaces"]:checked')).toHaveCount(1);
+  // A room there is not leaves the list alone.
+  await page.goto(`${VENUE}?room=cellar#booking-form`);
+  await expect(page.locator('#bk-dialog')).toBeVisible();
+  await expect(page.locator('input[name="spaces"]:checked')).toHaveCount(0);
 });

@@ -6,9 +6,9 @@
     "description": "ODDspace is a workspace, event space and recording/production studio in Vallila, Helsinki — for working, meeting, exhibitions, talks, events and creative projects.",
     "ogImage": "/og/oddspace.jpg"
   },
-  "eyebrow": "ODDspace · Vallila",
+  "eyebrow": "ODDspace, Vallila",
   "title": "A year-round home for creative work",
-  "meta": "Teollisuuskatu 9D · Vallila · Helsinki",
+  "meta": "Teollisuuskatu 9D, Vallila, Helsinki",
   "primaryCta": {
     "label": "Become a member",
     "href": "/oddspace/membership/"
@@ -17,7 +17,7 @@
     "label": "Organise an event",
     "href": "/oddspace/venue/"
   },
-  "intro": "Come here to work. Meet people. Host events. Or simply have a place to return to between projects.",
+  "intro": "Come here to work. Meet people. Host events. Or simply have a place to return to between projects",
   "visit": {
     "address": "Teollisuuskatu 9D, Vallila, Helsinki",
     "directionsUrl": "https://www.google.com/maps/search/?api=1&query=Teollisuuskatu%209D%2C%20Helsinki"
@@ -59,7 +59,7 @@
   ],
   "whatItIs": {
     "eyebrow": "What is ODDspace",
-    "headline": "Workspace, studios, events and community under one roof.",
+    "headline": "Workspace, studios, events and community under one roof",
     "body": "ODDspace is a year-round workspace and event space in Vallila for people working across art, culture, design, media, technology, business and other creative fields. It includes coworking areas, meeting rooms, the Gallery, Aula, the Event & workshop space, the Auditorium and ODDstudio.\n\nPeople can work independently, host events and cross paths with others from very different fields. ODDspace is still evolving, and the people who use it help shape what it becomes."
   },
   "spaces": [
@@ -80,6 +80,7 @@
       "name": "Gallery",
       "body": "For exhibitions, launches, workshops, talks, shoots, gatherings, performances and company events.",
       "bullets": [
+        "Up to 150 people, 320 m²",
         "Exhibitions and launches",
         "Workshops and talks",
         "Shoots and performances",
@@ -87,15 +88,21 @@
       ],
       "image": "../../assets/oddspace/opening-full-house.jpg",
       "goLabel": "Enquire about the gallery",
-      "href": "/oddspace/venue/#booking-form"
+      "href": "/oddspace/venue/?room=gallery#booking-form"
     },
     {
       "name": "Auditorium",
       "body": "Tiered seating for talks, screenings, presentations, workshops and smaller events.",
-      "bullets": ["Talks and screenings", "Presentations", "Workshops", "Smaller events"],
+      "bullets": [
+        "50 fixed tiered seats",
+        "Talks and screenings",
+        "Presentations",
+        "Workshops",
+        "Smaller events"
+      ],
       "image": "../../assets/oddspace/auditorium-tiered.jpg",
       "goLabel": "Enquire about the auditorium",
-      "href": "/oddspace/venue/#booking-form"
+      "href": "/oddspace/venue/?room=auditorium#booking-form"
     },
     {
       "name": "ODDstudio",
@@ -128,7 +135,7 @@
   },
   "studioCallout": {
     "eyebrow": "One exception",
-    "headline": "The studio is not included.",
+    "headline": "The studio is not included",
     "body": "ODDstudio — the creative music studio, run with TUNEMENT — is booked separately from the €150 / month membership. Members add full studio access for €100 / month (€250 / month in total), or book it at €20 / hour. Without a membership the studio rents from €30 / hour.",
     "cta": {
       "label": "Learn more about ODDstudio",
@@ -172,12 +179,12 @@
   },
   "vision": {
     "eyebrow": "Why ODDspace",
-    "headline": "Creative work needs more than moments.",
+    "headline": "Creative work needs more than moments",
     "body": "Great things happen in projects, events, commissions and productions. But when they end, people disperse, momentum fades and the next thing often starts from scratch.\n\nODDspace exists to give creative work a place to continue between those moments — somewhere to return to, keep working, meet people outside your own field and develop ideas before they have a brief, budget or stage.\n\nThe ambition is bigger than providing desks or rooms. We want to create a place where work, relationships and opportunities can grow over time. ODDspace is the first working version of that idea."
   },
   "events": {
     "eyebrow": "What's on",
-    "title": "What's happening here.",
+    "title": "What's happening here",
     "note": "Public events and open sessions in the space. Private bookings are not listed.",
     "upcomingTitle": "Upcoming",
     "pastTitle": "Past",
@@ -405,7 +412,7 @@
   },
   "availability": {
     "eyebrow": "Availability",
-    "headline": "Which rooms are booked, and when.",
+    "headline": "Which rooms are booked, and when",
     "note": "Straight from our booking calendar, so it is always current. Red means booked. A room that is not shown on a day is free. Times are Helsinki time.",
     "cta": {
       "label": "Ask about a date",
@@ -414,33 +421,33 @@
   },
   "gallery": {
     "eyebrow": "Life at ODDspace",
-    "title": "Talks, shoots, installations, nights.",
+    "title": "Talks, shoots, installations, nights",
     "note": "From the opening in April to this winter. Credits are on the photos.",
     "photos": [
       {
         "image": "../../assets/oddspace/imagine-listening-chairs.jpg",
         "alt": "Visitors resting in low lounge chairs in the Gallery, in black and white",
-        "caption": "Night of the Arts: Imagine, a sound installation · Aug 2026 · Photo: Linda Illman / ODD"
+        "caption": "Night of the Arts: Imagine, a sound installation, Aug 2026. Photo: Linda Illman / ODD"
       },
       {
         "image": "../../assets/oddspace/toivon-illat-talk.jpg",
         "alt": "A speaker presenting to an audience on sofas and chairs, a camera on a tripod recording",
-        "caption": "Toivon ja tulevaisuuden illat with Emma Holten · May 2026 · Photo: Toivon ja tulevaisuuden illat"
+        "caption": "Toivon ja tulevaisuuden illat with Emma Holten, May 2026. Photo: Toivon ja tulevaisuuden illat"
       },
       {
         "image": "../../assets/oddspace/imagine-cables-candles.jpg",
         "alt": "A plant, candles and blue-lit cables on the Gallery floor in front of empty chairs",
-        "caption": "Night of the Arts: Imagine · Aug 2026 · Photo: Linda Illman / ODD"
+        "caption": "Night of the Arts: Imagine, Aug 2026. Photo: Linda Illman / ODD"
       },
       {
         "image": "../../assets/oddspace/mona-reckless-shoot-crew.jpg",
         "alt": "A film crew with a camera and lights shooting a dancer in the Gallery",
-        "caption": "Shooting mona.’s music video “Reckless” · Sep 2026"
+        "caption": "Shooting mona.’s music video “Reckless”, Sep 2026"
       },
       {
         "image": "../../assets/oddspace/opening-ambient-set.jpg",
         "alt": "A musician performing in front of a projected forest, the audience in silhouette",
-        "caption": "Opening night · Apr 2026"
+        "caption": "Opening night, Apr 2026"
       },
       {
         "image": "../../assets/oddspace/gallery-night-crowd.jpg",
@@ -450,12 +457,12 @@
       {
         "image": "../../assets/oddspace/toivon-illat-tables.jpg",
         "alt": "People in conversation around low tables and sofas",
-        "caption": "Toivon ja tulevaisuuden illat · May 2026 · Photo: Toivon ja tulevaisuuden illat"
+        "caption": "Toivon ja tulevaisuuden illat, May 2026. Photo: Toivon ja tulevaisuuden illat"
       },
       {
         "image": "../../assets/oddspace/opening-audience-laughing.jpg",
         "alt": "An audience laughing during a talk at the ODDspace opening",
-        "caption": "Opening night · Apr 2026"
+        "caption": "Opening night, Apr 2026"
       },
       {
         "image": "../../assets/oddspace/coworking-desk-curtain.jpg",
@@ -464,17 +471,17 @@
       {
         "image": "../../assets/oddspace/mona-reckless-shoot-gallery.jpg",
         "alt": "Crew and performers between takes on a film set in the Gallery",
-        "caption": "mona.’s “Reckless” video shoot · Sep 2026"
+        "caption": "mona.’s “Reckless” video shoot, Sep 2026"
       },
       {
         "image": "../../assets/oddspace/opening-djs.jpg",
         "alt": "Two DJs playing at a wooden booth by the windows",
-        "caption": "Opening night · Apr 2026"
+        "caption": "Opening night, Apr 2026"
       },
       {
         "image": "../../assets/oddspace/imagine-visitors-table.jpg",
         "alt": "Three visitors looking at objects on a long table in front of a large print, in black and white",
-        "caption": "Night of the Arts: Imagine · Aug 2026 · Photo: Linda Illman / ODD"
+        "caption": "Night of the Arts: Imagine, Aug 2026. Photo: Linda Illman / ODD"
       },
       {
         "image": "../../assets/oddspace/gallery-circle.jpg",
@@ -487,7 +494,7 @@
       {
         "image": "../../assets/oddspace/opening-mural-finished.jpg",
         "alt": "A finished black-ink Valio Beats mural on a white wall",
-        "caption": "Opening night · Apr 2026"
+        "caption": "Opening night, Apr 2026"
       },
       {
         "image": "../../assets/oddspace/everyday-lunch.jpg",

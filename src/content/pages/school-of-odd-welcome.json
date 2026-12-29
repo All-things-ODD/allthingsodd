@@ -5,7 +5,7 @@
     "description": "Welcome to the creative business residency at ODDspace. Get ready to develop your commercial opportunity alongside 24 other creative professionals.",
     "ogImage": "/og/oddspace.jpg"
   },
-  "poster": "you're in.",
+  "poster": "you're in",
   "lead": ["Welcome to a spring of working for yourself, together."],
   "letter": {
     "title": "school of ODD",
@@ -21,7 +21,7 @@
   },
   "sections": [
     {
-      "heading": "three things to do before week one.",
+      "heading": "three things to do before week one",
       "steps": [
         {
           "title": "Confirm your place.",
@@ -38,7 +38,7 @@
       ]
     },
     {
-      "heading": "Your weekly rhythm.",
+      "heading": "Your weekly rhythm",
       "rows": [
         {
           "label": "Tuesday, 15–17",
@@ -55,7 +55,7 @@
       ]
     },
     {
-      "heading": "What you get.",
+      "heading": "What you get",
       "lines": [
         "12 weeks of practical workshops, guest masterclasses, peer learning and guidance from the School of ODD team.",
         "Workspace membership at ODDspace for the spring. There is no participation fee and ODD takes no equity.",
@@ -63,7 +63,7 @@
       ]
     },
     {
-      "heading": "What we expect.",
+      "heading": "What we expect",
       "lines": [
         "Be present in person on Tuesdays and Thursdays.",
         "Make time between sessions to test your ideas with potential clients, share what you learn and help your peers.",

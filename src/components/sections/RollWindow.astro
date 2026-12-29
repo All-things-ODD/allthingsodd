@@ -1,0 +1,136 @@
+---
+/*
+  RollWindow — the words are the window (concept/scroll-home, 2026-12-25).
+  A photograph is first seen only through the letters of one short line, and
+  scrolling opens it to the whole picture: the mark's own rule, carried over
+  to the words.
+
+  How: the photograph lies underneath, and over it a sheet of Ink with white
+  letters that multiplies with it, so white shows the picture and Ink hides
+  it. A white ground coming up behind the letters opens the rest. Only
+  opacities change, and the line is live text throughout.
+
+  roll.ts gives the progress (`data-roll="pinned"`, --p). Without JS or with
+  Reduce Motion it is one screen, held at the start: the line, seen through.
+*/
+import Photo from '../media/Photo.astro';
+
+interface Props {
+  headline: string;
+  image: ImageMetadata;
+  alt: string;
+  /** Which part of the picture a phone sees, from the left. */
+  phoneAt?: string;
+  /** The letters' size on a laptop, for a line longer than two short words a row. */
+  size?: string;
+}
+const { headline, image, alt, phoneAt, size } = Astro.props;
+---
+
+<section
+  class="roll-window"
+  data-roll="pinned"
+  style={{ '--phone-at': phoneAt, '--letters': size }}
+>
+  <div class="roll-window-in">
+    <Photo
+      src={image}
+      alt={alt}
+      quality={50}
+      widths={[800, 1200, 1600]}
+      sizes="100vw"
+      loading="lazy"
+      decoding="async"
+    />
+    <div class="lift" aria-hidden="true"></div>
+    <div class="sheet">
+      <div class="open" aria-hidden="true"></div>
+      <h2>{headline}</h2>
+    </div>
+  </div>
+</section>
+
+<style>
+  .roll-window {
+    /* 0 while the line is read, 1 with the picture whole. */
+    --open: clamp(0, (var(--p, 0) - var(--tune-window-start)) / var(--tune-window-open), 1);
+    /* Edge to edge, over the side rails (30) and under the nav (50). */
+    position: relative;
+    z-index: 40;
+    padding: 0;
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+    background: var(--swatch-ink);
+  }
+  .roll-window-in {
+    position: relative;
+    isolation: isolate;
+    height: 100svh;
+    overflow: hidden;
+  }
+  .roll-window-in > :global(picture > img),
+  .lift,
+  .sheet,
+  .open {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .roll-window-in > :global(picture > img) {
+    object-fit: cover;
+  }
+  /* A phone sees a third of the picture: the page says which. */
+  @media (max-width: 760px) {
+    .roll-window-in > :global(picture > img) {
+      object-position: var(--phone-at, 50%) 50%;
+    }
+  }
+  /* The picture's darkest places, raised so no letter is lost in them. */
+  .lift {
+    background: var(--swatch-paper);
+    opacity: calc(0.45 * (1 - var(--open)));
+  }
+  .sheet {
+    display: grid;
+    place-items: center;
+    padding-inline: var(--gutter-wide);
+    background: var(--swatch-ink);
+    mix-blend-mode: multiply;
+  }
+  /* White here is not a colour of ours but the part of the sheet that is clear. */
+  .open {
+    background: #fff;
+    opacity: var(--open);
+  }
+  h2 {
+    position: relative;
+    margin: 0;
+    max-width: 14ch;
+    text-align: center;
+    font: var(--text-hero);
+    /* As wide as the screen allows, outside the five sizes on purpose: these
+       letters are the picture's frame, and a small one shows no picture. */
+    font-size: min(var(--letters, 15.5vw), 27svh);
+    line-height: 0.92;
+    letter-spacing: var(--tracking-hero);
+    color: #fff;
+    text-wrap: balance;
+  }
+  @media (max-width: 760px) and (orientation: portrait) {
+    h2 {
+      font-size: min(18.5vw, 20svh);
+    }
+    .lift {
+      opacity: calc(0.55 * (1 - var(--open)));
+    }
+  }
+  :global(html.roll-js) .roll-window {
+    height: calc(100lvh * var(--tune-window-long));
+  }
+  :global(html.roll-js) .roll-window-in {
+    position: sticky;
+    top: 0;
+    height: 100lvh;
+  }
+</style>

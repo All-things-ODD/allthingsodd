@@ -145,8 +145,7 @@ for uppercase Small: `--tracking-eyebrow` (0.16em) and `--tracking-caps`
   stepper count on `/tickets`, the ticket label on `/tickets/confirmation`,
   consent category names, legal subsection (`h3`) labels, the cell
   labels in Home's "Why ODD" grid on phones, ODDference's session-highlight
-  titles, and speaker names in `PersonGrid`'s photo cards (from 1024px; see
-  exception 7). The nav, rail
+  titles. The nav, rail
   and ticker words keep their own small literal tracking (0.01–0.02em).
   `font-family: var(--font-display); font-size: var(--font-size-body);`
 - **Gabarito 600 at the Body size** for run-in titles that sit directly on
@@ -162,13 +161,13 @@ size, two weights of ink.
 
 ### Component mapping
 
-| Role    | Where                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hero    | `HeroCentered` title when it carries a photograph (Work with ODD, ODDagency), above 640px; the `BuiltAround` headline (Home's "Why ODD"), above 560px                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| Display | `PageIntro`, `SplitHero`, plain `HeroCentered` (About), `SpaceHero` and `FullbleedVideoHero frame="space"` h1s; `SectionIntro` headlines; `ProofGrid` figures; mobile menu links; 404 and ticketing page titles                                                                                                                                                                                                                                                                                                                                                                           |
-| Heading | Home hero line under the logo; `.section-head h2` and every closing-ask h2; `Converge` column titles; `ProgramGrid`, `FeatureGrid`, `CaseGrid`, `OddfestExamples`, `SpaceShowcase`, `PersonGrid`'s plain (photo-less) cards and `ParticipateBand` titles; CaseGrid figures, Timeline years and PathwayList numbers; the Work-with-ODD band; pricing tier names and prices; FAQ questions; programme, pathway, audience and archive-year titles; the filmstrip heading and captions; the LogoStrip label; legal section h2s; the Contact aside and Media section h2s; the newsletter popup |
-| Body    | All explanatory paragraphs, card descriptions, intros, FAQ answers, benefit lists, legal prose, notices, form fields, dropdown menu links                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| Small   | `.eyebrow` and every label/meta/category/date line, `Pill` and the site's other button styles, form labels, status and helper notes, footer contact and legal line, stat labels, rate-list notes, cookie table                                                                                                                                                                                                                                                                                                                                                                            |
+| Role    | Where                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Hero    | `HeroCentered` title when it carries a photograph (Work with ODD, ODDagency), above 640px; the `BuiltAround` headline (Home's "Why ODD"), above 560px                                                                                                                                                                                                                                                                                                                                                                                            |
+| Display | `PageIntro`, `SplitHero`, plain `HeroCentered` (About), `SpaceHero` and `FullbleedVideoHero frame="space"` h1s; `SectionIntro` headlines; `ProofGrid` figures; mobile menu links; 404 and ticketing page titles                                                                                                                                                                                                                                                                                                                                  |
+| Heading | Home hero line under the logo; `.section-head h2` and every closing-ask h2; `Converge` column titles; `ProgramGrid`, `FeatureGrid`, `CaseGrid`, `OddfestExamples`, `SpaceShowcase` and `ParticipateBand` titles; CaseGrid figures, Timeline years and PathwayList numbers; the Work-with-ODD band; pricing tier names and prices; FAQ questions; programme, pathway, audience and archive-year titles; the filmstrip heading and captions; the LogoStrip label; legal section h2s; the Contact aside and Media section h2s; the newsletter popup |
+| Body    | All explanatory paragraphs, card descriptions, intros, FAQ answers, benefit lists, legal prose, notices, form fields, dropdown menu links                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Small   | `.eyebrow` and every label/meta/category/date line, `Pill` and the site's other button styles, form labels, status and helper notes, footer contact and legal line, stat labels, rate-list notes, cookie table                                                                                                                                                                                                                                                                                                                                   |
 
 Eyebrows are Small at 600, uppercase, `--tracking-eyebrow` (the `.eyebrow`
 class). Buttons and CTA labels are Small at 600, uppercase, `--tracking-caps`.
@@ -194,12 +193,7 @@ class). Buttons and CTA labels are Small at 600, uppercase, `--tracking-caps`.
 6. **`BuiltAround`** (Home's "Why ODD") takes Hero above 560px and steps to
    Display below it, for the same reason as `HeroCentered`: at Hero's 3.25rem
    floor its two sentences set as a column of one- and two-word lines.
-7. **`PersonGrid` photo-card names** (ODDference's speakers) are Forta at
-   Body from 1024px and Forta at Small below it. The grid is a fixed 5 × 2
-   (2 × 5 up to 720px), so between 721px and 1023px a card is 117–157px wide,
-   and "Jääskeläinen" at Body does not fit it. The step is to the next reuse
-   size, not a new one. Below 357px even Small does not fit a two-column
-   card, and the name wraps inside it (`overflow-wrap: break-word`).
+7. _Retired: `PersonGrid`'s photo-card names. The component is deleted._
 8. **Poster type** (`PosterWord.astro`, 2026-12-03, `/oddtheatre` only). A
    name or a short heading drawn wall to wall, the way a club poster sets a name: an SVG whose
    one `<text>` is fitted to the full width with `textLength`, stretched to a
@@ -415,14 +409,14 @@ Scrims and shadows are Ink (`rgb(14 9 11 / N%)`), never `#000`: the palette's
 premise is that the dark is rose-tinted, and a pure-black scrim over a
 photograph is a different colour from the page it sits on.
 
-## Buttons (why CloudCannon doesn't get raw CSS)
+## Buttons (why content doesn't get raw CSS)
 
 `Pill.astro` has exactly three variants — `outline`, `solid`, `ticket` — and a
 `magnetic` boolean. That's the entire vocabulary of buttons this site has. An
 editor picks a variant; they can't set `font-size: 63px` or
-`border-radius: 13px` because those aren't real inputs CloudCannon exposes
-(see `cloudcannon.config.yml`) — the design system defines the language,
-CloudCannon lets editors compose inside it, not around it.
+`border-radius: 13px`, because the content files have no such field
+(`src/content.config.ts`): the design system defines the language, and content
+composes inside it, not around it.
 
 If a real new button shape is needed, it's added here — as a fourth named
 variant with the same reasoning documented on it — not as an arbitrary style

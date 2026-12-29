@@ -40,6 +40,7 @@ test('/membership/ redirects without noindex', async ({ page, request }) => {
 // Live but hidden pages: shared by link, never offered to search.
 const HIDDEN = [
   '/oddtheatre/',
+  '/pictures/',
   '/school-of-odd/apply/',
   '/school-of-odd/companies/',
   '/school-of-odd/welcome/',

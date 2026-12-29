@@ -36,9 +36,11 @@ import SubpageFrame from '../components/sections/SubpageFrame.astro';
 import SpaceHero from '../components/sections/SpaceHero.astro';
 import PhotoBreak from '../components/sections/PhotoBreak.astro';
 import PhotoWall from '../components/sections/PhotoWall.astro';
+import PicturesLink from '../components/sections/PicturesLink.astro';
 import ParticipateBand from '../components/sections/ParticipateBand.astro';
 import Pill from '../components/primitives/Pill.astro';
 import oddfestWordmark from '../assets/logos/oddfest-wordmark.svg';
+import '../styles/plain-edge.css';
 
 const entry = await getEntry('pages', 'oddfest-2026');
 if (!entry || entry.data._template !== 'oddfest2026')
@@ -77,7 +79,7 @@ const [quoteBefore, quoteAfter] = page.quote.emphasis
   : [page.quote.text, undefined];
 ---
 
-<Layout title={page.seo.title} description={page.seo.description} ogImage={page.seo.ogImage}>
+<Layout title={page.seo.title} description={page.seo.description} ogImage={page.seo.ogImage} edge>
   <SubpageFrame slug="oddfest" railLeft={page.railLeft} railRight={page.railRight}>
     <SpaceHero
       slot="hero"
@@ -123,7 +125,7 @@ const [quoteBefore, quoteAfter] = page.quote.emphasis
       <div class="wrap flow">
         <span class="eyebrow reveal">{page.reflection.eyebrow}</span>
         <h2 class="ty-count reveal">
-          <span class="ty-count-value" data-credited-count>{creditedCount}</span>
+          <span class="ty-count-value" data-credited-count>{creditedCount}</span>{' '}
           <span class="ty-count-label">{page.reflection.countLabel}</span>
         </h2>
         <div class="ty-story-body reveal">
@@ -189,7 +191,8 @@ const [quoteBefore, quoteAfter] = page.quote.emphasis
           <h2>{page.gallery.title}</h2>
         </div>
         {page.gallery.note && <p class="ty-lede reveal">{page.gallery.note}</p>}
-        <PhotoWall photos={page.gallery.photos} />
+        <PhotoWall photos={page.gallery.photos} strip />
+        <PicturesLink />
         <div class="ty-actions">
           <Pill
             href={page.gallery.link.href}
@@ -253,17 +256,17 @@ const [quoteBefore, quoteAfter] = page.quote.emphasis
 <script src="../scripts/oddfest-2026-credits.ts"></script>
 
 <style>
-  /* The letter: Heading size, centred on a short measure. The premise is
+  /* The letter: Heading size on a short measure. The premise is
      dim and the point is full ink — one size, two inks, as in BuiltAround. */
   .ty-letter .wrap {
-    text-align: center;
+    text-align: left;
   }
   .ty-letter-text {
-    max-width: 34ch;
-    margin-inline: auto;
+    max-width: 26ch;
+    margin-inline: 0;
     margin-block: 0;
-    font: var(--text-heading);
-    letter-spacing: var(--tracking-heading);
+    font: var(--text-display);
+    letter-spacing: var(--tracking-display);
     color: var(--color-paper);
   }
   .ty-dim {
@@ -271,7 +274,7 @@ const [quoteBefore, quoteAfter] = page.quote.emphasis
   }
   .ty-quote {
     max-width: var(--measure-prose);
-    margin-inline: auto;
+    margin-inline: 0;
     margin-block-end: 0;
   }
   .ty-quote blockquote {
@@ -306,9 +309,9 @@ const [quoteBefore, quoteAfter] = page.quote.emphasis
   /* A lede tucked under its section head replaces the flow step. */
   .ty-lede {
     max-width: var(--measure-prose);
-    margin-inline: auto;
+    margin-inline: 0;
     margin-block: var(--space-4) 0;
-    text-align: center;
+    text-align: left;
     font: var(--text-body);
     color: var(--color-paper-60);
   }
@@ -316,7 +319,7 @@ const [quoteBefore, quoteAfter] = page.quote.emphasis
   /* What happened in 2026: the count at Hero size, what it counts at
      Heading, then the story on a reading measure. */
   .ty-story .wrap {
-    text-align: center;
+    text-align: left;
   }
   .ty-story .eyebrow {
     display: block;
@@ -335,14 +338,14 @@ const [quoteBefore, quoteAfter] = page.quote.emphasis
   .ty-count-label {
     display: block;
     max-width: 26ch;
-    margin: var(--space-3) auto 0;
+    margin: var(--space-3) 0 0;
     font: var(--text-heading);
     letter-spacing: var(--tracking-heading);
     color: var(--color-paper-80);
   }
   .ty-story-body {
     max-width: var(--measure-prose);
-    margin-inline: auto;
+    margin-inline: 0;
     text-align: left;
   }
   .ty-story-body p {
@@ -364,9 +367,9 @@ const [quoteBefore, quoteAfter] = page.quote.emphasis
      asks someone to write in. */
   .ty-credits-note {
     max-width: var(--measure-prose);
-    margin-inline: auto;
+    margin-inline: 0;
     margin-block: var(--space-4) 0;
-    text-align: center;
+    text-align: left;
     font: var(--text-small);
     color: var(--color-paper-40);
   }
@@ -378,7 +381,7 @@ const [quoteBefore, quoteAfter] = page.quote.emphasis
     border-top: 1px solid var(--color-paper-12);
   }
   .ty-group {
-    text-align: center;
+    text-align: left;
   }
   .ty-group-title {
     margin: 0;
@@ -388,7 +391,7 @@ const [quoteBefore, quoteAfter] = page.quote.emphasis
   }
   .ty-group-intro {
     max-width: 30rem;
-    margin: var(--space-3) auto 0;
+    margin: var(--space-3) 0 0;
     font: var(--text-body);
     color: var(--color-paper-60);
   }
@@ -436,19 +439,31 @@ const [quoteBefore, quoteAfter] = page.quote.emphasis
     }
   }
   /* The partners' groups are short, and columns sized for 120 names would
-     leave two names off-centre in a four-column grid: centred rows instead. */
+     leave two names alone in a four-column grid: rows instead. */
   .ty-names.is-row {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
+    justify-content: flex-start;
     column-gap: var(--space-6);
     max-width: 56rem;
-    margin-inline: auto;
+    margin-inline: 0;
+  }
+
+  /* 44px for a thumb; the rows' own padding gives part of it. */
+  @media (hover: none) {
+    .ty-names.is-row li {
+      padding-block: 0;
+    }
+    .ty-names.is-row :is(a, li) {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
   }
 
   .ty-actions {
     display: flex;
-    justify-content: center;
+    justify-content: flex-start;
   }
 
   /* The afterparty: the letter's own device (premise dim, point bright)
@@ -456,7 +471,7 @@ const [quoteBefore, quoteAfter] = page.quote.emphasis
      then the facts as hairline rows so the date, the place and "Free" are
      the loudest lines in the section (and in the video's frame). */
   .ty-after .wrap {
-    text-align: center;
+    text-align: left;
   }
   .ty-after-eyebrow {
     display: block;
@@ -464,7 +479,7 @@ const [quoteBefore, quoteAfter] = page.quote.emphasis
   }
   .ty-after-body {
     max-width: var(--measure-prose);
-    margin-inline: auto;
+    margin-inline: 0;
     font: var(--text-body);
     color: var(--color-paper-60);
   }
@@ -474,7 +489,7 @@ const [quoteBefore, quoteAfter] = page.quote.emphasis
      someone deciding whether to come will actually read them. */
   .ty-after-note {
     max-width: var(--measure-prose);
-    margin-inline: auto;
+    margin-inline: 0;
     font: var(--text-small);
     color: var(--color-paper-40);
   }
@@ -490,11 +505,11 @@ const [quoteBefore, quoteAfter] = page.quote.emphasis
      (design-system rule 6). */
   .ty-invite {
     max-width: 32rem;
-    margin-inline: auto;
+    margin-inline: 0;
     padding-block: var(--space-8);
     border-top: 1px solid var(--color-paper-12);
     border-bottom: 1px solid var(--color-paper-12);
-    text-align: center;
+    text-align: left;
   }
   .ty-invite .eyebrow {
     display: block;

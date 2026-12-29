@@ -1,3 +1,4 @@
+import { onPage } from './page-scope';
 // Cloudflare Turnstile for every form that writes to Growth OS: contact,
 // Work with ODD, newsletter, ODDspace booking, Creative Week and ticket
 // checkout. Once its TURNSTILE_SECRET is set, the Worker refuses those
@@ -45,8 +46,10 @@ function loadApi(): Promise<TurnstileApi | null> {
 
 // Start fetching api.js as soon as someone starts on a form, so pressing
 // submit does not wait for it.
-document.addEventListener('focusin', (e) => {
-  if ((e.target as Element | null)?.closest?.('form')) void loadApi();
+onPage('turnstile', () => {
+  document.addEventListener('focusin', (e) => {
+    if ((e.target as Element | null)?.closest?.('form')) void loadApi();
+  });
 });
 
 interface Widget {

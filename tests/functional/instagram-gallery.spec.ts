@@ -68,7 +68,8 @@ test.describe('feed not configured', () => {
     });
 
     await page.goto('/oddspace');
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    // To the footer, not past it: after the footer the next page opens (roll.ts).
+    await page.getByRole('contentinfo').scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
 
     await expect(page.locator('[data-instagram-gallery]')).toHaveCount(0);
