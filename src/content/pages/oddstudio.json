@@ -7,7 +7,7 @@
     "ogImage": "/og/oddspace.jpg"
   },
   "eyebrow": "ODDstudio, Inside ODDspace",
-  "title": "A room built for making sound.",
+  "title": "A room built for making sound",
   "meta": "Vallila, Helsinki",
   "primaryCta": {
     "label": "Book the studio",
@@ -55,28 +55,20 @@
   "intro": "Bring the idea. The room is ready.",
   "whatItIs": {
     "eyebrow": "What ODDstudio is",
-    "headline": "A creative music studio.",
+    "headline": "A creative music studio",
     "body": "Record, write, produce, or gather a few people and start something from scratch. It's open, comfortable and equipped for recording, writing and production — the kind of room where a session can move from a first idea into recording without changing rooms. There's real space to spread out and work as a group, or shut the door and work alone without interruption. It works for recording, co-writing, songwriting sessions, production, podcasts, voice work and other sound-based projects."
   },
   "kit": [
     {
       "name": "Monitoring & recording",
       "body": "An accurate, comfortable monitoring setup for recording and mixing.",
-      "bullets": [
-        "Genelec 8331 reference monitors",
-        "Audient iD24 interface"
-      ],
+      "bullets": ["Genelec 8331 reference monitors", "Audient iD24 interface"],
       "image": "../../assets/oddstudio/desk-monitors.jpg"
     },
     {
       "name": "Microphones",
       "body": "A small, deliberate set that covers voice, amps and instruments.",
-      "bullets": [
-        "Shure SM7B",
-        "Røde NT1-A",
-        "Shure SM58",
-        "Sennheiser Vintage MD 421-N"
-      ],
+      "bullets": ["Shure SM7B", "Røde NT1-A", "Shure SM58", "Sennheiser Vintage MD 421-N"],
       "image": "../../assets/oddstudio/microphone-detail.jpg"
     },
     {
@@ -92,16 +84,13 @@
     {
       "name": "The space",
       "body": "A place to sit, write, play and record, with company if you want it.",
-      "bullets": [
-        "Two sofas and room to spread out",
-        "All the cables and stands you'll need"
-      ],
+      "bullets": ["Two sofas and room to spread out", "All the cables and stands you'll need"],
       "image": "../../assets/oddstudio/studio-room-sofa.jpg"
     }
   ],
   "access": {
     "eyebrow": "Getting in",
-    "headline": "Two ways to use the studio.",
+    "headline": "Two ways to use the studio",
     "body": "ODDstudio is not part of the standard €150 / month ODDspace membership. You can add it to your membership as full studio access, or book it by the hour when you need it. Booking by the hour does not require an ODDspace membership."
   },
   "membership": {
@@ -160,7 +149,7 @@
   ],
   "houseRules": {
     "eyebrow": "House rules",
-    "headline": "Five house rules.",
+    "headline": "Five house rules",
     "items": [
       "Leave it the way you found it — guitars on stands, mics where they belong, cables coiled and back in their places.",
       "Treat the room and equipment like your own. If something breaks, say so straight away so the studio stays up and running.",
@@ -201,7 +190,7 @@
   ],
   "operator": {
     "eyebrow": "Who runs it",
-    "headline": "The studio is run with TUNEMENT.",
+    "headline": "The studio is run with TUNEMENT",
     "body": "Jarkko Vilska looks after ODDstudio day to day — bookings, access and keeping the room working. If something isn't right, or you have a request or an idea for the space, he's the person to ask.",
     "image": "../../assets/oddstudio/jarkko-vilska.jpg",
     "imageAlt": "Jarkko Vilska working at the ODDstudio production desk",

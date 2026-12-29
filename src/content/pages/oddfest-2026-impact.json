@@ -5,7 +5,7 @@
     "description": "What ODDfest, ODDference and Creative Week did in 2026, set against 2025: the numbers, the grants, the lineup and partners, press, what people told us, the promises we kept and missed, and what changes for 2027.",
     "ogImage": "/og/oddfest-2026.jpg"
   },
-  "title": "Against all ODDs. Again.",
+  "title": "Against all ODDs. Again",
   "titlePremise": "In 2026 one festival became a week, a conference and a building.",
   "meta": "Impact report, Helsinki, 2026",
   "primaryCta": {
@@ -97,7 +97,7 @@
   },
   "numbers": {
     "eyebrow": "2026 in numbers",
-    "title": "The year, counted.",
+    "title": "The year, counted",
     "items": [
       {
         "value": "3,300+",
@@ -143,7 +143,7 @@
   },
   "compare": {
     "eyebrow": "2025 → 2026",
-    "title": "What grew, and what didn't.",
+    "title": "What grew, and what didn't",
     "lede": "Our 2025 report is the baseline. Each row puts one of its figures next to 2026's. Where the two years counted differently, the row says so.",
     "areas": [
       {
@@ -329,7 +329,7 @@
   },
   "year": {
     "eyebrow": "The year",
-    "title": "From an open call to a closing party.",
+    "title": "From an open call to a closing party",
     "items": [
       {
         "year": "30 Jan",
@@ -402,7 +402,7 @@
   },
   "money": {
     "eyebrow": "The money",
-    "title": "What the grants were given for.",
+    "title": "What the grants were given for",
     "body": "Four foundations gave five grants in 2026, and the City of Helsinki came in as a partner. Every grant had a job. Here's what each one was for, in the foundation's own terms.",
     "total": {
       "value": "€215,000",
@@ -434,7 +434,7 @@
   },
   "direct": {
     "eyebrow": "Direct impact",
-    "title": "What happened in the rooms.",
+    "title": "What happened in the rooms",
     "body": "Three programmes in one week, each with its own job: Creative Week to open the city, ODDference to put creative expertise in front of business, ODDfest to give the work a stage.",
     "items": [
       {
@@ -476,7 +476,7 @@
   },
   "lineup": {
     "eyebrow": "The lineup",
-    "title": "Who took part, counted.",
+    "title": "Who took part, counted",
     "lede": "Counted from ODDfest's printed schedules for the five main stages, the credits, the ticket list and the open-call sheets. Which discipline a slot belongs to is our call. Countries are where artists, speakers and visitors come from.",
     "items": [
       {
@@ -674,12 +674,12 @@
   },
   "highlights": {
     "eyebrow": "Highlights",
-    "title": "Eight things, each made with someone else.",
+    "title": "Eight things, each made with someone else",
     "lede": "Every one of these was co-produced. Partners hosted, programmed or brought the people. Our part was getting them into the same week."
   },
   "partnerOverview": {
     "eyebrow": "Partners",
-    "title": "Every partner, and what they did.",
+    "title": "Every partner, and what they did",
     "lede": "Everyone the 2026 credits name as a partner, grouped by how they took part, with a few examples of what that looked like on the ground.",
     "countLabel": "partners and collaborators in the 2026 credits",
     "items": [
@@ -708,7 +708,7 @@
   },
   "indirect": {
     "eyebrow": "Indirect impact",
-    "title": "What kept going after June.",
+    "title": "What kept going after June",
     "lede": "A week ends. Some of what it starts doesn't.",
     "items": [
       {
@@ -764,7 +764,7 @@
   },
   "media": {
     "eyebrow": "Press and reach",
-    "title": "Who wrote about it, and how far it travelled.",
+    "title": "Who wrote about it, and how far it travelled",
     "lede": "The coverage we can link to. Wrote about ODD in 2026 and it's not here? Send it to hello@oddfest.co.",
     "press": [
       {
@@ -813,7 +813,7 @@
     ],
     "owned": {
       "eyebrow": "Our own channels",
-      "title": "Reach we can count.",
+      "title": "Reach we can count",
       "items": [
         {
           "value": "457K",
@@ -862,7 +862,7 @@
   },
   "voices": {
     "eyebrow": "Voices",
-    "title": "What people told us, in their own words.",
+    "title": "What people told us, in their own words",
     "lede": "From the forms we sent after June: 14 ODDference attendees, 6 ODDference speakers, 21 ODDfest visitors and 21 volunteers answered. That's few, so read the scores as signals, not verdicts. Quoted anonymously, trimmed, not polished.",
     "scores": [
       {
@@ -944,7 +944,7 @@
   },
   "gallery": {
     "eyebrow": "In pictures",
-    "title": "1,478 photographs, plus ODDspace's opening. Here's a handful.",
+    "title": "1,478 photographs, plus ODDspace's opening. Here's a handful",
     "photos": [
       {
         "image": "../../assets/mosaic/15-55345154789.jpg",
@@ -1011,51 +1011,51 @@
   },
   "promises": {
     "eyebrow": "We said, we did",
-    "title": "What we promised in 2025, checked.",
+    "title": "What we promised in 2025, checked",
     "lede": "Our 2025 report ended with what 2026 would bring. Here's each promise in that report's own words, and what happened. The ones about shape we mostly kept. The ones about size we didn't.",
     "items": [
       {
-        "said": "Return to Lasipalatsikortteli, 11–13 June 2026.",
+        "said": "Return to Lasipalatsikortteli, 11–13 June 2026",
         "status": "Done",
         "did": "ODDference and ODDfest ran 11–13 June, at Bio Rex and on Lasipalatsi Square, and out across the centre to Tavastia, Vanha Ylioppilastalo and Kamppi Chapel."
       },
       {
-        "said": "Grow to 8,000–10,000 visitors, sell 3,000+ full-access tickets and reach 30% international attendance.",
+        "said": "Grow to 8,000–10,000 visitors, sell 3,000+ full-access tickets and reach 30% international attendance",
         "status": "Not done",
         "did": "We didn't get close: about 3,300 visits across the week, and 16% of passes bought in English. The week grew in shape, not in size."
       },
       {
-        "said": "Build a week-long creative city festival around it: Helsinki Creative Week.",
+        "said": "Build a week-long creative city festival around it: Helsinki Creative Week",
         "status": "Done",
         "did": "Creative Week ran 8–14 June, with more than 1,000 people at partner events across Helsinki."
       },
       {
-        "said": "Double media reach, website traffic and partner engagement.",
+        "said": "Double media reach, website traffic and partner engagement",
         "status": "Partly",
         "did": "LinkedIn followers doubled and impressions grew almost five-fold, mostly through paid posts. The press we can link to fell from 20+ pieces to eight, and partners from 75 to 64."
       },
       {
-        "said": "Free public installations and activations across Helsinki's central areas.",
+        "said": "Free public installations and activations across Helsinki's central areas",
         "status": "Partly",
         "did": "Parts of the week were free, like the public panel at Oodi with Hanaholmen and Nordic Culture Point. There was no city-wide programme of installations."
       },
       {
-        "said": "More extensive open calls for artists and programme and workshop leaders.",
+        "said": "More extensive open calls for artists and programme and workshop leaders",
         "status": "Done",
         "did": "Open calls opened on 26 February. 35 proposals came in to host at Creative Week, 8 were accepted, and 125 people joined as volunteers."
       },
       {
-        "said": "A sustainability roadmap, waste-reduction targets and a full carbon and waste audit.",
+        "said": "A sustainability roadmap, waste-reduction targets and a full carbon and waste audit",
         "status": "Not done",
         "did": "We didn't publish a roadmap, set targets or run the audit in 2026."
       },
       {
-        "said": "Beyond ODDfest: a professional, conference-style format during the week.",
+        "said": "Beyond ODDfest: a professional, conference-style format during the week",
         "status": "Done",
         "did": "It became ODDference: two days, 30+ sessions and 50+ speakers, with creative practitioners on stage as the experts."
       },
       {
-        "said": "The ODDside: year-round events, programmes and spaces, from an accelerator to residencies and masterclasses.",
+        "said": "The ODDside: year-round events, programmes and spaces, from an accelerator to residencies and masterclasses",
         "status": "Partly",
         "did": "ODDspace opened in Vallila on 17 April with public events every week. The accelerator, residencies and masterclasses didn't run."
       }
@@ -1063,7 +1063,7 @@
   },
   "learned": {
     "eyebrow": "What we learned",
-    "title": "What didn't work, said plainly.",
+    "title": "What didn't work, said plainly",
     "items": [
       {
         "number": "01",
@@ -1094,7 +1094,7 @@
   },
   "next": {
     "eyebrow": "2027",
-    "headline": "A different shape for the same argument.",
+    "headline": "A different shape for the same argument",
     "body": "ODDfest 2027 is Helsinki's creative week: independently made events across the city, brought together in one shared programme. ODDference returns in 2028.\n\nNo dates, venues or programme yet, because none of them are decided. We're collecting event ideas now.",
     "cta": {
       "label": "Bring something to 2027",
@@ -1105,7 +1105,7 @@
       "alt": "Dancers in costume performing on the steps outside Vanha Ylioppilastalo"
     }
   },
-  "participateTitle": "Ways to take part.",
+  "participateTitle": "Ways to take part",
   "participate": [
     {
       "eyebrow": "Host",

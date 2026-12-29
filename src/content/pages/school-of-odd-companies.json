@@ -5,14 +5,14 @@
     "description": "Meet creative and cultural professionals exploring new products and services for companies. Share your perspective as a buyer, with no commitment to buy.",
     "ogImage": "/og/oddspace.jpg"
   },
-  "poster": "Meet creative talent.",
+  "poster": "Meet creative talent",
   "lead": [
     "What could creative expertise do for your company?",
     "This spring, 25 creative and cultural professionals will work on their own businesses at ODDspace. Share your perspective on what companies actually need."
   ],
   "sections": [
     {
-      "heading": "Ways to get involved.",
+      "heading": "Ways to get involved",
       "lines": [
         "You don’t need a brief or a budget. A candid conversation can make a real difference."
       ],
@@ -41,7 +41,7 @@
       ]
     },
     {
-      "heading": "No commitment to buy.",
+      "heading": "No commitment to buy",
       "lines": [
         "Participants find and approach their own potential clients.",
         "The residency helps participants learn how companies buy; we don’t sell their work for them.",
@@ -49,7 +49,7 @@
       ]
     },
     {
-      "heading": "What creative expertise can do.",
+      "heading": "What creative expertise can do",
       "rows": [
         {
           "label": "A musician",

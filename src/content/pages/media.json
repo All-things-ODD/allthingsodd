@@ -5,7 +5,7 @@
     "description": "Official information about ODD for press and media use — boilerplate description, key facts, press photos, video, logos, past press releases and press contact details."
   },
   "eyebrow": "Media",
-  "title": "Press & media resources.",
+  "title": "Press & media resources",
   "intro": "Official facts, boilerplate, photos, video, logos and press contacts for anyone covering ODD.",
   "jumpLinks": [
     {
@@ -27,7 +27,7 @@
   ],
   "boilerplate": {
     "eyebrow": "Boilerplate",
-    "headline": "ODD in one paragraph.",
+    "headline": "ODD in one paragraph",
     "body": "ODD is a Helsinki-born initiative working to strengthen creative and cultural work and bring creative and cultural expertise closer to business and wider society. Its current work includes ODDfest, Helsinki's creative week of independently made events across the city; ODDference, a conference where creative expertise meets business and society; ODDspace, a year-round workspace, studio and event venue in Vallila; and projects and partnerships with organisations. ODD is operated by New Nordic Way rf, a Finnish non-profit association based in Helsinki.",
     "keyFacts": [
       {
@@ -53,7 +53,7 @@
   ],
   "mediaBank": {
     "eyebrow": "Media bank",
-    "title": "Photos, video and logos.",
+    "title": "Photos, video and logos",
     "logos": {
       "note": "Wordmarks only. For the complete approved kit — including dark and light variants — see the full logo folder below.",
       "items": [

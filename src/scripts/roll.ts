@@ -24,7 +24,6 @@ import { markClip } from './stage-mark';
 import { wheelLoop } from './wheel-loop';
 import { playFilm } from './film-frames';
 import { leaveWith, prepare, type Picture } from './stage-picture';
-import { hopping } from './full-stop';
 import { nameArrives } from './stage-leave';
 import { sayName } from './stage-names';
 import { num } from './tuning';
@@ -578,7 +577,6 @@ if (hold || lit.length || pinned.length || steps.length || stacks.length) {
         scrollTo({ top, behavior: 'instant' });
       }),
     );
-  hopping(all('main h1, main h2'));
   const fromStage = root.classList.contains('from-stage');
   const open = () => {
     start();

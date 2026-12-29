@@ -103,14 +103,22 @@ for (const route of PAGES) {
     expect(await unseenControls(page), 'as the hero leaves').toEqual([]);
   });
 
-  test(`${route}: the page is a loop, and its end is its hero again`, async ({ page }) => {
+  // 2026-12-29: two and a half screens of Ink stood after every footer, where
+  // the page's own hero opened again. A page ends where its words end.
+  test(`${route}: the page ends at its footer, with nothing after it`, async ({ page }) => {
     await open(page, route, 'no-preference');
     await expect(page.locator('html')).toHaveClass(/roll-js/);
     await expect(page.locator('html')).toHaveAttribute('data-roll-ready', 'whole');
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    await expect.poll(() => page.evaluate(() => window.scrollY < window.innerHeight)).toBe(true);
-    await expect(page.locator('.roll-hold')).not.toHaveClass(/is-closing/);
-    expect(await heroFillsScreen(page)).toBe(true);
+    await expect(page.getByRole('contentinfo')).toBeInViewport();
+    await page.waitForTimeout(600);
+    expect(await page.evaluate(() => window.scrollY > window.innerHeight)).toBe(true);
+    const after = await page.evaluate(() => {
+      const foot =
+        document.querySelector('body > footer')!.getBoundingClientRect().bottom + scrollY;
+      return document.documentElement.scrollHeight - foot;
+    });
+    expect(after, 'px of page after the footer').toBeLessThan(4);
   });
 
   test(`${route}: with Reduce Motion the page is a plain column that ends at its footer`, async ({
@@ -125,22 +133,25 @@ for (const route of PAGES) {
   });
 }
 
-test("a headline's hopping full stop is read with its word", async ({ page }) => {
-  // The full stop is an element of its own so that it can hop (full-stop.ts).
-  // As an inline-block it stood apart from its word in the accessibility tree
-  // and every headline was read as "…in mind ." (found 2026-12-24).
+// 2026-12-29 (Aki): a display headline carries no full stop, and the little
+// animated one that hopped at its end is gone with its script. The built pages
+// are scanned whole by scripts/check-headline-stops.mjs; this is the same rule
+// on what the browser shows, after roll.ts has had its hands on the headlines.
+test('no headline ends in a full stop, hopping or otherwise', async ({ page }) => {
   let checked = 0;
   for (const route of PAGES) {
     await open(page, route, 'no-preference');
     await expect(page.locator('html')).toHaveClass(/roll-js/);
+    await expect(page.locator('.full-stop')).toHaveCount(0);
     // Those on the page, not the ones waiting in a closed dialog.
-    const heads = page.locator('main :is(h1, h2):has(.full-stop)').filter({ visible: true });
+    const heads = page.locator('main :is(h1, h2)').filter({ visible: true });
     for (const head of await heads.all()) {
-      await expect(head).toHaveAccessibleName(/\S\.$/);
+      const text = ((await head.textContent()) ?? '').trim();
+      expect(text, `“${text}” on ${route}`).not.toMatch(/[^.]\.$/);
       checked++;
     }
   }
-  expect(checked, 'no headline with a hopping full stop was found').toBeGreaterThan(0);
+  expect(checked, 'no headline was found').toBeGreaterThan(0);
 });
 
 // public/page-scope.js: a page whose own script file is gone (a new version

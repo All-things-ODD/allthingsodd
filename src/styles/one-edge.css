@@ -281,41 +281,6 @@ html.roll-js body.film-top .af-still {
   );
 }
 
-/* ---- the full stop hops (full-stop.ts) */
-/* It stays inline and is moved by its offset, not by a transform. As an
-   inline-block it stood apart from its word in the accessibility tree, and
-   every headline was read out as "…in mind ." (2026-12-24). */
-.full-stop {
-  position: relative;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .is-read .full-stop,
-  .say.is-said ~ .stage-statement .full-stop {
-    animation: full-stop 0.85s 0.35s both;
-  }
-  @keyframes full-stop {
-    0% {
-      top: 0;
-      animation-timing-function: cubic-bezier(0.1, 0.6, 0.4, 1);
-    }
-    32% {
-      top: -0.62em;
-      animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4);
-    }
-    60% {
-      top: 0;
-      animation-timing-function: cubic-bezier(0.1, 0.6, 0.4, 1);
-    }
-    78% {
-      top: -0.14em;
-      animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4);
-    }
-    100% {
-      top: 0;
-    }
-  }
-}
-
 /* The page runs to the very edges of the screen (Layout.astro, viewport-fit),
    so on a phone on its side the edge moves clear of the notch. */
 @media (orientation: landscape) and (max-height: 30rem) {

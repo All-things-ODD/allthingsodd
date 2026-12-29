@@ -5,7 +5,7 @@
     "description": "Thank you to everyone who made ODDfest and Creative Week 2026 happen in Helsinki: the team, artists, volunteers, partners and collaborators, with full credits and photographs.",
     "ogImage": "/og/oddfest-2026.jpg"
   },
-  "title": "An ODD thousand thank yous.",
+  "title": "An ODD thousand thank yous",
   "titlePremise": "You made ODDfest 2026 happen.",
   "meta": "Helsinki, 2026",
   "primaryCta": {
@@ -95,7 +95,7 @@
   },
   "reflection": {
     "eyebrow": "What happened in 2026",
-    "countLabel": "people, artists, collectives and organisations made ODDfest 2026. Together.",
+    "countLabel": "people, artists, collectives and organisations made ODDfest 2026. Together",
     "body": "Creative Week ran June 8–14. Partner events across Helsinki brought in more than 1,000 people. ODDference ran for two days — more than 50 speakers and more than 30 sessions. ODDfest opened on the Friday and ran through Saturday — more than 150 acts across central Helsinki, from Vanha Ylioppilastalo to Tavastia, plus its own programme of talks.\n\nNone of it was ODD's alone. Curators from dance, film, music, games and research shaped the programme. Artists brought their own work, crews and crowds. Volunteers kept things calm when the week got chaotic. Partners, venues and foundations joined before anyone knew exactly how it would turn out.\n\nThe theme was Bravery. Turned out it wasn't just a theme.",
     "closing": "Every one of them is named below. That's the point."
   },
@@ -105,7 +105,7 @@
   },
   "credits": {
     "eyebrow": "Credits",
-    "title": "The people who made it happen.",
+    "title": "The people who made it happen",
     "lede": "These are the people who made it real.",
     "lists": [
       {
@@ -1398,7 +1398,7 @@
   },
   "gallery": {
     "eyebrow": "Photographs",
-    "title": "A festival lives in its photographs.",
+    "title": "A festival lives in its photographs",
     "note": "Every photograph here is by one of the photographers named in the credits above.",
     "photos": [
       {
@@ -1490,13 +1490,13 @@
   "participate": [
     {
       "eyebrow": "Next ODDfest, 19–25 April",
-      "title": "Helsinki’s creative week is back. Bring something to it.",
+      "title": "Helsinki’s creative week is back. Bring something to it",
       "linkLabel": "Submit an event idea →",
       "href": "/oddfest/#creative-week-form"
     },
     {
       "eyebrow": "Be first in line",
-      "title": "Whatever comes next, hear it first.",
+      "title": "Whatever comes next, hear it first",
       "linkLabel": "Join the newsletter →",
       "href": "#newsletter"
     },
@@ -1508,7 +1508,7 @@
     },
     {
       "eyebrow": "The work continues",
-      "title": "The festival may be over. But the space never closes.",
+      "title": "The festival may be over. But the space never closes",
       "linkLabel": "Become a member at ODDspace →",
       "href": "/oddspace/membership/"
     }

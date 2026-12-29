@@ -7,7 +7,7 @@
     "ogImage": "/og/oddspace.jpg"
   },
   "eyebrow": "ODDspace, As a venue",
-  "title": "Host your event at ODDspace.",
+  "title": "Host your event at ODDspace",
   "meta": "Vallila, Helsinki. No membership needed",
   "primaryCta": {
     "label": "Plan your event",
@@ -55,7 +55,7 @@
   "intro": "You do not need to be a member to book. Tell us the date and what you're planning, and we'll tell you whether the space works for it.",
   "whatItIs": {
     "eyebrow": "What it's good for",
-    "headline": "A gallery, an event & workshop space and an auditorium.",
+    "headline": "A gallery, an event & workshop space and an auditorium",
     "body": "ODDspace is a working creative space in Vallila with several bookable event spaces: the Gallery, Aula, Event & workshop space and Auditorium. Exhibitions, launches, workshops, talks, screenings, shoots, gatherings and performances have all happened here. It is more raw and flexible than a conventional conference venue."
   },
   "eventTypes": [
@@ -69,7 +69,7 @@
   ],
   "spacesIntro": {
     "eyebrow": "The rooms",
-    "headline": "Choose the space that fits your event."
+    "headline": "Choose the space that fits your event"
   },
   "spaces": [
     {
@@ -120,7 +120,7 @@
   ],
   "pricing": {
     "eyebrow": "What it costs",
-    "headline": "Choose your booking type to see a starting price.",
+    "headline": "Choose your booking type to see a starting price",
     "body": "Prices depend on the type of organiser and booking. Choose the closest fit for a starting price, then tell us what you're planning and we'll quote the actual event."
   },
   "memberRates": [
@@ -160,7 +160,7 @@
   },
   "askUs": {
     "eyebrow": "Ask us directly",
-    "headline": "Details we confirm for your event.",
+    "headline": "Details we confirm for your event",
     "body": "Tell us what you're planning and when. We'll confirm the relevant capacities, technical setup, access, availability and anything else you need to know for your event.",
     "items": [
       "Exact capacities and layouts for your format",
@@ -175,7 +175,7 @@
   },
   "beforeYourEvent": {
     "eyebrow": "Before your event",
-    "headline": "Before your event: two things to read.",
+    "headline": "Before your event: two things to read",
     "body": "Read the event info pack and code of conduct before the day."
   },
   "resources": [
@@ -244,7 +244,7 @@
   ],
   "finalCta": {
     "eyebrow": "Book the space",
-    "headline": "Plan your event at ODDspace.",
+    "headline": "Plan your event at ODDspace",
     "body": "Tell us when, roughly how many people and what you're planning. We check the date and reply with availability and a price."
   },
   "railLeft": [

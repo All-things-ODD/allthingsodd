@@ -29,11 +29,9 @@ const cta = z.object({
 // exclamation mark and the stops inside a headline of two sentences stay.
 // `npm run check:headlines` reads the built pages for the same rule, which is
 // what catches a headline written in a page or put together from parts.
-const noHeadlineStop = z
-  .string()
-  .refine((s) => !/[^.]\.\s*$/.test(s), {
-    message: 'A display headline does not end in a full stop.',
-  });
+const noHeadlineStop = z.string().refine((s) => !/[^.]\.\s*$/.test(s), {
+  message: 'A display headline does not end in a full stop.',
+});
 
 const linkCta = z.object({
   label: z.string(),
@@ -520,9 +518,7 @@ const pages = defineCollection({
                 // scene's own, which the picture opens.
                 ctaHref: z.string().optional(),
                 // More buttons beside the first.
-                also: z
-                  .array(linkCta.extend({ untilDeadline: z.boolean().optional() }))
-                  .optional(),
+                also: z.array(linkCta.extend({ untilDeadline: z.boolean().optional() })).optional(),
               }),
             ),
             // The last scene's ways on, and the words on the way back up.

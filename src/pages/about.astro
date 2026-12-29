@@ -43,9 +43,10 @@ const press = (site?.data.featuredIn ?? []).filter((item) => item.pressCoverage)
 // The page's own argument, cut into two statements where its sentences end:
 // what ODD builds (the last paragraph) over the hero, and why (the first two)
 // after the people and the figures. No word is added or left out.
+// The first sentence becomes a headline, and a headline has no full stop.
 const cut = (s: string) => {
   const [first] = s.split(/(?<=\.)\s/);
-  return [first, s.slice(first.length).trim()];
+  return [first.replace(/\.$/, ''), s.slice(first.length).trim()];
 };
 const [need, ...more] = page.argument.slice(0, -1);
 const [what, whatMore] = cut(page.argument[page.argument.length - 1]);
