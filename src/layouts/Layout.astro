@@ -320,7 +320,13 @@ const revealOptIn = `${legacyRedirect}(function(){var d=document.documentElement
     </noscript>
     {stagePage && <StageIndex current={stagePage} />}
     {!bare && <Footer />}
-    {stagePage && <div class="roll-end" data-roll-end aria-hidden="true" />}
+    {
+      /* A page ends at its footer (2026-12-29, refinement round). Until then a
+         further 230svh of Ink stood here and the page's own hero opened over
+         it again: two and a half screens on every page that nobody could read.
+         roll.ts still knows how, should `<div class="roll-end" data-roll-end>`
+         ever stand here again. */
+    }
     {(!bare || menu) && <MobileMenu home={homeScene ? `/#${homeScene}` : '/'} />}
     {
       bare && menu && (
