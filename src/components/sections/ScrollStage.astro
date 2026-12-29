@@ -616,6 +616,8 @@ const flat = await Promise.all(
     gap: 0 var(--space-6);
   }
   .stage-ways :is(a, button) {
+    /* A way on is one line: wrapped, its arrow stood alone at the far end. */
+    white-space: nowrap;
     /* Over the picture's shade, as the second buttons are: with no link the
        size of the picture under them, the shade took every press. */
     position: relative;
@@ -1274,13 +1276,41 @@ const flat = await Promise.all(
       font-size: var(--font-size-heading);
     }
   }
-  /* The closing scene holds the most: the figures, a button and the ways on.
-     On a short phone and on a phone on its side its name left the top of the
-     screen (2026-12-29, tests/mobile/overflow.spec.ts at 320x568 and 844x390).
-     There the small line over the figures is read out but not drawn, and on
-     the short phone the ways stand two to a row. */
-  @media (max-width: 760px) and (max-height: 40rem),
-    (max-height: 30rem) and (orientation: landscape) {
+  /* ---- The closing scene, laid out by the room it has (2026-12-29).
+     It holds the most: the mark, a sentence, four figures, a button and the
+     ways on, under the controls in the top corners (pause, sound, the count,
+     Menu). On a low screen the mark went up under them: over the count at
+     320x568, behind the pause button at 375x561, 33px off the top at
+     1366x560. Nothing here names a device. Everything follows the height:
+     the gaps and the mark shrink with it, and below two marks of it what is
+     least needed gives way first. tests/functional/stage-fit.spec.ts holds
+     every scene to it at fourteen sizes. */
+  .stage-cap--proof {
+    /* The usual gap from 844px of height up, a hair at 600px and under. */
+    gap: clamp(var(--space-1), 5svh - 1.625rem, var(--space-4));
+  }
+  /* Every scene's name, this one's mark included: as StageName has it, and
+     never more than an eighth of the height, so that on a low laptop no name
+     reaches the buttons above it (ODDference's did at 1366x560). */
+  .stage-cap :global(.say) {
+    --h: clamp(2rem, min(max(2.75rem, 7vw), 12svh), 5.5rem);
+  }
+  /* A low screen: the sentence on longer lines, the figures in one row where
+     four fit, nothing between the figures and the button but the gap, and the
+     small line over the figures read out but not drawn. */
+  @media (max-height: 37.5rem) {
+    .stage-cap--proof .stage-statement {
+      max-width: none;
+    }
+    .stage-cap--proof .stage-go {
+      margin-top: 0;
+    }
+    .stage-cap--proof .stage-figures {
+      row-gap: var(--space-1);
+    }
+    .stage-cap--proof .stage-figures strong {
+      font-size: var(--font-size-heading);
+    }
     .stage-cap--proof .stage-eyebrow {
       position: absolute;
       width: 1px;
@@ -1289,22 +1319,24 @@ const flat = await Promise.all(
       clip-path: inset(50%);
       white-space: nowrap;
     }
-    .stage-cap--proof {
-      gap: var(--space-2);
+  }
+  @media (min-width: 761px) and (max-height: 37.5rem) {
+    .stage-figures {
+      grid-template-columns: repeat(4, auto);
+      column-gap: var(--space-5);
     }
   }
-  /* On its side the index stands beside the words, its first name one press
-     away: the way back to the start would be a second row for the same. */
-  @media (min-width: 761px) and (max-height: 30rem) and (orientation: landscape) {
+  /* And less left empty under the last line on a low phone. */
+  @media (max-width: 760px) and (max-height: 37.5rem) {
+    .stage {
+      --foot: max(var(--space-6), calc(var(--consent, 0px) + var(--space-4)));
+    }
+  }
+  /* Lower still: the way back to the start is the one way on that Menu and
+     the index already give, so it is the one that goes. */
+  @media (max-height: 36rem) {
     .stage-ways li:has([data-stage-again]) {
       display: none;
-    }
-  }
-  @media (max-width: 760px) and (max-height: 40rem) {
-    .stage-ways {
-      display: grid;
-      grid-template-columns: repeat(2, auto);
-      justify-content: start;
     }
   }
 </style>
