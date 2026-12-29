@@ -215,7 +215,7 @@ test.describe('touch targets and card taps', () => {
     await page.keyboard.press('ArrowDown');
     await page.waitForTimeout(1200);
     await expect(page.locator(`#stage-${last}:not([inert])`)).toHaveCount(1);
-    const ways = page.locator(`#stage-${last} .stage-ways a`);
+    const ways = page.locator(`#stage-${last} .stage-ways :is(a, button)`);
     expect(await ways.count()).toBeGreaterThan(2);
     for (const way of await ways.all()) {
       await expect(way).toBeVisible();

@@ -217,9 +217,13 @@ test('the last scene is the end, holds the ways on, and leads back to the start'
   await page.waitForTimeout(1200);
   await sceneIs(page, last);
   await expect(page).toHaveURL(new RegExp(`/#${last}$`));
-  const ways = page.locator(`#stage-${last} .stage-ways a`);
-  for (const link of home.stage.finale.links)
-    await expect(ways.filter({ hasText: link.label })).toHaveAttribute('href', link.href);
+  const ways = page.locator(`#stage-${last} .stage-ways :is(a, button)`);
+  for (const link of home.stage.finale.links) {
+    const way = ways.filter({ hasText: link.label });
+    // The newsletter is a button that opens the popup: no footer here to link to.
+    if (link.newsletter) await expect(way).toHaveAttribute('data-newsletter-open', '');
+    else await expect(way).toHaveAttribute('href', link.href);
+  }
   // The picture is not a link there: a press beside the links opens nothing.
   const { width, height } = page.viewportSize()!;
   await page.mouse.click(width * 0.5, height * 0.25);
@@ -227,6 +231,14 @@ test('the last scene is the end, holds the ways on, and leads back to the start'
   await expect(page).toHaveURL(new RegExp(`/#${last}$`));
   await pressStill(page.locator('[data-stage-again]'));
   await sceneIs(page, SCENES[0][0], 20_000);
+});
+
+test('the last scene’s newsletter button opens the popup', async ({ page }) => {
+  const last = SCENES[SCENES.length - 1][0];
+  await page.goto(`/#${last}`);
+  await sceneIs(page, last);
+  await pressStill(page.locator(`#stage-${last} [data-newsletter-open]`));
+  await expect(page.locator('#newsletterPopupForm')).toBeVisible();
 });
 
 // A press is a click or a hold, never both (stage-hold.ts). Pressed for long

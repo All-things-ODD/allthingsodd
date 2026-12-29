@@ -103,7 +103,7 @@
         },
         {
           "label": "Newsletter",
-          "href": "/#newsletter",
+          "href": "/contact/#newsletter",
           "newsletter": true
         }
       ],

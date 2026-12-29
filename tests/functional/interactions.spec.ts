@@ -32,7 +32,9 @@ test('homepage loads with the right title and hero', async ({ page }) => {
   await expect(page).toHaveTitle(/ODD/);
   // The hero is the mark in one line; the page's one h1 says what ODD is.
   await expect(page.locator('[data-stage-cover] .arrive')).toBeVisible();
-  await expect(page.locator('h1')).toHaveText(content('index').opening.headline);
+  // The same sentence the opening shows as a line of text, without its full
+  // stop: a headline carries none (2026-12-29).
+  await expect(page.locator('h1')).toHaveText(content('index').opening.headline.replace(/\.$/, ''));
 });
 
 test('logo link returns to home from a subpage', async ({ page }) => {

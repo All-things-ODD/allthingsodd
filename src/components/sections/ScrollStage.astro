@@ -238,15 +238,22 @@ const flat = await Promise.all(
               <ul class="stage-ways">
                 {p.links.map((l) => (
                   <li>
-                    <a
-                      href={l.href}
-                      target={l.external ? '_blank' : undefined}
-                      rel={l.external ? 'noreferrer' : undefined}
-                      data-newsletter-open={l.newsletter ? '' : undefined}
-                    >
-                      {l.label}
-                      {l.external && <span aria-hidden="true"> ↗</span>}
-                    </a>
+                    {l.newsletter ? (
+                      // The homepage has no footer and so no form to link to:
+                      // a button that opens the popup, as the menu's is.
+                      <button type="button" data-newsletter-open>
+                        {l.label}
+                      </button>
+                    ) : (
+                      <a
+                        href={l.href}
+                        target={l.external ? '_blank' : undefined}
+                        rel={l.external ? 'noreferrer' : undefined}
+                      >
+                        {l.label}
+                        {l.external && <span aria-hidden="true"> ↗</span>}
+                      </a>
+                    )}
                   </li>
                 ))}
                 {p.again && (
@@ -608,7 +615,7 @@ const flat = await Promise.all(
     flex-wrap: wrap;
     gap: 0 var(--space-6);
   }
-  .stage-ways a {
+  .stage-ways :is(a, button) {
     /* Over the picture's shade, as the second buttons are: with no link the
        size of the picture under them, the shade took every press. */
     position: relative;
@@ -627,10 +634,17 @@ const flat = await Promise.all(
     text-underline-offset: 0.35em;
     -webkit-tap-highlight-color: transparent;
   }
-  .stage-ways a:is(:hover, :active) {
+  .stage-ways button {
+    text-shadow: inherit;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .stage-ways :is(a, button):is(:hover, :active) {
     text-decoration-thickness: 2px;
   }
-  .stage-ways a:focus-visible {
+  .stage-ways :is(a, button):focus-visible {
     outline: 2px solid var(--color-paper);
     outline-offset: 2px;
   }
@@ -858,7 +872,9 @@ const flat = await Promise.all(
   :global(html.stage-js) :is(.stage-ways, .stage-ways li) {
     --press: inherit;
   }
-  :global(html.stage-js) .stage-cap :is(.stage-link, .stage-also, .stage-ways a) {
+  :global(html.stage-js)
+    .stage-cap
+    :is(.stage-link, .stage-also, .stage-ways a, .stage-ways button) {
     --press: inherit;
     pointer-events: var(--press, none);
   }
@@ -1022,7 +1038,9 @@ const flat = await Promise.all(
     opacity: 1;
     transform: none;
   }
-  :global(html.stage-touch) .stage-cap :is(.stage-link, .stage-also, .stage-ways a) {
+  :global(html.stage-touch)
+    .stage-cap
+    :is(.stage-link, .stage-also, .stage-ways a, .stage-ways button) {
     pointer-events: auto;
   }
   :global(html.stage-touch) :is(.stage-index, .stage-count) {
@@ -1254,6 +1272,39 @@ const flat = await Promise.all(
     }
     .stage-figures strong {
       font-size: var(--font-size-heading);
+    }
+  }
+  /* The closing scene holds the most: the figures, a button and the ways on.
+     On a short phone and on a phone on its side its name left the top of the
+     screen (2026-12-29, tests/mobile/overflow.spec.ts at 320x568 and 844x390).
+     There the small line over the figures is read out but not drawn, and on
+     the short phone the ways stand two to a row. */
+  @media (max-width: 760px) and (max-height: 40rem),
+    (max-height: 30rem) and (orientation: landscape) {
+    .stage-cap--proof .stage-eyebrow {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .stage-cap--proof {
+      gap: var(--space-2);
+    }
+  }
+  /* On its side the index stands beside the words, its first name one press
+     away: the way back to the start would be a second row for the same. */
+  @media (min-width: 761px) and (max-height: 30rem) and (orientation: landscape) {
+    .stage-ways li:has([data-stage-again]) {
+      display: none;
+    }
+  }
+  @media (max-width: 760px) and (max-height: 40rem) {
+    .stage-ways {
+      display: grid;
+      grid-template-columns: repeat(2, auto);
+      justify-content: start;
     }
   }
 </style>
