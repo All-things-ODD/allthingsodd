@@ -15,6 +15,7 @@
  * typed, and no query string (analytics.ts, SECRET_QUERY_PARAMS).
  */
 import { trackEvent } from './analytics';
+import { hasConsent, onConsentChange } from './consent';
 import { onButton } from './stage-leave';
 
 const SEEN_MS = 1200;
@@ -33,6 +34,11 @@ export function stageMeasure(stage: HTMLElement) {
       waiting = window.setTimeout(count, SEEN_MS);
       return;
     }
+    // Not yet allowed to count: the scene is not marked, and is asked about
+    // again when the answer comes (below). Marked here, the scene a first
+    // visit opens on was lost whenever the visitor took longer than a moment
+    // to say yes (found in WebKit on CI, 2026-12-29).
+    if (!hasConsent('statistics')) return;
     counted.add(on);
     trackEvent('scene_view', { scene_id: on, scene_position: ids.indexOf(on) + 1 });
   };
@@ -42,6 +48,11 @@ export function stageMeasure(stage: HTMLElement) {
     window.clearTimeout(waiting);
     waiting = window.setTimeout(count, SEEN_MS);
   };
+  // Said yes while a scene stands: that scene is being looked at now.
+  onConsentChange(() => {
+    window.clearTimeout(waiting);
+    waiting = window.setTimeout(count, SEEN_MS);
+  });
   stage.addEventListener('stage:scene', (e) => scene((e as CustomEvent<string>).detail));
   // The scene the page opened on was named before this was listening.
   const first = stage.querySelector('[data-jump][aria-current="true"]');

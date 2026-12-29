@@ -62,6 +62,22 @@ test('a scene that has stood is counted once, and is not a page view', async ({ 
   expect(named(all, 'page_view').length, 'a change of scene is no page view').toBe(views);
 });
 
+test('a scene looked at before the answer is counted when the answer is yes', async ({ page }) => {
+  const first = SCENES[0][0];
+  await page.addInitScript(() => localStorage.setItem('oddNewsletterPopupSeen', '1'));
+  await page.route(/googletagmanager\.com\/gtag\/js/, (r) =>
+    r.fulfill({ contentType: 'text/javascript', body: TAG }),
+  );
+  await page.goto(`/#${first}`);
+  await sceneIs(page, first);
+  // Longer than a scene has to stand to be counted.
+  await page.waitForTimeout(2500);
+  await page.locator('#consentAccept').click();
+  await expect
+    .poll(async () => named(await events(page), 'scene_view'))
+    .toEqual([{ scene_id: first, scene_position: 1 }]);
+});
+
 // The cookie question waits while the opening is up, so consent is given on
 // a scene first and the homepage then opened again from its top.
 test('nothing is counted under the opening', async ({ page }) => {
