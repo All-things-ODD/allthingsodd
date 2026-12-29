@@ -89,9 +89,16 @@ for (const [id, href] of SCENES) {
     const link = page.locator(`#stage-${id} a[data-stage-link]`);
     // Two buttons name a form on the page: the button opens that, the picture
     // round it the page.
-    const form = { oddfest: '#creative-week-form', 'work-with-odd': '#enquiry-form' }[id as string];
-    await expect(link).toHaveAttribute('href', href + (form ?? ''));
-    if (form) {
+    const form = {
+      oddfest: '#creative-week-form',
+      'work-with-odd': '#enquiry-form',
+      oddference: '#interest',
+    }[id as string];
+    // ODDspace's button is the membership page; its picture is ODDspace.
+    const own = (await link.getAttribute('data-page')) ?? '';
+    if (own) expect(own).toBe(href);
+    else await expect(link).toHaveAttribute('href', href + (form ?? ''));
+    if (form || own) {
       const { width, height } = page.viewportSize()!;
       await stands(link);
       await page.mouse.click(width * 0.4, height * 0.3);
@@ -140,6 +147,86 @@ test('ODDspace offers its rooms beside the membership', async ({ page }) => {
   await sceneIs(page, 'oddspace');
   await pressStill(page.locator('#stage-oddspace .stage-also'));
   await expect(page).toHaveURL(/\/oddspace\/venue\/$/, { timeout: 25_000 });
+});
+
+// Every button goes where it says (2026-12-29). "Become a member" opened
+// ODDspace's own page, and "Sign up your interest" the top of ODDference's,
+// where the same button had to be found and pressed again.
+test('“Become a member” opens the membership page', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto('/#oddspace');
+  await sceneIs(page, 'oddspace');
+  await pressStill(page.locator('#stage-oddspace .stage-cta'));
+  await expect(page).toHaveURL(/\/oddspace\/membership\/$/, { timeout: 25_000 });
+  await expect(page.locator('h1').first()).toBeVisible();
+});
+
+test('ODDference’s button lands on the sign-up itself, and its second one on the page', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await page.goto('/#oddference');
+  await sceneIs(page, 'oddference');
+  await pressStill(page.locator('#stage-oddference .stage-cta'));
+  await expect(page).toHaveURL(/\/oddference\/#interest$/, { timeout: 25_000 });
+  await expect(page.locator('#interest')).toBeInViewport();
+  await page.goto('/#oddference');
+  await sceneIs(page, 'oddference');
+  await pressStill(page.locator('#stage-oddference .stage-also'));
+  await expect(page).toHaveURL(/\/oddference\/$/, { timeout: 25_000 });
+});
+
+test('School of ODD’s scene leads to the application as well as to the programme', async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await page.goto('/#school-of-odd');
+  await sceneIs(page, 'school-of-odd');
+  const apply = page.locator('#stage-school-of-odd .stage-also');
+  // Gone by itself the day after the deadline (until.ts): nothing to press then.
+  test.skip(!(await apply.isVisible()), 'applications are closed');
+  await pressStill(apply);
+  await expect(page).toHaveURL(/\/school-of-odd\/apply\/$/, { timeout: 25_000 });
+});
+
+// What matters most right now is one press from the opening (index.json,
+// `stage.campaign`): nobody waits for the mark or passes five scenes for it.
+test('the opening leads straight to the campaign, before it has been sent on', async ({ page }) => {
+  const campaign = home.stage.campaign;
+  test.skip(!campaign, 'no campaign is set');
+  test.setTimeout(60_000);
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveClass(covered);
+  const now = page.locator('[data-campaign]');
+  test.skip(!(await now.isVisible()), 'the campaign’s day has passed');
+  await expect(now).toHaveAttribute('href', campaign.href);
+  await pressStill(now);
+  await expect.poll(() => new URL(page.url()).pathname, { timeout: 25_000 }).toBe(campaign.href);
+});
+
+// The stage ends (2026-12-29): the last scene is ODD itself with the ways on,
+// and the round does not start again by itself.
+test('the last scene is the end, holds the ways on, and leads back to the start', async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  const last = SCENES[SCENES.length - 1][0];
+  await page.goto(`/#${last}`);
+  await sceneIs(page, last);
+  await page.keyboard.press('ArrowDown');
+  await page.waitForTimeout(1200);
+  await sceneIs(page, last);
+  await expect(page).toHaveURL(new RegExp(`/#${last}$`));
+  const ways = page.locator(`#stage-${last} .stage-ways a`);
+  for (const link of home.stage.finale.links)
+    await expect(ways.filter({ hasText: link.label })).toHaveAttribute('href', link.href);
+  // The picture is not a link there: a press beside the links opens nothing.
+  const { width, height } = page.viewportSize()!;
+  await page.mouse.click(width * 0.5, height * 0.25);
+  await page.waitForTimeout(800);
+  await expect(page).toHaveURL(new RegExp(`/#${last}$`));
+  await pressStill(page.locator('[data-stage-again]'));
+  await sceneIs(page, SCENES[0][0], 20_000);
 });
 
 // A press is a click or a hold, never both (stage-hold.ts). Pressed for long
@@ -242,15 +329,18 @@ test('School of ODD opens a second time without a new page load', async ({ page 
 
 // The loop goes both ways from the hero too (2026-12-25, Aki): up from the
 // start is the last scene, and on from there is the first.
-test('back from the hero is the last scene, and on from it the first', async ({ page }) => {
+test('nothing comes before the hero: back from it stays, and on from it is the first scene', async ({
+  page,
+}) => {
   test.setTimeout(60_000);
   await page.goto('/');
   await expect(page.locator('html')).toHaveClass(/stage-covered/);
   await expect(page.locator('[data-cover-on]')).toBeVisible();
   await page.keyboard.press('ArrowUp');
-  await expect(page.locator('html')).not.toHaveClass(/stage-covered/, { timeout: 20_000 });
-  await sceneIs(page, SCENES[SCENES.length - 1][0]);
+  await page.waitForTimeout(1500);
+  await expect(page.locator('html')).toHaveClass(/stage-covered/);
   await page.keyboard.press('ArrowDown');
+  await expect(page.locator('html')).not.toHaveClass(/stage-covered/, { timeout: 20_000 });
   await sceneIs(page, SCENES[0][0]);
 });
 

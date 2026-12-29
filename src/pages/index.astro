@@ -30,12 +30,7 @@ const campaign = await stageCampaign();
   description={page.seo.description}
   ogImage={page.seo.ogImage}
 >
-  <ScrollStage
-    panels={panels}
-    cover
-    heading={page.opening.headline}
-    kinds={page.stage?.kinds}
-  />
+  <ScrollStage panels={panels} cover heading={page.opening.headline} kinds={page.stage?.kinds} />
   <StageCover
     panels={panels}
     line={page.opening.headline}

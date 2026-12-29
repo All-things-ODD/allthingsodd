@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
+import { page as content } from './content';
 
 /*
   The homepage opens under its hero (StageCover.astro): the ODD mark at the
@@ -27,15 +28,24 @@ export async function openHome(page: Page) {
   await pastTheHero(page);
 }
 
-/** The homepage's scenes and the page each one is about. */
-export const SCENES = [
-  ['oddfest', '/oddfest/'],
-  ['oddference', '/oddference/'],
-  ['school-of-odd', '/school-of-odd/'],
-  ['oddspace', '/oddspace/'],
-  ['work-with-odd', '/work-with-odd/'],
-  ['odd', '/about/'],
-] as const;
+/**
+ * The homepage's scenes and the page each one is about, in the order the
+ * content gives them (index.json, `stage.order`): an editor who puts another
+ * initiative first changes no test.
+ */
+const PAGES: Record<string, string> = {
+  oddfest: '/oddfest/',
+  oddference: '/oddference/',
+  'school-of-odd': '/school-of-odd/',
+  oddspace: '/oddspace/',
+  'work-with-odd': '/work-with-odd/',
+  odd: '/about/',
+};
+const ORDER: string[] = content('index').stage.order;
+export const SCENES: (readonly [string, string])[] = [
+  ...ORDER.filter((id) => id in PAGES),
+  ...Object.keys(PAGES).filter((id) => !ORDER.includes(id)),
+].map((id) => [id, PAGES[id]] as const);
 
 /**
  * Resolves once the element has stood still for a moment, and nothing it is in

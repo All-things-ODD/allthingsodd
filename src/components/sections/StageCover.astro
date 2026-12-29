@@ -633,7 +633,8 @@ const rows = await Promise.all(
     }
   }
   /* The mark opens: the words give way to the scene's own. */
-  :global(html.cover-hero) .stage-cover.is-open
+  :global(html.cover-hero)
+    .stage-cover.is-open
     :is(.arrive-line, .arrive-what, .arrive-cue, .arrive-now) {
     opacity: 0;
     animation: none;

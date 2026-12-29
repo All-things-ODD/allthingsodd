@@ -206,6 +206,71 @@ test.describe('touch targets and card taps', () => {
     await expect(page).toHaveURL(new RegExp(`#${SCENES[2][0]}$`));
   });
 
+  // 2026-12-29: the round used to start again by itself after the last scene.
+  // It ends there now, on ODD's own scene, which holds the ways on.
+  test('the last scene is the end of the stage and holds the ways on', async ({ page }) => {
+    const last = SCENES[SCENES.length - 1][0];
+    await page.goto(`/#${last}`);
+    await expect(page.locator(`#stage-${last}:not([inert])`)).toHaveCount(1);
+    await page.keyboard.press('ArrowDown');
+    await page.waitForTimeout(1200);
+    await expect(page.locator(`#stage-${last}:not([inert])`)).toHaveCount(1);
+    const ways = page.locator(`#stage-${last} .stage-ways a`);
+    expect(await ways.count()).toBeGreaterThan(2);
+    for (const way of await ways.all()) {
+      await expect(way).toBeVisible();
+      const box = (await way.boundingBox())!;
+      expect(box.height, 'a way on is a finger tall').toBeGreaterThanOrEqual(44);
+      expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+    }
+    const again = page.locator('[data-stage-again]');
+    await stands(again);
+    await again.tap();
+    await expect(page.locator(`#stage-${SCENES[0][0]}:not([inert])`)).toHaveCount(1, {
+      timeout: 20_000,
+    });
+  });
+
+  // The count said "02" beside nothing and sat under a thumb. It reads
+  // "02/06" and stands beside Menu, where it covers no button.
+  test('the scene count says how many there are and covers nothing to press', async ({ page }) => {
+    const { html } = await phoneScene(page);
+    void html;
+    const count = page.locator('[data-count]');
+    await expect(count).toBeVisible();
+    await expect(count).toHaveText(new RegExp(`^0?2\\s*/\\s*0?${SCENES.length}$`));
+    const c = (await count.boundingBox())!;
+    for (const el of await page
+      .locator('[data-cap]:not([inert]) a, .menu-btn, [data-menu-open]')
+      .filter({ visible: true })
+      .all()) {
+      const b = (await el.boundingBox())!;
+      const apart =
+        c.x + c.width <= b.x ||
+        b.x + b.width <= c.x ||
+        c.y + c.height <= b.y ||
+        b.y + b.height <= c.y;
+      expect(apart, 'the count overlaps something to press').toBe(true);
+    }
+  });
+
+  // Every button of a scene, the second ones too, is a finger tall.
+  test('every button of every scene is a touch target', async ({ page }) => {
+    test.setTimeout(90_000);
+    for (const [id] of SCENES) {
+      await page.goto(`/#${id}`);
+      await expect(page.locator(`#stage-${id}:not([inert])`)).toHaveCount(1);
+      for (const el of await page
+        .locator(`#stage-${id} :is(.stage-cta, .stage-also)`)
+        .filter({ visible: true })
+        .all()) {
+        await stands(el);
+        const box = (await el.boundingBox())!;
+        expect(box.height, `${id}: ${await el.textContent()}`).toBeGreaterThanOrEqual(44);
+      }
+    }
+  });
+
   test('primary buttons meet the 44px touch-target minimum', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('load');

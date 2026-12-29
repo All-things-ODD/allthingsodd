@@ -95,7 +95,7 @@ const flat = await Promise.all(
   style={`--n: ${shown.length}`}
   aria-label="What ODD does"
 >
-  {heading && <h1 class="sr-only">{heading}</h1>}
+  {heading && <h1 class="sr-only">{heading.replace(/\.$/, '')}</h1>}
   <div class="stage-sticky">
     <div class="stage-layers" aria-hidden="true">
       {
@@ -609,6 +609,10 @@ const flat = await Promise.all(
     gap: 0 var(--space-6);
   }
   .stage-ways a {
+    /* Over the picture's shade, as the second buttons are: with no link the
+       size of the picture under them, the shade took every press. */
+    position: relative;
+    z-index: 1;
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -851,7 +855,7 @@ const flat = await Promise.all(
   :global(html.stage-js) .stage-go {
     --press: inherit;
   }
-  :global(html.stage-js) .stage-ways {
+  :global(html.stage-js) :is(.stage-ways, .stage-ways li) {
     --press: inherit;
   }
   :global(html.stage-js) .stage-cap :is(.stage-link, .stage-also, .stage-ways a) {
