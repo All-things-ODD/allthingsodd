@@ -12,6 +12,7 @@
 // *grouped* static display (tier labels + logos per tier), see
 // PartnerTiers.astro instead, used for Home's dedicated Partners section.
 import type { ImageMetadata } from 'astro';
+import type { LogoSprite } from '../../lib/logo-sprite';
 
 interface LogoItem {
   name: string;
@@ -29,8 +30,21 @@ interface Props {
   // the section above (index.astro). Media's own "Featured in" keeps the
   // default (non-compact) full treatment.
   compact?: boolean;
+  // The row's logos as one file instead of one each (src/lib/logo-sprite.ts):
+  // every <img> stays, with its alt text and its size, and shows its own
+  // part of that file.
+  sprite?: LogoSprite;
 }
-const { eyebrow, title, items, size = 'default', scroll = false, compact = false } = Astro.props;
+const {
+  eyebrow,
+  title,
+  items,
+  size = 'default',
+  scroll = false,
+  compact = false,
+  sprite,
+} = Astro.props;
+const srcOf = (logo: ImageMetadata) => (sprite ? sprite.src(logo) : logo.src);
 const track = scroll ? [...items, ...items] : items;
 const sizeClass = size === 'large' ? 'is-large' : '';
 ---
@@ -58,7 +72,7 @@ const sizeClass = size === 'large' ? 'is-large' : '';
           <div class={`logo-strip-track ${sizeClass}`} aria-hidden="true">
             {track.map((item) => (
               <img
-                src={item.logo.src}
+                src={srcOf(item.logo)}
                 width={item.logo.width}
                 height={item.logo.height}
                 alt=""
@@ -74,7 +88,7 @@ const sizeClass = size === 'large' ? 'is-large' : '';
         <div class={`logo-strip-row ${sizeClass}`}>
           {items.map((item) => (
             <img
-              src={item.logo.src}
+              src={srcOf(item.logo)}
               width={item.logo.width}
               height={item.logo.height}
               alt={item.name}

@@ -16,6 +16,7 @@ import PhotoBreak from '../components/sections/PhotoBreak.astro';
 import PhotoWall from '../components/sections/PhotoWall.astro';
 import PicturesLink from '../components/sections/PicturesLink.astro';
 import LogoStrip from '../components/sections/LogoStrip.astro';
+import { logoSprite } from '../lib/logo-sprite';
 import Converge from '../components/sections/Converge.astro';
 import VideoAndPictures from '../components/sections/VideoAndPictures.astro';
 import oddMarkSvg from '../assets/logos/odd-mark.svg?raw';
@@ -29,8 +30,9 @@ const entry = await getEntry('pages', 'about');
 if (!entry || entry.data._template !== 'about')
   throw new Error('about.json content entry missing or malformed');
 const page = entry.data;
-const site = await getEntry('site', 'global');
-const supportedBy = site?.data.supportedBy ?? [];
+// The funders' and the press's logos, and the one file they are shown from.
+const { groups, sprite } = await logoSprite('about');
+const { supportedBy, press } = groups;
 // concept/scroll-home (2026-12-25): the homepage is the stage, and its last
 // scene leads here. What the homepage says in production and the stage has no
 // room for is said on this page, in the same words and from the same file.
@@ -38,7 +40,6 @@ const homeEntry = await getEntry('pages', 'index');
 if (!homeEntry || homeEntry.data._template !== 'home')
   throw new Error('index.json content entry missing or malformed');
 const home = homeEntry.data;
-const press = (site?.data.featuredIn ?? []).filter((item) => item.pressCoverage).slice(0, 12);
 
 // The page's own argument, cut into two statements where its sentences end:
 // what ODD builds (the last paragraph) over the hero, and why (the first two)
@@ -102,12 +103,25 @@ const ways = (audience: string) =>
   />
   {
     supportedBy.length > 0 && (
-      <LogoStrip eyebrow="Foundations" title="Supported by" items={supportedBy} size="large" />
+      <LogoStrip
+        eyebrow="Foundations"
+        title="Supported by"
+        items={supportedBy}
+        size="large"
+        sprite={sprite}
+      />
     )
   }
   {
     press.length > 0 && (
-      <LogoStrip eyebrow="Press" title="Featured in" items={press} size="large" scroll />
+      <LogoStrip
+        eyebrow="Press"
+        title="Featured in"
+        items={press}
+        size="large"
+        scroll
+        sprite={sprite}
+      />
     )
   }
   {

@@ -178,6 +178,11 @@ export function headersFile(scriptHashes, videos = []) {
     '/_astro/*',
     '  Cache-Control: public, max-age=31536000, immutable',
     '',
+    // The logo sprites carry a hash of their contents in their names too
+    // (src/lib/logo-sprite.ts).
+    '/sprites/*',
+    '  Cache-Control: public, max-age=31536000, immutable',
+    '',
     // After /* and /_astro/* in Cloudflare's order, like the pages above.
     // Films and sound: a phone asks for one in many pieces, and asked the server
     // about every piece whether it had changed. A new cut gets a new name.
