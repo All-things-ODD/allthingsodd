@@ -1584,13 +1584,21 @@
   cursor: pointer;
 }
 
-.soa-pick:has(input:checked) {
+/* The same star as a button, in the foot of an open card. */
+button.soa-pick {
+  background: none;
+  color: inherit;
+}
+
+.soa-pick:has(input:checked),
+.soa-pick[aria-pressed='true'] {
   background: var(--color-paper);
   border-color: var(--color-paper);
   color: var(--color-bg);
 }
 
-.soa-pick:has(input:focus-visible) {
+.soa-pick:has(input:focus-visible),
+button.soa-pick:focus-visible {
   outline: 2px solid var(--color-paper);
   outline-offset: 3px;
 }
@@ -2480,7 +2488,8 @@
     border-style: solid;
   }
   .soa-chip input:checked + span,
-  .soa-pick:has(input:checked) {
+  .soa-pick:has(input:checked),
+  .soa-pick[aria-pressed='true'] {
     forced-color-adjust: none;
     background: Highlight;
     border-color: Highlight;

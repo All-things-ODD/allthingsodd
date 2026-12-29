@@ -334,6 +334,55 @@ test('skip goes on past a step that has errors', async ({ page }) => {
   await expect(activeStep(page)).toHaveAttribute('data-soa-active-step', '02-stories');
 });
 
+// Ronny's test run, 2026-12-28: he pressed Continue before starring a company,
+// starred one, and the message stayed; its link in the list led nowhere; and
+// the card he was still typing in had no star at all.
+test('starring a company answers the question at once, from an open card too, and the list of what is missing leads to a star', async ({
+  page,
+}) => {
+  const a = musician();
+  a.assignment.pickedCustomerId = '';
+  await seed(page, a, '03-customers');
+  await open(page, '#step-03-customers');
+  const PICK = 'assignment.pickedCustomerId';
+  const message = page.locator(`[data-soa-error="${PICK}"]`);
+  const items = page.locator('[data-soa-repeat="assignment.customers"] [data-soa-item]');
+  await next(page, '03-customers');
+  await expect(message).toBeVisible();
+
+  await page.locator(`.soa-errsum a[data-soa-focus="${PICK}"]`).click();
+  await expect(items.nth(0).locator('[data-soa-pick]')).toBeFocused();
+
+  await items.nth(0).locator('[data-soa-action="edit"]').click();
+  const inCard = items.nth(0).locator('[data-soa-action="pick"]');
+  await expect(inCard).toBeVisible();
+  await inCard.click();
+  await expect(message).toBeHidden();
+  await expect(inCard).toHaveAttribute('aria-pressed', 'true');
+  await expect
+    .poll(async () => (await stored(page)).app.assignment.pickedCustomerId)
+    .toBe(a.assignment.customers[0]!.id);
+
+  await next(page, '03-customers');
+  await expect(message).toBeHidden();
+});
+
+test('a star in a closed card clears the message as well', async ({ page }) => {
+  const a = musician();
+  a.assignment.pickedCustomerId = '';
+  await seed(page, a, '03-customers');
+  await open(page, '#step-03-customers');
+  const message = page.locator('[data-soa-error="assignment.pickedCustomerId"]');
+  await next(page, '03-customers');
+  await expect(message).toBeVisible();
+  await page
+    .locator('[data-soa-item]:has([data-soa-pick])')
+    .nth(1)
+    .locator('label:has([data-soa-pick])')
+    .click();
+  await expect(message).toBeHidden();
+});
+
 test('moving a customer keeps the pick on that customer', async ({ page }) => {
   const a = studio();
   await seed(page, a, '03-customers');

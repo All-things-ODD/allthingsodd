@@ -681,6 +681,11 @@ function boot(root: HTMLElement, copy: Copy): void {
         );
         li.classList.toggle('is-picked', pick.checked);
       }
+      // The same choice from inside an open card, where the summary row is hidden.
+      $('[data-soa-action="pick"]', li)?.setAttribute(
+        'aria-pressed',
+        String(Boolean(it.id) && it.id === picked),
+      );
       const hid = $<HTMLInputElement>('input[type="hidden"]', li);
       if (hid) hid.value = String(it.id ?? '');
     });
@@ -770,6 +775,7 @@ function boot(root: HTMLElement, copy: Copy): void {
 
   // ---- errors --------------------------------------------------------------
 
+  const PICK_PATH = 'assignment.pickedCustomerId';
   const fieldEl = (path: string): HTMLElement | null => $(`[data-soa-field="${esc(path)}"]`);
   const stepOf = (path: string): string | undefined =>
     fieldEl(path)?.closest<HTMLElement>('[data-soa-step]')?.dataset.soaStep;
@@ -832,6 +838,23 @@ function boot(root: HTMLElement, copy: Copy): void {
     if (path.startsWith('eligibility.')) refreshGate(true);
     const field = fieldEl(path);
     if (!field) return;
+    if (path === PICK_PATH) {
+      // The question has no box of its own: go to the first star on screen,
+      // or to "Add a company" while there is no card to star.
+      const rep = $('[data-soa-repeat="assignment.customers"]');
+      const star =
+        $$<HTMLElement>('[data-soa-pick], [data-soa-action="pick"]', rep ?? root).find(
+          (el) => el.offsetParent,
+        ) ?? (rep ? $<HTMLElement>(':scope > [data-soa-action="add"]', rep) : null);
+      if (star) {
+        star.focus({ preventScroll: true });
+        (star.closest<HTMLElement>('[data-soa-item]') ?? star).scrollIntoView({
+          block: 'center',
+          behavior: 'auto',
+        });
+        return;
+      }
+    }
     const li = field.closest<HTMLElement>('[data-soa-item]');
     if (li) openItem(li);
     const target = field.matches('[data-soa-repeat]')
@@ -2386,6 +2409,8 @@ function boot(root: HTMLElement, copy: Copy): void {
     if (el.name === 'eligibility.inPerson')
       state.app.eligibility.english = state.app.eligibility.inPerson;
     clearError(el.closest<HTMLElement>('[data-soa-field]'));
+    // The stars sit in the cards, not in the question's own field (Ronny, 2026-12-28).
+    if (el.name === PICK_PATH) clearError(fieldEl(PICK_PATH));
     if (el.closest('.soa-field')?.querySelector('[data-soa-count]'))
       updateCounters(el.closest('.soa-field') as HTMLElement);
     touch();
@@ -2528,6 +2553,16 @@ function boot(root: HTMLElement, copy: Copy): void {
       case 'add': {
         const rep = repOf(act);
         if (rep) addItem(rep);
+        break;
+      }
+      case 'pick': {
+        const rep = li && repOf(li);
+        const id = rep ? String(listOf(rep)[indexOfItem(li as HTMLElement)]?.id ?? '') : '';
+        if (!rep || !id) break;
+        state.app.assignment.pickedCustomerId = id;
+        clearError(fieldEl(PICK_PATH));
+        refreshRepeat(rep);
+        touch();
         break;
       }
       case 'edit':

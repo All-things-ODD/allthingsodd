@@ -97,6 +97,20 @@ const hintId = hint ? `hint-${slug}` : undefined;
         <slot />
         <div class="soa-item-foot">
           <Pill variant="solid" data-soa-action="close">{labels.done}</Pill>
+          {
+            board && (
+              <button
+                type="button"
+                class="soa-pick"
+                data-soa-action="pick"
+                data-base={labels.pick}
+                aria-pressed="false"
+              >
+                <span aria-hidden="true">★</span>
+                <span>{labels.pick}</span>
+              </button>
+            )
+          }
           <button
             type="button"
             class="soa-tool soa-tool-text"
