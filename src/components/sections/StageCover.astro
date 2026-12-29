@@ -43,7 +43,7 @@
 */
 import { getImage } from 'astro:assets';
 import Photo from '../media/Photo.astro';
-import type { StagePanel } from '../../lib/stage-panels';
+import type { StageCampaign, StagePanel } from '../../lib/stage-panels';
 import { MARK_H, MARK_PATH, MARK_W as MARK_WIDE } from '../../scripts/stage-mark';
 
 interface Props {
@@ -56,8 +56,10 @@ interface Props {
   film?: { headline: string; pause: string; play: string };
   /** The words on the hero's own way on. */
   on?: string;
+  /** What matters most right now: a way straight to it (index.json, `stage.campaign`). */
+  campaign?: StageCampaign | null;
 }
-const { panels, line, kinds = {}, film, on } = Astro.props;
+const { panels, line, kinds = {}, film, on, campaign } = Astro.props;
 // The hero's line stands round the mark: cut where its two halves are nearest
 // in length, so an edited line still stands evenly.
 const said = film?.headline.split(' ') ?? [];
@@ -140,7 +142,7 @@ const rows = await Promise.all(
   </svg>
   {
     film && (
-      <div class="arrive">
+      <div class:list={['arrive', campaign && 'arrive--now']}>
         {/* One sentence to a reader; two lines round the mark to the eye. */}
         <p class="sr-only" role="heading" aria-level="1">
           {film.headline}
@@ -156,11 +158,29 @@ const rows = await Promise.all(
         >
           <use href="#cover-mark-shape" />
         </svg>
-        <p class="arrive-line arrive-b" aria-hidden="true">
-          {below}
-        </p>
-        <div class="arrive-foot">
+        {/* What ODD is stands right under the line it explains (2026-12-29):
+            at the foot of a phone it was a hand's width from the headline,
+            and read as a caption for the button under it. */}
+        <div class="arrive-under">
+          <p class="arrive-line arrive-b" aria-hidden="true">
+            {below}
+          </p>
           <p class="arrive-what">{line.replace(' — ', '\u00a0— ')}</p>
+        </div>
+        <div class="arrive-foot">
+          {/* A real link, there from the first paint: nobody has to see the
+              opening through, or pass five scenes, to reach what is open now. */}
+          {campaign && (
+            <a
+              class="arrive-now"
+              href={campaign.href}
+              data-until={campaign.until}
+              data-campaign={campaign.panel}
+            >
+              {campaign.label}
+              <span aria-hidden="true"> →</span>
+            </a>
+          )}
           {on && (
             <button class="arrive-cue" type="button" data-cover-on>
               {on}
@@ -421,7 +441,10 @@ const rows = await Promise.all(
   }
   :global(html.cover-hero) .arrive {
     display: grid;
-    grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+    /* The mark stands in the middle of the screen wherever what is under it
+       has the room; on a short phone it moves up by what is missing, and
+       nothing lies on anything else. */
+    grid-template-rows: minmax(0, 1fr) auto minmax(min-content, 1fr);
     justify-items: center;
     row-gap: clamp(1rem, 3.5svh, 2.25rem);
     min-height: 0;
@@ -450,8 +473,70 @@ const rows = await Promise.all(
   .arrive-a {
     align-self: end;
   }
-  .arrive-b {
+  .arrive {
+    /* A height of its own, so that the row under the mark can take what it
+       needs from the row above it. */
+    height: 100%;
+    /* The room the foot takes: the way on, and the campaign's pill over it. */
+    --foot-h: 5.5rem;
+  }
+  .arrive--now {
+    --foot-h: 10rem;
+  }
+  .arrive-under {
+    /* The foot stands in the cover's own bottom padding and above it. */
+    padding-block-end: max(0px, var(--foot-h) - var(--space-16) + var(--space-4));
+    /* Over the canvas that draws the mark, as the lines are. */
+    position: relative;
+    z-index: 2;
     align-self: start;
+    display: grid;
+    justify-items: center;
+    gap: clamp(1.25rem, 3.5svh, 2.25rem);
+  }
+  /* The campaign's way in: a pill with a line round it, as a scene's second
+     button is. */
+  .arrive-now {
+    display: inline-block;
+    padding: 0.85rem 1.4rem;
+    border: 1px solid var(--color-paper);
+    border-radius: var(--radius-pill);
+    color: var(--color-paper);
+    font: var(--text-small);
+    font-weight: 600;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    text-decoration: none;
+    transition:
+      opacity 0.9s ease 0.3s,
+      background var(--duration-base) ease,
+      color var(--duration-base) ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .arrive-now:active {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  @media (hover: hover) {
+    .arrive-now:hover {
+      background: var(--color-paper);
+      color: var(--color-ink);
+    }
+  }
+  /* On one line on a phone, down to 360px. */
+  @media (max-width: 420px) {
+    .arrive-now {
+      padding-inline: 1rem;
+      letter-spacing: 0.03em;
+      text-wrap: balance;
+    }
+  }
+  .arrive-now:focus-visible {
+    outline: 2px solid var(--color-paper);
+    outline-offset: 4px;
+  }
+  .arrive-now[hidden] {
+    display: none;
   }
   .arrive-foot {
     position: absolute;
@@ -548,7 +633,8 @@ const rows = await Promise.all(
     }
   }
   /* The mark opens: the words give way to the scene's own. */
-  :global(html.cover-hero) .stage-cover.is-open :is(.arrive-line, .arrive-what, .arrive-cue) {
+  :global(html.cover-hero) .stage-cover.is-open
+    :is(.arrive-line, .arrive-what, .arrive-cue, .arrive-now) {
     opacity: 0;
     animation: none;
     transition: opacity 0.45s ease;
@@ -571,9 +657,14 @@ const rows = await Promise.all(
   }
   /* A low screen: the mark gives the foot its room, and on a very low one
      what ODD is waits for the scenes. */
+  @media (min-width: 761px) and (max-height: 880px) {
+    .arrive-mark {
+      max-height: 27svh;
+    }
+  }
   @media (min-width: 761px) and (max-height: 700px) {
     .arrive-mark {
-      max-height: 24svh;
+      max-height: 20svh;
     }
     .arrive-cue::after {
       display: none;
@@ -726,7 +817,8 @@ const rows = await Promise.all(
     opacity: 1;
   }
   :global(html.cover-film) .cover-row:hover .cover-type {
-    text-decoration: line-through;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
     text-decoration-thickness: 2.5px;
   }
   /* What a name is and when, under the one whose film is on. */
@@ -768,7 +860,8 @@ const rows = await Promise.all(
     cursor: pointer;
   }
   .cover-pause:hover {
-    text-decoration: line-through;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
     text-decoration-thickness: 2.5px;
   }
   .cover-pause:focus-visible {

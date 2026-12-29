@@ -90,6 +90,7 @@ const flat = await Promise.all(
   class="stage"
   data-stage
   data-loop={loop ? '' : undefined}
+  data-paged=""
   data-ids={panels.map((p) => p.id).join(' ')}
   style={`--n: ${shown.length}`}
   aria-label="What ODD does"
@@ -189,7 +190,11 @@ const flat = await Promise.all(
                 The closing scene is ODD itself, which the hero has said. */}
             {kinds[p.id] && !p.figures && <span class="eyebrow stage-kind">{kinds[p.id]}</span>}
             <p class="stage-statement">{p.statement}</p>
-            <span class="eyebrow stage-eyebrow">{p.eyebrow}</span>
+            <span class="eyebrow stage-eyebrow">
+              {p.eyebrow}
+              {/* A deadline is said until it has passed (until.ts). */}
+              {p.eyebrowUntil && <span data-until={p.eyebrowUntil.iso}>{p.eyebrowUntil.text}</span>}
+            </span>
             {p.figures && (
               <ul class="stage-figures">
                 {p.figures.map((f) => (
@@ -201,11 +206,15 @@ const flat = await Promise.all(
               </ul>
             )}
             <div class="stage-go">
-              {/* The button goes where it says, the picture to the page (stage-leave.ts). */}
+              {/* The button goes where it says, the picture to the page
+                  (stage-leave.ts). The last scene has several ways on and no
+                  page of its own to fall into: there only the buttons are
+                  pressed, never the picture. */}
               <a
-                class="stage-link"
-                href={p.href + (p.form ?? '')}
+                class:list={['stage-link', p.links && 'stage-link--own']}
+                href={p.ctaHref ?? p.href + (p.form ?? '')}
                 data-stage-link
+                data-page={p.ctaHref ? p.href : undefined}
                 data-plain={p.figures ? '' : undefined}
                 tabindex={i >= panels.length ? -1 : undefined}
               >
@@ -214,16 +223,42 @@ const flat = await Promise.all(
                   {/→$/.test(p.cta) && <span class="stage-arrow">→</span>}
                 </span>
               </a>
-              {p.also && (
+              {p.also?.map((a) => (
                 <a
                   class="stage-also"
-                  href={p.also.href}
+                  href={a.href}
+                  data-until={a.until}
                   tabindex={i >= panels.length ? -1 : undefined}
                 >
-                  {p.also.label}
+                  {a.label}
                 </a>
-              )}
+              ))}
             </div>
+            {p.links && (
+              <ul class="stage-ways">
+                {p.links.map((l) => (
+                  <li>
+                    <a
+                      href={l.href}
+                      target={l.external ? '_blank' : undefined}
+                      rel={l.external ? 'noreferrer' : undefined}
+                      data-newsletter-open={l.newsletter ? '' : undefined}
+                    >
+                      {l.label}
+                      {l.external && <span aria-hidden="true"> ↗</span>}
+                    </a>
+                  </li>
+                ))}
+                {p.again && (
+                  <li>
+                    <a href={`#${panels[0].id}`} data-stage-again>
+                      {p.again}
+                      <span aria-hidden="true"> ↑</span>
+                    </a>
+                  </li>
+                )}
+              </ul>
+            )}
           </li>
         ))
       }
@@ -514,6 +549,9 @@ const flat = await Promise.all(
   .stage-kind {
     color: var(--color-paper);
   }
+  .stage [data-until][hidden] {
+    display: none;
+  }
   /* The line leads: it is what the scene says, so it is the big one. */
   .stage-statement {
     margin: 0;
@@ -556,6 +594,42 @@ const flat = await Promise.all(
   :global(html.stage-js) .stage-link::after {
     inset: -100vh -100vw;
   }
+  /* The last scene: the button is the button, the picture is not a link. */
+  .stage-link--own::after {
+    content: none;
+  }
+  /* Its other ways on: plain words in a row, the size of the index. */
+  .stage-ways {
+    --j: -0.16;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-6);
+  }
+  .stage-ways a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    pointer-events: auto;
+    color: var(--color-paper);
+    font-family: var(--font-display);
+    font-size: var(--font-size-small);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.35em;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .stage-ways a:is(:hover, :active) {
+    text-decoration-thickness: 2px;
+  }
+  .stage-ways a:focus-visible {
+    outline: 2px solid var(--color-paper);
+    outline-offset: 2px;
+  }
   /* White on the picture. The whole panel is the link. */
   .stage-cta,
   .stage-also {
@@ -584,9 +658,17 @@ const flat = await Promise.all(
     text-shadow: none;
     -webkit-tap-highlight-color: transparent;
   }
-  .stage-also:is(:hover, :active) {
+  /* Under a mouse only: a finger leaves "hover" on whatever it last touched,
+     and the second button stood white as if it were the first. */
+  .stage-also:active {
     background: var(--color-paper);
     color: var(--color-ink);
+  }
+  @media (hover: hover) {
+    .stage-also:hover {
+      background: var(--color-paper);
+      color: var(--color-ink);
+    }
   }
   .stage-also:focus-visible {
     outline: 2px solid var(--color-paper);
@@ -699,7 +781,8 @@ const flat = await Promise.all(
         .stage-statement,
         .stage-eyebrow,
         .stage-figures,
-        .stage-go
+        .stage-go,
+        .stage-ways
       )
     ) {
     --seen: inherit;
@@ -768,7 +851,10 @@ const flat = await Promise.all(
   :global(html.stage-js) .stage-go {
     --press: inherit;
   }
-  :global(html.stage-js) .stage-cap :is(.stage-link, .stage-also) {
+  :global(html.stage-js) .stage-ways {
+    --press: inherit;
+  }
+  :global(html.stage-js) .stage-cap :is(.stage-link, .stage-also, .stage-ways a) {
     --press: inherit;
     pointer-events: var(--press, none);
   }
@@ -784,7 +870,8 @@ const flat = await Promise.all(
         .stage-statement,
         .stage-eyebrow,
         .stage-figures,
-        .stage-go
+        .stage-go,
+        .stage-ways
       )
     ) {
     will-change: transform, opacity;
@@ -831,8 +918,9 @@ const flat = await Promise.all(
   .stage-index button[aria-current='true'] {
     color: var(--color-paper);
   }
-  /* The strike is drawn by the scroll: it leaves one name as it reaches the
-     next (--on, 0..1, and --from the side it grows from). */
+  /* The line under the name you are on is drawn by the scroll: it leaves one
+     name as it reaches the next (--on, 0..1, and --from the side it grows
+     from). Under and not through (--tune-here-line). */
   .stage-index button span {
     position: relative;
     display: inline-block;
@@ -923,13 +1011,14 @@ const flat = await Promise.all(
         .stage-statement,
         .stage-eyebrow,
         .stage-figures,
-        .stage-go
+        .stage-go,
+        .stage-ways
       )
     ) {
     opacity: 1;
     transform: none;
   }
-  :global(html.stage-touch) .stage-cap :is(.stage-link, .stage-also) {
+  :global(html.stage-touch) .stage-cap :is(.stage-link, .stage-also, .stage-ways a) {
     pointer-events: auto;
   }
   :global(html.stage-touch) :is(.stage-index, .stage-count) {
@@ -1027,6 +1116,7 @@ const flat = await Promise.all(
   :global(html.is-leaving) .stage-cap:not([inert]) > .stage-eyebrow,
   :global(html.is-leaving) .stage-cap:not([inert]) > .stage-figures,
   :global(html.is-leaving) .stage-cap:not([inert]) > .stage-go,
+  :global(html.is-leaving) .stage-cap:not([inert]) > .stage-ways,
   /* School of ODD sets its name anew, in the middle of the film. */
   :global(html.is-leaving #stage-school-of-odd [data-stage-logo]),
   :global(html.is-leaving) .stage-index,
@@ -1112,9 +1202,19 @@ const flat = await Promise.all(
     .stage-index:has(:focus-visible) ~ .stage-count {
       opacity: 0;
     }
+    /* Beside Menu, which is where all six are listed: "02 / 06" at the
+       foot read as a page number with nowhere to turn (2026-12-29), and two
+       buttons need the foot's whole width. */
     :global(html.stage-js) .stage-count {
       display: block;
-      bottom: calc(var(--foot) + 0.95rem + 100lvh - 100svh);
+      top: 0.9rem;
+      right: calc(var(--gutter) + 5.25rem);
+      bottom: auto;
+      line-height: 2.25rem;
+    }
+    :global(html.stage-covered) .stage-count,
+    :global(body.menu-open) .stage-count {
+      visibility: hidden;
     }
     .stage-cap,
     :global(html.stage-js) .stage-cap {
@@ -1150,12 +1250,6 @@ const flat = await Promise.all(
     }
     .stage-figures strong {
       font-size: var(--font-size-heading);
-    }
-  }
-  /* No room beside the longest button. */
-  @media (max-width: 380px) {
-    :global(html.stage-js) .stage-count {
-      display: none;
     }
   }
 </style>

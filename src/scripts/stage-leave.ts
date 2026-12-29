@@ -141,7 +141,17 @@ export const onButton = (target: EventTarget | null, x: number, y: number) => {
  * button says (a form); anywhere else on the picture, the page from its top.
  */
 export const pressed = (link: HTMLAnchorElement, e: MouseEvent) =>
-  !e.detail || onButton(e.target, e.clientX, e.clientY) ? link.href : link.href.split('#')[0];
+  !e.detail || onButton(e.target, e.clientX, e.clientY) ? link.href : pageOf(link);
+/** The scene's own page, which its picture opens. */
+const pageOf = (link: HTMLAnchorElement) =>
+  link.dataset.page ? new URL(link.dataset.page, location.href).href : link.href.split('#')[0];
+/**
+ * A button that leads to another page than the scene's own (ODDspace's
+ * membership): an ordinary link. No picture goes along, since that page has
+ * no hero to take it.
+ */
+export const elsewhere = (link: HTMLAnchorElement, to: string) =>
+  !!link.dataset.page && to === link.href;
 
 /** The page opens no sooner than this after the press (tuning.css). */
 export const LEAVE_MS = window.matchMedia('(prefers-reduced-motion: reduce)').matches

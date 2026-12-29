@@ -469,9 +469,10 @@ const rest = nav
   .world-of {
     color: #e5341b;
   }
-  /* The strike that marks a place everywhere on the site. */
+  /* The line that marks a place everywhere on the site: under the name. */
   .world-name {
-    background: linear-gradient(currentcolor, currentcolor) 0 50% / 0 2.5px no-repeat;
+    background: linear-gradient(currentcolor, currentcolor) 0 calc(var(--tune-here-line) * 1%) / 0
+      2.5px no-repeat;
     transition: background-size 0.3s ease;
   }
   .world[aria-current='page'] .world-name {
@@ -518,7 +519,8 @@ const rest = nav
     text-decoration: none;
   }
   .menu-rest a:hover {
-    text-decoration: line-through 2.5px;
+    text-decoration: underline 2.5px;
+    text-underline-offset: 0.3em;
   }
   .menu-social {
     display: flex;
@@ -574,7 +576,8 @@ const rest = nav
   .menu-legal a:hover,
   .menu-legal button:hover {
     color: var(--color-paper);
-    text-decoration: line-through 1.5px;
+    text-decoration: underline 1.5px;
+    text-underline-offset: 0.3em;
   }
 
   /* A screen too low for all of it, a step at a time (worlds.ts): first

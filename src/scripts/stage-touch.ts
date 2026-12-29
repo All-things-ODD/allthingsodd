@@ -29,6 +29,7 @@ import { beat, enterOf, lightAt } from './stage-story';
 import { onlyScene, sayName } from './stage-names';
 import { MARK_H, MARK_W, markAt, markClip, stageClip } from './stage-mark';
 import {
+  elsewhere,
   LEAVE_TOUCH_MS,
   handOffPicture,
   holdFilm,
@@ -136,6 +137,11 @@ export function touchStage(stage: HTMLElement) {
     true;
   const moving = () => !REDUCED.matches && !saveData && !stage.hasAttribute('data-still');
   const mod = (i: number) => ((i % n) + n) % n;
+  // The stage goes round, or ends on its last scene (2026-12-29).
+  const loop = stage.hasAttribute('data-loop');
+  /** The furthest a finger or a key can ask for, from scene `from`. */
+  const within = (to: number, from: number) =>
+    loop || via ? to : clamp(to, Math.min(0, from), Math.max(n - 1, from));
   /** A jump: from place `at` on, the panels are counted from `to` instead, so
    *  the one that was chosen stands next to the one it was chosen on. */
   let via: { at: number; to: number } | null = null;
@@ -544,6 +550,11 @@ export function touchStage(stage: HTMLElement) {
         finger.y += Math.sign(y - finger.y) * 6; // what it took to be sure, and no more
       }
       p = clamp(finger.p + (finger.y - y) / height, goal - 1, goal + 1);
+      // At either end the picture gives a little and no more.
+      if (!loop && !via) {
+        if (p < 0) p = Math.max(-0.08, p * 0.25);
+        if (p > n - 1) p = Math.min(n - 1 + 0.08, n - 1 + (p - (n - 1)) * 0.25);
+      }
       if (queued) return;
       queued = true;
       requestAnimationFrame(() => {
@@ -575,8 +586,9 @@ export function touchStage(stage: HTMLElement) {
       if (speed > 0.2 || (gone > 0.2 && speed > -0.1)) to = goal + 1;
       else if (speed < -0.2 || (gone < -0.2 && speed < 0.1)) to = goal - 1;
     } else if (dragged) to = goal + (Math.abs(gone) > 0.08 ? Math.sign(gone) : 0);
+    to = within(to, goal);
     if (REDUCED.matches) p = to;
-    land(to, (speed * 1000) / height);
+    land(to, to === goal ? 0 : (speed * 1000) / height);
   };
   stage.addEventListener('touchend', release, { passive: true });
   stage.addEventListener('touchcancel', () => release(), { passive: true });
@@ -595,7 +607,7 @@ export function touchStage(stage: HTMLElement) {
     const by = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key];
     if (!by) return;
     e.preventDefault();
-    land(goal + by);
+    land(within(goal + by, goal));
   });
   let wheeled = 0;
   stage.addEventListener(
@@ -604,7 +616,7 @@ export function touchStage(stage: HTMLElement) {
       e.preventDefault();
       if (e.timeStamp - wheeled < 600 || Math.abs(e.deltaY) < 8) return;
       wheeled = e.timeStamp;
-      land(goal + Math.sign(e.deltaY));
+      land(within(goal + Math.sign(e.deltaY), goal));
     },
     { passive: false },
   );
@@ -647,6 +659,11 @@ export function touchStage(stage: HTMLElement) {
   stage.addEventListener('click', (e) => {
     const link = (e.target as Element).closest<HTMLAnchorElement>('[data-stage-link]');
     if (!link || !plainClick(e) || link.hasAttribute('data-plain')) return;
+    // A button to another page than the scene's own is an ordinary link.
+    if (elsewhere(link, pressed(link, e))) {
+      if (breath.wasLong()) e.preventDefault();
+      return;
+    }
     e.preventDefault();
     // Letting go of a held film is not opening its page.
     if (breath.wasLong()) return;

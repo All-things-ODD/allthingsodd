@@ -23,6 +23,7 @@ import { stageCover } from './stage-cover';
 import { stageHold } from './stage-hold';
 import { onlyScene, sayName } from './stage-names';
 import {
+  elsewhere,
   handOffPicture,
   holdFilm,
   nameLeft,
@@ -467,7 +468,10 @@ export function wheelStage(stage: HTMLElement) {
   let sent = 0;
   const enters = ids.map(enterOf);
   const WHEEL_QUEUE = num('--tune-wheel-queue', 0);
-  if (loop)
+  // One push is one scene whether the stage goes round or ends (2026-12-29:
+  // the homepage ends on its last scene). A stage with a page after it would
+  // have to let the wheel go at its end; there is none.
+  if (loop || stage.hasAttribute('data-paged'))
     addEventListener(
       'wheel',
       (e) => {
@@ -715,6 +719,7 @@ export function wheelStage(stage: HTMLElement) {
     if (!link || !plainClick(e) || link.hasAttribute('data-plain')) return;
     const i = caps.findIndex((c) => c.contains(link));
     if (i < 0) return;
+    if (elsewhere(link, pressed(link, e))) return;
     e.preventDefault();
     const to = wantedTo || pressed(link, e);
     wantedTo = '';

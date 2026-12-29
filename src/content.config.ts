@@ -24,6 +24,17 @@ const cta = z.object({
   body: z.string().optional(),
 });
 
+// A display headline does not end in a full stop (2026-12-29, Aki; it used to
+// be the other way round, see brand/BRAND-GUIDE.md §3). A question mark, an
+// exclamation mark and the stops inside a headline of two sentences stay.
+// `npm run check:headlines` reads the built pages for the same rule, which is
+// what catches a headline written in a page or put together from parts.
+const noHeadlineStop = z
+  .string()
+  .refine((s) => !/[^.]\.\s*$/.test(s), {
+    message: 'A display headline does not end in a full stop.',
+  });
+
 const linkCta = z.object({
   label: z.string(),
   href: z.string(),
@@ -483,21 +494,54 @@ const pages = defineCollection({
         stage: z
           .object({
             line: z.string(),
+            // The scenes, in the order they roll (2026-12-29). The homepage,
+            // the menu and the list at the foot of every page follow it, so
+            // putting another initiative first is this one line. Ids are
+            // stage-panels.ts's; one that is missing here comes last.
+            order: z.array(z.string()).optional(),
+            // What matters most right now: a way straight to it from the
+            // opening, and first place in the menu. `{deadline}` is that
+            // panel's own date (School of ODD's `deadline`), and the day
+            // after it the shortcut is gone by itself, in the browser as well
+            // as at the next build. Remove the block to have none.
+            campaign: z
+              .object({ panel: z.string(), label: z.string(), href: z.string() })
+              .optional(),
             panels: z.record(
               z.string(),
               z.object({
+                // `{price}` is ODDspace's membership price, from its own page.
                 eyebrow: z.string(),
-                statement: z.string(),
+                // Added to the eyebrow until the panel's deadline has passed.
+                deadline: z.string().optional(),
+                statement: noHeadlineStop,
                 cta: z.string(),
-                // A second button beside the first.
-                also: linkCta.optional(),
+                // Where the button goes when that is another page than the
+                // scene's own, which the picture opens.
+                ctaHref: z.string().optional(),
+                // More buttons beside the first.
+                also: z
+                  .array(linkCta.extend({ untilDeadline: z.boolean().optional() }))
+                  .optional(),
               }),
             ),
+            // The last scene's ways on, and the words on the way back up.
+            finale: z
+              .object({
+                links: z.array(
+                  linkCta.extend({
+                    external: z.boolean().optional(),
+                    newsletter: z.boolean().optional(),
+                  }),
+                ),
+                again: z.string(),
+              })
+              .optional(),
             // What each name is, in a few plain words (StageCover.astro).
             kinds: z.record(z.string(), z.string()).optional(),
             // The hero's line (StageCover.astro), and the film cover's line and film button.
             film: z
-              .object({ headline: z.string(), pause: z.string(), play: z.string() })
+              .object({ headline: noHeadlineStop, pause: z.string(), play: z.string() })
               .optional(),
           })
           .optional(),
@@ -2220,6 +2264,7 @@ const pages = defineCollection({
         // grid into this single paragraph, rendered after Pathways — see
         // work-with-odd.astro).
         whatWeDo: sectionIntro,
+        pathwaysTitle: z.string(),
         pathways: z.array(pathwayCard),
         // "Two years of ODD, in numbers" (2026-10-05): the same shape and the
         // same four figures as About's `impact` (and Home's "Already in

@@ -318,6 +318,8 @@ export function stageCover() {
   // Back from the start is the end: the loop goes both ways, from the hero too.
   const back = () => {
     const last = stage.querySelectorAll('.stage-index button').length - 1;
+    // Only where the stage goes round. One that ends has nothing before its start.
+    if (!stage.hasAttribute('data-loop')) return;
     if (skip && !opening && last > 0)
       dispatchEvent(new CustomEvent('stage:place', { detail: last }));
     skip?.();

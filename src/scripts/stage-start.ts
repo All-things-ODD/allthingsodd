@@ -5,6 +5,9 @@
  * browser fetches it side by side with this and not a round trip later.
  */
 import { TOUCH } from './screen';
+import { untilDates } from './until';
+
+untilDates();
 
 const stage = document.querySelector<HTMLElement>('[data-stage]');
 if (stage) {

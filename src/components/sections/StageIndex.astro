@@ -57,11 +57,11 @@ const links = await Promise.all(
 <script src="../../scripts/stage-jump.ts"></script>
 
 <style>
-  /* The strike: where you are, and where you are about to go. */
+  /* The line under a name: where you are, and where you are about to go. */
   .name > span::after {
     content: '';
     position: absolute;
-    inset: calc(50% - 1.25px) -0.15em auto;
+    inset: calc(var(--tune-here-line) * 1% - 2%) -0.15em auto;
     height: 2.5px;
     background: var(--world, var(--color-paper));
     transform: scaleX(0);
