@@ -92,7 +92,14 @@ export async function stands(el: Locator) {
 export async function pressStill(link: Locator) {
   // At once: the site scrolls smoothly, WebKit reports the end of a long
   // scroll before it is there, and a press on the way stops it and misses.
+  // Not a link in a scene of the homepage's stage, though. Its words are
+  // still on their way in when the scene is first there, so the link can be
+  // below the screen for a moment, and bringing it into view then scrolled the
+  // stage itself on towards the next scene: the press opened the neighbour's
+  // page (WebKit on CI, three times on 2026-12-29). A scene is always whole on
+  // the screen once it stands, which is what is waited for below.
   await link.evaluate((el) => {
+    if (el.closest('[data-cap]')) return;
     const { top, bottom } = el.getBoundingClientRect();
     if (top < 0 || bottom > innerHeight)
       el.scrollIntoView({ block: 'center', behavior: 'instant' });
