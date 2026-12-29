@@ -512,9 +512,33 @@ export function wheelStage(stage: HTMLElement) {
     render();
   };
   addEventListener('scroll', () => settle(), { passive: true });
+  // A scene is as tall as the window, so a window that changes height changes
+  // where every scene begins, while the page stays scrolled to the pixel it
+  // was at. Made taller at the last scene, the stage showed the one before it
+  // under the last one's address, between two scenes, where no button takes a
+  // press (2026-12-29: /#odd at 390x685, then 800 high). So the scene is kept,
+  // not the pixel: the one that is on, or the one a change is on its way to.
+  // Remembered, not read off the scroll: a window made lower makes the page
+  // shorter, and the browser has moved the scroll before anything here is told.
+  let kept = 0;
+  let sizedFor = stepPx;
   new ResizeObserver(() => {
+    const at = leap ? leap.from : flying ? bound : kept;
     measure();
-    request();
+    if (Math.abs(stepPx - sizedFor) < 0.5) return request();
+    sizedFor = stepPx;
+    const top = stageTop - navH() + at * step();
+    lastY = top;
+    // A jump lands by itself where the scenes now are (leapTo); until then the
+    // page waits at the scene it left.
+    if (leap) return scrollTo({ top, behavior: 'instant' });
+    // A change that was running has arrived: it is not left halfway to a
+    // place that is no longer there.
+    const was = flying;
+    stopGlide();
+    moveTo(top);
+    if (was) landed();
+    settle();
   }).observe(stage);
   document.addEventListener('visibilitychange', request);
   REDUCED.addEventListener('change', request);
@@ -691,6 +715,7 @@ export function wheelStage(stage: HTMLElement) {
     if (link && !saveData) void warm(link.href)?.catch(() => {});
     const id = ids[at % real];
     if (id && location.hash !== `#${id}`) scope?.address('replace', history.state, `#${id}`);
+    kept = at;
   };
   addEventListener('touchstart', () => (touching = true), { passive: true });
   ['touchend', 'touchcancel'].forEach((t) =>
@@ -1042,6 +1067,7 @@ export function wheelStage(stage: HTMLElement) {
     });
   }
   lastY = scrollY;
+  kept = Math.round(progress());
 
   render();
   stageExtras(stage);
